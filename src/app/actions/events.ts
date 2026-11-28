@@ -50,6 +50,7 @@ import { sentenceCase, titleCase } from "@/lib/titlecase";
 import { payoutAccount, platformFeeMinor } from "@/lib/connect";
 import { CARD_FEE_LABEL, cardFeeMinor } from "@/lib/cardFee";
 import {
+  MAX_OPEN_OFFLINE_CLAIMS,
   isOfflineMethod,
   offlinePayTo,
   sendOfflineClaimEmails,
@@ -742,6 +743,13 @@ export async function bookTicketAction(
         return { error: "Enter how much you sent." };
       if (claimed > 1_000_000) return { error: "That amount is too high — check the figure." };
       paidClaimMinor = toMinor(claimed);
+      const openClaims = await db.ticket.count({
+        where: { eventId: event.id, userId: user.id, status: "PENDING", paidClaimMinor: { not: null } },
+      });
+      if (openClaims >= MAX_OPEN_OFFLINE_CLAIMS)
+        return {
+          error: "You already have Zelle/Venmo bookings waiting for the organiser. Please wait for them to confirm.",
+        };
     }
 
     const tickets = await db.$transaction(
@@ -829,7 +837,10 @@ export async function bookTicketAction(
         ...(destinationAccount
           ? {
               payment_intent_data: {
-                ...(feeMinor > 0 ? { application_fee_amount: feeMinor } : {}),
+                /** The platform pays Stripe on destination charges, so it keeps the card surcharge too. */
+                ...(feeMinor + cardFee > 0
+                  ? { application_fee_amount: feeMinor + cardFee }
+                  : {}),
                 transfer_data: { destination: destinationAccount },
               },
             }
@@ -1146,8 +1157,15 @@ export async function deleteEventAction(formData: FormData) {
   if (event.organizerId !== user.id && !can(user, "events"))
     throw new Error("Only the organiser can delete this event.");
 
+  /** A pending Zelle/Venmo claim means a buyer may have sent money: keep it in the approval queue. */
   const paid = await db.ticket.count({
-    where: { eventId: event.id, status: "CONFIRMED", amountMinor: { gt: 0 } },
+    where: {
+      eventId: event.id,
+      OR: [
+        { status: "CONFIRMED", amountMinor: { gt: 0 } },
+        { status: "PENDING", payGroup: { not: null } },
+      ],
+    },
   });
   if (paid) {
     await db.event.update({ where: { id: event.id }, data: { status: "REJECTED", featured: false } });
