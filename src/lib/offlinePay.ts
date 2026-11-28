@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
-import { confirmTicket } from "@/lib/events";
+import { confirmTicket, pooledSeatsLeft, seatsLeft, tierSeatsLeft } from "@/lib/events";
 import { emailEnabled, escapeHtml, sendEmail, shell } from "@/lib/email";
 import { formatMinor, siteUrl } from "@/lib/format";
 
@@ -98,12 +98,51 @@ export async function sendOfflineClaimEmails(payGroup: string) {
   });
 }
 
-/** Organiser said yes: confirm every ticket in the order, which books seats and emails the QR passes. */
+/** Pending Zelle/Venmo orders one buyer may have open per event, so claims can't be used to spam email. */
+export const MAX_OPEN_OFFLINE_CLAIMS = 3;
+
+/**
+ * Organiser said yes: confirm every ticket in the order, which books seats and emails the QR passes.
+ * Seats are re-checked first, since card buyers may have taken them while the claim waited.
+ */
 export async function approveOfflineGroup(payGroup: string) {
   const tickets = await db.ticket.findMany({
     where: { payGroup, status: "PENDING" },
     orderBy: { createdAt: "asc" },
   });
+  if (!tickets.length) return { approved: 0 };
+  const event = await db.event.findUniqueOrThrow({
+    where: { id: tickets[0].eventId },
+    select: {
+      seatsTotal: true,
+      seatsBooked: true,
+      sourceId: true,
+      tiers: {
+        select: { id: true, kind: true, seatsTotal: true, seatsBooked: true, stockGroup: true },
+      },
+    },
+  });
+  const perTier = new Map<string, number>();
+  let untiered = 0;
+  let pooled = 0;
+  for (const ticket of tickets) {
+    const tier = event.tiers.find((candidate) => candidate.id === ticket.tierId);
+    if (tier) perTier.set(tier.id, (perTier.get(tier.id) ?? 0) + ticket.quantity);
+    else untiered += ticket.quantity;
+    if (tier?.kind !== "SPONSOR") pooled += ticket.quantity;
+  }
+  const tierShort = Array.from(perTier.entries()).some(([tierId, quantity]) => {
+    const tier = event.tiers.find((candidate) => candidate.id === tierId)!;
+    return tierSeatsLeft(tier, event.tiers) < quantity;
+  });
+  const poolLeft = pooledSeatsLeft(event, event.tiers);
+  if (
+    tierShort ||
+    (!event.tiers.length && event.sourceId === null && seatsLeft(event) < untiered) ||
+    (poolLeft !== null && poolLeft < pooled)
+  ) {
+    return { approved: 0, soldOut: true as const };
+  }
   for (const ticket of tickets) {
     await confirmTicket({
       ticketId: ticket.id,
@@ -113,5 +152,5 @@ export async function approveOfflineGroup(payGroup: string) {
       currency: ticket.currency,
     });
   }
-  return tickets.length;
+  return { approved: tickets.length };
 }

@@ -78,6 +78,7 @@ export default async function MyTicketsPage({
     rejected: ["The booking was cancelled.", "success"],
     saved: ["Zelle / Venmo details saved.", "success"],
     invalid: ["Check the Zelle / Venmo details and try again.", "error"],
+    soldout: ["Not enough seats left to approve that order. Add seats under Ticket types, or refund the buyer and cancel it.", "error"],
   };
 
   return (

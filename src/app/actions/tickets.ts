@@ -52,9 +52,11 @@ async function organiserPayGroup(formData: FormData) {
 /** Organiser confirms a Zelle/Venmo payment arrived: the buyer's QR tickets are issued and emailed. */
 export async function approveOfflinePaymentAction(formData: FormData) {
   const payGroup = await organiserPayGroup(formData);
-  await approveOfflineGroup(payGroup);
+  const result = await approveOfflineGroup(payGroup);
   revalidatePath("/dashboard/tickets");
-  redirect("/dashboard/tickets?pay=approved#offline-payments");
+  redirect(
+    `/dashboard/tickets?pay=${result.soldOut ? "soldout" : "approved"}#offline-payments`,
+  );
 }
 
 /** The money never arrived: cancel the pending tickets so they don't hold the order open. */
