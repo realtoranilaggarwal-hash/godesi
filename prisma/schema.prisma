@@ -1344,6 +1344,11 @@ model Event {
   liveTicketOnly    Boolean            @default(false)
   /// Booking form asks "Referred by" (networking events track who brought whom).
   askReferredBy     Boolean            @default(false)
+  /// Zelle phone/email and Venmo handle buyers can pay outside card checkout; the organiser approves each claim.
+  zelleTo           String?
+  venmoHandle       String?
+  /// Who buyers confirm a Zelle/Venmo payment with, e.g. "Rachna or Anil".
+  payContacts       String?
   /// Public Google Photos album shown as a gallery; Google hosts the photos.
   albumUrl          String?
   /// Album of guest messages/screenshots, linked from the reviews page.
@@ -1696,7 +1701,12 @@ model Ticket {
   ambassador   Ambassador? @relation(fields: [ambassadorId], references: [id], onDelete: SetNull)
   promoCode    String?
 
+  /// Zelle/Venmo orders: tickets booked together share the first ticket's id, and the buyer's stated amount sits on it.
+  payGroup       String?
+  paidClaimMinor Int?
+
   @@index([eventId, status])
+  @@index([payGroup])
   @@index([tierId])
   @@index([userId])
   @@index([ambassadorId])

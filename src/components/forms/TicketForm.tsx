@@ -106,6 +106,7 @@ export function TicketForm({
   ambassadorCode,
   initialCounts,
   initialCoupon,
+  offlinePay,
 }: {
   eventId: string;
   price: number;
@@ -126,6 +127,14 @@ export function TicketForm({
   /** Tickets to pre-pick, e.g. from a comp email link. */
   initialCounts?: Record<string, number>;
   initialCoupon?: string;
+  /** Zelle/Venmo details when the organiser takes payments outside card checkout. */
+  offlinePay?: {
+    zelleTo: string | null;
+    venmoHandle: string | null;
+    payContacts: string | null;
+    venmoUrl?: string | null;
+    venmoQr?: string | null;
+  };
 }) {
   const [state, formAction] = useFormState(bookTicketAction, emptyState);
   const bookable = tiers.filter((tier) => tier.seatsLeft > 0);
@@ -135,6 +144,7 @@ export function TicketForm({
   );
   const [quantity, setQuantity] = useState(1);
   const [email, setEmail] = useState(defaultEmail ?? "");
+  const [payMethod, setPayMethod] = useState<"card" | "zelle" | "venmo">("card");
 
   const lines = bookable
     .map((tier) => ({ tier, count: counts[tier.id] ?? 0 }))
@@ -336,6 +346,91 @@ export function TicketForm({
         </div>
       </div>
 
+      {paid && (offlinePay?.zelleTo || offlinePay?.venmoHandle) ? (
+        <fieldset className="space-y-2 rounded-xl border border-slate-200 p-3 text-sm">
+          <legend className="px-1 font-bold text-slate-900">How are you paying?</legend>
+          <input type="hidden" name="payMethod" value={payMethod} />
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["card", "💳 Card"],
+                ...(offlinePay.zelleTo ? [["zelle", "Zelle"]] : []),
+                ...(offlinePay.venmoHandle ? [["venmo", "Venmo"]] : []),
+              ] as [typeof payMethod, string][]
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setPayMethod(value)}
+                aria-pressed={payMethod === value}
+                className={`rounded-full border px-4 py-1.5 font-semibold ${
+                  payMethod === value
+                    ? "border-indigo-600 bg-indigo-600 text-white"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {payMethod !== "card" ? (
+            <div className="space-y-2 rounded-lg bg-indigo-50 p-3 text-indigo-950">
+              <ol className="list-decimal space-y-1 pl-5">
+                <li>
+                  Send the <b>full total</b> (after any coupon discount) by{" "}
+                  <b>{payMethod === "zelle" ? "Zelle" : "Venmo"}</b> to{" "}
+                  {payMethod === "venmo" && offlinePay.venmoUrl ? (
+                    <a href={offlinePay.venmoUrl} target="_blank" rel="noopener" className="break-all font-bold underline">
+                      {offlinePay.venmoHandle}
+                    </a>
+                  ) : (
+                    <b className="break-all">
+                      {payMethod === "zelle" ? offlinePay.zelleTo : offlinePay.venmoHandle}
+                    </b>
+                  )}
+                  , with your name in the memo.
+                </li>
+                <li>
+                  Call or text the organiser
+                  {offlinePay.payContacts ? ` (${offlinePay.payContacts})` : ""} to confirm
+                  you paid.
+                </li>
+                <li>They confirm the money arrived, and your tickets are issued.</li>
+              </ol>
+              {payMethod === "venmo" && offlinePay.venmoQr ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={offlinePay.venmoQr}
+                  alt={`Venmo QR code for ${offlinePay.venmoHandle}`}
+                  width={160}
+                  height={160}
+                  className="rounded-lg border border-indigo-200 bg-white p-1"
+                />
+              ) : null}
+              <label className="flex items-start gap-2 font-semibold">
+                <input type="checkbox" name="confirmedWithOrganizer" required className="mt-1" />
+                <span>
+                  I sent the payment and confirmed it with the organiser
+                  {offlinePay.payContacts ? ` (${offlinePay.payContacts})` : ""}.
+                </span>
+              </label>
+              <Field label={`Amount you sent by ${payMethod === "zelle" ? "Zelle" : "Venmo"}`}>
+                <input
+                  name="paidAmount"
+                  inputMode="decimal"
+                  required
+                  placeholder={total ? String(total) : "0"}
+                  className={inputClass}
+                />
+              </Field>
+              <p className="text-xs">
+                Your tickets unlock as soon as the organiser confirms the money arrived.
+              </p>
+            </div>
+          ) : null}
+        </fieldset>
+      ) : null}
+
       <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
         {tiered ? (
           lines.length ? (
@@ -369,7 +464,7 @@ export function TicketForm({
             {total ? formatMoney(total, currency) : "Free"}
           </span>
         </div>
-        {paid ? (
+        {paid && payMethod === "card" ? (
           <p className="text-xs text-slate-500">
             Coupon discounts are taken off on the payment page.
           </p>
@@ -378,9 +473,17 @@ export function TicketForm({
 
       <SubmitButton
         disabled={count < 1}
-        pendingLabel={total ? "Opening payment..." : "Getting your tickets..."}
+        pendingLabel={
+          total && payMethod !== "card"
+            ? "Sending to the organiser..."
+            : total
+              ? "Opening payment..."
+              : "Getting your tickets..."
+        }
       >
-        {total
+        {total && payMethod !== "card"
+          ? `🎟️ I've paid — request ${count} ${ticketWord}`
+          : total
           ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoney(total, currency)}`
           : `🎟️ Get ${count} free ${ticketWord}`}
       </SubmitButton>
@@ -388,10 +491,15 @@ export function TicketForm({
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
         <p className="font-bold">What you get</p>
         <ol className="mt-1 list-decimal space-y-0.5 pl-5">
-          {total ? (
+          {total && payMethod !== "card" ? (
+            <li>The organiser checks your {payMethod === "zelle" ? "Zelle" : "Venmo"} payment and ticks yes.</li>
+          ) : total ? (
             <li>Pay safely by card on the secure Stripe page.</li>
           ) : null}
-          <li>Your ticket with a QR code opens right away.</li>
+          <li>
+            Your ticket with a QR code opens{" "}
+            {total && payMethod !== "card" ? "the moment they confirm" : "right away"}.
+          </li>
           <li>
             We email it to{" "}
             <span className="break-all font-semibold">

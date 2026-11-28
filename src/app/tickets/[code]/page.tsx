@@ -11,6 +11,7 @@ import { ScrollTop } from "@/components/ScrollTop";
 import { SubmitButton } from "@/components/SubmitButton";
 import { checkInTicketAction } from "@/app/actions/tickets";
 import { sponsorsForEvent } from "@/lib/sponsors";
+import { isOfflineMethod, offlineMethodLabel } from "@/lib/offlinePay";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your ticket", robots: { index: false } };
@@ -20,7 +21,7 @@ export default async function TicketPage({
   searchParams,
 }: {
   params: { code: string };
-  searchParams: { paid?: string; checkin?: string };
+  searchParams: { paid?: string; checkin?: string; offline?: string };
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=/tickets/${params.code}`);
@@ -54,6 +55,14 @@ export default async function TicketPage({
       : undefined;
 
   const confirmed = ticket.status === "CONFIRMED";
+  const offlineMethod = isOfflineMethod(ticket.provider) ? offlineMethodLabel(ticket.provider) : null;
+  const claim =
+    offlineMethod && ticket.payGroup
+      ? await db.ticket.findUnique({
+          where: { id: ticket.payGroup },
+          select: { paidClaimMinor: true, currency: true },
+        })
+      : null;
   const sponsorGifts = confirmed
     ? (await sponsorsForEvent(ticket.eventId)).filter((s) => s.buyerGift)
     : [];
@@ -192,8 +201,15 @@ export default async function TicketPage({
             </>
           ) : (
             <Alert>
-              This ticket is not confirmed yet. If you completed the payment it will confirm
-              within a minute — refresh this page.
+              {offlineMethod && ticket.status === "PENDING"
+                ? `⏳ Waiting for the organiser to confirm your ${offlineMethod} payment${
+                    claim?.paidClaimMinor
+                      ? ` of ${formatMinor(claim.paidClaimMinor, claim.currency)}`
+                      : ""
+                  }. Your QR ticket appears here and in your email as soon as they tick yes.`
+                : offlineMethod && ticket.status === "CANCELLED"
+                  ? `The organiser couldn't find your ${offlineMethod} payment, so this booking was cancelled. Contact them if you did pay.`
+                  : "This ticket is not confirmed yet. If you completed the payment it will confirm within a minute — refresh this page."}
             </Alert>
           )}
         </div>

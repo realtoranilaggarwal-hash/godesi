@@ -48,6 +48,11 @@ import {
 import { rememberVenue } from "@/lib/venues";
 import { sentenceCase, titleCase } from "@/lib/titlecase";
 import { payoutAccount, platformFeeMinor } from "@/lib/connect";
+import {
+  isOfflineMethod,
+  offlinePayTo,
+  sendOfflineClaimEmails,
+} from "@/lib/offlinePay";
 import { clubIsPremium } from "@/lib/clubs";
 import { BRING_OPTIONS, PARTICIPATE_OPTIONS } from "@/lib/clubs";
 import { isClubOrganizer } from "@/lib/clubAccess";
@@ -722,6 +727,22 @@ export async function bookTicketAction(
     const amountMinor = orderLines.reduce((sum, line) => sum + line.amountMinor, 0);
     const feeMinor = orderLines.reduce((sum, line) => sum + line.feeMinor, 0);
 
+    /** Zelle/Venmo: the buyer says what they sent; tickets stay pending until the organiser approves. */
+    const payMethod = String(formData.get("payMethod") ?? "card");
+    const offline = amountMinor > 0 && isOfflineMethod(payMethod) ? payMethod : null;
+    let paidClaimMinor: number | null = null;
+    if (amountMinor > 0 && payMethod !== "card") {
+      if (!offline || !offlinePayTo(event, payMethod))
+        return { error: "This event doesn't take that payment method — pay by card instead." };
+      if (formData.get("confirmedWithOrganizer") !== "on")
+        return { error: "Tick the box to confirm you arranged the payment with the organiser." };
+      const claimed = Number(String(formData.get("paidAmount") ?? "").replace(/[$,\s]/g, ""));
+      if (!Number.isFinite(claimed) || claimed <= 0)
+        return { error: "Enter how much you sent." };
+      if (claimed > 1_000_000) return { error: "That amount is too high — check the figure." };
+      paidClaimMinor = toMinor(claimed);
+    }
+
     const tickets = await db.$transaction(
       orderLines.map((line) =>
         db.ticket.create({
@@ -744,11 +765,22 @@ export async function bookTicketAction(
             amountMinor: line.amountMinor,
             currency: event.currency,
             platformFeeMinor: line.feeMinor,
-            provider: amountMinor === 0 ? "free" : "stripe",
+            provider: amountMinor === 0 ? "free" : offline ?? "stripe",
           },
         }),
       ),
     );
+    if (offline) {
+      const payGroup = tickets[0].id;
+      await db.$transaction([
+        db.ticket.updateMany({
+          where: { id: { in: tickets.map((ticket) => ticket.id) } },
+          data: { payGroup },
+        }),
+        db.ticket.update({ where: { id: payGroup }, data: { paidClaimMinor } }),
+      ]);
+      await sendOfflineClaimEmails(payGroup).catch(() => undefined);
+    }
     const ticketsPage =
       tickets.length === 1 ? `/tickets/${tickets[0].code}` : "/dashboard/tickets?booked=1";
 
@@ -763,6 +795,8 @@ export async function bookTicketAction(
         });
       }
       destination = ticketsPage;
+    } else if (offline) {
+      destination = `/tickets/${tickets[0].code}?offline=1`;
     } else {
       if (!stripeEnabled()) {
         return {
