@@ -440,7 +440,9 @@ export function TicketForm({
                   <a href={VENMO_INVITE.url} target="_blank" rel="noopener" className="font-bold underline">
                     Tap to join Venmo
                   </a>{" "}
-                  (
+                  and you can earn a <b>$5 reward</b> when your first qualifying payment
+                  is at least $5, funded by a bank account or card, and made to another
+                  user within 14 days of the invite link being created (
                   <a href={VENMO_INVITE.termsUrl} target="_blank" rel="noopener" className="underline">
                     terms apply
                   </a>
