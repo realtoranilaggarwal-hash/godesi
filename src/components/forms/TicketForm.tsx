@@ -6,6 +6,7 @@ import { bookTicketAction } from "@/app/actions/events";
 import { emptyState } from "@/lib/actions";
 import { formatMoney, toMinor } from "@/lib/format";
 import { CARD_FEE_LABEL, cardFeeMinor } from "@/lib/cardFee";
+import { VENMO_INVITE } from "@/lib/venmo";
 import { Field, inputClass } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/forms/FormError";
@@ -433,6 +434,19 @@ export function TicketForm({
               <p className="text-xs">
                 Your tickets unlock as soon as the organiser confirms the money arrived.
               </p>
+              {payMethod === "venmo" ? (
+                <p className="text-xs">
+                  No Venmo yet?{" "}
+                  <a href={VENMO_INVITE.url} target="_blank" rel="noopener" className="font-bold underline">
+                    Tap to join Venmo
+                  </a>{" "}
+                  (
+                  <a href={VENMO_INVITE.termsUrl} target="_blank" rel="noopener" className="underline">
+                    terms apply
+                  </a>
+                  ).
+                </p>
+              ) : null}
             </div>
           ) : null}
         </fieldset>
