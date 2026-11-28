@@ -44,9 +44,10 @@ export function zellePayUrl(to: string, name: string | null) {
   return `https://enroll.zellepay.com/qr-codes?data=${encodeURIComponent(data)}`;
 }
 
+/** Zelle only accepts its QR with the account name, so without one buyers get the number alone. */
 export async function zelleQrDataUrl(to: string | null, name: string | null) {
   const clean = to?.trim();
-  if (!clean) return null;
+  if (!clean || !name?.trim()) return null;
   return QRCode.toDataURL(zellePayUrl(clean, name), { margin: 1, width: 240 }).catch(() => null);
 }
 
