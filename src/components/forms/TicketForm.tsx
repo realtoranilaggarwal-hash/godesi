@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useFormState } from "react-dom";
 import { bookTicketAction } from "@/app/actions/events";
 import { emptyState } from "@/lib/actions";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, toMinor } from "@/lib/format";
+import { CARD_FEE_LABEL, cardFeeMinor } from "@/lib/cardFee";
 import { Field, inputClass } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/forms/FormError";
@@ -159,6 +160,9 @@ export function TicketForm({
     : price * single;
   const paid = tiered ? bookable.some((tier) => tier.price > 0) : price > 0;
   const ticketWord = `ticket${count === 1 ? "" : "s"}`;
+  const hasOffline = Boolean(offlinePay?.zelleTo || offlinePay?.venmoHandle);
+  const cardFee =
+    payMethod === "card" ? cardFeeMinor(toMinor(total), currency) / 100 : 0;
 
   function setTierCount(tier: TicketTierOption, next: number) {
     const others = count - (counts[tier.id] ?? 0);
@@ -346,14 +350,14 @@ export function TicketForm({
         </div>
       </div>
 
-      {paid && (offlinePay?.zelleTo || offlinePay?.venmoHandle) ? (
+      {paid && hasOffline && offlinePay ? (
         <fieldset className="space-y-2 rounded-xl border border-slate-200 p-3 text-sm">
           <legend className="px-1 font-bold text-slate-900">How are you paying?</legend>
           <input type="hidden" name="payMethod" value={payMethod} />
           <div className="flex flex-wrap gap-2">
             {(
               [
-                ["card", "💳 Card"],
+                ["card", cardFeeMinor(toMinor(total), currency) ? `💳 Card (+${CARD_FEE_LABEL})` : "💳 Card"],
                 ...(offlinePay.zelleTo ? [["zelle", "Zelle"]] : []),
                 ...(offlinePay.venmoHandle ? [["venmo", "Venmo"]] : []),
               ] as [typeof payMethod, string][]
@@ -458,12 +462,25 @@ export function TicketForm({
             {price ? ` @ ${formatMoney(price, currency)}` : ""}
           </p>
         )}
+        {cardFee ? (
+          <div className="flex items-baseline justify-between gap-2 text-slate-600">
+            <span>Card processing fee ({CARD_FEE_LABEL})</span>
+            <span>{formatMoney(cardFee, currency)}</span>
+          </div>
+        ) : null}
         <div className="flex items-baseline justify-between gap-2 border-t border-slate-200 pt-1">
           <span className="font-semibold text-slate-700">Total</span>
           <span className="text-lg font-black text-slate-900">
-            {total ? formatMoney(total, currency) : "Free"}
+            {total ? formatMoney(total + cardFee, currency) : "Free"}
           </span>
         </div>
+        {cardFee ? (
+          <p className="text-xs text-slate-500">
+            The card fee is charged by the payment gateway (Stripe), not by GoDesi.com or
+            the organiser.
+            {hasOffline ? " Pay by Zelle or Venmo to skip it." : ""}
+          </p>
+        ) : null}
         {paid && payMethod === "card" ? (
           <p className="text-xs text-slate-500">
             Coupon discounts are taken off on the payment page.
@@ -484,7 +501,7 @@ export function TicketForm({
         {total && payMethod !== "card"
           ? `🎟️ I've paid — request ${count} ${ticketWord}`
           : total
-          ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoney(total, currency)}`
+          ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoney(total + cardFee, currency)}`
           : `🎟️ Get ${count} free ${ticketWord}`}
       </SubmitButton>
 

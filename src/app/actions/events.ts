@@ -48,6 +48,7 @@ import {
 import { rememberVenue } from "@/lib/venues";
 import { sentenceCase, titleCase } from "@/lib/titlecase";
 import { payoutAccount, platformFeeMinor } from "@/lib/connect";
+import { CARD_FEE_LABEL, cardFeeMinor } from "@/lib/cardFee";
 import {
   isOfflineMethod,
   offlinePayTo,
@@ -813,6 +814,7 @@ export async function bookTicketAction(
        * Godesi keeps its service fee; otherwise the charge stays on Godesi.
        */
       const destinationAccount = payoutAccount(event.organizer);
+      const cardFee = cardFeeMinor(amountMinor, event.currency);
       const session = await getStripe().checkout.sessions.create({
         mode: "payment",
         customer_email: parsed.data.buyerEmail,
@@ -822,6 +824,7 @@ export async function bookTicketAction(
           ticketId: tickets[0].id,
           ticketIds: tickets.map((ticket) => ticket.id).join(","),
           eventId: event.id,
+          ...(cardFee ? { cardFeeMinor: String(cardFee) } : {}),
         },
         ...(destinationAccount
           ? {
@@ -846,6 +849,22 @@ export async function bookTicketAction(
               },
             },
           },
+          ...(cardFee
+            ? [
+                {
+                  quantity: 1,
+                  price_data: {
+                    currency: event.currency.toLowerCase(),
+                    unit_amount: cardFee,
+                    product_data: {
+                      name: `Card processing fee (${CARD_FEE_LABEL})`,
+                      description:
+                        "Charged by the payment gateway (Stripe), not by GoDesi.com or the organiser. Pay by Zelle or Venmo to skip it.",
+                    },
+                  },
+                },
+              ]
+            : []),
         ],
         success_url: `${siteUrl()}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteUrl()}/events/${event.slug}?error=cancelled`,

@@ -68,7 +68,8 @@ export async function POST(request: Request) {
           ticketIds,
           provider: "stripe",
           reference: session.id,
-          amountMinor: session.amount_total ?? 0,
+          amountMinor:
+            (session.amount_total ?? 0) - Number(session.metadata?.cardFeeMinor ?? 0),
           currency: (session.currency ?? "inr").toUpperCase(),
         });
       } else if (session.metadata?.kind === "ad" && adOrderId) {
