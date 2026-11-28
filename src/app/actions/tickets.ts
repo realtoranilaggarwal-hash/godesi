@@ -73,6 +73,7 @@ export async function rejectOfflinePaymentAction(formData: FormData) {
 const offlineSettingsSchema = z.object({
   eventId: z.string().min(1),
   zelleTo: z.string().trim().max(80),
+  zelleName: z.string().trim().max(40),
   venmoHandle: z.string().trim().max(40),
   payContacts: z.string().trim().max(80),
 });
@@ -83,6 +84,7 @@ export async function saveOfflinePayAction(formData: FormData) {
   const parsed = offlineSettingsSchema.safeParse({
     eventId: formData.get("eventId") ?? "",
     zelleTo: formData.get("zelleTo") ?? "",
+    zelleName: formData.get("zelleName") ?? "",
     venmoHandle: formData.get("venmoHandle") ?? "",
     payContacts: formData.get("payContacts") ?? "",
   });
@@ -99,6 +101,7 @@ export async function saveOfflinePayAction(formData: FormData) {
     where: { id: event.id },
     data: {
       zelleTo: parsed.data.zelleTo || null,
+      zelleName: parsed.data.zelleName || null,
       venmoHandle: venmo ? `@${venmo}` : null,
       payContacts: parsed.data.payContacts || null,
     },

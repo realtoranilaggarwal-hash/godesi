@@ -135,6 +135,7 @@ export function TicketForm({
     payContacts: string | null;
     venmoUrl?: string | null;
     venmoQr?: string | null;
+    zelleQr?: string | null;
   };
 }) {
   const [state, formAction] = useFormState(bookTicketAction, emptyState);
@@ -401,11 +402,13 @@ export function TicketForm({
                 </li>
                 <li>They confirm the money arrived, and your tickets are issued.</li>
               </ol>
-              {payMethod === "venmo" && offlinePay.venmoQr ? (
+              {(payMethod === "venmo" ? offlinePay.venmoQr : offlinePay.zelleQr) ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={offlinePay.venmoQr}
-                  alt={`Venmo QR code for ${offlinePay.venmoHandle}`}
+                  src={(payMethod === "venmo" ? offlinePay.venmoQr : offlinePay.zelleQr)!}
+                  alt={`${payMethod === "venmo" ? "Venmo" : "Zelle"} QR code for ${
+                    payMethod === "venmo" ? offlinePay.venmoHandle : offlinePay.zelleTo
+                  }`}
                   width={160}
                   height={160}
                   className="rounded-lg border border-indigo-200 bg-white p-1"

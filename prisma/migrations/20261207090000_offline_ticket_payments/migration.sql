@@ -1,5 +1,6 @@
 -- AlterTable
 ALTER TABLE "EventListing" ADD COLUMN "zelleTo" TEXT,
+ADD COLUMN "zelleName" TEXT,
 ADD COLUMN "venmoHandle" TEXT,
 ADD COLUMN "payContacts" TEXT;
 

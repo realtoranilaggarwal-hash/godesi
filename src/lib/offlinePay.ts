@@ -34,6 +34,22 @@ export async function venmoQrDataUrl(handle: string | null) {
   return QRCode.toDataURL(venmoPayUrl(clean), { margin: 1, width: 240 }).catch(() => null);
 }
 
+/** Zelle's own QR link format: base64 JSON of the account name and phone/email token. */
+export function zellePayUrl(to: string, name: string | null) {
+  const trimmed = to.trim();
+  const token = trimmed.includes("@") ? trimmed : trimmed.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  const data = Buffer.from(
+    JSON.stringify({ name: (name ?? "").trim().toUpperCase(), action: "payment", token }),
+  ).toString("base64");
+  return `https://enroll.zellepay.com/qr-codes?data=${encodeURIComponent(data)}`;
+}
+
+export async function zelleQrDataUrl(to: string | null, name: string | null) {
+  const clean = to?.trim();
+  if (!clean) return null;
+  return QRCode.toDataURL(zellePayUrl(clean, name), { margin: 1, width: 240 }).catch(() => null);
+}
+
 export function hasOfflinePay(event: OfflinePaySettings) {
   return Boolean(offlinePayTo(event, "zelle") || offlinePayTo(event, "venmo"));
 }

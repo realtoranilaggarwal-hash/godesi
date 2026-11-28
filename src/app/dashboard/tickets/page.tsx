@@ -272,6 +272,10 @@ export default async function MyTicketsPage({
                     <input name="zelleTo" defaultValue={event.zelleTo ?? ""} maxLength={80} placeholder="732-555-0100" className="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
                   </label>
                   <label className="grow">
+                    <span className="block text-xs font-semibold text-slate-600">Name on Zelle (for the QR)</span>
+                    <input name="zelleName" defaultValue={event.zelleName ?? ""} maxLength={40} placeholder="ANIL" className="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
+                  </label>
+                  <label className="grow">
                     <span className="block text-xs font-semibold text-slate-600">Venmo handle</span>
                     <input name="venmoHandle" defaultValue={event.venmoHandle ?? ""} maxLength={40} placeholder="@yourname" className="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
                   </label>

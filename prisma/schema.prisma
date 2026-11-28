@@ -1346,6 +1346,8 @@ model Event {
   askReferredBy     Boolean            @default(false)
   /// Zelle phone/email and Venmo handle buyers can pay outside card checkout; the organiser approves each claim.
   zelleTo           String?
+  /// Name on the Zelle account, shown in the checkout QR (e.g. "ANIL").
+  zelleName         String?
   venmoHandle       String?
   /// Who buyers confirm a Zelle/Venmo payment with, e.g. "Rachna or Anil".
   payContacts       String?
