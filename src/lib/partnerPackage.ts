@@ -117,22 +117,24 @@ export const CHECKOUT_TIERS = Object.keys(CHECKOUT_PACKAGES) as [
 
 export const PARTNER_HOSTING_NOTE = `Website hosting is included for the first year, then $${PARTNER_PACKAGE.hostingAfterYearUsd}/month.`;
 
-export function partnerPackageFor(tier: string | null | undefined) {
-  if (tier === ASTROLOGER_PACKAGE.tier) return astrologerPackage();
-  const packages = partnerPackages();
+export function partnerPackageFor(tier: string | null | undefined, now = new Date()) {
+  if (tier === ASTROLOGER_PACKAGE.tier) return astrologerPackage(now);
+  const packages = partnerPackages(now);
   return packages[tier as PartnerTier] ?? packages.starter;
 }
 
 /** Stripe holds the order; this tells the GoDesi team and thanks the client. */
 export async function notifyPartnerPackagePaid(session: {
   id: string;
+  created: number;
   amount_total: number | null;
   customer_email?: string | null;
   customer_details?: { email?: string | null } | null;
   metadata?: Record<string, string> | null;
 }) {
   const meta = session.metadata ?? {};
-  const pkg = partnerPackageFor(meta.tier);
+  // The package as sold when checkout opened, so the receipt matches the charge.
+  const pkg = partnerPackageFor(meta.tier, new Date(session.created * 1000));
   const email = session.customer_details?.email ?? session.customer_email ?? "";
   const rows = [
     ["Package", pkg.name],
