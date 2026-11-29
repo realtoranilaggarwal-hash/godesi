@@ -34,6 +34,10 @@ import { BusinessNextSteps } from "@/components/BusinessNextSteps";
 import { MorningEmailSignup } from "@/components/MorningEmailSignup";
 import { VdoEbookOffer } from "@/components/VdoEbookOffer";
 import { DashboardTabs } from "@/components/DashboardTabs";
+import {
+  BusinessProfileGuide,
+  PersonalProfileChoice,
+} from "@/components/BusinessProfileGuide";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Dashboard" };
@@ -141,6 +145,13 @@ export default async function DashboardPage({
             <SignOutButton />
           </DashboardTabs>
         </div>
+
+        {business ? null : (
+          <BusinessProfileGuide
+            name={user.name}
+            hidden={user.personalProfileHidden}
+          />
+        )}
 
         <Card className="space-y-2">
           <h2 className="text-lg font-bold">My profiles</h2>
@@ -272,6 +283,12 @@ export default async function DashboardPage({
               <Link href="/upgrade" className="underline opacity-80">
                 Optional: paid boost
               </Link>
+            </div>
+            <div className="mt-3">
+              <PersonalProfileChoice
+                hidden={user.personalProfileHidden}
+                hasBusiness
+              />
             </div>
           </Card>
         ) : null}

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { PostAnything } from "@/components/PostAnything";
 import { ProfileQuiz } from "@/components/ProfileQuiz";
 import { Card } from "@/components/ui";
+import { BusinessProfileGuide } from "@/components/BusinessProfileGuide";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -58,6 +59,13 @@ export default async function StartPage() {
           marketplace, your service as a gig.
         </p>
       </div>
+
+      {hasCard ? null : (
+        <BusinessProfileGuide
+          name={user.name}
+          hidden={user.personalProfileHidden}
+        />
+      )}
 
       <Card className="flex flex-wrap items-center justify-between gap-3 bg-amber-50">
         <div className="text-sm text-slate-700">
