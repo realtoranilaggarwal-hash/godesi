@@ -13,17 +13,27 @@ function orderCurrency() {
   }
 }
 
+const COLS = BOARD / BRICK;
+/** GoDesi Village: the bottom 10 rows, where every member's free brick lives. */
+export const VILLAGE_Y = 900;
+/** Marks bricks placed automatically at signup (the member hasn't picked yet). */
+export const FOUNDING_BRICK_NOTE =
+  "Founding member of GoDesi — this brick stays on the wall for life.";
+/** Set once the member picks their own spot in the village. */
+export const FOUNDING_BRICK_PICKED_NOTE =
+  "Founding member of GoDesi — picked this spot in GoDesi Village.";
+
+type Box = { x: number; y: number; w: number; h: number };
+
+export const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
 /**
- * Founding bricks fill the board from the TOP-RIGHT corner, moving left, then
- * row by row down — the reverse reading order of the paid market, so the
- * member strip is easy to spot and point at.
+ * Members who haven't picked a spot get the next open cell from the bottom row
+ * up, left to right, so the village fills from the ground and the rest of the
+ * wall stays open for paid banners.
  */
-async function nextMemberBrickCell() {
-  const blocks = await db.wallBlock.findMany({
-    where: { status: { in: ["ACTIVE", "PENDING", "DRAFT"] } },
-    select: { x: true, y: true, w: true, h: true },
-  });
-  const cols = BOARD / BRICK;
+export function pickMemberBrickCell(blocks: Box[]) {
   const taken = new Set<number>();
   for (const b of blocks) {
     const y1 = Math.floor(b.y / BRICK);
@@ -31,12 +41,41 @@ async function nextMemberBrickCell() {
     const x1 = Math.floor(b.x / BRICK);
     const x2 = Math.floor((b.x + b.w - 1) / BRICK);
     for (let y = y1; y <= y2; y++)
-      for (let x = x1; x <= x2; x++) taken.add(y * cols + x);
+      for (let x = x1; x <= x2; x++) taken.add(y * COLS + x);
   }
-  for (let y = 0; y < cols; y++)
-    for (let x = cols - 1; x >= 0; x--)
-      if (!taken.has(y * cols + x)) return { x: x * BRICK, y: y * BRICK };
+  for (let y = COLS - 1; y >= 0; y--)
+    for (let x = 0; x < COLS; x++)
+      if (!taken.has(y * COLS + x)) return { x: x * BRICK, y: y * BRICK };
   return null;
+}
+
+/** The member's free founding brick and whether they picked its spot yet. */
+export async function founderBrick(userId: string) {
+  const brick = await db.wallBlock.findFirst({
+    where: {
+      advertiserId: userId,
+      w: BRICK,
+      h: BRICK,
+      description: { in: [FOUNDING_BRICK_NOTE, FOUNDING_BRICK_PICKED_NOTE] },
+      orders: { some: { provider: "free" } },
+    },
+    select: { x: true, y: true, description: true },
+  });
+  return brick
+    ? {
+        x: brick.x,
+        y: brick.y,
+        picked: brick.description === FOUNDING_BRICK_PICKED_NOTE,
+      }
+    : null;
+}
+
+async function nextMemberBrickCell() {
+  const blocks = await db.wallBlock.findMany({
+    where: { status: { in: ["ACTIVE", "PENDING", "DRAFT"] } },
+    select: { x: true, y: true, w: true, h: true },
+  });
+  return pickMemberBrickCell(blocks);
 }
 
 /**
@@ -71,8 +110,7 @@ export async function assignMemberBrick(userId: string) {
           : user.business
             ? `/business/${user.business.slug}`
             : "/start",
-        description:
-          "Founding member of GoDesi — this brick stays on the wall for life.",
+        description: FOUNDING_BRICK_NOTE,
         // Auto-approved: the only content is the member's own name and photo.
         status: "ACTIVE",
         advertiserId: user.id,

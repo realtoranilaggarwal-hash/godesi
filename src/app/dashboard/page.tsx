@@ -26,6 +26,7 @@ import { closeLeadAction } from "@/app/actions/leads";
 import { SidebarBanners } from "@/components/Banners";
 import { SignOutButton } from "@/components/SignOutButton";
 import { EarnStrip } from "@/components/EarnStrip";
+import { founderBrick } from "@/lib/memberBricks";
 import { pointValues, wallet } from "@/lib/rewardsQueries";
 import { offerInterest } from "@/lib/offerInterests";
 import { formatEventDate } from "@/lib/events";
@@ -115,9 +116,10 @@ export default async function DashboardPage({
       }),
     ]);
 
-  const [pageStats, profileStats] = await Promise.all([
+  const [pageStats, profileStats, brick] = await Promise.all([
     business ? businessPageStats(business.id) : null,
     user.username ? profilePageStats(user.id) : null,
+    founderBrick(user.id),
   ]);
 
   const reviewCount = business?.reviews.length ?? 0;
@@ -152,6 +154,19 @@ export default async function DashboardPage({
             hidden={user.personalProfileHidden}
           />
         )}
+
+        {brick && !brick.picked ? (
+          <Link
+            href="/walloffame?pick=1"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 hover:bg-emerald-100"
+          >
+            <span>
+              <b>🏡 Pick your spot on the Wall of Fame.</b> Your free brick is
+              in GoDesi Village: choose the square you like.
+            </span>
+            <span className="font-black">Pick my spot →</span>
+          </Link>
+        ) : null}
 
         <Card className="space-y-2">
           <h2 className="text-lg font-bold">My profiles</h2>

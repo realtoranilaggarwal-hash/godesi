@@ -8,6 +8,7 @@ import { requestCurrency } from "@/lib/currency";
 import { db } from "@/lib/db";
 import { Alert } from "@/components/ui";
 import { PixelWall } from "@/components/PixelWall";
+import { founderBrick } from "@/lib/memberBricks";
 import { WallVendorList } from "@/components/WallVendorList";
 
 export const dynamic = "force-dynamic";
@@ -44,7 +45,7 @@ const STEPS = [
 export default async function WallOfFamePage({
   searchParams,
 }: {
-  searchParams: { paid?: string; error?: string; free?: string };
+  searchParams: { paid?: string; error?: string; free?: string; pick?: string };
 }) {
   const blocks = await pixelWallBlocks();
   const user = await getCurrentUser();
@@ -54,6 +55,7 @@ export default async function WallOfFamePage({
         select: { id: true },
       }))
     : false;
+  const myBrick = user ? await founderBrick(user.id) : null;
   const pointsBalance = user ? (await wallet(user.id)).balance : 0;
   // Preview credit in dollars (or ₹): each dollar covers 10 px of the wall.
   const currency = requestCurrency();
@@ -214,6 +216,8 @@ export default async function WallOfFamePage({
         creditUsd={creditUsd}
         pointsBalance={pointsBalance}
         signedIn={!!user}
+        myBrick={myBrick}
+        picking={!!myBrick && (!myBrick.picked || !!searchParams.pick)}
       />
 
       {board.length ? (

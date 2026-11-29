@@ -390,8 +390,8 @@ export default async function PublicProfilePage({
                       {block.title}
                     </a>
                     <span className="text-xs text-slate-500">
-                      row {block.y / 10 + 1} · col {(1000 - block.x) / 10} from
-                      the right · {block.clicks.toLocaleString()} clicks
+                      row {block.y / 10 + 1} · col {block.x / 10 + 1} from
+                      the left · {block.clicks.toLocaleString()} clicks
                     </span>
                   </li>
                 ))}
