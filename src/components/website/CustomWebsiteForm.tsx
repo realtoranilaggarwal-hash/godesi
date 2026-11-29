@@ -19,8 +19,12 @@ import {
   WEBSITE_CATEGORIES,
   WEBSITE_GOALS,
 } from "@/lib/websiteBuilder";
+import { AffiliatePixel } from "@/components/AffiliatePixel";
 
 const NAMESILO_URL = "https://www.namesilo.com/?rid=8ec0177ty";
+/** Namecheap CJ link and impression pixel; keep them exactly as CJ issued them. */
+const NAMECHEAP_URL = "https://www.anrdoezrs.net/click-101917857-15082755";
+const NAMECHEAP_PIXEL = "https://www.ftjcfx.com/image-101917857-15082755";
 const DEFAULT_PAGES = ["Home", "About us", "Services", "Contact"];
 const GOAL_KEYS = [
   "call",
@@ -328,18 +332,30 @@ export function CustomWebsiteForm({
           {hasDomain === "no" ? (
             <div className="space-y-2 rounded-xl bg-indigo-50 p-3 text-sm text-slate-700">
               <p>
-                Book it first at NameSilo, about $10–15 a year. Keep it short, match your business
-                name, and pick .com if you can. Then type it below.
+                Book it first at NameSilo or Namecheap, usually $10–15 a year. Check both and take
+                the better price. Keep it short, match your business name, and pick .com if you can.
+                Then type it below.
               </p>
-              <a
-                href={NAMESILO_URL}
-                target="_blank"
-                rel="noopener noreferrer nofollow sponsored"
-                className="inline-block rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
-              >
-                Search domains on NameSilo →
-              </a>
-              <p className="text-xs text-slate-500">Referral link; it costs you nothing extra.</p>
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={NAMESILO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow sponsored"
+                  className="inline-block rounded-xl bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700"
+                >
+                  Search domains on NameSilo →
+                </a>
+                <a
+                  href={NAMECHEAP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow sponsored"
+                  className="inline-block rounded-xl bg-orange-600 px-4 py-2 font-semibold text-white hover:bg-orange-700"
+                >
+                  Search domains on Namecheap →
+                </a>
+                <AffiliatePixel src={NAMECHEAP_PIXEL} />
+              </div>
+              <p className="text-xs text-slate-500">Referral links; they cost you nothing extra.</p>
               <Field label="The domain you booked (or leave blank and we help you)">
                 <input name="domain" placeholder="mybusiness.com" className={inputClass} />
               </Field>

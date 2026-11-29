@@ -18,8 +18,12 @@ import {
   ALIEXPRESS_WIDE_BANNER_URL,
   ALIEXPRESS_WIDE_URL,
   AMAZON_INFLUENCER_URL,
+  AYURVEDA_EXPERIENCE_PIXEL,
+  AYURVEDA_EXPERIENCE_URL,
   EFAX_AFFILIATE_URL,
   EFAX_TRACKING_PIXEL,
+  MYNTRA_AFFILIATE_URL,
+  MYNTRA_TRACKING_PIXEL,
   SHOP_SHELVES,
   TURBOTAX_AFFILIATE_URL,
   TURBOTAX_TRACKING_PIXEL,
@@ -28,6 +32,7 @@ import {
   ebaySearchUrl,
   shopConfig,
 } from "@/lib/shop";
+import { AffiliatePixel } from "@/components/AffiliatePixel";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -106,6 +111,41 @@ export default async function ShopPage() {
         />
       </Card>
 
+      <Card className="flex flex-col gap-3 border-pink-200 bg-pink-50/60 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-pink-950">
+            👗 Myntra: 10% off Fable Street
+          </h2>
+          <p className="text-sm text-pink-900">
+            Kurtas, dresses and workwear from Fable Street on Myntra. Get 10%
+            off, up to ₹170 off your cart. Myntra delivers in India, so it&apos;s
+            a good pick for gifts to family back home.
+          </p>
+        </div>
+        <StoreButton
+          href={MYNTRA_AFFILIATE_URL}
+          label="Shop Fable Street on Myntra (paid link)"
+        />
+        <AffiliatePixel src={MYNTRA_TRACKING_PIXEL} />
+      </Card>
+
+      <Card className="flex flex-col gap-3 border-lime-200 bg-lime-50/60 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-lime-950">
+            🌿 The Ayurveda Experience: any 5 minis for $39
+          </h2>
+          <p className="text-sm text-lime-900">
+            Pick any 5 Ayurvedic skin and hair care minis for $39. Good for
+            trying new products, gifting, or packing in your travel bag.
+          </p>
+        </div>
+        <StoreButton
+          href={AYURVEDA_EXPERIENCE_URL}
+          label="Build your 5-mini kit (paid link)"
+        />
+        <AffiliatePixel src={AYURVEDA_EXPERIENCE_PIXEL} />
+      </Card>
+
       <Card className="flex flex-col gap-3 border-rose-200 bg-rose-50/60 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-bold text-rose-950">
@@ -122,24 +162,8 @@ export default async function ShopPage() {
               label="Shop AliExpress (paid link)"
             />
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={ALIEXPRESS_AUTO_PIXEL}
-            width="1"
-            height="1"
-            alt=""
-            aria-hidden
-            className="inline-block h-px w-px"
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={ALIEXPRESS_HOME_PIXEL}
-            width="1"
-            height="1"
-            alt=""
-            aria-hidden
-            className="inline-block h-px w-px"
-          />
+          <AffiliatePixel src={ALIEXPRESS_AUTO_PIXEL} />
+          <AffiliatePixel src={ALIEXPRESS_HOME_PIXEL} />
         </div>
         <div className="shrink-0 text-center">
           <a href={ALIEXPRESS_AFFILIATE_URL} target="_blank" rel={OUT}>
@@ -155,15 +179,7 @@ export default async function ShopPage() {
           <p className="mt-1 text-[10px] uppercase tracking-wide text-slate-400">
             Paid link
           </p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={ALIEXPRESS_BANNER_URL}
-            width="1"
-            height="1"
-            alt=""
-            aria-hidden
-            className="inline-block h-px w-px"
-          />
+          <AffiliatePixel src={ALIEXPRESS_BANNER_URL} />
         </div>
       </Card>
 
@@ -181,15 +197,7 @@ export default async function ShopPage() {
                 href={EFAX_AFFILIATE_URL}
                 label="Explore eFax (paid link)"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={EFAX_TRACKING_PIXEL}
-                width="1"
-                height="1"
-                alt=""
-                aria-hidden
-                className="inline-block h-px w-px"
-              />
+              <AffiliatePixel src={EFAX_TRACKING_PIXEL} />
             </div>
           </Card>
           <Card className="border-emerald-200 bg-emerald-50/60">
@@ -206,15 +214,7 @@ export default async function ShopPage() {
                 href={TURBOTAX_AFFILIATE_URL}
                 label="Check TurboTax eligibility (paid link)"
               />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={TURBOTAX_TRACKING_PIXEL}
-                width="1"
-                height="1"
-                alt=""
-                aria-hidden
-                className="inline-block h-px w-px"
-              />
+              <AffiliatePixel src={TURBOTAX_TRACKING_PIXEL} />
             </div>
           </Card>
         </div>
@@ -348,15 +348,7 @@ export default async function ShopPage() {
         <p className="mt-1 text-[10px] uppercase tracking-wide text-slate-400">
           Paid link
         </p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={ALIEXPRESS_WIDE_BANNER_URL}
-          width="1"
-          height="1"
-          alt=""
-          aria-hidden
-          className="inline-block h-px w-px"
-        />
+        <AffiliatePixel src={ALIEXPRESS_WIDE_BANNER_URL} />
       </div>
     </div>
   );

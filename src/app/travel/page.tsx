@@ -6,6 +6,7 @@ import { TravelWidget } from "@/components/travel/TravelWidget";
 import { TRAVEL_WHITELABEL } from "@/lib/travel";
 import { TRAVEL_PARTNER_GROUPS } from "@/lib/travelPartners";
 import { TRAVEL_GUIDES } from "@/lib/travelGuides";
+import { AffiliatePixel } from "@/components/AffiliatePixel";
 
 export const metadata: Metadata = {
   title: "GoDesi Travel — cheap flights & hotels",
@@ -94,24 +95,8 @@ export default function TravelPage() {
             Sale ends Jan 31: Book now for huge savings
           </a>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="https://www.tqlkg.com/image-100712969-15754452"
-          width="1"
-          height="1"
-          alt=""
-          aria-hidden
-          className="inline-block h-px w-px"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="https://www.ftjcfx.com/image-100712969-15746170"
-          width="1"
-          height="1"
-          alt=""
-          aria-hidden
-          className="inline-block h-px w-px"
-        />
+        <AffiliatePixel src="https://www.tqlkg.com/image-100712969-15754452" />
+        <AffiliatePixel src="https://www.ftjcfx.com/image-100712969-15746170" />
       </Card>
 
       <section className="space-y-5">

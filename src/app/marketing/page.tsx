@@ -6,6 +6,7 @@ import { GODESI_PLAYLISTS } from "@/lib/youtubePlaylist";
 import { MarketingShopCard } from "@/components/MarketingShopCard";
 import { Card } from "@/components/ui";
 import { EFAX_AFFILIATE_URL, EFAX_TRACKING_PIXEL } from "@/lib/shop";
+import { AffiliatePixel } from "@/components/AffiliatePixel";
 
 export const metadata: Metadata = {
   title: "Free marketing, free SEO and a free GoDesi.wiki membership | Godesi",
@@ -129,15 +130,7 @@ export default function MarketingPage() {
           >
             Send a press release →
           </a>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://www.ftjcfx.com/image-100712969-10754888"
-            width="1"
-            height="1"
-            alt=""
-            aria-hidden
-            className="inline-block h-px w-px"
-          />
+          <AffiliatePixel src="https://www.ftjcfx.com/image-100712969-10754888" />
           <p className="mt-2 text-[11px] text-slate-400">
             Partner link — GoDesi may earn a commission.
           </p>
@@ -158,15 +151,7 @@ export default function MarketingPage() {
           >
             Explore eFax →
           </a>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={EFAX_TRACKING_PIXEL}
-            width="1"
-            height="1"
-            alt=""
-            aria-hidden
-            className="inline-block h-px w-px"
-          />
+          <AffiliatePixel src={EFAX_TRACKING_PIXEL} />
           <p className="mt-2 text-[11px] text-slate-400">
             Partner link — GoDesi may earn a commission.
           </p>
