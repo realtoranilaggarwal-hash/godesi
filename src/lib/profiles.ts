@@ -192,6 +192,7 @@ export async function publicProfile(username: string) {
       playlistUrl: true,
       keptPlaylistUrl: true,
       openToWork: true,
+      personalProfileHidden: true,
       profileFacts: true,
       whatsappNumber: true,
       websiteUrl: true,

@@ -166,6 +166,7 @@ export async function savePersonalProfileAction(
           experience: parsed.data.experience || null,
           whatsappNumber: parsed.data.whatsappNumber || null,
           openToWork: formData.get("openToWork") === "on",
+          personalProfileHidden: formData.get("showPersonalProfile") !== "on",
           skills: splitTags(value("skills")),
           languages: splitTags(value("languages"), 10),
           videoUrls,
@@ -197,7 +198,12 @@ export async function savePersonalProfileAction(
     revalidatePath("/alumni");
     revalidatePath(`/${username}`);
     if (previous && previous !== username) revalidatePath(`/${previous}`);
-    return { success: `Saved. Your profile is live at godesi.com/${username}` };
+    return {
+      success:
+        formData.get("showPersonalProfile") === "on"
+          ? `Saved. Your profile is live at godesi.com/${username}`
+          : "Saved. Your personal profile is hidden; people see only your business card.",
+    };
   } catch (error) {
     return fieldError(error);
   }

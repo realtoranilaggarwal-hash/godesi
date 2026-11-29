@@ -10,6 +10,7 @@ const COMPLETE_PROFILE = {
   emailVerifiedAt: { not: null },
   bannedAt: null,
   username: { not: null },
+  personalProfileHidden: false,
   headline: { not: null },
   OR: [
     { bio: { not: null } },

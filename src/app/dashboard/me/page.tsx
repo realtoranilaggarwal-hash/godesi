@@ -117,6 +117,7 @@ export default async function PersonalProfilePage() {
               videoUrls: user.videoUrls,
               playlistUrl: user.playlistUrl,
               openToWork: user.openToWork,
+              personalProfileHidden: user.personalProfileHidden,
               whatsappNumber: user.whatsappNumber,
               alumni,
               socials: Object.fromEntries(

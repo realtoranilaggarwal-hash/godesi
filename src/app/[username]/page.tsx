@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import {
   normalizeUsername,
@@ -36,7 +36,7 @@ import { categoryPickerGroups } from "@/components/CategoryNav";
 import { CategoryTree } from "@/components/CategoryTree";
 import { isPhoneRequest } from "@/lib/device";
 import { MoreOnGodesi } from "@/components/MoreOnGodesi";
-import { cachedCurrentUser } from "@/lib/auth";
+import { cachedCurrentUser, isStaff } from "@/lib/auth";
 import { clubCategory } from "@/lib/clubs";
 import { PixelWall } from "@/components/PixelWall";
 import { pixelWallBlocks } from "@/lib/banners";
@@ -67,6 +67,9 @@ export async function generateMetadata({
   const profile = await load(params.username);
   if (!profile) return { title: "Profile not found" };
   const { user } = profile;
+  if (user.personalProfileHidden) {
+    return { title: "Private profile", robots: { index: false, follow: false } };
+  }
   return {
     title: pageTitle(`${properName(user.name)} on Godesi`),
     description: metaDescription(
@@ -87,6 +90,15 @@ export default async function PublicProfilePage({
   if (!profile) notFound();
 
   const { user, events, leads, reviews, listings, gigs, clubs } = profile;
+  if (user.personalProfileHidden) {
+    const visitor = await cachedCurrentUser();
+    if (visitor?.id !== user.id && !(visitor && isStaff(visitor))) {
+      if (user.business?.status === "APPROVED") {
+        redirect(`/business/${user.business.slug}`);
+      }
+      return <PrivateProfile />;
+    }
+  }
   const journalist = await journalistStats(user.id, { publicOnly: true });
   const [points, viewer] = await Promise.all([
     wallet(user.id),
@@ -175,6 +187,17 @@ export default async function PublicProfilePage({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       {isOwner || !user.username ? null : <TrackVisit username={user.username} />}
+      {isOwner && user.personalProfileHidden ? (
+        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          🔒 <strong>Your personal profile is hidden.</strong> Only you see this
+          page; everyone else sees your business card instead. Turn it back on
+          in{" "}
+          <Link href="/dashboard/me" className="font-semibold underline">
+            My profile
+          </Link>
+          .
+        </p>
+      ) : null}
       {isOwner ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
           <span className="font-semibold">
@@ -223,6 +246,9 @@ export default async function PublicProfilePage({
               ) : null}
               <p className="text-sm text-slate-500">@{user.username}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
+                <span title="Members can hide their personal profile on GoDesi and show only their business.">
+                  <Badge tone="amber">👤 Personal profile</Badge>
+                </span>
                 {user.openToWork ? (
                   <Badge tone="green">✅ Open to work / projects</Badge>
                 ) : null}
@@ -796,6 +822,31 @@ export default async function PublicProfilePage({
           signedIn={!!viewer}
         />
       </section>
+    </div>
+  );
+}
+
+function PrivateProfile() {
+  return (
+    <div className="mx-auto max-w-xl">
+      <Card className="space-y-2 text-center">
+        <p className="text-4xl" aria-hidden>
+          🔒
+        </p>
+        <h1 className="text-xl font-black text-slate-900">
+          This member keeps their personal profile private
+        </h1>
+        <p className="text-sm text-slate-600">
+          On GoDesi, members can hide their personal profile and show only
+          their business.
+        </p>
+        <Link
+          href="/people"
+          className="inline-block rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+        >
+          Browse members
+        </Link>
+      </Card>
     </div>
   );
 }
