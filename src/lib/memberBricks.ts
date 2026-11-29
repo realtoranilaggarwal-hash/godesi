@@ -31,7 +31,9 @@ export const overlaps = (a: Box, b: Box) =>
 /**
  * Members who haven't picked a spot get the next open cell from the bottom row
  * up, left to right, so the village fills from the ground and the rest of the
- * wall stays open for paid banners.
+ * wall stays open for paid banners. The first pass only uses checkerboard
+ * cells, so every early brick has an empty square on each side to grow into;
+ * once those run out, later members fill the gaps.
  */
 export function pickMemberBrickCell(blocks: Box[]) {
   const taken = new Set<number>();
@@ -43,9 +45,17 @@ export function pickMemberBrickCell(blocks: Box[]) {
     for (let y = y1; y <= y2; y++)
       for (let x = x1; x <= x2; x++) taken.add(y * COLS + x);
   }
-  for (let y = COLS - 1; y >= 0; y--)
-    for (let x = 0; x < COLS; x++)
-      if (!taken.has(y * COLS + x)) return { x: x * BRICK, y: y * BRICK };
+  const open = (x: number, y: number) =>
+    !taken.has(y * COLS + x) &&
+    (x === 0 || !taken.has(y * COLS + x - 1)) &&
+    (x === COLS - 1 || !taken.has(y * COLS + x + 1)) &&
+    (y === COLS - 1 || !taken.has((y + 1) * COLS + x)) &&
+    (y === 0 || !taken.has((y - 1) * COLS + x));
+  for (const spaced of [true, false])
+    for (let y = COLS - 1; y >= 0; y--)
+      for (let x = 0; x < COLS; x++)
+        if (spaced ? (x + y) % 2 === 1 && open(x, y) : !taken.has(y * COLS + x))
+          return { x: x * BRICK, y: y * BRICK };
   return null;
 }
 
