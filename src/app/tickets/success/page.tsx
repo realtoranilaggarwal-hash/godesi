@@ -45,7 +45,8 @@ export default async function TicketSuccessPage({
           ticketIds,
           provider: "stripe",
           reference: session.id,
-          amountMinor: session.amount_total ?? 0,
+          amountMinor:
+            (session.amount_total ?? 0) - Number(session.metadata?.cardFeeMinor ?? 0),
           currency: (session.currency ?? "inr").toUpperCase(),
         });
         destination =

@@ -48,6 +48,13 @@ import {
 import { rememberVenue } from "@/lib/venues";
 import { sentenceCase, titleCase } from "@/lib/titlecase";
 import { payoutAccount, platformFeeMinor } from "@/lib/connect";
+import { CARD_FEE_LABEL, cardFeeMinor } from "@/lib/cardFee";
+import {
+  MAX_OPEN_OFFLINE_CLAIMS,
+  isOfflineMethod,
+  offlinePayTo,
+  sendOfflineClaimEmails,
+} from "@/lib/offlinePay";
 import { clubIsPremium } from "@/lib/clubs";
 import { BRING_OPTIONS, PARTICIPATE_OPTIONS } from "@/lib/clubs";
 import { isClubOrganizer } from "@/lib/clubAccess";
@@ -722,6 +729,29 @@ export async function bookTicketAction(
     const amountMinor = orderLines.reduce((sum, line) => sum + line.amountMinor, 0);
     const feeMinor = orderLines.reduce((sum, line) => sum + line.feeMinor, 0);
 
+    /** Zelle/Venmo: the buyer says what they sent; tickets stay pending until the organiser approves. */
+    const payMethod = String(formData.get("payMethod") ?? "card");
+    const offline = amountMinor > 0 && isOfflineMethod(payMethod) ? payMethod : null;
+    let paidClaimMinor: number | null = null;
+    if (amountMinor > 0 && payMethod !== "card") {
+      if (!offline || !offlinePayTo(event, payMethod))
+        return { error: "This event doesn't take that payment method — pay by card instead." };
+      if (formData.get("confirmedWithOrganizer") !== "on")
+        return { error: "Tick the box to confirm you arranged the payment with the organiser." };
+      const claimed = Number(String(formData.get("paidAmount") ?? "").replace(/[$,\s]/g, ""));
+      if (!Number.isFinite(claimed) || claimed <= 0)
+        return { error: "Enter how much you sent." };
+      if (claimed > 1_000_000) return { error: "That amount is too high — check the figure." };
+      paidClaimMinor = toMinor(claimed);
+      const openClaims = await db.ticket.count({
+        where: { eventId: event.id, userId: user.id, status: "PENDING", paidClaimMinor: { not: null } },
+      });
+      if (openClaims >= MAX_OPEN_OFFLINE_CLAIMS)
+        return {
+          error: "You already have Zelle/Venmo bookings waiting for the organiser. Please wait for them to confirm.",
+        };
+    }
+
     const tickets = await db.$transaction(
       orderLines.map((line) =>
         db.ticket.create({
@@ -744,11 +774,22 @@ export async function bookTicketAction(
             amountMinor: line.amountMinor,
             currency: event.currency,
             platformFeeMinor: line.feeMinor,
-            provider: amountMinor === 0 ? "free" : "stripe",
+            provider: amountMinor === 0 ? "free" : offline ?? "stripe",
           },
         }),
       ),
     );
+    if (offline) {
+      const payGroup = tickets[0].id;
+      await db.$transaction([
+        db.ticket.updateMany({
+          where: { id: { in: tickets.map((ticket) => ticket.id) } },
+          data: { payGroup },
+        }),
+        db.ticket.update({ where: { id: payGroup }, data: { paidClaimMinor } }),
+      ]);
+      await sendOfflineClaimEmails(payGroup).catch(() => undefined);
+    }
     const ticketsPage =
       tickets.length === 1 ? `/tickets/${tickets[0].code}` : "/dashboard/tickets?booked=1";
 
@@ -763,6 +804,8 @@ export async function bookTicketAction(
         });
       }
       destination = ticketsPage;
+    } else if (offline) {
+      destination = `/tickets/${tickets[0].code}?offline=1`;
     } else {
       if (!stripeEnabled()) {
         return {
@@ -779,6 +822,7 @@ export async function bookTicketAction(
        * Godesi keeps its service fee; otherwise the charge stays on Godesi.
        */
       const destinationAccount = payoutAccount(event.organizer);
+      const cardFee = cardFeeMinor(amountMinor, event.currency);
       const session = await getStripe().checkout.sessions.create({
         mode: "payment",
         customer_email: parsed.data.buyerEmail,
@@ -788,11 +832,15 @@ export async function bookTicketAction(
           ticketId: tickets[0].id,
           ticketIds: tickets.map((ticket) => ticket.id).join(","),
           eventId: event.id,
+          ...(cardFee ? { cardFeeMinor: String(cardFee) } : {}),
         },
         ...(destinationAccount
           ? {
               payment_intent_data: {
-                ...(feeMinor > 0 ? { application_fee_amount: feeMinor } : {}),
+                /** The platform pays Stripe on destination charges, so it keeps the card surcharge too. */
+                ...(feeMinor + cardFee > 0
+                  ? { application_fee_amount: feeMinor + cardFee }
+                  : {}),
                 transfer_data: { destination: destinationAccount },
               },
             }
@@ -812,6 +860,22 @@ export async function bookTicketAction(
               },
             },
           },
+          ...(cardFee
+            ? [
+                {
+                  quantity: 1,
+                  price_data: {
+                    currency: event.currency.toLowerCase(),
+                    unit_amount: cardFee,
+                    product_data: {
+                      name: `Card processing fee (${CARD_FEE_LABEL})`,
+                      description:
+                        "Charged by the payment gateway (Stripe), not by GoDesi.com or the organiser. Pay by Zelle or Venmo to skip it.",
+                    },
+                  },
+                },
+              ]
+            : []),
         ],
         success_url: `${siteUrl()}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${siteUrl()}/events/${event.slug}?error=cancelled`,
@@ -1093,8 +1157,15 @@ export async function deleteEventAction(formData: FormData) {
   if (event.organizerId !== user.id && !can(user, "events"))
     throw new Error("Only the organiser can delete this event.");
 
+  /** A pending Zelle/Venmo claim means a buyer may have sent money: keep it in the approval queue. */
   const paid = await db.ticket.count({
-    where: { eventId: event.id, status: "CONFIRMED", amountMinor: { gt: 0 } },
+    where: {
+      eventId: event.id,
+      OR: [
+        { status: "CONFIRMED", amountMinor: { gt: 0 } },
+        { status: "PENDING", payGroup: { not: null } },
+      ],
+    },
   });
   if (paid) {
     await db.event.update({ where: { id: event.id }, data: { status: "REJECTED", featured: false } });

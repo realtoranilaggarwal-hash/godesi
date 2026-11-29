@@ -74,6 +74,7 @@ import { EventSponsors } from "@/components/EventSponsors";
 import { SponsorRequestsPanel } from "@/components/SponsorRequestsPanel";
 import { sponsorsForEvent } from "@/lib/sponsors";
 import { tierOnSale, tierWindowLabel } from "@/lib/ticketTiers";
+import { venmoPayUrl, venmoQrDataUrl, zelleQrDataUrl } from "@/lib/offlinePay";
 
 type SpeakerRow =
   Awaited<ReturnType<typeof loadEvent>> extends infer E
@@ -373,6 +374,10 @@ export default async function EventPage({
   // the organiser. Godesi sells no seats for it, so the booking box would lie.
   const imported = event.sourceId !== null;
   const left = seatsLeft(event);
+  const [venmoQr, zelleQr] = await Promise.all([
+    venmoQrDataUrl(event.venmoHandle),
+    zelleQrDataUrl(event.zelleTo, event.zelleName),
+  ]);
   const hideCounts = hidesSeatsLeft(event);
   const paidTicketCount =
     user && (user.id === event.organizerId || can(user, "events"))
@@ -1237,6 +1242,14 @@ export default async function EventPage({
                   maxPerBooking={maxPerBooking}
                   initialCounts={compCounts}
                   initialCoupon={compCounts ? comp?.code : undefined}
+                  offlinePay={{
+                    zelleTo: event.zelleTo,
+                    venmoHandle: event.venmoHandle,
+                    payContacts: event.payContacts,
+                    venmoUrl: event.venmoHandle ? venmoPayUrl(event.venmoHandle) : null,
+                    venmoQr,
+                    zelleQr,
+                  }}
                   tiers={ticketTiers
                     .filter((tier) => tierOnSale(tier))
                     .map((tier) => ({

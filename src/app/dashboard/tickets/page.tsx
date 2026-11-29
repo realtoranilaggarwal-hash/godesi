@@ -8,6 +8,12 @@ import { formatEventDate, seatsLeft } from "@/lib/events";
 import { cancelEventAction } from "@/app/actions/events";
 import { Alert, Badge, Card, EmptyState, LinkButton } from "@/components/ui";
 import { TicketTypesForm } from "@/components/forms/TicketTypesForm";
+import {
+  approveOfflinePaymentAction,
+  rejectOfflinePaymentAction,
+  saveOfflinePayAction,
+} from "@/app/actions/tickets";
+import { offlineMethodLabel } from "@/lib/offlinePay";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My tickets & events" };
@@ -15,12 +21,12 @@ export const metadata: Metadata = { title: "My tickets & events" };
 export default async function MyTicketsPage({
   searchParams,
 }: {
-  searchParams: { booked?: string };
+  searchParams: { booked?: string; pay?: string };
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/tickets");
 
-  const [tickets, events] = await Promise.all([
+  const [tickets, events, offlineClaims] = await Promise.all([
     db.ticket.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "desc" },
@@ -45,7 +51,35 @@ export default async function MyTicketsPage({
         tiers: { orderBy: { sortOrder: "asc" } },
       },
     }),
+    db.ticket.findMany({
+      where: {
+        status: "PENDING",
+        payGroup: { not: null },
+        event: { organizerId: user.id },
+      },
+      orderBy: { createdAt: "asc" },
+      include: {
+        tier: { select: { name: true } },
+        event: { select: { title: true } },
+      },
+    }),
   ]);
+  const claimGroups = Array.from(
+    offlineClaims
+      .reduce((groups, ticket) => {
+        const key = ticket.payGroup!;
+        groups.set(key, [...(groups.get(key) ?? []), ticket]);
+        return groups;
+      }, new Map<string, typeof offlineClaims>())
+      .entries(),
+  );
+  const payNotice: Record<string, [string, "success" | "error"]> = {
+    approved: ["✅ Payment approved. The buyer's QR tickets are emailed and ready to download.", "success"],
+    rejected: ["The booking was cancelled.", "success"],
+    saved: ["Zelle / Venmo details saved.", "success"],
+    invalid: ["Check the Zelle / Venmo details and try again.", "error"],
+    soldout: ["Not enough seats left to approve that order. Add seats under Ticket types, or refund the buyer and cancel it.", "error"],
+  };
 
   return (
     <div className="space-y-5">
@@ -53,6 +87,67 @@ export default async function MyTicketsPage({
         <h1 className="text-2xl font-bold">My tickets & events 🎟️</h1>
         <LinkButton href="/events/new">Post an event</LinkButton>
       </div>
+
+      {searchParams.pay && payNotice[searchParams.pay] ? (
+        <Alert tone={payNotice[searchParams.pay][1]}>{payNotice[searchParams.pay][0]}</Alert>
+      ) : null}
+
+      {claimGroups.length ? (
+        <Card>
+          <h2 id="offline-payments" className="scroll-mt-24 text-lg font-bold">
+            Zelle / Venmo payments to approve ({claimGroups.length})
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Check your Zelle or Venmo account. Tick yes only when the money is there; the
+            buyer gets their QR tickets right away.
+          </p>
+          <ul className="mt-3 space-y-3">
+            {claimGroups.map(([payGroup, group]) => {
+              const first = group.find((t) => t.id === payGroup) ?? group[0];
+              const due = group.reduce((sum, t) => sum + t.amountMinor, 0);
+              const claimed = first.paidClaimMinor ?? 0;
+              return (
+                <li key={payGroup} className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm">
+                  <p className="font-bold text-slate-900">
+                    {first.buyerName} · {offlineMethodLabel(first.provider)}{" "}
+                    {formatMinor(claimed, first.currency)}
+                    {claimed !== due ? (
+                      <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">
+                        Order total {formatMinor(due, first.currency)}
+                      </span>
+                    ) : null}
+                  </p>
+                  <p className="break-all text-slate-600">
+                    {first.buyerEmail}
+                    {first.buyerPhone ? ` · ${first.buyerPhone}` : ""} · {first.event.title}
+                  </p>
+                  <p className="text-slate-700">
+                    {group.map((t) => `${t.quantity} × ${t.tier?.name ?? "Ticket"}`).join(", ")}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <form action={approveOfflinePaymentAction}>
+                      <input type="hidden" name="payGroup" value={payGroup} />
+                      <label className="flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-1.5 font-bold text-white">
+                        <input type="checkbox" required />
+                        <button type="submit">Yes, received: send tickets</button>
+                      </label>
+                    </form>
+                    <form action={rejectOfflinePaymentAction}>
+                      <input type="hidden" name="payGroup" value={payGroup} />
+                      <button
+                        type="submit"
+                        className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold hover:bg-slate-50"
+                      >
+                        Not received: cancel
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      ) : null}
 
       {searchParams.booked ? (
         <Alert tone="success">
@@ -161,6 +256,37 @@ export default async function MyTicketsPage({
                     ) : null}
                   </div>
                 </div>
+                <form
+                  action={saveOfflinePayAction}
+                  className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 text-sm"
+                >
+                  <p className="basis-full font-bold text-slate-900">
+                    Zelle / Venmo{" "}
+                    <span className="font-normal text-slate-500">
+                      (optional; buyers pay you directly and you approve each order)
+                    </span>
+                  </p>
+                  <input type="hidden" name="eventId" value={event.id} />
+                  <label className="grow">
+                    <span className="block text-xs font-semibold text-slate-600">Zelle phone or email</span>
+                    <input name="zelleTo" defaultValue={event.zelleTo ?? ""} maxLength={80} placeholder="732-555-0100" className="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
+                  </label>
+                  <label className="grow">
+                    <span className="block text-xs font-semibold text-slate-600">Name on Zelle (for the QR)</span>
+                    <input name="zelleName" defaultValue={event.zelleName ?? ""} maxLength={40} placeholder="ANIL" className="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
+                  </label>
+                  <label className="grow">
+                    <span className="block text-xs font-semibold text-slate-600">Venmo handle</span>
+                    <input name="venmoHandle" defaultValue={event.venmoHandle ?? ""} maxLength={40} placeholder="@yourname" className="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
+                  </label>
+                  <label className="grow">
+                    <span className="block text-xs font-semibold text-slate-600">Buyers confirm with</span>
+                    <input name="payContacts" defaultValue={event.payContacts ?? ""} maxLength={80} placeholder="Rachna or Anil" className="w-full rounded-lg border border-slate-300 px-2 py-1.5" />
+                  </label>
+                  <button type="submit" className="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white">
+                    Save
+                  </button>
+                </form>
                 <TicketTypesForm
                   eventId={event.id}
                   currency={event.currency}
