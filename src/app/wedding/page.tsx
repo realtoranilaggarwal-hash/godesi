@@ -189,7 +189,7 @@ export default async function WeddingPage({
 
         {/* One tile per service with its own live count, the way a shopper
             expects to pick a trade — not a wall of small chips. */}
-        <section aria-label="Browse wedding services" className="space-y-4">
+        <section aria-label="Browse wedding services" className="space-y-3">
           <h2 className="text-lg font-black text-slate-900">
             Browse every wedding service
           </h2>
@@ -198,7 +198,7 @@ export default async function WeddingPage({
               <p className="text-sm font-black text-rose-900">
                 {group.icon} {group.title}
               </p>
-              <div className="mt-2 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4">
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4">
                 {group.items.map((item) => {
                   const slug = weddingServiceSlug(item);
                   const active = service === slug;
@@ -209,26 +209,28 @@ export default async function WeddingPage({
                       href={`/wedding?service=${slug}${
                         city ? `&city=${encodeURIComponent(city)}` : ""
                       }`}
-                      className={`rounded-2xl border p-2 text-center transition sm:p-3 ${
+                      className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 transition ${
                         active
                           ? "border-rose-600 bg-rose-600 text-white"
                           : "border-rose-100 bg-white hover:border-rose-300 hover:bg-rose-50"
                       }`}
                     >
-                      <span className="block text-xl leading-none sm:text-2xl">
+                      <span className="shrink-0 text-lg leading-none" aria-hidden>
                         {group.icon}
                       </span>
-                      <span className="mt-1 block text-xs font-bold leading-tight sm:mt-2 sm:text-sm">
-                        {item}
-                      </span>
-                      <span
-                        className={`mt-1 block text-[10px] sm:text-xs ${
-                          active ? "text-white/80" : "text-slate-500"
-                        }`}
-                      >
-                        {count
-                          ? `${count} ${count === 1 ? "business" : "businesses"} available`
-                          : "Be the first to list"}
+                      <span className="min-w-0">
+                        <span className="block text-xs font-bold leading-tight sm:text-sm">
+                          {item}
+                        </span>
+                        <span
+                          className={`block text-[10px] leading-tight sm:text-xs ${
+                            active ? "text-white/80" : "text-slate-500"
+                          }`}
+                        >
+                          {count
+                            ? `${count} ${count === 1 ? "business" : "businesses"}`
+                            : "Be the first to list"}
+                        </span>
                       </span>
                     </Link>
                   );
