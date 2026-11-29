@@ -25,7 +25,8 @@ async function main() {
   );
   // Leave free-zone picks alone: members chose those spots themselves.
   const moving = blocks.filter(
-    (block) => freeIds.has(block.id) && block.y < 900,
+    (block) =>
+      freeIds.has(block.id) && block.w === 10 && block.h === 10 && block.y < 900,
   );
   const placed = blocks.filter((block) => !moving.includes(block));
   const moves: { id: string; x: number; y: number }[] = [];
