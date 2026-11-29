@@ -20,7 +20,7 @@ export async function findAlumni({
     where: {
       ...(slug ? { slug: { contains: slug } } : {}),
       ...(year ? { endYear: year } : {}),
-      user: { username: { not: null } },
+      user: { username: { not: null }, personalProfileHidden: false },
     },
     orderBy: [{ endYear: "desc" }, { createdAt: "desc" }],
     take,
