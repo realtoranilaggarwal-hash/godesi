@@ -510,7 +510,13 @@ export async function startCustomWebsiteAction(
           : input.code
             ? `Entered code: ${input.code}.`
             : "",
-        dailyArticles ? `Wants the daily articles add-on ($${WEBSITE_OFFER.dailyArticlesUsd}/year).` : "",
+        dailyArticles
+          ? `Wants the daily articles add-on ($${
+              contentPackage
+                ? `${WEBSITE_OFFER.dailyArticlesUsd - 52 * WEBSITE_OFFER.blogPostPackageUsd}/year on top of the package's weekly posts`
+                : `${WEBSITE_OFFER.dailyArticlesUsd}/year`
+            }).`
+          : "",
         onlineOrdering
           ? `Wants online ordering linked to a payment gateway ($${WEBSITE_OFFER.onlineOrderingUsd} one time).`
           : "",
