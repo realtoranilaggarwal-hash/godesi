@@ -152,10 +152,12 @@ export function CustomWebsiteForm({
     yearly -
     (referred ? WEBSITE_OFFER.customHostingYearUsd : 0) +
     (ordering ? WEBSITE_OFFER.onlineOrderingUsd : 0);
+  const dailyUpgradeUsd =
+    WEBSITE_OFFER.dailyArticlesUsd - 52 * WEBSITE_OFFER.blogPostPackageUsd;
   const packageToday =
     WEBSITE_CONTENT_PACKAGE.priceUsd +
     (ordering ? WEBSITE_OFFER.onlineOrderingUsd : 0) +
-    (articles ? WEBSITE_OFFER.dailyArticlesUsd : 0);
+    (articles ? dailyUpgradeUsd : 0);
   const setFriend = (index: number, field: "name" | "contact", value: string) =>
     setFriends(
       friends.map((friend, i) =>
@@ -182,7 +184,7 @@ export function CustomWebsiteForm({
         {articles ? (
           <li className="flex justify-between gap-2">
             <span>Daily articles instead of weekly</span>
-            <strong className="shrink-0">${WEBSITE_OFFER.dailyArticlesUsd}/year</strong>
+            <strong className="shrink-0">{usd(dailyUpgradeUsd)}/year</strong>
           </li>
         ) : null}
       </ul>
@@ -231,7 +233,7 @@ export function CustomWebsiteForm({
         {articles ? (
           <li className="flex justify-between gap-2">
             <span>Daily articles</span>
-            <strong>${WEBSITE_OFFER.dailyArticlesUsd}/year</strong>
+            <strong>{usd(WEBSITE_OFFER.dailyArticlesUsd)}/year</strong>
           </li>
         ) : null}
         {gift ? (
@@ -500,8 +502,8 @@ export function CustomWebsiteForm({
               className="mt-0.5 h-4 w-4 shrink-0 accent-fuchsia-600"
             />
             <span>
-              <strong>Daily articles — ${WEBSITE_OFFER.dailyArticlesUsd}/year.</strong> One article a
-              day for 365 days, with a picture and hashtags, emailed to you and written for your kind
+              <strong>Daily articles — {usd(WEBSITE_OFFER.dailyArticlesUsd)}/year.</strong> One article a
+              day for 365 days (${WEBSITE_OFFER.blogPostPackageUsd} each), with a picture and hashtags, emailed to you and written for your kind
               of business. Fresh articles help you show up on Google.
             </span>
           </label>
