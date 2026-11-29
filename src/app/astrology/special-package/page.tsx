@@ -4,18 +4,24 @@ import { AstrologerBanners } from "@/components/Banners";
 import { PartnerPackageForm } from "@/components/advertise/PartnerPackageForm";
 import { AD_PLACEMENTS, adPrice } from "@/lib/ads";
 import { NYE_PARTY_URL, nyePrices } from "@/lib/nyePrices";
-import { ASTROLOGER_PACKAGE, PARTNER_HOSTING_NOTE } from "@/lib/partnerPackage";
+import { PARTNER_HOSTING_NOTE, astrologerPackage } from "@/lib/partnerPackage";
 import { PLANS } from "@/lib/plans";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: `Astrologer Special Package — website, Featured profile, banners and New Year's Eve exposure for $${ASTROLOGER_PACKAGE.priceUsd}`,
-  description:
-    "For astrologers, pandits and jyotish services: a lead-generating website, a Featured GoDesi profile, banners on astrology pages and across GoDesi for 12 months, and your logo on the New Year's Eve supporters banner.",
-  alternates: { canonical: "/astrology/special-package" },
-};
+export function generateMetadata(): Metadata {
+  const pkg = astrologerPackage();
+  return {
+    title: pkg.includesNye
+      ? `Astrologer Special Package — website, Featured profile, banners and New Year's Eve exposure for $${pkg.priceUsd}`
+      : `Astrologer Special Package — website, Featured profile and banners for $${pkg.priceUsd}`,
+    description: pkg.includesNye
+      ? "For astrologers, pandits and jyotish services: a lead-generating website, a Featured GoDesi profile, banners on astrology pages and across GoDesi for 12 months, and your logo on the New Year's Eve supporters banner."
+      : "For astrologers, pandits and jyotish services: a lead-generating website, a Featured GoDesi profile and banners on astrology pages and across GoDesi for 12 months.",
+    alternates: { canonical: "/astrology/special-package" },
+  };
+}
 
 /** Logo, photo and website on the party's supporters banner, as priced on the partnership proposal. */
 const SUPPORTERS_BANNER_VALUE = 300;
@@ -28,7 +34,18 @@ export default async function AstrologerPackagePage({
 }: {
   searchParams: { paid?: string };
 }) {
+  const pkg = astrologerPackage();
   const prices = await nyePrices();
+  const nyeRows = [
+    {
+      item: "Your logo, photo and website on the New Year's Eve supporters banner",
+      value: SUPPORTERS_BANNER_VALUE,
+    },
+    {
+      item: `2 New Year's Eve party tickets (2 × ${usd(prices.adult)})`,
+      value: prices.adult * 2,
+    },
+  ];
   const rows = [
     {
       item: "AI lead-generating website with an enquiry form",
@@ -51,14 +68,7 @@ export default async function AstrologerPackagePage({
       item: "Sidebar banner on category, search, news and events pages, 12 months",
       value: adPrice(AD_PLACEMENTS.SIDEBAR, "USD", 12),
     },
-    {
-      item: "Your logo, photo and website on the New Year's Eve supporters banner",
-      value: SUPPORTERS_BANNER_VALUE,
-    },
-    {
-      item: `2 New Year's Eve party tickets (2 × ${usd(prices.adult)})`,
-      value: prices.adult * 2,
-    },
+    ...(pkg.includesNye ? nyeRows : []),
   ];
   const retail = rows.reduce((sum, row) => sum + row.value, 0);
 
@@ -66,7 +76,7 @@ export default async function AstrologerPackagePage({
     <div className="flex justify-center gap-6">
       <AstrologerBanners />
       <div className="min-w-0 max-w-3xl flex-1 space-y-5">
-        {searchParams.paid === ASTROLOGER_PACKAGE.tier ? (
+        {searchParams.paid === pkg.tier ? (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
             <p className="font-black">
               🎉 Payment received. Welcome to GoDesi!
@@ -83,18 +93,19 @@ export default async function AstrologerPackagePage({
             Astrologer special package
           </p>
           <h1 className="mt-2 text-2xl font-bold sm:text-3xl">
-            Get clients all year: your website, Featured profile, banners across
-            GoDesi and New Year&apos;s Eve exposure 🔮
+            {pkg.includesNye
+              ? "Get clients all year: your website, Featured profile, banners across GoDesi and New Year's Eve exposure 🔮"
+              : "Get clients all year: your website, Featured profile and banners across GoDesi 🔮"}
           </h1>
           <p className="mt-2 max-w-2xl text-white/90">
-            One payment of {usd(ASTROLOGER_PACKAGE.priceUsd)} covers 12 months.
-            For astrologers, pandits, jyotish and Vastu services.
+            One payment of {usd(pkg.priceUsd)} covers 12 months. For
+            astrologers, pandits, jyotish and Vastu services.
           </p>
           <a
             href="#pay"
             className="mt-4 inline-block rounded-xl bg-amber-300 px-4 py-2 text-sm font-bold text-violet-900"
           >
-            💳 Get the package for {usd(ASTROLOGER_PACKAGE.priceUsd)}
+            💳 Get the package for {usd(pkg.priceUsd)}
           </a>
         </section>
 
@@ -125,19 +136,21 @@ export default async function AstrologerPackagePage({
               📣 <b>Banners all over GoDesi</b>: a small banner on every page
               and a sidebar banner on category, search, news and events pages.
             </li>
-            <li>
-              🎆 <b>New Year&apos;s Eve exposure</b>: your logo, photo and
-              website on the supporters banner of the Grand New Year&apos;s Eve
-              Party 2027, plus 2 party tickets.{" "}
-              <a
-                href={NYE_PARTY_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-violet-700 underline"
-              >
-                See the party ↗
-              </a>
-            </li>
+            {pkg.includesNye ? (
+              <li>
+                🎆 <b>New Year&apos;s Eve exposure</b>: your logo, photo and
+                website on the supporters banner of the Grand New Year&apos;s
+                Eve Party 2027, plus 2 party tickets.{" "}
+                <a
+                  href={NYE_PARTY_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-violet-700 underline"
+                >
+                  See the party ↗
+                </a>
+              </li>
+            ) : null}
           </ul>
         </section>
 
@@ -173,7 +186,7 @@ export default async function AstrologerPackagePage({
                   Special package price
                 </td>
                 <td className="whitespace-nowrap py-1.5 text-right text-xl font-black text-amber-700">
-                  {usd(ASTROLOGER_PACKAGE.priceUsd)}
+                  {usd(pkg.priceUsd)}
                 </td>
               </tr>
             </tfoot>
@@ -186,7 +199,7 @@ export default async function AstrologerPackagePage({
           className="scroll-mt-24 rounded-2xl border-2 border-amber-400 bg-white p-4 shadow-sm sm:p-5"
         >
           <h2 className="font-black text-slate-900">
-            Pay {usd(ASTROLOGER_PACKAGE.priceUsd)} and get started
+            Pay {usd(pkg.priceUsd)} and get started
           </h2>
           <p className="mb-3 mt-1 text-sm text-slate-600">
             After you pay, we call you within 1–2 business days to collect your
@@ -195,9 +208,9 @@ export default async function AstrologerPackagePage({
           <PartnerPackageForm
             tiers={[
               {
-                tier: ASTROLOGER_PACKAGE.tier,
-                label: ASTROLOGER_PACKAGE.name,
-                priceUsd: ASTROLOGER_PACKAGE.priceUsd,
+                tier: pkg.tier,
+                label: pkg.name,
+                priceUsd: pkg.priceUsd,
               },
             ]}
           />

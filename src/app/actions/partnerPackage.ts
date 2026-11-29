@@ -6,10 +6,10 @@ import { z } from "zod";
 import type { ActionState } from "@/lib/actions";
 import { siteUrl } from "@/lib/format";
 import {
-  CHECKOUT_PACKAGES,
   CHECKOUT_TIERS,
   PACKAGE_PAGES,
   PARTNER_REF_COOKIE,
+  partnerPackageFor,
 } from "@/lib/partnerPackage";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 
@@ -30,10 +30,12 @@ export async function startPartnerPackageCheckout(
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   if (!stripeEnabled()) {
-    return { error: "Card payments are down right now — please call 732-877-8585." };
+    return {
+      error: "Card payments are down right now — please call 732-877-8585.",
+    };
   }
   const data = parsed.data;
-  const pkg = CHECKOUT_PACKAGES[data.tier];
+  const pkg = partnerPackageFor(data.tier);
   const page = PACKAGE_PAGES[data.tier];
 
   const session = await getStripe().checkout.sessions.create({
@@ -65,6 +67,7 @@ export async function startPartnerPackageCheckout(
     cancel_url: `${siteUrl()}${page}#pay`,
   });
 
-  if (!session.url) return { error: "Could not start the payment. Please try again." };
+  if (!session.url)
+    return { error: "Could not start the payment. Please try again." };
   redirect(session.url);
 }
