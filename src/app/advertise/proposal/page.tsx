@@ -4,8 +4,7 @@ import { PrintButton } from "@/components/PrintButton";
 import { SocialGrowthServices } from "@/components/social/SocialGrowthServices";
 import { PartnerPackageForm } from "@/components/advertise/PartnerPackageForm";
 import { AD_PLACEMENTS, adPrice } from "@/lib/ads";
-import { cachedQuery } from "@/lib/cache";
-import { db } from "@/lib/db";
+import { NYE_PARTY_URL, NYE_SLUG, nyePrices } from "@/lib/nyePrices";
 import {
   PARTNER_HOSTING_NOTE,
   PARTNER_PACKAGE,
@@ -23,47 +22,16 @@ export const metadata: Metadata = {
     "One partnership, multiple opportunities: the $500 Starter Partnership (Elite interview, membership, DesiWho'sWho.com listing, 10-second video, 320×100 banner for 12 months, AI website, 2 New Year's Eve tickets) and the $2,000 Premium Partnership (everything in Starter plus a VIP table for 12 guests and sponsor recognition at Royal Albert Palace).",
 };
 
-const NYE_SLUG = "new-year-eves-party-2027-edison";
 const PHONE = "732-877-8585";
 const PHONE_HREF = "tel:+17328778585";
-const NYE_PARTY_URL = "https://www.newyearevesparty.com";
 const NYE_TICKETS_URL = `${NYE_PARTY_URL}/events/grand-new-years-eve-party-2027#tickets`;
 const SALES_MAILTO = (subject: string) =>
   `mailto:${SITE.salesEmail}?subject=${encodeURIComponent(subject)}`;
-
-/** Fallback is the party's till-Dec-15 adult price, used if the event can't be read. */
-const FALLBACK_NYE_PRICES = { adult: 95 };
 
 /** Premium's VIP table value: $1,500 through Dec 15 (Eastern), $2,500 after. */
 const VIP_TABLE_VALUE = { early: 1500, regular: 2500, earlyEnds: new Date("2026-12-16T05:00:00Z") };
 const SUPPORTERS_BANNER_VALUE = 300;
 const PROMO_VIDEO_VALUE = 50;
-
-/** The adult ticket price on sale right now on the party's event page. */
-const nyePrices = cachedQuery("proposal-nye-prices", 3600, async () => {
-  const event = await db.event.findUnique({
-    where: { slug: NYE_SLUG },
-    select: {
-      tiers: {
-        where: { kind: "TICKET" },
-        select: { name: true, price: true, salesStart: true, salesEnd: true },
-      },
-    },
-  });
-  const now = Date.now();
-  const onSale = (event?.tiers ?? []).filter(
-    (tier) =>
-      (!tier.salesStart || tier.salesStart.getTime() <= now) &&
-      (!tier.salesEnd || tier.salesEnd.getTime() > now),
-  );
-  const lowest = (pattern: RegExp) => {
-    const prices = onSale.filter((tier) => pattern.test(tier.name)).map((tier) => tier.price);
-    return prices.length ? Math.min(...prices) : null;
-  };
-  return {
-    adult: lowest(/^adults?\b/i) ?? FALLBACK_NYE_PRICES.adult,
-  };
-});
 
 /** Prints only the proposal: site chrome, side banners and widgets are hidden. */
 const PRINT_CSS = `

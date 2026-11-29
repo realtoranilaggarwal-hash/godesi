@@ -51,6 +51,12 @@ export default function AstrologerMediaKitPage() {
             >
               Go Featured
             </Link>
+            <Link
+              href="/astrology/special-package"
+              className="rounded-xl bg-white px-3 py-2 text-violet-700"
+            >
+              🌟 $799 Special Package
+            </Link>
           </div>
         </section>
         <HelpClipCard

@@ -291,6 +291,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
     },
     {
+      url: `${base}/astrology/special-package`,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
       url: `${base}/astrology/kundli-calculator`,
       changeFrequency: "monthly",
       priority: 0.7,
