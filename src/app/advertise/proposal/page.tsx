@@ -5,22 +5,25 @@ import { SocialGrowthServices } from "@/components/social/SocialGrowthServices";
 import { PartnerPackageForm } from "@/components/advertise/PartnerPackageForm";
 import { AD_PLACEMENTS, adPrice } from "@/lib/ads";
 import { NYE_PARTY_URL, NYE_SLUG, nyePrices } from "@/lib/nyePrices";
-import {
-  PARTNER_HOSTING_NOTE,
-  PARTNER_PACKAGE,
-  PREMIUM_PARTNER_PACKAGE,
-  partnerPackageFor,
-} from "@/lib/partnerPackage";
+import { PARTNER_HOSTING_NOTE, partnerPackageFor, partnerPackages } from "@/lib/partnerPackage";
 import { PLANS } from "@/lib/plans";
 import { SITE } from "@/lib/site";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 
 export const revalidate = 3600;
-export const metadata: Metadata = {
-  title: "GoDesi Elite Partnership + New Year's Eve Sponsorship — $500 Starter & $2,000 Premium",
-  description:
-    "One partnership, multiple opportunities: the $500 Starter Partnership (Elite interview, membership, DesiWho'sWho.com listing, 10-second video, 320×100 banner for 12 months, AI website, 2 New Year's Eve tickets) and the $2,000 Premium Partnership (everything in Starter plus a VIP table for 12 guests and sponsor recognition at Royal Albert Palace).",
-};
+export function generateMetadata(): Metadata {
+  const { starter, premium } = partnerPackages();
+  const prices = `$${starter.priceUsd.toLocaleString("en-US")} Starter & $${premium.priceUsd.toLocaleString("en-US")} Premium`;
+  return starter.includesNye
+    ? {
+        title: `GoDesi Elite Partnership + New Year's Eve Sponsorship — ${prices}`,
+        description: `One partnership, multiple opportunities: the $${starter.priceUsd} Starter Partnership (Elite interview, membership, DesiWho'sWho.com listing, 10-second video, 320×100 banner for 12 months, AI website, 2 New Year's Eve tickets) and the $${premium.priceUsd.toLocaleString("en-US")} Premium Partnership (everything in Starter plus a VIP table for 12 guests and sponsor recognition at Royal Albert Palace).`,
+      }
+    : {
+        title: `GoDesi Elite Partnership — ${prices}`,
+        description: `The $${starter.priceUsd} Starter Partnership: Elite interview, membership, DesiWho'sWho.com listing, 10-second video, 320×100 banner for 12 months and an AI website.`,
+      };
+}
 
 const PHONE = "732-877-8585";
 const PHONE_HREF = "tel:+17328778585";
@@ -212,6 +215,8 @@ export default async function ProposalPage({
 }) {
   const prices = await nyePrices();
   const paidPackage = searchParams.paid ? partnerPackageFor(searchParams.paid) : null;
+  const { starter, premium } = partnerPackages();
+  const nye = starter.includesNye;
 
   const bannerValue = adPrice(AD_PLACEMENTS.MOBILE, "USD", 12);
   const starterServices: ValueRow[] = [
@@ -222,28 +227,32 @@ export default async function ProposalPage({
     { item: "DesiWho'sWho.com directory listing", value: null },
     { item: "10-second promotional video", value: PROMO_VIDEO_VALUE },
   ];
-  const starterRows: ValueRow[] = [
-    ...starterServices,
-    { item: `2 New Year's Eve party tickets (2 × ${usd(prices.adult)})`, value: prices.adult * 2 },
-  ];
+  const starterRows: ValueRow[] = nye
+    ? [
+        ...starterServices,
+        { item: `2 New Year's Eve party tickets (2 × ${usd(prices.adult)})`, value: prices.adult * 2 },
+      ]
+    : starterServices;
   const vipEarly = Date.now() < VIP_TABLE_VALUE.earlyEnds.getTime();
-  const premiumRows: ValueRow[] = [
-    ...starterServices,
-    {
-      item: vipEarly
-        ? `VIP table for 12 guests (your 2 complimentary tickets + 10 additional VIP seats) — till Dec 15, then ${usd(VIP_TABLE_VALUE.regular)}`
-        : "VIP table for 12 guests (your 2 complimentary tickets + 10 additional VIP seats)",
-      value: vipEarly ? VIP_TABLE_VALUE.early : VIP_TABLE_VALUE.regular,
-    },
-    { item: "Logo, picture & website on the event supporters banner", value: SUPPORTERS_BANNER_VALUE },
-    { item: "Personalized company placard on your table", value: null },
-    { item: "Personalized 10% ticket discount code for your clients", value: null },
-    { item: "Additional event sponsor recognition", value: null },
-  ];
+  const premiumRows: ValueRow[] = !nye
+    ? starterServices
+    : [
+        ...starterServices,
+        {
+          item: vipEarly
+            ? `VIP table for 12 guests (your 2 complimentary tickets + 10 additional VIP seats) — till Dec 15, then ${usd(VIP_TABLE_VALUE.regular)}`
+            : "VIP table for 12 guests (your 2 complimentary tickets + 10 additional VIP seats)",
+          value: vipEarly ? VIP_TABLE_VALUE.early : VIP_TABLE_VALUE.regular,
+        },
+        { item: "Logo, picture & website on the event supporters banner", value: SUPPORTERS_BANNER_VALUE },
+        { item: "Personalized company placard on your table", value: null },
+        { item: "Personalized 10% ticket discount code for your clients", value: null },
+        { item: "Additional event sponsor recognition", value: null },
+      ];
 
   const tierOptions = [
-    { tier: PARTNER_PACKAGE.tier, label: "Starter Partnership — Elite Marketing + Website", priceUsd: PARTNER_PACKAGE.priceUsd },
-    { tier: PREMIUM_PARTNER_PACKAGE.tier, label: "Premium Partnership — Complete Elite + VIP Sponsorship", priceUsd: PREMIUM_PARTNER_PACKAGE.priceUsd },
+    { tier: starter.tier, label: "Starter Partnership — Elite Marketing + Website", priceUsd: starter.priceUsd },
+    { tier: premium.tier, label: nye ? "Premium Partnership — Complete Elite + VIP Sponsorship" : "Premium Partnership — Complete Elite", priceUsd: premium.priceUsd },
   ];
 
   return (
@@ -271,7 +280,7 @@ export default async function ProposalPage({
 
       <header className="rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 p-6 text-white print:rounded-xl print:p-4 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-widest text-amber-300">
-          GoDesi Elite Partnership + New Year&apos;s Eve Sponsorship
+          {nye ? "GoDesi Elite Partnership + New Year's Eve Sponsorship" : "GoDesi Elite Partnership"}
         </p>
         <h1 className="mt-2 break-words text-3xl font-black leading-tight sm:text-4xl">
           ONE PARTNERSHIP.{" "}
@@ -283,17 +292,23 @@ export default async function ProposalPage({
         <p className="mt-3 max-w-3xl text-sm text-slate-200">
           A complete marketing, branding and networking solution for attorneys, accountants,
           realtors, mortgage professionals, insurance agents and other business owners — online
-          on GoDesi.com all year, and in person at our New Year&apos;s Eve party at Royal Albert
-          Palace (Big Ball Room, 1050 King Georges Post Rd, Fords, NJ). Party details, DJ and
-          tickets:{" "}
-          <a
-            href={NYE_PARTY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-bold text-amber-300 underline"
-          >
-            NewYearEvesParty.com ↗
-          </a>
+          on GoDesi.com all year
+          {nye ? (
+            <>
+              , and in person at our New Year&apos;s Eve party at Royal Albert Palace (Big Ball
+              Room, 1050 King Georges Post Rd, Fords, NJ). Party details, DJ and tickets:{" "}
+              <a
+                href={NYE_PARTY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-amber-300 underline"
+              >
+                NewYearEvesParty.com ↗
+              </a>
+            </>
+          ) : (
+            "."
+          )}
         </p>
         <p className="mt-4 text-sm font-bold text-amber-300">
           Call{" "}
@@ -315,11 +330,12 @@ export default async function ProposalPage({
               Elite Marketing + Website
             </p>
             <p className="mx-auto mt-3 inline-block rounded-xl bg-amber-300 px-6 py-1 text-4xl font-black text-blue-950">
-              {usd(PARTNER_PACKAGE.priceUsd)}
+              {usd(starter.priceUsd)}
             </p>
           </div>
           <div className="flex flex-1 flex-col gap-4 p-5 print:gap-2 print:p-3">
             <Benefits items={STARTER_BENEFITS} tone="blue" />
+            {nye ? (
             <div className="flex items-center gap-3 rounded-2xl bg-amber-100 p-3">
               <span aria-hidden className="text-3xl">🎟️</span>
               <p className="min-w-0 text-sm text-slate-800">
@@ -330,11 +346,12 @@ export default async function ProposalPage({
                 <SeeLink href={NYE_TICKETS_URL}>see the party at NewYearEvesParty.com</SeeLink>
               </p>
             </div>
+            ) : null}
             <Link
-              href={`/advertise/proposal?tier=${PARTNER_PACKAGE.tier}#pay`}
+              href={`/advertise/proposal?tier=${starter.tier}#pay`}
               className="mt-auto block rounded-xl bg-blue-800 px-5 py-3 text-center text-base font-black text-white hover:bg-blue-900 print:hidden"
             >
-              💳 Get Starter — {usd(PARTNER_PACKAGE.priceUsd)}
+              💳 Get Starter — {usd(starter.priceUsd)}
             </Link>
           </div>
         </section>
@@ -343,15 +360,17 @@ export default async function ProposalPage({
           <div className="bg-gradient-to-b from-red-700 to-red-900 p-5 text-center text-white">
             <h2 className="break-words text-2xl font-black">Premium Partnership</h2>
             <p className="mt-0.5 text-sm font-semibold italic text-red-100">
-              Complete Elite + VIP Sponsorship
+              {nye ? "Complete Elite + VIP Sponsorship" : "Complete Elite"}
             </p>
             <p className="mx-auto mt-3 inline-block rounded-xl bg-amber-300 px-6 py-1 text-4xl font-black text-red-900">
-              {usd(PREMIUM_PARTNER_PACKAGE.priceUsd)}
+              {usd(premium.priceUsd)}
             </p>
           </div>
           <div className="flex flex-1 flex-col gap-4 p-5 print:gap-2 print:p-3">
+            {nye ? (
+              <>
             <p className="text-sm font-black text-red-700">
-              Everything in the {usd(PARTNER_PACKAGE.priceUsd)} package, PLUS:
+              Everything in the {usd(starter.priceUsd)} package, PLUS:
             </p>
             <Benefits items={PREMIUM_BENEFITS} tone="red" />
             <div className="rounded-2xl bg-red-800 p-3 text-center text-white">
@@ -362,11 +381,15 @@ export default async function ProposalPage({
                 <span className="text-3xl font-black">12</span> (2 complimentary + 10 additional)
               </p>
             </div>
+              </>
+            ) : (
+              <Benefits items={STARTER_BENEFITS} tone="red" />
+            )}
             <Link
-              href={`/advertise/proposal?tier=${PREMIUM_PARTNER_PACKAGE.tier}#pay`}
+              href={`/advertise/proposal?tier=${premium.tier}#pay`}
               className="mt-auto block rounded-xl bg-red-700 px-5 py-3 text-center text-base font-black text-white hover:bg-red-800 print:hidden"
             >
-              💳 Get Premium — {usd(PREMIUM_PARTNER_PACKAGE.priceUsd)}
+              💳 Get Premium — {usd(premium.priceUsd)}
             </Link>
           </div>
         </section>
@@ -387,23 +410,28 @@ export default async function ProposalPage({
         <h2 className="text-xl font-black text-slate-900">What each package is worth</h2>
         <div className="grid gap-4 md:grid-cols-2 print:grid-cols-2">
           <ValueTable
-            title={`Starter Partnership — ${usd(PARTNER_PACKAGE.priceUsd)}`}
+            title={`Starter Partnership — ${usd(starter.priceUsd)}`}
             rows={starterRows}
-            price={PARTNER_PACKAGE.priceUsd}
+            price={starter.priceUsd}
           />
           <ValueTable
-            title={`Premium Partnership — ${usd(PREMIUM_PARTNER_PACKAGE.priceUsd)}`}
+            title={`Premium Partnership — ${usd(premium.priceUsd)}`}
             rows={premiumRows}
-            price={PREMIUM_PARTNER_PACKAGE.priceUsd}
+            price={premium.priceUsd}
           />
         </div>
         <p className="text-xs text-slate-500">
           Values are our regular prices when bought separately: GoDesi Elite interview, Featured
-          profile, 12-month small banner, AI website, promotional video, VIP table and supporters
-          banner, plus New Year&apos;s Eve tickets at today&apos;s prices on the{" "}
-          <Link href={`/events/${NYE_SLUG}`} className="underline">
-            event page
-          </Link>
+          profile, 12-month small banner, AI website and promotional video
+          {nye ? (
+            <>
+              , VIP table and supporters banner, plus New Year&apos;s Eve tickets at today&apos;s
+              prices on the{" "}
+              <Link href={`/events/${NYE_SLUG}`} className="underline">
+                event page
+              </Link>
+            </>
+          ) : null}
           . Services marked &ldquo;Included&rdquo; aren&apos;t sold separately, so they aren&apos;t
           counted in the retail value. {PARTNER_HOSTING_NOTE}
         </p>

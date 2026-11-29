@@ -7,11 +7,14 @@ import type { ActionState } from "@/lib/actions";
 import { siteUrl } from "@/lib/format";
 import {
   CHECKOUT_TIERS,
+  NYE_PARTY_ENDS,
   PACKAGE_PAGES,
   PARTNER_REF_COOKIE,
   partnerPackageFor,
 } from "@/lib/partnerPackage";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const schema = z.object({
   tier: z.enum(CHECKOUT_TIERS).default("starter"),
@@ -35,12 +38,20 @@ export async function startPartnerPackageCheckout(
     };
   }
   const data = parsed.data;
-  const pkg = partnerPackageFor(data.tier);
+  const now = new Date();
+  const pkg = partnerPackageFor(data.tier, now);
   const page = PACKAGE_PAGES[data.tier];
+  // Close holiday-priced checkouts at the NYE cutoff (Stripe allows 30 min to 24 h).
+  const toCutoff = NYE_PARTY_ENDS.getTime() - now.getTime();
+  const expiresAt =
+    toCutoff > 0 && toCutoff < DAY_MS
+      ? Math.floor(Math.max(NYE_PARTY_ENDS.getTime(), now.getTime() + 31 * 60_000) / 1000)
+      : undefined;
 
   const session = await getStripe().checkout.sessions.create({
     mode: "payment",
     customer_email: data.email,
+    ...(expiresAt ? { expires_at: expiresAt } : {}),
     metadata: {
       kind: "partner-package",
       tier: data.tier,
