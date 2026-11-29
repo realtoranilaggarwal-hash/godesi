@@ -69,7 +69,7 @@ export default async function StartPage() {
               <>
                 {" "}
                 Yours is placed at row {brick.y / 10 + 1}, column{" "}
-                {(1000 - brick.x) / 10} from the right.
+                {brick.x / 10 + 1} from the left.
               </>
             ) : null}{" "}
             100 points = 1 more brick — keep posting, referring and reviewing to

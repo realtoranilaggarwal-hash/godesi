@@ -13,17 +13,13 @@ function orderCurrency() {
   }
 }
 
-/**
- * Founding bricks fill the board from the TOP-RIGHT corner, moving left, then
- * row by row down — the reverse reading order of the paid market, so the
- * member strip is easy to spot and point at.
- */
-async function nextMemberBrickCell() {
-  const blocks = await db.wallBlock.findMany({
-    where: { status: { in: ["ACTIVE", "PENDING", "DRAFT"] } },
-    select: { x: true, y: true, w: true, h: true },
-  });
-  const cols = BOARD / BRICK;
+const COLS = BOARD / BRICK;
+/** The bottom 10 rows are the free zone members pick from themselves. */
+const AUTO_ROWS = 90;
+
+type Box = { x: number; y: number; w: number; h: number };
+
+function takenCells(blocks: Box[]) {
   const taken = new Set<number>();
   for (const b of blocks) {
     const y1 = Math.floor(b.y / BRICK);
@@ -31,12 +27,53 @@ async function nextMemberBrickCell() {
     const x1 = Math.floor(b.x / BRICK);
     const x2 = Math.floor((b.x + b.w - 1) / BRICK);
     for (let y = y1; y <= y2; y++)
-      for (let x = x1; x <= x2; x++) taken.add(y * cols + x);
+      for (let x = x1; x <= x2; x++) taken.add(y * COLS + x);
   }
-  for (let y = 0; y < cols; y++)
-    for (let x = cols - 1; x >= 0; x--)
-      if (!taken.has(y * cols + x)) return { x: x * BRICK, y: y * BRICK };
-  return null;
+  return taken;
+}
+
+/**
+ * Founding bricks land on a random spot above the free zone, on every other
+ * row and column and never touching another brick or banner, so members are
+ * spread across the whole wall with gaps instead of packed in one strip.
+ */
+export function pickMemberBrickCell(blocks: Box[], random = Math.random) {
+  const taken = takenCells(blocks);
+  const open = (x: number, y: number) =>
+    x >= 0 && y >= 0 && x < COLS && y < COLS && !taken.has(y * COLS + x);
+  const spaced: number[] = [];
+  const free: number[] = [];
+  for (let y = 0; y < AUTO_ROWS; y++)
+    for (let x = 0; x < COLS; x++) {
+      if (!open(x, y)) continue;
+      free.push(y * COLS + x);
+      if (x % 2 || y % 2) continue;
+      let clear = true;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          const onBoard = nx >= 0 && ny >= 0 && nx < COLS && ny < COLS;
+          if (onBoard && !open(nx, ny)) clear = false;
+        }
+      if (clear) spaced.push(y * COLS + x);
+    }
+  const pool = spaced.length ? spaced : free;
+  if (!pool.length) {
+    for (let y = AUTO_ROWS; y < COLS; y++)
+      for (let x = 0; x < COLS; x++) if (open(x, y)) pool.push(y * COLS + x);
+  }
+  if (!pool.length) return null;
+  const cell = pool[Math.floor(random() * pool.length)];
+  return { x: (cell % COLS) * BRICK, y: Math.floor(cell / COLS) * BRICK };
+}
+
+async function nextMemberBrickCell() {
+  const blocks = await db.wallBlock.findMany({
+    where: { status: { in: ["ACTIVE", "PENDING", "DRAFT"] } },
+    select: { x: true, y: true, w: true, h: true },
+  });
+  return pickMemberBrickCell(blocks);
 }
 
 /**
