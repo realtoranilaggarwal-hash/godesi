@@ -13,12 +13,18 @@ export const WEBSITE_OFFER = {
   /** Regular price, shown slashed next to the current one. */
   customListPriceUsd: 999,
   /** Hosting for a custom-built site, billed once a year. */
-  customHostingYearUsd: 200,
+  customHostingYearUsd: 100,
+  /** Automated SEO blog post with a picture and hashtags, per post, in a weekly or daily plan. */
+  blogPostPackageUsd: 3,
+  /** The same blog post bought one at a time. */
+  blogPostSingleUsd: 10,
+  /** Featured classified on GoDesi, per year. */
+  featuredClassifiedYearUsd: 100,
   /** Code that adds a free featured ad on GoDesi to a website order. */
   giftCode: "GODESI",
   giftFeaturedMonths: 12,
   /** Yearly add-on: one article a day, with a picture and hashtags, emailed to the owner. */
-  dailyArticlesUsd: 500,
+  dailyArticlesUsd: 365 * 3,
   /** One-time add-on: online menu / ordering linked to the owner's payment account. */
   onlineOrderingUsd: 1000,
   /** Friends a customer refers to get the first year of hosting free. */
@@ -38,6 +44,39 @@ export const WEBSITE_OFFER = {
   phoneDisplay: "(732) 983-7958",
   phoneTel: "tel:+17329837958",
 };
+
+/** Every yearly cost after a custom website is built. */
+export const WEBSITE_YEARLY_COSTS = [
+  {
+    name: "Hosting",
+    detail: "Paid in full for the year",
+    usd: WEBSITE_OFFER.customHostingYearUsd,
+  },
+  {
+    name: "Featured classified on GoDesi.com",
+    detail: "Shown above the free listings for the whole year",
+    usd: WEBSITE_OFFER.featuredClassifiedYearUsd,
+  },
+];
+
+/** Optional automated SEO blog posts, each with a picture, hashtags and text to share. */
+export const WEBSITE_BLOG_POST_PLANS = [
+  {
+    name: "Weekly plan",
+    detail: `52 posts a year at $${WEBSITE_OFFER.blogPostPackageUsd} each`,
+    price: `$${(52 * WEBSITE_OFFER.blogPostPackageUsd).toLocaleString("en-US")}/year`,
+  },
+  {
+    name: "Daily plan",
+    detail: `365 posts a year at $${WEBSITE_OFFER.blogPostPackageUsd} each`,
+    price: `$${WEBSITE_OFFER.dailyArticlesUsd.toLocaleString("en-US")}/year`,
+  },
+  {
+    name: "Single post",
+    detail: "Buy one whenever you need it",
+    price: `$${WEBSITE_OFFER.blogPostSingleUsd}/post`,
+  },
+];
 
 /** What the build covers, shown on the offer page and in the nudge. */
 export const WEBSITE_OFFER_INCLUDES = [
@@ -78,7 +117,7 @@ export const WEBSITE_CONTENT_PACKAGE = {
     { name: "Custom website", detail: "Your pages, logo, photos, click-to-call and WhatsApp", regularUsd: WEBSITE_OFFER.customPriceUsd },
     { name: "Domain name", detail: "Free for the first year", regularUsd: 19 },
     { name: "Website hosting", detail: "Included for the first year", regularUsd: 100 },
-    { name: "Weekly content emails", detail: "52 a year: a new post and picture with your GoDesi QR code", regularUsd: 52 * 5 },
+    { name: "Weekly content emails", detail: "52 a year: a new post and picture with your GoDesi QR code", regularUsd: 52 * WEBSITE_OFFER.blogPostPackageUsd },
     { name: "Website posts on GoDesi via RSS", detail: "Your 5 latest posts shown live on your GoDesi page", regularUsd: 0 },
     { name: "Two promotional videos", detail: "$50 each", regularUsd: 100 },
     { name: "Featured on GoDesi for a year", detail: "Featured business page and classified", regularUsd: 100 },
@@ -87,7 +126,7 @@ export const WEBSITE_CONTENT_PACKAGE = {
   renewals: [
     "Domain: $19 a year",
     "Hosting: $100 a year",
-    `Daily content instead of weekly (optional): $${WEBSITE_OFFER.dailyArticlesUsd} a year`,
+    `SEO blog posts (optional): $${WEBSITE_OFFER.blogPostPackageUsd} each, weekly ($${52 * WEBSITE_OFFER.blogPostPackageUsd} a year) or daily ($${WEBSITE_OFFER.dailyArticlesUsd.toLocaleString("en-US")} a year)`,
   ],
   /** A featured business whose website posts already show on GoDesi through RSS. */
   rssExample: {

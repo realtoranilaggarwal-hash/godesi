@@ -9,6 +9,11 @@ import { CustomWebsiteForm } from "@/components/website/CustomWebsiteForm";
 import { WEBSITE_CONTENT_PACKAGE, WEBSITE_OFFER } from "@/lib/websiteOffer";
 import { MarketingShopCard } from "@/components/MarketingShopCard";
 import { WebsiteContentPackage } from "@/components/website/WebsiteContentPackage";
+import {
+  ContentFlowDiagram,
+  WebsiteExamples,
+  WebsiteYearlyCosts,
+} from "@/components/website/WebsitePortfolio";
 import { websitePath } from "@/lib/websiteBuilder";
 
 export const dynamic = "force-dynamic";
@@ -35,13 +40,19 @@ export default async function WebsiteOfferPage({
     .split(",")
     .filter(Boolean)
     .slice(0, 3);
-  const recent = recentIds.length
-    ? await db.websiteProject.findMany({
-        where: { id: { in: recentIds }, status: { notIn: ["CANCELLED"] } },
-        select: { id: true, businessName: true, status: true, tier: true, previewToken: true },
-        orderBy: { updatedAt: "desc" },
-      })
-    : [];
+  const browserOnly = { id: { in: recentIds }, userId: null };
+  const recent =
+    user || recentIds.length
+      ? await db.websiteProject.findMany({
+          where: {
+            status: { notIn: ["CANCELLED"] },
+            OR: user ? [{ userId: user.id }, browserOnly] : [browserOnly],
+          },
+          take: 3,
+          select: { id: true, businessName: true, status: true, tier: true, previewToken: true },
+          orderBy: { updatedAt: "desc" },
+        })
+      : [];
 
   return (
     <div className="flex gap-6">
@@ -96,6 +107,12 @@ export default async function WebsiteOfferPage({
           <strong>Our ${WEBSITE_OFFER.priceUsd} AI website plan is full right now.</strong> We are
           only taking custom-built websites, from ${WEBSITE_OFFER.customPriceUsd}.
         </p>
+
+        <WebsiteExamples />
+
+        <WebsiteYearlyCosts />
+
+        <ContentFlowDiagram />
 
         <WebsiteContentPackage />
 
