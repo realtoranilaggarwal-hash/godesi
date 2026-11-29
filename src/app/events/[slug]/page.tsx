@@ -98,6 +98,7 @@ type Organizer = {
   headline: string | null;
   emailVerifiedAt: Date | null;
   bannedAt: Date | null;
+  personalProfileHidden: boolean;
 } | null;
 
 /**
@@ -112,7 +113,10 @@ async function withProfiles(speakers: SpeakerRow[], organizer: Organizer) {
     .map((speaker) => speaker.name);
   const byName = await matchProfilesByExactName(unlinked);
   const host =
-    organizer?.username && organizer.emailVerifiedAt && !organizer.bannedAt
+    organizer?.username &&
+    organizer.emailVerifiedAt &&
+    !organizer.bannedAt &&
+    !organizer.personalProfileHidden
       ? {
           href: `/${organizer.username}`,
           avatarUrl: organizer.avatarUrl,
@@ -129,7 +133,12 @@ async function withProfiles(speakers: SpeakerRow[], organizer: Organizer) {
     let profile: SpeakerProfile | null = null;
     const linked = speaker.user;
     const elite = speaker.eliteEntry;
-    if (linked?.username && linked.emailVerifiedAt && !linked.bannedAt) {
+    if (
+      linked?.username &&
+      linked.emailVerifiedAt &&
+      !linked.bannedAt &&
+      !linked.personalProfileHidden
+    ) {
       profile = {
         href: `/${linked.username}`,
         avatarUrl: linked.avatarUrl,
@@ -180,6 +189,7 @@ async function loadEvent(slug: string) {
               avatarUrl: true,
               headline: true,
               emailVerifiedAt: true,
+              personalProfileHidden: true,
               bannedAt: true,
             },
           },
@@ -202,6 +212,7 @@ async function loadEvent(slug: string) {
           avatarUrl: true,
           headline: true,
           emailVerifiedAt: true,
+              personalProfileHidden: true,
           bannedAt: true,
         },
       },
@@ -226,6 +237,7 @@ async function loadEvent(slug: string) {
               name: true,
               username: true,
               emailVerifiedAt: true,
+              personalProfileHidden: true,
               bannedAt: true,
             },
           },

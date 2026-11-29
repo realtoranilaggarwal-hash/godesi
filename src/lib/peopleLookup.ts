@@ -1,11 +1,16 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 
-/** Only profiles that resolve to a public godesi.com/<username> page. */
-export const PUBLIC_PROFILE = {
+/** Members a speaker or tag may stay linked to, even while their page is hidden. */
+const LINKABLE_PROFILE = {
   emailVerifiedAt: { not: null },
   bannedAt: null,
   username: { not: null },
+} satisfies Prisma.UserWhereInput;
+
+/** Only profiles that resolve to a public godesi.com/<username> page. */
+export const PUBLIC_PROFILE = {
+  ...LINKABLE_PROFILE,
   personalProfileHidden: false,
 } satisfies Prisma.UserWhereInput;
 
@@ -96,12 +101,12 @@ export async function matchProfilesByExactName(
   return byName;
 }
 
-/** Confirms a picked profile id still points at a public profile. */
+/** Confirms a picked profile id still points at a linkable member. */
 export async function publicProfileIds(ids: string[]): Promise<Set<string>> {
   const unique = Array.from(new Set(ids.filter(Boolean)));
   if (!unique.length) return new Set();
   const users = await db.user.findMany({
-    where: { ...PUBLIC_PROFILE, id: { in: unique } },
+    where: { ...LINKABLE_PROFILE, id: { in: unique } },
     select: { id: true },
   });
   return new Set(users.map((user) => user.id));
