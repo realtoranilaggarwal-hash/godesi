@@ -22,7 +22,7 @@ const RAIL_SPACE = 320 + 24;
 /**
  * Width the page's content really uses. A plain block that only wraps other
  * blocks (e.g. a centred `max-w-3xl` column) is as wide as its widest child,
- * and a row of columns where one grows is as wide as its columns added up.
+ * a block of text is as wide as its lines, and a row of columns where one grows is as wide as its columns added up.
  */
 function usedWidth(element: Element, depth = 0): number {
   const width = element.getBoundingClientRect().width;
@@ -54,13 +54,21 @@ function usedWidth(element: Element, depth = 0): number {
     return Math.min(width, total);
   }
 
+  if (style.display !== "block") return width;
   if (
-    style.display !== "block" ||
     children.some((child) =>
       getComputedStyle(child).display.startsWith("inline"),
     )
   ) {
-    return width;
+    // Lines of text: as wide as the text itself, e.g. a short right-aligned
+    // "views" line under the page would otherwise count as the full width.
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const text =
+      range.getBoundingClientRect().width +
+      parseFloat(style.paddingLeft) +
+      parseFloat(style.paddingRight);
+    return Math.min(width, text);
   }
   return Math.max(...children.map((child) => usedWidth(child, depth + 1)));
 }
