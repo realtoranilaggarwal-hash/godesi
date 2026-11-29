@@ -30,9 +30,8 @@ import {
 
 /**
  * A website project is started before anyone signs in, so ownership is a
- * cookie listing the projects this browser created until a member signs in
- * and the project is stamped with their id; from then on only that member
- * (or staff) can open it.
+ * cookie listing the projects this browser created; a signed-in member also
+ * owns any project stamped with their id. Staff see everything.
  */
 const COOKIE = "godesi_web_projects";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 90;
@@ -58,9 +57,9 @@ export async function loadProject(id: string) {
   if (!project) return null;
   const user = await getCurrentUser();
   if (user && isStaff(user)) return project;
-  if (project.userId) return user?.id === project.userId ? project : null;
+  if (user && project.userId === user.id) return project;
   if (cookieProjectIds().includes(project.id)) {
-    if (user) {
+    if (user && !project.userId) {
       await db.websiteProject.update({
         where: { id: project.id },
         data: { userId: user.id },
