@@ -20,6 +20,8 @@ import {
   AMAZON_INFLUENCER_URL,
   EFAX_AFFILIATE_URL,
   EFAX_TRACKING_PIXEL,
+  MYNTRA_AFFILIATE_URL,
+  MYNTRA_TRACKING_PIXEL,
   SHOP_SHELVES,
   TURBOTAX_AFFILIATE_URL,
   TURBOTAX_TRACKING_PIXEL,
@@ -103,6 +105,32 @@ export default async function ShopPage() {
         <StoreButton
           href={AMAZON_INFLUENCER_URL}
           label="Shop Anil's picks (paid link)"
+        />
+      </Card>
+
+      <Card className="flex flex-col gap-3 border-pink-200 bg-pink-50/60 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-pink-950">
+            👗 Myntra: 10% off Fable Street
+          </h2>
+          <p className="text-sm text-pink-900">
+            Kurtas, dresses and workwear from Fable Street on Myntra. Get 10%
+            off, up to ₹170 off your cart. Myntra delivers in India, so it&apos;s
+            a good pick for gifts to family back home.
+          </p>
+        </div>
+        <StoreButton
+          href={MYNTRA_AFFILIATE_URL}
+          label="Shop Fable Street on Myntra (paid link)"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={MYNTRA_TRACKING_PIXEL}
+          width="1"
+          height="1"
+          alt=""
+          aria-hidden
+          className="inline-block h-px w-px"
         />
       </Card>
 

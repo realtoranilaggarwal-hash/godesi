@@ -97,6 +97,12 @@ export const TURBOTAX_AFFILIATE_URL =
 export const TURBOTAX_TRACKING_PIXEL =
   "https://www.ftjcfx.com/image-100712969-17206111";
 
+/** Myntra (India) CJ link to Fable Street: 10% off up to ₹170 on cart value. */
+export const MYNTRA_AFFILIATE_URL =
+  "https://www.kqzyfj.com/click-101917857-17367354";
+export const MYNTRA_TRACKING_PIXEL =
+  "https://www.tqlkg.com/image-101917857-17367354";
+
 /** AliExpress CJ links. Keep the URLs exactly as CJ issued them. */
 export const ALIEXPRESS_AFFILIATE_URL =
   "https://www.kqzyfj.com/click-100494444-17242121";
