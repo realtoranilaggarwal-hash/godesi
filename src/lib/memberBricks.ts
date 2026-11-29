@@ -51,8 +51,9 @@ export function pickMemberBrickCell(blocks: Box[]) {
     (x === COLS - 1 || !taken.has(y * COLS + x + 1)) &&
     (y === COLS - 1 || !taken.has((y + 1) * COLS + x)) &&
     (y === 0 || !taken.has((y - 1) * COLS + x));
+  const villageTop = VILLAGE_Y / BRICK;
   for (const spaced of [true, false])
-    for (let y = COLS - 1; y >= 0; y--)
+    for (let y = COLS - 1; y >= (spaced ? villageTop : 0); y--)
       for (let x = 0; x < COLS; x++)
         if (spaced ? (x + y) % 2 === 1 && open(x, y) : !taken.has(y * COLS + x))
           return { x: x * BRICK, y: y * BRICK };
