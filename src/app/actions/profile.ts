@@ -275,3 +275,19 @@ export async function saveProfileQuizAction(input: Record<string, string>) {
   if (user.username) revalidatePath(`/${user.username}`);
   return { saved: Object.keys(clean).length };
 }
+
+/** One-tap answer to "show or hide my personal profile?" from the guides. */
+export async function setPersonalProfileHiddenAction(formData: FormData) {
+  const user = await requireUser();
+  await db.user.update({
+    where: { id: user.id },
+    data: { personalProfileHidden: formData.get("hidden") === "1" },
+  });
+  revalidatePath("/dashboard");
+  revalidatePath("/dashboard/me");
+  revalidatePath("/start");
+  revalidatePath("/alumni");
+  if (user.username) revalidatePath(`/${user.username}`);
+  revalidateTag("home-members");
+  revalidateTag("wall-items");
+}

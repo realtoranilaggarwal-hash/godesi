@@ -47,6 +47,7 @@ import { profileFactsList } from "@/lib/profileQuiz";
 import { thumbImage } from "@/lib/proxyImage";
 import { metaDescription, pageTitle } from "@/lib/seo";
 import { TrackVisit } from "@/components/TrackVisit";
+import { BusinessProfileGuide } from "@/components/BusinessProfileGuide";
 import { MemberEbookShelf } from "@/components/MemberEbookShelf";
 import { freePickUsed } from "@/app/actions/memberEbook";
 import { memberEbookKey, memberEbooksFor } from "@/lib/memberEbooks";
@@ -218,6 +219,12 @@ export default async function PublicProfilePage({
             </Link>
           </span>
         </div>
+      ) : null}
+      {isOwner && !user.business ? (
+        <BusinessProfileGuide
+          name={user.name}
+          hidden={user.personalProfileHidden}
+        />
       ) : null}
       <Card className="overflow-hidden !p-0">
         <div className="h-2 bg-gradient-to-r from-orange-400 via-rose-500 to-fuchsia-600" />
