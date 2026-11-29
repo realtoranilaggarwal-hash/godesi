@@ -14,6 +14,9 @@ function orderCurrency() {
 }
 
 const COLS = BOARD / BRICK;
+/** Marks bricks placed automatically at signup (not spots members chose). */
+export const FOUNDING_BRICK_NOTE =
+  "Founding member of GoDesi — this brick stays on the wall for life.";
 /** The bottom 10 rows are the free zone members pick from themselves. */
 const AUTO_ROWS = 90;
 
@@ -108,8 +111,7 @@ export async function assignMemberBrick(userId: string) {
           : user.business
             ? `/business/${user.business.slug}`
             : "/start",
-        description:
-          "Founding member of GoDesi — this brick stays on the wall for life.",
+        description: FOUNDING_BRICK_NOTE,
         // Auto-approved: the only content is the member's own name and photo.
         status: "ACTIVE",
         advertiserId: user.id,
