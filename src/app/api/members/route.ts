@@ -7,7 +7,11 @@ export const dynamic = "force-dynamic";
 async function newestMembers() {
   const [members, total] = await Promise.all([
     db.user.findMany({
-      where: { emailVerifiedAt: { not: null }, bannedAt: null },
+      where: {
+        emailVerifiedAt: { not: null },
+        bannedAt: null,
+        personalProfileHidden: false,
+      },
       orderBy: { createdAt: "desc" },
       take: 24,
       select: {

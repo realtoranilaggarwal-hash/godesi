@@ -27,6 +27,7 @@ export async function recentActivity(take = 30): Promise<RecentBanner[]> {
         emailVerifiedAt: { not: null },
         bannedAt: null,
         username: { not: null },
+        personalProfileHidden: false,
       },
       orderBy: { createdAt: "desc" },
       take: each,
