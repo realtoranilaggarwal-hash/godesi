@@ -5,12 +5,14 @@ import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 /** `WebsiteProject.includedIn` for a site that came with the Partner Package. */
 export const PARTNER_PACKAGE_KEY = "partner-package";
 
+const STARTER_BASE_DESCRIPTION =
+  "GoDesi Elite interview and feature, Elite membership with a featured business profile, DesiWho'sWho.com listing, 10-second promotional video, 320×100 side banner for 12 months";
+
 export const PARTNER_PACKAGE = {
   tier: "starter",
   priceUsd: 500,
   name: "GoDesi Starter Partnership — Elite Marketing + Website",
-  description:
-    "GoDesi Elite interview and feature, Elite membership with a featured business profile, DesiWho'sWho.com listing, 10-second promotional video, 320×100 side banner for 12 months, AI-enabled SEO-friendly website and 2 complimentary New Year's Eve party tickets.",
+  description: `${STARTER_BASE_DESCRIPTION}, AI-enabled SEO-friendly website and 2 complimentary New Year's Eve party tickets.`,
   /** Website hosting is free for the first year, then the normal monthly charge. */
   hostingAfterYearUsd: WEBSITE_OFFER.monthlyUsd,
 };
@@ -36,20 +38,49 @@ export const ASTROLOGER_PACKAGE = {
   hostingAfterYearUsd: WEBSITE_OFFER.monthlyUsd,
 };
 
-/** Midnight ET after the party: the NYE banner and tickets drop out of the package. */
-export const ASTROLOGER_NYE_ENDS = new Date("2027-01-01T05:00:00Z");
-/** What the 2 party tickets cost at the banquet. */
-const ASTROLOGER_NYE_COST_USD = 160;
+/** Midnight ET after the party: NYE tickets, tables and banners drop out of every package. */
+export const NYE_PARTY_ENDS = new Date("2027-01-01T05:00:00Z");
+/** What each party guest costs at the banquet; taken off a package's price after the party. */
+const NYE_GUEST_COST_USD = 80;
+
+export function nyeIsOn(now = new Date()) {
+  return now < NYE_PARTY_ENDS;
+}
 
 /** The astrologer package as sold right now. */
 export function astrologerPackage(now = new Date()) {
-  if (now < ASTROLOGER_NYE_ENDS)
-    return { ...ASTROLOGER_PACKAGE, includesNye: true };
+  if (nyeIsOn(now)) return { ...ASTROLOGER_PACKAGE, includesNye: true };
   return {
     ...ASTROLOGER_PACKAGE,
-    priceUsd: ASTROLOGER_PACKAGE.priceUsd - ASTROLOGER_NYE_COST_USD,
+    priceUsd: ASTROLOGER_PACKAGE.priceUsd - 2 * NYE_GUEST_COST_USD,
     description: `${ASTROLOGER_BASE_DESCRIPTION}.`,
     includesNye: false,
+  };
+}
+
+/** Starter and Premium as sold right now: after the party, minus their 2 and 12 guests. */
+export function partnerPackages(now = new Date()) {
+  if (nyeIsOn(now)) {
+    return {
+      starter: { ...PARTNER_PACKAGE, includesNye: true },
+      premium: { ...PREMIUM_PARTNER_PACKAGE, includesNye: true },
+    };
+  }
+  const starterDescription = `${STARTER_BASE_DESCRIPTION} and AI-enabled SEO-friendly website.`;
+  return {
+    starter: {
+      ...PARTNER_PACKAGE,
+      priceUsd: PARTNER_PACKAGE.priceUsd - 2 * NYE_GUEST_COST_USD,
+      description: starterDescription,
+      includesNye: false,
+    },
+    premium: {
+      ...PREMIUM_PARTNER_PACKAGE,
+      priceUsd: PREMIUM_PARTNER_PACKAGE.priceUsd - 12 * NYE_GUEST_COST_USD,
+      name: "GoDesi Premium Partnership — Complete Elite",
+      description: `Everything in the Starter Partnership: ${starterDescription}`,
+      includesNye: false,
+    },
   };
 }
 
@@ -88,7 +119,8 @@ export const PARTNER_HOSTING_NOTE = `Website hosting is included for the first y
 
 export function partnerPackageFor(tier: string | null | undefined) {
   if (tier === ASTROLOGER_PACKAGE.tier) return astrologerPackage();
-  return CHECKOUT_PACKAGES[tier as CheckoutTier] ?? PARTNER_PACKAGE;
+  const packages = partnerPackages();
+  return packages[tier as PartnerTier] ?? packages.starter;
 }
 
 /** Stripe holds the order; this tells the GoDesi team and thanks the client. */

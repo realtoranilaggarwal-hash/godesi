@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { escapeHtml, sendEmail, shell } from "@/lib/email";
 import { siteUrl } from "@/lib/format";
-import { PARTNER_PACKAGES } from "@/lib/partnerPackage";
+import { partnerPackages } from "@/lib/partnerPackage";
 
 const ANIL_PHONE = "(732) 983-7958";
 const ANIL_PHONE_HREF = "tel:+17329837958";
@@ -37,7 +37,7 @@ export function followUpLink(key: string, tier?: string) {
 }
 
 function packagesHtml(key: string) {
-  return Object.values(PARTNER_PACKAGES)
+  return Object.values(partnerPackages())
     .map(
       (pkg) => `<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 16px;margin:8px 0">
         <p style="margin:0;font-weight:800">$${pkg.priceUsd.toLocaleString("en-US")} — ${escapeHtml(pkg.name)}</p>
@@ -59,9 +59,9 @@ function openPixel(key: string) {
 }
 
 /** Asks for a yes today: other businesses want the spot. */
-function confirmHtml(key: string) {
+function confirmHtml(key: string, nye: boolean) {
   return `<p style="background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px 16px">
-    <b>Please confirm today.</b> We have a lot of business coming up for the holidays and New Year's Eve,
+    <b>Please confirm today.</b> We have a lot of business coming up${nye ? " for the holidays and New Year's Eve" : ""},
     and other businesses are lining up for your spot. Reply <b>"Yes"</b> to this email or tap the button
     below to confirm, so we can keep it for you.<br />
     ${button(followUpLink(key), "Yes, I confirm →", "#ea580c")}</p>`;
@@ -69,6 +69,7 @@ function confirmHtml(key: string) {
 
 /** Subject and body for today's email: invite before a click, "complete payment" after. */
 export function followUpEmail(followUp: FollowUp, now = new Date()) {
+  const packages = partnerPackages(now);
   const name = escapeHtml(followUp.contactName);
   const business = escapeHtml(followUp.businessName);
   const by = deadlineLabel(followUp.deadline);
@@ -89,7 +90,7 @@ export function followUpEmail(followUp: FollowUp, now = new Date()) {
         `<p>Hi ${name} ji,</p>
         <p>Thank you for looking at the GoDesi partnership proposal. Please pick your package and
         complete the payment so Anil and his team can start promoting ${business} right away.</p>
-        ${confirmHtml(followUp.key)}
+        ${confirmHtml(followUp.key, packages.starter.includesNye)}
         ${packagesHtml(followUp.key)}
         ${urgency}
         ${scratchCardsHtml()}
@@ -107,13 +108,13 @@ export function followUpEmail(followUp: FollowUp, now = new Date()) {
       `${business} × GoDesi partnership`,
       `<p>Hi ${name} ji,</p>
       <p>Thank you for the interview last week and for your interest in becoming a GoDesi.com partner.</p>
-      ${confirmHtml(followUp.key)}
+      ${confirmHtml(followUp.key, packages.starter.includesNye)}
       <p><b>Your name is already at the top:</b> "${business} · 22Kt Gold &amp; Diamond Center · Iselin NJ"
       now shows in the top strip on every GoDesi page.</p>
       <p><b>Your partnership:</b> see everything included and choose your package:</p>
       <p>${button(followUpLink(followUp.key), "See your partnership & pay →")}</p>
-      <p>Two packages: <b>$${PARTNER_PACKAGES.starter.priceUsd.toLocaleString("en-US")} Starter</b> or
-      <b>$${PARTNER_PACKAGES.premium.priceUsd.toLocaleString("en-US")} Premium</b> (adds a VIP New Year's Eve table for 12).</p>
+      <p>Two packages: <b>$${packages.starter.priceUsd.toLocaleString("en-US")} Starter</b> or
+      <b>$${packages.premium.priceUsd.toLocaleString("en-US")} Premium</b>${packages.premium.includesNye ? " (adds a VIP New Year's Eve table for 12)" : ""}.</p>
       <p><b>The sooner you pay, the sooner Anil and his team can start promoting you.</b></p>
       ${urgency}
       ${scratchCardsHtml()}

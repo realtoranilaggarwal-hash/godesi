@@ -7,12 +7,21 @@ import { TrafficCounter } from "@/components/TrafficCounter";
 import { LocalePicker } from "@/components/LocalePicker";
 import { displayCurrency } from "@/lib/displayCurrency";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
+import { partnerPackages } from "@/lib/partnerPackage";
 import { trafficReportUrl } from "@/lib/traffic";
 
 const statsUrl = trafficReportUrl();
 
 /** Five roughly equal columns, so no single list runs far past the others. */
-const SECTIONS: { title: string; links: { href: string; label: string }[] }[] =
+function partnershipLabel() {
+  const { starter, premium } = partnerPackages();
+  const prices = `$${starter.priceUsd.toLocaleString("en-US")} / $${premium.priceUsd.toLocaleString("en-US")}`;
+  return starter.includesNye
+    ? `New Year's Eve partnership — ${prices}`
+    : `Elite partnership — ${prices}`;
+}
+
+const sections = (): { title: string; links: { href: string; label: string }[] }[] =>
   [
     {
       title: "Directory",
@@ -51,7 +60,7 @@ const SECTIONS: { title: string; links: { href: string; label: string }[] }[] =
         { href: "/signup", label: "List your business free" },
         { href: "/badge", label: "🏅 “Listed on Godesi” badge" },
         { href: "/pricing", label: "Membership plans" },
-        { href: "/advertise/proposal", label: "New Year's Eve partnership — $500 / $2,000" },
+        { href: "/advertise/proposal", label: partnershipLabel() },
         { href: "/dashboard/deals", label: "Post a deal" },
         { href: "/listings/new?kind=MARKETPLACE", label: "Post a free classified ad" },
         { href: "/jobs/new", label: "Post a job" },
@@ -194,7 +203,7 @@ export function SiteFooter() {
           ) : null}
         </div>
 
-        {SECTIONS.map((section) => (
+        {sections().map((section) => (
           <div key={section.title}>
             <p className="text-sm font-bold text-slate-900">{section.title}</p>
             <ul className="mt-2 space-y-1 text-sm text-slate-600 [&>li]:truncate">
