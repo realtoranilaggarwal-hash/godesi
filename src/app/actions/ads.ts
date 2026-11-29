@@ -19,6 +19,12 @@ import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { confirmAdOrder, wallCreditMinor } from "@/lib/adOrders";
 import { checkCoupon, couponMetadata, recordCouponUse } from "@/lib/coupons";
 import { spendPoints } from "@/lib/rewardsQueries";
+import {
+  FOUNDING_BRICK_NOTE,
+  FOUNDING_BRICK_PICKED_NOTE,
+  VILLAGE_Y,
+  overlaps,
+} from "@/lib/memberBricks";
 
 const PLACEHOLDER_CREATIVE =
   "https://placehold.co/300x250/6366f1/ffffff?text=Your+banner+here";
@@ -459,4 +465,60 @@ export async function saveAdCreativeAction(
   } catch (error) {
     return fieldError(error);
   }
+}
+
+const moveBrickSchema = z.object({
+  x: z.number().int().min(0).max(PIXEL_BOARD - 10),
+  y: z.number().int().min(VILLAGE_Y).max(PIXEL_BOARD - 10),
+});
+
+/**
+ * A member picks where their free founding brick sits in GoDesi Village:
+ * one open 10x10 cell in the bottom strip.
+ */
+export async function moveMyBrickAction(
+  input: unknown,
+): Promise<{ error?: string }> {
+  const user = await requireUser();
+  const parsed = moveBrickSchema.safeParse(input);
+  if (!parsed.success || parsed.data.x % 10 || parsed.data.y % 10) {
+    return { error: "Pick one square inside GoDesi Village, the bottom strip." };
+  }
+  const spot = { ...parsed.data, w: 10, h: 10 };
+  const error = await db.$transaction(async (tx) => {
+    // Same lock as the spread script, so two members can't take one square.
+    await tx.$executeRawUnsafe('LOCK TABLE "WallBlock" IN SHARE ROW EXCLUSIVE MODE');
+    const mine = await tx.wallBlock.findFirst({
+      where: {
+        advertiserId: user.id,
+        w: 10,
+        h: 10,
+        description: { in: [FOUNDING_BRICK_NOTE, FOUNDING_BRICK_PICKED_NOTE] },
+        orders: { some: { provider: "free" } },
+      },
+      select: { id: true },
+    });
+    if (!mine) return "You don't have a free founding brick to move.";
+    const others = await tx.wallBlock.findMany({
+      where: {
+        id: { not: mine.id },
+        status: { in: ["DRAFT", "PENDING", "ACTIVE"] },
+      },
+      select: { x: true, y: true, w: true, h: true },
+    });
+    if (others.some((block) => overlaps(block, spot))) {
+      return "That square is taken — pick an empty one.";
+    }
+    await tx.wallBlock.update({
+      where: { id: mine.id },
+      data: { x: spot.x, y: spot.y, description: FOUNDING_BRICK_PICKED_NOTE },
+    });
+    return null;
+  });
+  if (error) return { error };
+  revalidateTag("wall-blocks");
+  revalidatePath("/walloffame");
+  revalidatePath("/start");
+  revalidatePath("/dashboard");
+  return {};
 }

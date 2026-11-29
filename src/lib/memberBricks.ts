@@ -14,15 +14,26 @@ function orderCurrency() {
 }
 
 const COLS = BOARD / BRICK;
-/** Marks bricks placed automatically at signup (not spots members chose). */
+/** GoDesi Village: the bottom 10 rows, where every member's free brick lives. */
+export const VILLAGE_Y = 900;
+/** Marks bricks placed automatically at signup (the member hasn't picked yet). */
 export const FOUNDING_BRICK_NOTE =
   "Founding member of GoDesi — this brick stays on the wall for life.";
-/** The bottom 10 rows are the free zone members pick from themselves. */
-const AUTO_ROWS = 90;
+/** Set once the member picks their own spot in the village. */
+export const FOUNDING_BRICK_PICKED_NOTE =
+  "Founding member of GoDesi — picked this spot in GoDesi Village.";
 
 type Box = { x: number; y: number; w: number; h: number };
 
-function takenCells(blocks: Box[]) {
+export const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+/**
+ * Members who haven't picked a spot get the next open cell from the bottom row
+ * up, left to right, so the village fills from the ground and the rest of the
+ * wall stays open for paid banners.
+ */
+export function pickMemberBrickCell(blocks: Box[]) {
   const taken = new Set<number>();
   for (const b of blocks) {
     const y1 = Math.floor(b.y / BRICK);
@@ -32,43 +43,31 @@ function takenCells(blocks: Box[]) {
     for (let y = y1; y <= y2; y++)
       for (let x = x1; x <= x2; x++) taken.add(y * COLS + x);
   }
-  return taken;
+  for (let y = COLS - 1; y >= 0; y--)
+    for (let x = 0; x < COLS; x++)
+      if (!taken.has(y * COLS + x)) return { x: x * BRICK, y: y * BRICK };
+  return null;
 }
 
-/**
- * Founding bricks land on a random spot above the free zone, on every other
- * row and column and never touching another brick or banner, so members are
- * spread across the whole wall with gaps instead of packed in one strip.
- */
-export function pickMemberBrickCell(blocks: Box[], random = Math.random) {
-  const taken = takenCells(blocks);
-  const open = (x: number, y: number) =>
-    x >= 0 && y >= 0 && x < COLS && y < COLS && !taken.has(y * COLS + x);
-  const spaced: number[] = [];
-  const free: number[] = [];
-  for (let y = 0; y < AUTO_ROWS; y++)
-    for (let x = 0; x < COLS; x++) {
-      if (!open(x, y)) continue;
-      free.push(y * COLS + x);
-      if (x % 2 || y % 2) continue;
-      let clear = true;
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          const nx = x + dx;
-          const ny = y + dy;
-          const onBoard = nx >= 0 && ny >= 0 && nx < COLS && ny < COLS;
-          if (onBoard && !open(nx, ny)) clear = false;
-        }
-      if (clear) spaced.push(y * COLS + x);
-    }
-  const pool = spaced.length ? spaced : free;
-  if (!pool.length) {
-    for (let y = AUTO_ROWS; y < COLS; y++)
-      for (let x = 0; x < COLS; x++) if (open(x, y)) pool.push(y * COLS + x);
-  }
-  if (!pool.length) return null;
-  const cell = pool[Math.floor(random() * pool.length)];
-  return { x: (cell % COLS) * BRICK, y: Math.floor(cell / COLS) * BRICK };
+/** The member's free founding brick and whether they picked its spot yet. */
+export async function founderBrick(userId: string) {
+  const brick = await db.wallBlock.findFirst({
+    where: {
+      advertiserId: userId,
+      w: BRICK,
+      h: BRICK,
+      description: { in: [FOUNDING_BRICK_NOTE, FOUNDING_BRICK_PICKED_NOTE] },
+      orders: { some: { provider: "free" } },
+    },
+    select: { x: true, y: true, description: true },
+  });
+  return brick
+    ? {
+        x: brick.x,
+        y: brick.y,
+        picked: brick.description === FOUNDING_BRICK_PICKED_NOTE,
+      }
+    : null;
 }
 
 async function nextMemberBrickCell() {

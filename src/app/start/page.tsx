@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { PostAnything } from "@/components/PostAnything";
 import { ProfileQuiz } from "@/components/ProfileQuiz";
 import { Card } from "@/components/ui";
+import { founderBrick } from "@/lib/memberBricks";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -40,11 +41,7 @@ export default async function StartPage() {
     }),
   );
 
-  const brick = await db.wallBlock.findFirst({
-    where: { advertiserId: user.id },
-    select: { x: true, y: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const brick = await founderBrick(user.id);
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
@@ -63,8 +60,9 @@ export default async function StartPage() {
         <div className="text-sm text-slate-700">
           <p className="font-bold">🧱 Your founding brick is on the Wall of Fame</p>
           <p className="mt-0.5">
-            Every member gets one free desi brick — hover it to see your
-            profile, and it stays for life as a founding member.
+            Every member gets one free desi brick in GoDesi Village, the
+            bottom of the wall. Pick the square you like, and it stays yours
+            for life as a founding member.
             {brick ? (
               <>
                 {" "}
@@ -77,10 +75,10 @@ export default async function StartPage() {
           </p>
         </div>
         <Link
-          href="/walloffame"
+          href={brick && !brick.picked ? "/walloffame?pick=1" : "/walloffame"}
           className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600"
         >
-          See the wall →
+          {brick && !brick.picked ? "Pick your spot →" : "See the wall →"}
         </Link>
       </Card>
 

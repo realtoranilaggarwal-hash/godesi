@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { startPixelWallCheckoutAction } from "@/app/actions/ads";
+import { useRouter } from "next/navigation";
+import {
+  moveMyBrickAction,
+  startPixelWallCheckoutAction,
+} from "@/app/actions/ads";
 
 type Block = {
   id: string;
@@ -17,7 +21,8 @@ type Block = {
 
 const SIZE = 1000;
 const SNAP = 10; // selections snap to 10px — a 10x10 = 100px tile is the $10 brick
-const FREE_Y = 900; // bottom 100 rows = the free zone
+const FREE_Y = 900; // bottom 10 brick rows = GoDesi Village, the free zone
+const VILLAGE_ART = "/wall/village.svg";
 const FREE_CODE = "godesi.com";
 /** Giveaway codes — one free 10x10 brick anywhere (BRICK/TEMPLE for promos,
  *  FREE4 is the public code published on the site). */
@@ -42,6 +47,8 @@ export function PixelWall({
   creditUsd,
   pointsBalance,
   signedIn,
+  myBrick,
+  picking = false,
 }: {
   blocks: Block[];
   priceUsd: number;
@@ -53,7 +60,14 @@ export function PixelWall({
   pointsBalance: number;
   /** Signed-out visitors can explore the wall but hit the sign-in gate at booking. */
   signedIn: boolean;
+  /** The member's free founding brick, which they can move within the village. */
+  myBrick?: { x: number; y: number } | null;
+  /** Opened from a "Pick your spot" prompt. */
+  picking?: boolean;
 }) {
+  const router = useRouter();
+  const [moving, setMoving] = useState(false);
+  const [moved, setMoved] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const images = useRef(new Map<string, HTMLImageElement>());
   const [sel, setSel] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -110,18 +124,24 @@ export function PixelWall({
       }
     }
 
-    // free zone: green band across the bottom of the board
+    // free zone: GoDesi Village, a faint village picture across the bottom
     ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
     ctx.fillRect(0, FREE_Y, SIZE, SIZE - FREE_Y);
+    const village = images.current.get(VILLAGE_ART);
+    if (village?.complete && village.naturalWidth) {
+      ctx.globalAlpha = 0.45;
+      ctx.drawImage(village, 0, FREE_Y, SIZE, SIZE - FREE_Y);
+      ctx.globalAlpha = 1;
+    }
     ctx.strokeStyle = "#059669";
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 6]);
     ctx.strokeRect(1, FREE_Y + 1, SIZE - 2, SIZE - FREE_Y - 2);
     ctx.setLineDash([]);
     ctx.fillStyle = "#047857";
-    ctx.font = "bold 28px sans-serif";
+    ctx.font = "bold 24px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("FREE ZONE — one free brick per member", SIZE / 2, FREE_Y + 36);
+    ctx.fillText("GoDesi Village — every member's free brick", SIZE / 2, FREE_Y + 32);
 
     for (const block of blocks) {
       if (block.status === "ACTIVE") {
@@ -136,6 +156,12 @@ export function PixelWall({
         ctx.fillStyle = "rgba(99, 102, 241, 0.7)";
         ctx.fillRect(block.x, block.y, block.w, block.h);
       }
+    }
+
+    if (myBrick) {
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(myBrick.x - 2, myBrick.y - 2, 14, 14);
     }
 
     if (sel) {
@@ -157,6 +183,14 @@ export function PixelWall({
   };
 
   useEffect(() => {
+    for (const src of [VILLAGE_ART]) {
+      if (!images.current.has(src)) {
+        const img = new Image();
+        img.onload = draw;
+        img.src = src;
+        images.current.set(src, img);
+      }
+    }
     for (const block of blocks) {
       if (block.status === "ACTIVE" && !images.current.has(block.imageUrl)) {
         const img = new Image();
@@ -175,7 +209,7 @@ export function PixelWall({
     }
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [blocks, sel, imageUrl, scale]);
+  }, [blocks, sel, imageUrl, scale, myBrick]);
 
   const pos = (e: React.PointerEvent) => {
     const rect = canvasRef.current!.getBoundingClientRect();
@@ -273,9 +307,41 @@ export function PixelWall({
     }
   };
 
+  const moveHere = async () => {
+    if (!sel) return;
+    setMoving(true);
+    setError(null);
+    try {
+      const result = await moveMyBrickAction({ x: sel.x, y: sel.y });
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setMoved(true);
+        setSel(null);
+        router.refresh();
+      }
+    } catch {
+      setError("Something went wrong — please try again.");
+    } finally {
+      setMoving(false);
+    }
+  };
+
   const pxCount = sel ? sel.w * sel.h : 0;
   const bricks = pxCount / 100;
   const inFreeZone = !!sel && sel.y >= FREE_Y;
+  /** One open square in the village: the member can move their brick there. */
+  const canMoveHere =
+    !!myBrick &&
+    !!sel &&
+    sel.w === SNAP &&
+    sel.h === SNAP &&
+    inFreeZone &&
+    sel.y + SNAP <= SIZE &&
+    !blocks.some(
+      (b) =>
+        b.x < sel.x + SNAP && b.x + b.w > sel.x && b.y < sel.y + SNAP && b.y + b.h > sel.y,
+    );
   const entered = code.trim().toLowerCase();
   const codeFree =
     entered === FREE_CODE || (ONE_BRICK_CODES.has(entered) && pxCount <= 100);
@@ -293,6 +359,25 @@ export function PixelWall({
 
   return (
     <div className="space-y-4">
+      {myBrick && (picking || moved) ? (
+        <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
+          {moved ? (
+            <p className="font-bold">
+              ✅ Your brick is in its new spot in GoDesi Village. Tap another
+              open square to move it again.
+            </p>
+          ) : (
+            <>
+              <p className="text-base font-black">🏡 Pick your spot in GoDesi Village</p>
+              <p className="mt-1">
+                Tap any open square in the village strip at the bottom of the
+                wall, then tap <b>Put my brick here</b>. Your brick has the
+                orange outline. Skip it and you keep the spot we gave you.
+              </p>
+            </>
+          )}
+        </div>
+      ) : null}
       <div className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-rose-50 p-3 sm:p-5">
         <div className="overflow-x-auto">
           <div className="relative min-w-[640px]">
@@ -345,9 +430,29 @@ export function PixelWall({
         </div>
         <p className="mt-3 text-center text-xs font-semibold text-slate-500">
           {tip ??
-            `Drag a box over the open bricks — 10,000 desi bricks at $${priceUsd * 100} each, each a 10x10 mini banner. The green FREE ZONE at the bottom gives every member one free brick. Indigo = just booked, pictures = live ads (click to visit).`}
+            `Drag a box over the open bricks — 10,000 desi bricks at $${priceUsd * 100} each, each a 10x10 mini banner. GoDesi Village at the bottom is free: every member gets one brick there. Indigo = just booked, pictures = live ads (click to visit).`}
         </p>
       </div>
+
+      {canMoveHere && sel ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-emerald-300 bg-emerald-50 p-4">
+          <p className="text-sm font-bold text-emerald-900">
+            🏡 Move your free brick to row {sel.y / SNAP + 1}, column{" "}
+            {sel.x / SNAP + 1} in GoDesi Village?
+          </p>
+          <button
+            type="button"
+            onClick={moveHere}
+            disabled={moving}
+            className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-black text-white shadow hover:bg-emerald-700 disabled:opacity-60"
+          >
+            {moving ? "Moving…" : "Put my brick here"}
+          </button>
+          {error && !booking ? (
+            <p className="w-full text-sm font-semibold text-rose-600">{error}</p>
+          ) : null}
+        </div>
+      ) : null}
 
       {sel ? (
         <div className="rounded-3xl border-2 border-indigo-200 bg-gradient-to-r from-indigo-50 via-violet-50 to-fuchsia-50 p-4 sm:p-5">

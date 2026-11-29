@@ -1,11 +1,15 @@
 /**
- * Moves every automatic founding brick to a random, spaced-out spot (see
- * pickMemberBrickCell), so the wall shows members everywhere instead of one
- * strip. Dry run by default; pass --apply to save. --json=path writes the layout.
+ * Moves founding bricks members haven't picked a spot for down into GoDesi
+ * Village (the bottom strip), oldest member first, filling from the bottom row
+ * up. Dry run by default; pass --apply to save. --json=path writes the layout.
  */
 import { writeFileSync } from "node:fs";
 import { db } from "@/lib/db";
-import { FOUNDING_BRICK_NOTE, pickMemberBrickCell } from "@/lib/memberBricks";
+import {
+  FOUNDING_BRICK_NOTE,
+  VILLAGE_Y,
+  pickMemberBrickCell,
+} from "@/lib/memberBricks";
 
 const apply = process.argv.includes("--apply");
 const out = process.argv.find((arg) => arg.startsWith("--json="))?.slice(7);
@@ -22,24 +26,25 @@ async function main() {
       }
       const blocks = await tx.wallBlock.findMany({
         where: { status: { in: ["ACTIVE", "PENDING", "DRAFT"] } },
-        select: { id: true, x: true, y: true, w: true, h: true, description: true },
+        select: {
+          id: true,
+          x: true,
+          y: true,
+          w: true,
+          h: true,
+          description: true,
+          orders: { where: { provider: "free" }, select: { id: true } },
+        },
+        orderBy: { createdAt: "asc" },
       });
-      const freeIds = new Set(
-        (
-          await tx.adOrder.findMany({
-            where: { provider: "free", wallBlockId: { not: null } },
-            select: { wallBlockId: true },
-          })
-        ).map((order) => order.wallBlockId as string),
-      );
-      // Only bricks placed at signup; spots members picked themselves stay.
+      // Only bricks placed at signup and still outside the village.
       const moving = blocks.filter(
         (block) =>
-          freeIds.has(block.id) &&
+          block.orders.length > 0 &&
           block.description === FOUNDING_BRICK_NOTE &&
           block.w === 10 &&
           block.h === 10 &&
-          block.y < 900,
+          block.y < VILLAGE_Y,
       );
       const placed = blocks.filter((block) => !moving.includes(block));
       const moves: { id: string; x: number; y: number }[] = [];
@@ -51,7 +56,10 @@ async function main() {
       }
       console.log(`bricks=${moving.length} moved=${moves.length} apply=${apply}`);
       if (out) {
-        writeFileSync(out, JSON.stringify({ placed, moved: moves.map((m) => m.id) }));
+        writeFileSync(
+          out,
+          JSON.stringify({ placed, moved: moves.map((move) => move.id) }),
+        );
       }
       if (apply) {
         for (const move of moves) {
