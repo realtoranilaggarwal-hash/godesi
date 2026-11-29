@@ -103,6 +103,12 @@ export const MYNTRA_AFFILIATE_URL =
 export const MYNTRA_TRACKING_PIXEL =
   "https://www.tqlkg.com/image-101917857-17367354";
 
+/** The Ayurveda Experience CJ link: build-your-own travel kit, any 5 minis for $39. */
+export const AYURVEDA_EXPERIENCE_URL =
+  "https://www.anrdoezrs.net/click-101917857-17173896";
+export const AYURVEDA_EXPERIENCE_PIXEL =
+  "https://www.lduhtrp.net/image-101917857-17173896";
+
 /** AliExpress CJ links. Keep the URLs exactly as CJ issued them. */
 export const ALIEXPRESS_AFFILIATE_URL =
   "https://www.kqzyfj.com/click-100494444-17242121";

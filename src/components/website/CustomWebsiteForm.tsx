@@ -19,6 +19,7 @@ import {
   WEBSITE_CATEGORIES,
   WEBSITE_GOALS,
 } from "@/lib/websiteBuilder";
+import { AffiliatePixel } from "@/components/AffiliatePixel";
 
 const NAMESILO_URL = "https://www.namesilo.com/?rid=8ec0177ty";
 /** Namecheap CJ link and impression pixel; keep them exactly as CJ issued them. */
@@ -352,15 +353,7 @@ export function CustomWebsiteForm({
                 >
                   Search domains on Namecheap →
                 </a>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={NAMECHEAP_PIXEL}
-                  width="1"
-                  height="1"
-                  alt=""
-                  aria-hidden
-                  className="h-px w-px"
-                />
+                <AffiliatePixel src={NAMECHEAP_PIXEL} />
               </div>
               <p className="text-xs text-slate-500">Referral links; they cost you nothing extra.</p>
               <Field label="The domain you booked (or leave blank and we help you)">
