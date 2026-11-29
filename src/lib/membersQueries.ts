@@ -10,7 +10,11 @@ const PUBLIC_MEMBER = {
 } as const;
 
 /** Confirmed members who have a page to link to. */
-const WITH_PAGE = { ...PUBLIC_MEMBER, username: { not: null } };
+const WITH_PAGE = {
+  ...PUBLIC_MEMBER,
+  username: { not: null },
+  personalProfileHidden: false,
+};
 
 const CARD_FIELDS = {
   id: true,
@@ -42,7 +46,9 @@ export function newestMembers(
   { withPage = false }: { withPage?: boolean } = {},
 ): Promise<MemberCard[]> {
   return db.user.findMany({
-    where: withPage ? WITH_PAGE : PUBLIC_MEMBER,
+    where: withPage
+      ? WITH_PAGE
+      : { ...PUBLIC_MEMBER, personalProfileHidden: false },
     orderBy: { createdAt: "desc" },
     take,
     select: CARD_FIELDS,

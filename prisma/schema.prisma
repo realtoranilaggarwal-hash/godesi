@@ -336,6 +336,8 @@ model User {
   /// Playlist saved while free members could still show one; it stays visible.
   keptPlaylistUrl String?
   openToWork      Boolean  @default(false)
+  /// Off: godesi.com/<username> stays hidden and only the business card shows.
+  personalProfileHidden Boolean @default(false)
 
   websiteUrl     String?
   instagramUrl   String?

@@ -6,6 +6,7 @@ export const PUBLIC_PROFILE = {
   emailVerifiedAt: { not: null },
   bannedAt: null,
   username: { not: null },
+  personalProfileHidden: false,
 } satisfies Prisma.UserWhereInput;
 
 const MATCH_FIELDS = {

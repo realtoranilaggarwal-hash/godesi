@@ -32,6 +32,7 @@ export type PersonalProfileValues = {
   videoUrls: string[];
   playlistUrl: string | null;
   openToWork: boolean;
+  personalProfileHidden: boolean;
   whatsappNumber: string | null;
   socials: Record<string, string | null>;
   alumni: AlumniEntry[];
@@ -56,6 +57,23 @@ export function PersonalProfileForm({
   return (
     <form action={formAction} className="space-y-4">
       <FormError>{state.error}</FormError>
+      <label className="flex items-start gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900">
+        <input
+          type="checkbox"
+          name="showPersonalProfile"
+          defaultChecked={!profile.personalProfileHidden}
+          className="mt-0.5 h-5 w-5 shrink-0"
+        />
+        <span>
+          <strong>👤 Show my personal profile on GoDesi</strong>
+          <span className="mt-0.5 block">
+            Untick to hide it and show only your business. Good if you work a
+            job and run a business on the side, or just want to stay private.
+            Your business card, posts and events stay up, and you can switch it
+            back on anytime.
+          </span>
+        </span>
+      </label>
       <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
         🙋 <strong>This is your personal profile</strong> — a page about you as
         a person. Use your own name and photo here. Have a shop, business or

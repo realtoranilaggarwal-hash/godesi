@@ -530,6 +530,9 @@ export default async function BusinessProfilePage({
                     ✏️ Edit my card
                   </Link>
                 ) : null}
+                <span title="This is a business profile. On GoDesi, owners can keep their personal profile hidden.">
+                  <Badge tone="indigo">🏢 Business profile</Badge>
+                </span>
                 {ownerPlan !== "FREE" ? (
                   <Badge tone="indigo">{PLANS[ownerPlan].name}</Badge>
                 ) : null}

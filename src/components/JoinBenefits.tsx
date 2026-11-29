@@ -20,6 +20,11 @@ const PERKS: { icon: string; title: string; body: string; href?: string }[] = [
     href: "/astrology/palmistry",
   },
   {
+    icon: "👤",
+    title: "Hide your personal profile",
+    body: "Working a job and running a side business? Show only your business and switch your personal profile on anytime.",
+  },
+  {
     icon: "🛍️",
     title: "Marketing tools at the lowest price",
     body: "Handpicked flags, banners, business cards and QR stickers, designed for you.",
