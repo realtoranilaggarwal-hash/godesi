@@ -24,21 +24,45 @@ export const PREMIUM_PARTNER_PACKAGE = {
   hostingAfterYearUsd: WEBSITE_OFFER.monthlyUsd,
 };
 
+/** Astrologers only; sold from its own page, so it stays out of the partner follow-up emails. */
+export const ASTROLOGER_PACKAGE = {
+  tier: "astrologer",
+  priceUsd: 799,
+  name: "GoDesi Astrologer Special Package",
+  description:
+    "AI lead-generating website with 1 year of hosting, Featured GoDesi profile for 1 year, astrologer banner on every GoDesi astrology page, small banner on every GoDesi page and sidebar banner on category, search, news and events pages for 12 months, your logo, photo and website on the New Year's Eve supporters banner and 2 New Year's Eve party tickets.",
+  hostingAfterYearUsd: WEBSITE_OFFER.monthlyUsd,
+};
+
 export const PARTNER_PACKAGES = {
   starter: PARTNER_PACKAGE,
   premium: PREMIUM_PARTNER_PACKAGE,
 } as const;
+
+/** Every package that can be paid by card, with the page its checkout returns to. */
+export const CHECKOUT_PACKAGES = {
+  ...PARTNER_PACKAGES,
+  astrologer: ASTROLOGER_PACKAGE,
+} as const;
+
+export const PACKAGE_PAGES: Record<CheckoutTier, string> = {
+  starter: "/advertise/proposal",
+  premium: "/advertise/proposal",
+  astrologer: "/astrology/special-package",
+};
 
 /** Set by /go/partner/<key> so a checkout from that browser stops that prospect's reminders. */
 export const PARTNER_REF_COOKIE = "gd_partner_ref";
 
 export type PartnerTier = keyof typeof PARTNER_PACKAGES;
 export const PARTNER_TIERS = Object.keys(PARTNER_PACKAGES) as [PartnerTier, ...PartnerTier[]];
+export type CheckoutTier = keyof typeof CHECKOUT_PACKAGES;
+export const CHECKOUT_TIERS = Object.keys(CHECKOUT_PACKAGES) as [CheckoutTier, ...CheckoutTier[]];
 
 export const PARTNER_HOSTING_NOTE = `Website hosting is included for the first year, then $${PARTNER_PACKAGE.hostingAfterYearUsd}/month.`;
 
 export function partnerPackageFor(tier: string | null | undefined) {
-  return PARTNER_PACKAGES[tier as PartnerTier] ?? PARTNER_PACKAGE;
+  return CHECKOUT_PACKAGES[tier as CheckoutTier] ?? PARTNER_PACKAGE;
 }
 
 /** Stripe holds the order; this tells the GoDesi team and thanks the client. */
@@ -70,7 +94,7 @@ export async function notifyPartnerPackagePaid(session: {
 
   await sendEmail({
     to: SITE.supportEmail,
-    subject: `${pkg.tier === "premium" ? "Premium" : "Starter"} Partnership paid — ${meta.business ?? "new client"}`,
+    subject: `${pkg.name} paid — ${meta.business ?? "new client"}`,
     html: shell(`New ${pkg.name} order`, `<table>${rows}</table>`),
     ...(email ? { replyTo: email } : {}),
   });

@@ -5,11 +5,16 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { ActionState } from "@/lib/actions";
 import { siteUrl } from "@/lib/format";
-import { PARTNER_PACKAGES, PARTNER_REF_COOKIE, PARTNER_TIERS } from "@/lib/partnerPackage";
+import {
+  CHECKOUT_PACKAGES,
+  CHECKOUT_TIERS,
+  PACKAGE_PAGES,
+  PARTNER_REF_COOKIE,
+} from "@/lib/partnerPackage";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 
 const schema = z.object({
-  tier: z.enum(PARTNER_TIERS).default("starter"),
+  tier: z.enum(CHECKOUT_TIERS).default("starter"),
   business: z.string().trim().min(2, "Enter your business name").max(100),
   name: z.string().trim().min(2, "Enter your name").max(80),
   email: z.string().trim().email("Enter a valid email").max(120),
@@ -28,7 +33,8 @@ export async function startPartnerPackageCheckout(
     return { error: "Card payments are down right now — please call 732-877-8585." };
   }
   const data = parsed.data;
-  const pkg = PARTNER_PACKAGES[data.tier];
+  const pkg = CHECKOUT_PACKAGES[data.tier];
+  const page = PACKAGE_PAGES[data.tier];
 
   const session = await getStripe().checkout.sessions.create({
     mode: "payment",
@@ -55,8 +61,8 @@ export async function startPartnerPackageCheckout(
         },
       },
     ],
-    success_url: `${siteUrl()}/advertise/proposal?paid=${data.tier}`,
-    cancel_url: `${siteUrl()}/advertise/proposal#pay`,
+    success_url: `${siteUrl()}${page}?paid=${data.tier}`,
+    cancel_url: `${siteUrl()}${page}#pay`,
   });
 
   if (!session.url) return { error: "Could not start the payment. Please try again." };
