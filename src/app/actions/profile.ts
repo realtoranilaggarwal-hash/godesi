@@ -289,4 +289,5 @@ export async function setPersonalProfileHiddenAction(formData: FormData) {
   revalidatePath("/alumni");
   if (user.username) revalidatePath(`/${user.username}`);
   revalidateTag("home-members");
+  revalidateTag("wall-items");
 }
