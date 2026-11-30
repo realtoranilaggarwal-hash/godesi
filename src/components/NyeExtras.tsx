@@ -30,7 +30,7 @@ export function NyeExtras() {
         </a>
         {" "}or{" "}
         <Link href={NYE_DRESSES_PATH} className="font-semibold underline">
-          New Year&apos;s Eve dresses $30 and under
+          New Year&apos;s Eve dresses under $50
         </Link>
       </p>
       <p>

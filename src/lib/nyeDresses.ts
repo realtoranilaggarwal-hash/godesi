@@ -87,6 +87,27 @@ export const NYE_DRESSES: NyeDress[] = [
     href: "https://temu.to/k/p0xate8jf3y",
     image: "https://img.kwcdn.com/product/temu-avi/image-crop/7b4a06a5-0c21-40a2-89fa-f81ee30dd34a.jpg",
   },
+  {
+    title: "Sequin one-shoulder evening gown",
+    name: "Fashion Sequin One-Shoulder Long Sleeve Evening Gown with 3D Embroidery and Mesh Panel",
+    price: "$46.98",
+    href: "https://temu.to/k/pt0at2yvy7k",
+    image: "https://img.kwcdn.com/product/temu-avi/image-crop/8d8089fb-7cb0-4f7d-ba58-3fa75b1c3487.jpg",
+  },
+  {
+    title: "Sequin round-neck sleeveless A-line dress",
+    name: "Elegant Solid Color Sequin Round Neck Sleeveless A-Line Dress for Spring And Summer",
+    price: "$23.96",
+    href: "https://temu.to/k/pekzj5uuwx5",
+    image: "https://img.kwcdn.com/product/temu-avi/image-crop/4aef8732-d2e9-42d0-b95c-6cf9c7439a3e.jpg",
+  },
+  {
+    title: "Off-shoulder party dress",
+    name: "New Elegant Off-Shoulder Women's Party Dress",
+    price: "$14.88",
+    href: "https://temu.to/k/psvuiktkjtb",
+    image: "https://img.kwcdn.com/product/temu-avi/image-crop/b4a04546-f61e-45f4-a29a-cbd60881c5d4.jpg",
+  },
 ];
 
 /** Temu's image CDN resizes on the fly; 480px webp keeps each thumbnail around 40 KB. */
