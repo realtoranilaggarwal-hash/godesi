@@ -60,8 +60,8 @@ export default async function CouponsPage({
           <h1 className="text-2xl font-bold">🎟️ Coupons</h1>
           <p className="max-w-2xl text-sm text-slate-600">
             Vouchers from desi businesses, store coupons and gift cards that members sell, and free
-            codes. Every paid coupon is covered: if a code doesn&apos;t work, report it within 7 days
-            and GoDesi refunds you.
+            codes. Every paid coupon is covered: if a code doesn&apos;t work, report it within 7 days.
+            GoDesi checks every report and refunds you when the code really doesn&apos;t work.
           </p>
         </div>
         <LinkButton href="/coupons/sell">Sell or share a coupon</LinkButton>

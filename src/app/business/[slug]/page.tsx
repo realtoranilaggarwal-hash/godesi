@@ -966,6 +966,12 @@ export default async function BusinessProfilePage({
                 </li>
               ))}
             </ul>
+            <Link
+              href="/automated-content"
+              className="mt-4 block rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm font-semibold text-indigo-800 hover:bg-indigo-100"
+            >
+              🔄 Want automated content from your website on your GoDesi card? See how →
+            </Link>
           </Card>
         ) : null}
 

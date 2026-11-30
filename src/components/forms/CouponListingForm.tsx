@@ -103,7 +103,7 @@ export function CouponListingForm({ businessName }: { businessName: string | nul
           <input type="checkbox" name="ownsIt" required className="mt-1" />
           <span>
             I own this coupon, it hasn&apos;t been used, and its terms let me pass it on. If the
-            buyer reports within {COUPON_HOLD_DAYS} days that it doesn&apos;t work, GoDesi refunds them and I
+            buyer reports within {COUPON_HOLD_DAYS} days that it doesn&apos;t work and GoDesi confirms it, GoDesi refunds them and I
             don&apos;t get paid. Fake codes get my account removed.
           </span>
         </label>

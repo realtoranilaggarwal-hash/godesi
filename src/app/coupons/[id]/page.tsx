@@ -120,8 +120,8 @@ export default async function CouponPage({
         {!free ? (
           <p className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
             🛡️ Pay by card on GoDesi. The code shows right after payment and is emailed to you. If it
-            doesn&apos;t work, report it within {COUPON_HOLD_DAYS} days under My coupons and GoDesi
-            refunds you. {listing.kind === "RESALE" ? "Store terms still apply; some stores limit transfers." : ""}
+            doesn&apos;t work, report it within {COUPON_HOLD_DAYS} days under My coupons. GoDesi
+            checks it and refunds you when the code really doesn&apos;t work. No refunds for a change of mind. {listing.kind === "RESALE" ? "Store terms still apply; some stores limit transfers." : ""}
           </p>
         ) : null}
       </Card>
