@@ -51,7 +51,7 @@ export default async function CouponSalesAdminPage() {
               {s.reportNote ? <p className="text-xs text-rose-700">Report: {s.reportNote}</p> : null}
               <div className="flex flex-wrap gap-2">
                 {(["paid-out", "refund", "dismiss"] as const)
-                  .filter((op) => (op === "paid-out" ? s.status === "PAID" : op === "dismiss" ? s.status === "REPORTED" : true))
+                  .filter((op) => (op === "paid-out" ? s.status === "PAID" && !!due && due <= now : op === "dismiss" ? s.status === "REPORTED" : true))
                   .map((op) => (
                     <form key={op} action={adminCouponSaleAction}>
                       <input type="hidden" name="saleId" value={s.id} />

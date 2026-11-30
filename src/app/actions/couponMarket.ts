@@ -16,6 +16,7 @@ import {
   couponFee,
   listingOpen,
   newVoucherCode,
+  payoutDue,
   takeCouponStock,
 } from "@/lib/couponMarket";
 
@@ -189,7 +190,10 @@ export async function setCouponListingStatusAction(formData: FormData): Promise<
   const status = String(formData.get("status") ?? "");
   if (status !== "ACTIVE" && status !== "PAUSED" && status !== "REMOVED") return;
   await db.couponListing.updateMany({
-    where: { id, ...(status === "REMOVED" && isStaff(user) ? {} : { sellerId: user.id }) },
+    where: {
+      id,
+      ...(status === "REMOVED" && isStaff(user) ? {} : { sellerId: user.id, status: { not: "REMOVED" } }),
+    },
     data: { status },
   });
   revalidatePath("/coupons");
@@ -213,7 +217,11 @@ export async function redeemVoucherAction(
     if (sale.status !== "PAID") return { error: "That voucher isn't valid: it was refunded, or the buyer reported a problem." };
     if (sale.redeemedAt)
       return { error: `Already used on ${sale.redeemedAt.toDateString()}.` };
-    await db.couponSale.update({ where: { id: sale.id }, data: { redeemedAt: new Date() } });
+    const used = await db.couponSale.updateMany({
+      where: { id: sale.id, status: "PAID", redeemedAt: null },
+      data: { redeemedAt: new Date() },
+    });
+    if (!used.count) return { error: "Already used." };
     revalidatePath("/dashboard/my-coupons");
     return { success: `Marked used: ${sale.listing.title} for ${sale.buyer.name}.` };
   } catch (error) {
@@ -227,7 +235,14 @@ export async function reportCouponSaleAction(formData: FormData): Promise<void> 
   const id = String(formData.get("saleId") ?? "");
   const note = text(formData, "note", 500) || "Code did not work";
   await db.couponSale.updateMany({
-    where: { id, buyerId: user.id, status: "PAID", payoutSentAt: null, priceMinor: { gt: 0 } },
+    where: {
+      id,
+      buyerId: user.id,
+      status: "PAID",
+      payoutSentAt: null,
+      priceMinor: { gt: 0 },
+      paidAt: { gt: new Date(Date.now() - COUPON_HOLD_DAYS * 86_400_000) },
+    },
     data: { status: "REPORTED", reportedAt: new Date(), reportNote: note },
   });
   revalidatePath("/dashboard/my-coupons");
@@ -241,7 +256,8 @@ export async function adminCouponSaleAction(formData: FormData): Promise<void> {
   const op = String(formData.get("op") ?? "");
   const sale = await db.couponSale.findUnique({ where: { id } });
   if (!sale) return;
-  if (op === "paid-out" && sale.status === "PAID") {
+  const due = payoutDue(sale);
+  if (op === "paid-out" && sale.status === "PAID" && due && due <= new Date()) {
     await db.couponSale.update({ where: { id }, data: { payoutSentAt: new Date() } });
   } else if (op === "dismiss" && sale.status === "REPORTED") {
     await db.couponSale.update({ where: { id }, data: { status: "PAID" } });
