@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 /** Step-by-step help shown next to the claim button on unclaimed listings. */
-export function ClaimSteps({ signedIn }: { signedIn: boolean }) {
+export function ClaimSteps({ signedIn, slug }: { signedIn: boolean; slug: string }) {
+  const next = encodeURIComponent(`/business/${slug}?claim=1`);
   return (
     <details className="rounded-xl border border-amber-200 bg-white p-3 text-sm text-slate-700" open>
       <summary className="cursor-pointer font-bold text-amber-900">
@@ -13,10 +14,14 @@ export function ClaimSteps({ signedIn }: { signedIn: boolean }) {
             "You're signed in, so you're ready."
           ) : (
             <>
-              <Link href="/signup" className="font-semibold underline">
+              <Link href={`/signup?next=${next}`} className="font-semibold underline">
                 Sign up free
               </Link>{" "}
-              or log in. Don&apos;t make a new business card; claim this one instead.
+              or{" "}
+              <Link href={`/login?next=${next}`} className="font-semibold underline">
+                log in
+              </Link>
+              . Don&apos;t make a new business card; claim this one instead.
             </>
           )}
         </li>

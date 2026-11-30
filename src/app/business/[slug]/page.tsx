@@ -1081,7 +1081,7 @@ export default async function BusinessProfilePage({
                 and support GoDesi&apos;s New Year&apos;s Eve party.
               </p>
             ) : null}
-            <ClaimSteps signedIn={!!viewer} />
+            <ClaimSteps signedIn={!!viewer} slug={business.slug} />
             {viewer ? (
               <ClaimBusinessForm
                 businessId={business.id}
