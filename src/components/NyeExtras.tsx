@@ -20,7 +20,7 @@ export function isNye2027(slug: string) {
 /** Outfit, ride and Connect links shown with the NYE 2027 ticket form. */
 export function NyeExtras() {
   return (
-    <div className="mt-4 space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">
+    <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">
       <p className="font-bold text-slate-900">✨ Make a night of it</p>
       <p>
         👗{" "}

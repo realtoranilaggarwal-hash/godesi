@@ -1195,6 +1195,22 @@ export default async function EventPage({
         ) : (
           <Card id="tickets">
             <h2 className="font-bold">🎟️ Get your tickets</h2>
+            {event.imageUrl && !past ? (
+              <div className="mt-2 flex items-center gap-3 rounded-xl bg-slate-50 p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={event.imageUrl}
+                  alt={event.title}
+                  className="h-20 w-20 shrink-0 rounded-lg object-cover"
+                />
+                <span className="min-w-0 text-sm">
+                  <span className="block font-bold text-slate-900">{event.title}</span>
+                  <span className="block text-slate-600">
+                    {formatEventDate(event.startsAt, event.timeZone)}
+                  </span>
+                </span>
+              </div>
+            ) : null}
             {singlesOnly ? (
               <p className="mt-2 rounded-lg bg-fuchsia-50 px-3 py-2 text-sm text-fuchsia-900">
                 💃 <span className="font-bold">
@@ -1281,7 +1297,6 @@ export default async function EventPage({
                 />
               </div>
             )}
-            {!past && isNye2027(event.slug) ? <NyeExtras /> : null}
           </Card>
         )}
 
@@ -1437,6 +1452,12 @@ export default async function EventPage({
                 );
               })}
             </div>
+          </Card>
+        ) : null}
+
+        {!past && isNye2027(event.slug) ? (
+          <Card>
+            <NyeExtras />
           </Card>
         ) : null}
 
