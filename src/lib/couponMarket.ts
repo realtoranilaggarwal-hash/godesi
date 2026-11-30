@@ -1,7 +1,7 @@
 import { randomBytes } from "crypto";
 import type { CouponListing, CouponSale } from "@prisma/client";
 import { db } from "@/lib/db";
-import { emailEnabled, sendEmail, shell } from "@/lib/email";
+import { emailEnabled, escapeHtml, sendEmail, shell } from "@/lib/email";
 import { siteUrl } from "@/lib/format";
 import { notify } from "@/lib/notifications";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
@@ -59,6 +59,9 @@ export async function announceCouponSale(saleId: string) {
   const code = codeForBuyer(listing, sale);
   const link = `${siteUrl()}/dashboard/my-coupons`;
   const free = sale.priceMinor === 0;
+  const title = escapeHtml(listing.title);
+  const brand = escapeHtml(listing.brand);
+  const buyerName = escapeHtml(buyer.name);
 
   await notify({
     userId: buyer.id,
@@ -81,12 +84,12 @@ export async function announceCouponSale(saleId: string) {
       subject: `Your coupon from ${listing.brand}: ${code}`,
       html: shell(
         "Your coupon",
-        `<p><b>${listing.title}</b> from <b>${listing.brand}</b></p>
+        `<p><b>${title}</b> from <b>${brand}</b></p>
 <p style="font-size:22px;font-weight:700;letter-spacing:2px">${code}</p>
 <p><a href="${link}">Open My coupons</a> to show the QR code at the counter.</p>
-${listing.details ? `<p>${listing.details}</p>` : ""}
+${listing.details ? `<p>${escapeHtml(listing.details)}</p>` : ""}
 ${listing.expiresAt ? `<p>Use by ${listing.expiresAt.toDateString()}.</p>` : ""}
-${listing.linkUrl ? `<p><a href="${listing.linkUrl}">Use it on ${listing.brand}'s website</a></p>` : ""}
+${listing.linkUrl ? `<p><a href="${escapeHtml(listing.linkUrl)}">Use it on ${brand}'s website</a></p>` : ""}
 ${free ? "" : `<p>Code not working? Report it within ${COUPON_HOLD_DAYS} days under <a href="${link}">My coupons</a> for a refund.</p>`}`,
       ),
     });
@@ -97,7 +100,7 @@ ${free ? "" : `<p>Code not working? Report it within ${COUPON_HOLD_DAYS} days un
       subject: `You sold a coupon: ${listing.title}`,
       html: shell(
         "Coupon sold",
-        `<p>${buyer.name} bought <b>${listing.title}</b> for ${couponMoney(sale.priceMinor, sale.currency)}.</p>
+        `<p>${buyerName} bought <b>${title}</b> for ${couponMoney(sale.priceMinor, sale.currency)}.</p>
 <p>Your share after GoDesi's ${COUPON_FEE_PERCENT}% fee: <b>${couponMoney(sale.payoutMinor, sale.currency)}</b>, paid after the ${COUPON_HOLD_DAYS}-day check period if the buyer reports no problem.</p>
 ${listing.kind === "VOUCHER" ? `<p>When they visit, enter their code <b>${sale.voucherCode}</b> under <a href="${link}">My coupons</a> to mark it used.</p>` : ""}`,
       ),
@@ -118,7 +121,7 @@ export async function confirmCouponSale({
   const sale = await db.couponSale.findUnique({ where: { id: saleId } });
   if (!sale || sale.status !== "AWAITING_PAYMENT") return;
   const claimed = await db.couponSale.updateMany({
-    where: { id: saleId, status: "AWAITING_PAYMENT" },
+    where: { id: saleId, status: "AWAITING_PAYMENT", stripeSessionId: null },
     data: { stripeSessionId: sessionId, paymentIntentId },
   });
   if (!claimed.count) return;
