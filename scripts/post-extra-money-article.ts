@@ -36,6 +36,10 @@ PART 1: Make Money Online
 1. Participate in Paid Surveys
 Companies conduct market research and pay eligible participants for sharing their opinions. Explore established survey platforms and check their eligibility and payout terms.
 
+[Join Five Surveys](https://fivesurveys.com/register?ref=a358bd21-9c19-4ecc-94c3-36abcc965bb1)
+
+[Join Top Surveys](https://topsurveys.app/register?ref=a358c0dc-94d7-46a9-ad89-4db09e1ce155)
+
 2. Test Websites and Mobile Apps
 Companies need people to test websites, applications and digital products. You may receive compensation for completing usability tests.
 
@@ -186,6 +190,8 @@ Review your current bills and compare plans from available providers.
 47. Explore Cashback Programs
 Some shopping and payment platforms offer cashback on eligible purchases. Review terms and avoid spending unnecessarily to earn rewards.
 
+Capital One Shopping finds coupons and price drops at checkout and gives rewards on eligible purchases. [Join Capital One Shopping free](https://capitaloneshopping.com/r/fcf04305-2c30-4f29-b03a-975d402d4b21)
+
 48. Start an Emergency Savings Fund
 Set aside a portion of your income regularly to prepare for unexpected expenses.
 
@@ -252,7 +258,7 @@ async function main() {
   await db.blogPost.upsert({
     where: { slug: POST.slug },
     create: { ...POST, kind: "POST", authorId: author?.id ?? null },
-    update: {},
+    update: process.env.UPDATE_BODY ? { body: POST.body } : {},
   });
   console.log(`${G}/blog/${POST.slug}`);
 }

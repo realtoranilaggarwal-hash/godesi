@@ -1,7 +1,7 @@
 const LINK_PATTERN =
   /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"])/g;
 
-const AFFILIATE_HOSTS = /(^|\.)(amazon\.[a-z.]+|amzn\.to|ebay\.[a-z.]+)$/i;
+const AFFILIATE_HOSTS = /(^|\.)(amazon\.[a-z.]+|amzn\.to|ebay\.[a-z.]+|fivesurveys\.com|topsurveys\.app|capitaloneshopping\.com)$/i;
 
 function relFor(href: string) {
   try {
@@ -12,7 +12,7 @@ function relFor(href: string) {
 
 /**
  * Plain text with links: "[words](https://…)" shows the words as a link, and any
- * bare http(s) address is linked as-is. Amazon/eBay links are marked sponsored.
+ * bare http(s) address is linked as-is. Affiliate and referral links are marked sponsored.
  */
 export function LinkifiedText({ text }: { text: string }) {
   const parts: React.ReactNode[] = [];

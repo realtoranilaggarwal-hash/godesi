@@ -171,4 +171,14 @@ export const PARTNER_OFFERS = [
     blurb:
       "Join Rakuten free and get cash back when you shop online at thousands of stores like Walmart, Target and Expedia. New members can get a welcome bonus.",
   },
+  {
+    name: "Capital One Shopping — Give $80, Get $80",
+    icon: "🏷️",
+    href: "https://capitaloneshopping.com/r/fcf04305-2c30-4f29-b03a-975d402d4b21",
+    code: null,
+    cta: "Join Capital One Shopping free →",
+    brand: "Capital One Shopping",
+    blurb:
+      "Free browser extension and app that finds coupons and better prices as you shop. Earn an $80 rewards bonus every time you refer a friend who spends at least $10 (Capital One Shopping terms apply).",
+  },
 ];
