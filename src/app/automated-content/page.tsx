@@ -49,7 +49,7 @@ export default function AutomatedContentPage() {
                 <span className="font-semibold">{plan.name}</span>{" "}
                 <span className="text-slate-500">· {plan.detail}</span>
               </span>
-              <span className="font-semibold">{plan.price}</span>
+              <span className="shrink-0 whitespace-nowrap font-semibold">{plan.price}</span>
             </li>
           ))}
         </ul>
