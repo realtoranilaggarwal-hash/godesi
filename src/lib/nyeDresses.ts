@@ -108,6 +108,13 @@ export const NYE_DRESSES: NyeDress[] = [
     href: "https://temu.to/k/psvuiktkjtb",
     image: "https://img.kwcdn.com/product/temu-avi/image-crop/b4a04546-f61e-45f4-a29a-cbd60881c5d4.jpg",
   },
+  {
+    title: "Tie-waist bodycon dress",
+    name: "SCACTO Diyun Elegant Tie-Waist Solid Color Bodycon Dress Women's Autumn/Winter Clothing",
+    price: "$30.85",
+    href: "https://temu.to/k/pccf7in19y0",
+    image: "https://img.kwcdn.com/product/temu-avi/image-crop/6d1030e8-e7e0-4972-8151-62a2a932741e.jpg",
+  },
 ];
 
 /** Temu's image CDN resizes on the fly; 480px webp keeps each thumbnail around 40 KB. */
