@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "My coupons" };
 export default async function MyCouponsPage({ searchParams }: { searchParams: { got?: string } }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/my-coupons");
-  const [purchases, listings] = await Promise.all([
+  const [purchases, listings, voucherListings] = await Promise.all([
     db.couponSale.findMany({
       where: { buyerId: user.id, status: { in: ["PAID", "REPORTED", "REFUNDED", "AWAITING_PAYMENT"] } },
       include: { listing: true },
@@ -28,6 +28,7 @@ export default async function MyCouponsPage({ searchParams }: { searchParams: { 
       include: { sales: { where: { status: { in: ["PAID", "REPORTED"] } }, include: { buyer: { select: { name: true } } }, orderBy: { paidAt: "desc" } } },
       orderBy: { createdAt: "desc" },
     }),
+    db.couponListing.count({ where: { sellerId: user.id, kind: "VOUCHER" } }),
   ]);
   const owned = purchases.filter((p) => p.status !== "AWAITING_PAYMENT" || p.id === searchParams.got);
   const qrs = new Map(
@@ -37,7 +38,7 @@ export default async function MyCouponsPage({ searchParams }: { searchParams: { 
         .map(async (p) => [p.id, await QRCode.toDataURL(p.voucherCode, { margin: 1, width: 160 })] as const),
     ),
   );
-  const sellsVouchers = listings.some((l) => l.kind === "VOUCHER");
+  const sellsVouchers = voucherListings > 0;
   const now = new Date();
 
   return (
