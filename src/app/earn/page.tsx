@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RAKUTEN_REFERRAL } from "@/components/RakutenCashback";
 import { getCurrentUser } from "@/lib/auth";
 import { TOOL_CATEGORIES } from "@/lib/tools";
 import { CopyButton } from "@/components/CopyButton";
 import { LinkButton } from "@/components/ui";
+import { EarnPartnerOffers } from "@/components/EarnPartnerOffers";
+import { EarnSubnav } from "@/components/EarnSubnav";
+import { siteUrl } from "@/lib/format";
+import {
+  EARN_ARTICLE_SLUG,
+  EARN_ARTICLE_TITLE,
+  EARN_CATEGORIES,
+  EARN_IDEA_COUNT,
+} from "@/lib/earnIdeas";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Make money online — free tools, guides & AI prompts",
+  title: "GoDesi Money & Side Hustles — Earn More • Save More • Find Opportunities",
   description:
-    "Free member toolkit: plain-English guides to earning online, ready-to-use AI prompts for automating your business, and ways to earn on GoDesi itself. Sign in free to unlock.",
+    "65+ side hustle ideas, online and flexible jobs, affiliate programs, money-saving tips, free tools and ways to earn in the desi community — plus a free members' toolkit of guides and AI prompts.",
+  alternates: { canonical: `${siteUrl()}/earn` },
 };
 
 const GUIDES = [
@@ -143,29 +152,6 @@ const EARN_HERE = [
   },
 ];
 
-const PARTNER_OFFERS = [
-  {
-    name: "Temu influencer program",
-    icon: "🛍️",
-    href: "https://temu.to/k/ue3yf90kwvi",
-    code: "ina040777",
-    cta: "Join on Temu →",
-    brand: "Temu",
-    blurb:
-      "Sign up through this link and verify your social media account. Temu advertises free products worth up to $500 for new influencers, and you can then earn by sharing your own Temu links.",
-  },
-  {
-    name: "Rakuten cash back",
-    icon: "💜",
-    href: RAKUTEN_REFERRAL,
-    code: null,
-    cta: "Join Rakuten free →",
-    brand: "Rakuten",
-    blurb:
-      "Join Rakuten free and get cash back when you shop online at thousands of stores like Walmart, Target and Expedia. New members can get a welcome bonus.",
-  },
-];
-
 export default async function EarnPage() {
   const me = await getCurrentUser();
   const locked = !me;
@@ -175,16 +161,15 @@ export default async function EarnPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-indigo-500 px-5 py-8 text-white sm:px-8">
         <p className="text-xs font-semibold uppercase tracking-widest text-white/80">
-          Members&apos; money toolkit
+          GoDesi Money &amp; Side Hustles
         </p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-          Make money online 💸
+          Earn More • Save More • Find Opportunities 💸
         </h1>
         <p className="mt-3 max-w-2xl text-white/90">
-          Most people want to earn online but don&apos;t know where to start.
-          This free toolkit puts it in one place — plain-English guides,
-          copy-paste AI prompts that do the heavy lifting, and ways to earn
-          right here on GoDesi.
+          Side hustles, online jobs, money-saving ideas and ways to earn in
+          the desi community — in one place. Members also get a free toolkit
+          of plain-English guides and copy-paste AI prompts.
         </p>
         {locked ? (
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -199,6 +184,61 @@ export default async function EarnPage() {
             </span>
           </div>
         ) : null}
+      </section>
+
+      <Link
+        href={`/blog/${EARN_ARTICLE_SLUG}`}
+        className="block rounded-3xl border-2 border-emerald-200 bg-emerald-50 px-5 py-4 transition hover:border-emerald-400"
+      >
+        <span className="block text-xs font-semibold uppercase tracking-widest text-emerald-700">
+          📖 New on the GoDesi blog
+        </span>
+        <span className="mt-1 block text-base font-black text-slate-900">
+          {EARN_ARTICLE_TITLE}
+        </span>
+        <span className="mt-1 block text-sm font-bold text-emerald-700">
+          Read the article →
+        </span>
+      </Link>
+
+      <EarnSubnav />
+
+      <section className="rounded-3xl border border-slate-200 bg-white p-5">
+        <h2 className="text-lg font-black text-slate-900">
+          💡 {EARN_IDEA_COUNT}+ side hustle ideas
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Pick one that fits your skills and your week. Ideas with a link have
+          a GoDesi page that helps you start.
+        </p>
+        <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          {EARN_CATEGORIES.map((category) => (
+            <div key={category.id}>
+              <h3 className="text-sm font-black text-slate-800">
+                {category.icon} {category.title}
+              </h3>
+              <ul className="mt-1 space-y-0.5 text-sm text-slate-700">
+                {category.ideas.map((idea) => (
+                  <li key={idea.name}>
+                    {idea.href ? (
+                      <Link href={idea.href} className="text-indigo-700 hover:underline">
+                        {idea.name}
+                      </Link>
+                    ) : (
+                      idea.name
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <Link
+          href="/earn/side-hustles"
+          className="mt-4 inline-block rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-bold text-white hover:bg-emerald-700"
+        >
+          See all {EARN_IDEA_COUNT} ideas with tips →
+        </Link>
       </section>
 
       <section className="rounded-3xl border border-slate-200 bg-white p-5">
@@ -306,42 +346,13 @@ export default async function EarnPage() {
         <h2 className="text-lg font-black text-slate-900">
           📣 For influencers — earn with partner programs
         </h2>
-        <ul className="mt-3 space-y-3">
-          {PARTNER_OFFERS.map((offer) => (
-            <li key={offer.name} className="rounded-2xl border border-orange-200 bg-orange-50 p-4">
-              <p className="text-sm font-bold text-slate-800">
-                {offer.icon} {offer.name}{" "}
-                <span className="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-600">
-                  Partner link
-                </span>
-              </p>
-              <p className="mt-1 text-sm text-slate-600">{offer.blurb}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <a
-                  href={offer.href}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow sponsored"
-                  className="rounded-xl bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600"
-                >
-                  {offer.cta}
-                </a>
-                {offer.code ? (
-                  <>
-                    <span className="text-sm text-slate-700">
-                      Code: <strong className="font-mono">{offer.code}</strong>
-                    </span>
-                    <CopyButton value={offer.code} label="Copy code" />
-                  </>
-                ) : null}
-              </div>
-              <p className="mt-2 text-xs text-slate-500">
-                GoDesi&apos;s founder earns a referral bonus when you join with
-                this link{offer.code ? " or code" : ""}. Rewards and rules are set
-                by {offer.brand} and can change.
-              </p>
-            </li>
-          ))}
-        </ul>
+        <EarnPartnerOffers />
+        <Link
+          href="/earn/affiliate-programs"
+          className="mt-3 inline-block text-sm font-bold text-indigo-700 hover:underline"
+        >
+          How affiliate earning works and networks to look at →
+        </Link>
       </section>
 
       <p className="px-1 text-xs text-slate-500">

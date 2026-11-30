@@ -314,7 +314,7 @@ export async function SiteHeader() {
       { href: "/advertise", label: "Advertise", icon: "📢" },
       { href: "/pricing", label: "Pricing", icon: "⭐" },
       { href: "/tools", label: "Free tools", icon: "🧰" },
-      { href: "/earn", label: "Earn online", icon: "💸" },
+      { href: "/earn", label: "Money & side hustles", icon: "💸" },
       { href: "/marketing-shop", label: "Marketing Shop", icon: "🛒" },
       { href: "/rewards", label: "Refer & earn", icon: "🎁" },
     ].sort((a, b) =>

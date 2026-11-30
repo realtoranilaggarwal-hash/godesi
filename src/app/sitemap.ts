@@ -233,6 +233,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/city`, changeFrequency: "daily", priority: 0.7 },
     { url: `${base}/bazaar`, changeFrequency: "daily", priority: 0.7 },
     { url: `${base}/tools`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${base}/earn`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${base}/earn/side-hustles`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/earn/online-jobs`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/earn/affiliate-programs`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/trending`, changeFrequency: "daily", priority: 0.5 },
     { url: `${base}/festivals`, changeFrequency: "weekly", priority: 0.7 },
     ...FESTIVALS.map((festival) => ({
