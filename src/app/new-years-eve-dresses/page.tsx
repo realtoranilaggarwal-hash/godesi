@@ -6,9 +6,9 @@ import { NYE_DRESSES, NYE_DRESSES_PATH, nyeDressThumb } from "@/lib/nyeDresses";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "New Year's Eve party dresses under $30 — elegant picks",
+  title: "New Year's Eve party dresses $30 and under — elegant picks",
   description:
-    "Elegant New Year's Eve dresses under $30: satin bodycon, chiffon maxi, sequin, Gatsby and vintage party dresses picked by GoDesi.",
+    "Elegant New Year's Eve dresses $30 and under: satin bodycon, chiffon maxi, sequin, Gatsby and vintage party dresses picked by GoDesi.",
   alternates: { canonical: `${siteUrl()}${NYE_DRESSES_PATH}` },
 };
 
@@ -21,7 +21,7 @@ export default function NyeDressesPage() {
       <header className="space-y-2">
         <h1 className="text-2xl font-black sm:text-3xl">✨ New Year&apos;s Eve dresses</h1>
         <p className="text-slate-600">
-          Elegant party dresses for New Year&apos;s Eve, all under $30. Tap a dress to see sizes and
+          Elegant party dresses for New Year&apos;s Eve, all $30 and under. Tap a dress to see sizes and
           buy it on Temu.
         </p>
         <p className="text-xs text-slate-500">

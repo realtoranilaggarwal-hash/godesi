@@ -99,7 +99,7 @@ export default async function ShopPage() {
       <Card className="flex flex-col gap-3 border-pink-300 bg-gradient-to-r from-pink-50 to-amber-50 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-bold text-pink-950">
-            ✨ New Year&apos;s Eve dresses under $30
+            ✨ New Year&apos;s Eve dresses $30 and under
           </h2>
           <p className="text-sm text-pink-900">
             Satin, chiffon, sequin and Gatsby party dresses for the big night.
