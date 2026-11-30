@@ -84,7 +84,7 @@ const sections = (): { title: string; links: { href: string; label: string }[] }
         { href: QUORA_SPACE, label: "GoDesi on Quora" },
         { href: "/professionals", label: "GoDesi Professionals" },
         { href: "/buzz", label: "#godesi social wall" },
-        { href: "/earn", label: "💸 Make money online" },
+        { href: "/earn", label: "💸 Money & side hustles" },
         { href: "/marketing-shop", label: "🛒 Marketing Shop" },
         { href: "/people", label: "People on GoDesi" },
         { href: "/rishta/new", label: "Post a Rishta profile" },
