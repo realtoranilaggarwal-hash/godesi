@@ -14,7 +14,7 @@ import {
   effectivePlan,
   extraCategoryLimit,
   servicePickLimit,
-  showsAlbumAndPlaylist,
+  playlistVideoLimit,
   videoLimit,
 } from "@/lib/plans";
 import { requestCountry } from "@/lib/currency";
@@ -141,7 +141,7 @@ export default async function ProfileEditorPage({
             videoLimit={videoLimit(user)}
             servicePickLimit={servicePickLimit(user)}
             albumPhotoLimit={albumPhotoLimit(user)}
-            mediaLocked={!showsAlbumAndPlaylist(user)}
+            playlistVideoLimit={playlistVideoLimit(user)}
             foundingMember={user.foundingNumber !== null}
           />
         </Card>

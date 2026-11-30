@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RSS_GUIDE_PATH } from "@/lib/rssGuide";
 import { getCurrentUser } from "@/lib/auth";
 import {
   effectivePlan,
+  MEDIA_UPGRADE_PRICE_USD,
   PLANS,
   PLAN_ORDER,
   PLAN_TERMS,
@@ -130,6 +132,15 @@ export default async function PricingPage({
         <p className="mt-1 text-slate-600">
           Start free. Upgrade when you want the gold Featured placement and buyer
           contacts.
+        </p>
+        <p className="mx-auto mt-2 max-w-2xl rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+          📸 Free cards show 6 photos from your Google Photos album and the 3
+          newest videos from your YouTube playlist. Featured ($
+          {MEDIA_UPGRADE_PRICE_USD} a year) shows every photo and the whole
+          playlist, plus your website&apos;s RSS feed.{" "}
+          <Link href={RSS_GUIDE_PATH} className="font-semibold underline">
+            How RSS feeds work →
+          </Link>
         </p>
         <div className="mt-4 inline-flex flex-wrap justify-center gap-1 rounded-2xl bg-slate-100 p-1">
           {tabs.map((tab) => (

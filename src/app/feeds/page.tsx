@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { RSS_GUIDE_PATH } from "@/lib/rssGuide";
 import { getCategoryTree } from "@/lib/directory";
 import { NEWS_TOPICS } from "@/lib/newsTopics";
 import { Card } from "@/components/ui";
@@ -91,6 +92,13 @@ export default async function FeedsPage() {
             godesi.com/feed.xml
           </a>
           .
+        </p>
+        <p className="text-sm text-slate-600">
+          Business owner? Your own website&apos;s feed can show on your Godesi
+          card too.{" "}
+          <Link className="font-semibold text-indigo-700" href={RSS_GUIDE_PATH}>
+            How it works →
+          </Link>
         </p>
       </header>
 

@@ -338,6 +338,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/report`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/sitemap`, changeFrequency: "daily", priority: 0.4 },
     { url: `${base}/feeds`, changeFrequency: "weekly", priority: 0.4 },
+    {
+      url: `${base}/website/rss-feed`,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
     { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.2 },

@@ -10,6 +10,7 @@ import {
 } from "@/lib/profiles";
 import {
   effectivePlan,
+  playlistVideoLimit,
   showsAlbumAndPlaylist,
   visibleMediaLink,
 } from "@/lib/plans";
@@ -463,7 +464,12 @@ export default async function PublicProfilePage({
           ) : null}
 
           {playlistUrl ? (
-            <PlaylistGallery url={playlistUrl} owner={user.name} />
+            <PlaylistGallery
+              url={playlistUrl}
+              owner={user.name}
+              limit={playlistVideoLimit(user)}
+              showUpgrade={isOwner}
+            />
           ) : isOwner && user.playlistUrl ? (
             <Link
               href="/pricing"

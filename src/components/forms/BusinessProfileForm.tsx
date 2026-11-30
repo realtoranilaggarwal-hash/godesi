@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useFormState } from "react-dom";
 import type { Business } from "@prisma/client";
 import { saveBusinessProfileAction } from "@/app/actions/business";
@@ -29,11 +30,12 @@ import { useState } from "react";
 import { COUNTRIES } from "@/lib/countries";
 import { FormError } from "@/components/forms/FormError";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
+import { MEDIA_UPGRADE_HREF, MEDIA_UPGRADE_PRICE_USD } from "@/lib/plans";
+import { RSS_GUIDE_PATH } from "@/lib/rssGuide";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { DIAL_CODE_HINT, dialCodeForCountry } from "@/lib/dialCodes";
 
-const MEDIA_LOCKED_HINT =
-  "Free plan: you can save it now, but it stays hidden until you go Pro.";
+const UPGRADE_LINK_CLASS = "font-semibold text-indigo-700 underline";
 
 const EMPTY_VEHICLE: VehicleDefaults = {
   vehicleType: "",
@@ -75,7 +77,7 @@ export function BusinessProfileForm({
   staffEdit = false,
   videoLimit = 1,
   albumPhotoLimit = 6,
-  mediaLocked = false,
+  playlistVideoLimit = null,
   servicePickLimit,
   canAddFeed = false,
 }: {
@@ -100,8 +102,8 @@ export function BusinessProfileForm({
   videoLimit?: number;
   /** Album thumbnails the plan shows before the "see all photos" link. */
   albumPhotoLimit?: number;
-  /** Free plan: album and playlist links are saved but not shown. */
-  mediaLocked?: boolean;
+  /** Free plan: the newest videos shown from the playlist; null shows it all. */
+  playlistVideoLimit?: number | null;
   /** Ticks allowed per service picker; staff edits leave it unset. */
   servicePickLimit?: number;
   /** Featured cards (and staff) can show their site's latest posts from RSS. */
@@ -448,23 +450,73 @@ export function BusinessProfileForm({
         <PhotoAlbumField
           defaultValue={business?.albumUrl ?? ""}
           hint={
-            mediaLocked
-              ? `🔒 ${MEDIA_LOCKED_HINT} Pro shows 15 photos from your album, with a link that opens the whole album.`
-              : `Your card holds one uploaded picture. Paste a public Google Photos album link and Godesi shows ${albumPhotoLimit} photos from it${albumPhotoLimit <= 6 ? " — upgrade to show more" : ""}, with a link that opens the whole album. No upload limit, no storage cost.`
+            Number.isFinite(albumPhotoLimit) ? (
+              <>
+                Your card holds one uploaded picture. Paste a public Google
+                Photos album link and Godesi shows {albumPhotoLimit} photos from
+                it, with a link that opens the whole album. No upload limit, no
+                storage cost.{" "}
+                {staffEdit ? null : (
+                  <Link
+                    href={MEDIA_UPGRADE_HREF}
+                    className={UPGRADE_LINK_CLASS}
+                  >
+                    Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year) to
+                    show every photo →
+                  </Link>
+                )}
+              </>
+            ) : (
+              "Your card holds one uploaded picture. Paste a public Google Photos album link and Godesi shows every photo in it, with a link that opens the whole album. No upload limit, no storage cost."
+            )
           }
         />
         <PlaylistField
           defaultValue={business?.playlistUrl ?? ""}
           hint={
-            mediaLocked
-              ? `🔒 ${MEDIA_LOCKED_HINT} Pro shows every video in your playlist or channel.`
-              : undefined
+            playlistVideoLimit !== null ? (
+              <>
+                Paste a public YouTube playlist or channel link. The Free plan
+                shows its {playlistVideoLimit} newest videos on your page.{" "}
+                {staffEdit ? null : (
+                  <Link
+                    href={MEDIA_UPGRADE_HREF}
+                    className={UPGRADE_LINK_CLASS}
+                  >
+                    Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year) to
+                    show the whole playlist →
+                  </Link>
+                )}
+              </>
+            ) : undefined
           }
         />
         {canAddFeed ? (
           <Field
             label="📰 Your website's RSS feed (Featured)"
-            hint="Paste your blog or news feed, e.g. https://yoursite.com/feed.xml — the 5 latest posts show on your GoDesi page with links back to your site, and update by themselves."
+            hint={
+              <>
+                Paste your blog or news feed, e.g. https://yoursite.com/feed.xml
+                — the 5 latest posts show on your GoDesi page with links back to
+                your site, and update by themselves.{" "}
+                <Link href={RSS_GUIDE_PATH} className={UPGRADE_LINK_CLASS}>
+                  How RSS feeds work and how to find yours →
+                </Link>{" "}
+                No website or feed yet? GoDesi can build you a website with an
+                RSS feed for ${WEBSITE_OFFER.customPriceUsd} —{" "}
+                <Link href="/website/custom" className={UPGRADE_LINK_CLASS}>
+                  see custom websites
+                </Link>{" "}
+                or call Anil at{" "}
+                <a
+                  href={WEBSITE_OFFER.ownerPhoneTel}
+                  className={UPGRADE_LINK_CLASS}
+                >
+                  {WEBSITE_OFFER.ownerPhoneDisplay}
+                </a>
+                .
+              </>
+            }
           >
             <input
               name="rssFeedUrl"
@@ -474,7 +526,32 @@ export function BusinessProfileForm({
               className={inputClass}
             />
           </Field>
-        ) : null}
+        ) : (
+          <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 ring-1 ring-slate-200">
+            <p className="text-sm font-medium text-slate-700">
+              📰 Your website&apos;s RSS feed (Featured)
+            </p>
+            <p className="mt-1">
+              Featured cards show the 5 latest posts from your own website or
+              blog, updated by themselves.{" "}
+              <Link href={RSS_GUIDE_PATH} className={UPGRADE_LINK_CLASS}>
+                How RSS feeds work →
+              </Link>{" "}
+              <Link href={MEDIA_UPGRADE_HREF} className={UPGRADE_LINK_CLASS}>
+                Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year)
+              </Link>
+              . No website yet? GoDesi builds one with an RSS feed for $
+              {WEBSITE_OFFER.customPriceUsd} — call Anil at{" "}
+              <a
+                href={WEBSITE_OFFER.ownerPhoneTel}
+                className={UPGRADE_LINK_CLASS}
+              >
+                {WEBSITE_OFFER.ownerPhoneDisplay}
+              </a>
+              .
+            </p>
+          </div>
+        )}
         <Field
           label={
             videoLimit > 1
