@@ -1036,6 +1036,13 @@ export default async function EventPage({
                 heading="Watch: GoDesi New Year's Eve party"
               />
             ) : null}
+            {isNye2027(event.slug) && nyeVideosLive() ? (
+              <PlaylistGallery
+                url={GODESI_PLAYLISTS.nyeDance}
+                owner="NewYearEvesParty.com"
+                heading="💃 Learn the dance moves for New Year's Eve"
+              />
+            ) : null}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
               <PostedBy user={event.organizer} />
               <ShareButtons
