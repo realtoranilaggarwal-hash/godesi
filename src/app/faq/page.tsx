@@ -837,6 +837,10 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
           everything from <Link href="/dashboard/profile">your dashboard</Link>:
           logo, photos, video, packages, WhatsApp, website and contact details.
         </p>
+        <p>
+          Listed under the wrong category, like a bakery shown under Food? Claim it
+          anyway, then change the category on the same dashboard page.
+        </p>
         {CLAIM_VIDEOS.length > 0 ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {CLAIM_VIDEOS.map((video) => (
