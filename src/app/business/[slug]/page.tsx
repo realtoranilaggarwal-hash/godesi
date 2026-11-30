@@ -10,6 +10,9 @@ import { Money } from "@/components/Money";
 import {
   albumPhotoLimit,
   effectivePlan,
+  MEDIA_UPGRADE_HREF,
+  MEDIA_UPGRADE_PRICE_USD,
+  playlistVideoLimit,
   PLANS,
   servicePickLimit,
   showsAlbumAndPlaylist,
@@ -834,7 +837,11 @@ export default async function BusinessProfilePage({
 
               {playlistUrl ? (
                 <div className="mt-3">
-                  <PlaylistGallery url={playlistUrl} owner={business.name} />
+                  <PlaylistGallery
+                    url={playlistUrl}
+                    owner={business.name}
+                    limit={playlistVideoLimit(business.owner)}
+                  />
                 </div>
               ) : null}
 
@@ -844,7 +851,23 @@ export default async function BusinessProfilePage({
                   className="mt-3 block rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
                 >
                   🔒 Your Google Photos album or YouTube playlist is saved but
-                  hidden on the Free plan. Go Pro to show it to everyone →
+                  hidden. Go Pro to show it to everyone →
+                </Link>
+              ) : null}
+
+              {isOwner &&
+              (playlistUrl || albumUrl) &&
+              playlistVideoLimit(business.owner) !== null ? (
+                <Link
+                  href={MEDIA_UPGRADE_HREF}
+                  className="mt-3 block rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+                >
+                  🔓 Free plan: your card shows {albumPhotoLimit(business.owner)}{" "}
+                  photos from your Google Photos album and the{" "}
+                  {playlistVideoLimit(business.owner)} newest videos from your
+                  YouTube playlist. Upgrade to Featured for $
+                  {MEDIA_UPGRADE_PRICE_USD} a year to show every photo and the
+                  whole playlist →
                 </Link>
               ) : null}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Field, inputClass } from "@/components/ui";
 
 export const PLAYLIST_LINK_STEPS = [
@@ -21,7 +21,7 @@ export function PlaylistField({
   hint,
 }: {
   defaultValue?: string;
-  hint?: string;
+  hint?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
 

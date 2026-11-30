@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useFormState } from "react-dom";
 import { savePersonalProfileAction } from "@/app/actions/profile";
@@ -14,6 +15,7 @@ import type { AlumniEntry } from "@/lib/alumni";
 import { FormError } from "@/components/forms/FormError";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { PlaylistField } from "@/components/forms/PlaylistField";
+import { MEDIA_UPGRADE_HREF, MEDIA_UPGRADE_PRICE_USD } from "@/lib/plans";
 import { DIAL_CODE_HINT } from "@/lib/dialCodes";
 import { FormSuccess } from "@/components/forms/FormSuccess";
 
@@ -41,12 +43,12 @@ export type PersonalProfileValues = {
 export function PersonalProfileForm({
   profile,
   suggestedUsername,
-  playlistLocked = false,
+  playlistVideoLimit = null,
 }: {
   profile: PersonalProfileValues;
   suggestedUsername: string;
-  /** Free plan: the playlist link is saved but not shown. */
-  playlistLocked?: boolean;
+  /** Free plan: the newest videos shown from the playlist; null shows it all. */
+  playlistVideoLimit?: number | null;
 }) {
   const [state, formAction] = useFormState(
     savePersonalProfileAction,
@@ -257,9 +259,19 @@ export function PersonalProfileForm({
       <PlaylistField
         defaultValue={profile.playlistUrl ?? ""}
         hint={
-          playlistLocked
-            ? "🔒 Free plan: you can save it now, but it stays hidden until you go Pro. Pro shows every video in your playlist or channel."
-            : undefined
+          playlistVideoLimit !== null ? (
+            <>
+              The Free plan shows the {playlistVideoLimit} newest videos from
+              your playlist.{" "}
+              <Link
+                href={MEDIA_UPGRADE_HREF}
+                className="font-semibold text-indigo-700 underline"
+              >
+                Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year) to show
+                the whole playlist →
+              </Link>
+            </>
+          ) : undefined
         }
       />
 

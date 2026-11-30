@@ -91,7 +91,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
       "WhatsApp click-to-chat button",
       "1 uploaded photo",
       "1 YouTube video",
-      "Google Photos album and YouTube playlist: save them now, they show once you go Pro",
+      "6 photos from your Google Photos album and the 3 newest videos from your YouTube playlist",
       "1 category",
       "Phone, email and links hidden in your description",
       "Post events and sell tickets (Godesi keeps a 2% service fee)",
@@ -113,7 +113,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
       "Everything in Free",
       "Listed above free cards in your category",
       "Up to 3 uploaded photos",
-      "2 YouTube videos, your YouTube playlist and 15 photos from your Google Photos album",
+      "2 YouTube videos, your whole YouTube playlist and 15 photos from your Google Photos album",
       "Phone and email shown on your listing (you can hide them)",
       "3 categories in all — your main one plus 2 more",
       "No Godesi service fee on ticket sales",
@@ -140,7 +140,7 @@ export const PLANS: Record<Plan, PlanInfo> = {
       "Top of your category, above Pro and free cards",
       "Phone and email shown to everyone (a switch you can turn off)",
       "Up to 5 uploaded photos",
-      "3 YouTube videos, your YouTube playlist and 30 photos from your Google Photos album",
+      "3 YouTube videos, your whole YouTube playlist and every photo in your Google Photos album",
       "5 categories in all — your main one plus 4 more",
       "10 news stories a week",
       "Create deals and coupon codes for your customers",
@@ -209,8 +209,15 @@ export function videoLimit(
 const ALBUM_PHOTO_LIMITS: Record<Plan, number> = {
   FREE: 6,
   PRO: 15,
-  PREMIUM: 30,
+  PREMIUM: Number.POSITIVE_INFINITY,
 };
+
+/** Videos a free card or profile shows from its YouTube playlist; paid plans show the whole playlist. */
+export const FREE_PLAYLIST_VIDEOS = 3;
+
+/** Where free members go to unlock every album photo and the whole playlist: Featured, billed yearly. */
+export const MEDIA_UPGRADE_HREF = "/pricing?term=YEAR#plan-PREMIUM";
+export const MEDIA_UPGRADE_PRICE_USD = PLANS.PREMIUM.terms.YEAR?.usd ?? 100;
 
 /**
  * Thumbnails shown from a member's public Google Photos album. Google hosts the
@@ -226,15 +233,26 @@ export function albumPhotoLimit(
 }
 
 /**
- * Google Photos albums and YouTube playlists show on paid cards and profiles.
- * Founding members keep them as part of their seat.
+ * Google Photos albums and YouTube playlists show on every member's card and
+ * profile; the plan decides how much of them (see albumPhotoLimit and
+ * playlistVideoLimit).
  */
 export function showsAlbumAndPlaylist(
   user: Pick<User, "plan" | "planExpiresAt" | "foundingNumber"> | null,
 ) {
-  if (!user) return false;
-  if (user.foundingNumber !== null) return true;
-  return effectivePlan(user) !== "FREE";
+  return Boolean(user);
+}
+
+/**
+ * Playlist videos shown: the newest few on the Free plan, or null for the
+ * whole playlist on paid plans and founding seats.
+ */
+export function playlistVideoLimit(
+  user: Pick<User, "plan" | "planExpiresAt" | "foundingNumber"> | null,
+): number | null {
+  if (!user) return FREE_PLAYLIST_VIDEOS;
+  if (user.foundingNumber !== null) return null;
+  return effectivePlan(user) === "FREE" ? FREE_PLAYLIST_VIDEOS : null;
 }
 
 /**

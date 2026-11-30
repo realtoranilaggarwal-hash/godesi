@@ -10,7 +10,7 @@ import { AssignOwnerForm } from "@/components/admin/AssignOwnerForm";
 import {
   MAX_VIDEO_LIMIT,
   albumPhotoLimit,
-  showsAlbumAndPlaylist,
+  playlistVideoLimit,
 } from "@/lib/plans";
 
 export const dynamic = "force-dynamic";
@@ -122,7 +122,7 @@ export default async function StaffBusinessEditPage({
           staffEdit
           videoLimit={MAX_VIDEO_LIMIT}
           albumPhotoLimit={albumPhotoLimit(business.owner)}
-          mediaLocked={!showsAlbumAndPlaylist(business.owner)}
+          playlistVideoLimit={playlistVideoLimit(business.owner)}
         />
       </Card>
     </div>

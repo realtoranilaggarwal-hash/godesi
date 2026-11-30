@@ -7,6 +7,8 @@ import { FaqAsk, FaqSearch } from "@/components/FaqSearch";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { SITE } from "@/lib/site";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
+import { MEDIA_UPGRADE_HREF, MEDIA_UPGRADE_PRICE_USD } from "@/lib/plans";
+import { RSS_GUIDE_PATH } from "@/lib/rssGuide";
 import {
   AUTO_RELEASE_DAYS,
   GIG_FEE_USD,
@@ -129,6 +131,41 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
           the photos free, so you can add as many as you like. Add or remove
           photos any time in Google Photos; your Godesi page stays in sync
           automatically.
+        </p>
+        <p>
+          How many show on a business card or profile: <strong>Free</strong>{" "}
+          shows 6 photos from your album and the 3 newest videos from your
+          YouTube playlist. <strong>Pro</strong> shows 15 photos and the whole
+          playlist. <strong>Featured</strong> (${MEDIA_UPGRADE_PRICE_USD} a
+          year) shows every photo in your album and the whole playlist.{" "}
+          <Link href={MEDIA_UPGRADE_HREF}>Upgrade to Featured →</Link>
+        </p>
+      </>
+    ),
+  },
+  {
+    q: "📰 Can my website's blog posts show on my Godesi card? (RSS feed)",
+    id: "rss-feed",
+    a: (
+      <>
+        <p>
+          Yes, on the Featured plan (${MEDIA_UPGRADE_PRICE_USD} a year). Paste
+          your website&apos;s RSS feed address in your card and the 5 latest
+          posts show on your Godesi page with links back to your site, updating
+          by themselves.{" "}
+          <Link href={RSS_GUIDE_PATH}>
+            How RSS feeds work and how to find yours →
+          </Link>
+        </p>
+        <p>
+          No website or feed yet? Godesi can build you a custom website with an
+          RSS feed for ${WEBSITE_OFFER.customPriceUsd} —{" "}
+          <Link href="/website/custom">see custom websites</Link> or call Anil
+          at{" "}
+          <a href={WEBSITE_OFFER.ownerPhoneTel}>
+            {WEBSITE_OFFER.ownerPhoneDisplay}
+          </a>
+          .
         </p>
       </>
     ),

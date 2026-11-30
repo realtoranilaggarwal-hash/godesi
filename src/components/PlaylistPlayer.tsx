@@ -13,11 +13,14 @@ export function PlaylistPlayer({
   videos,
   owner,
   compact = false,
+  limited = false,
 }: {
   playlistId: string;
   videos: PlaylistVideo[];
   owner: string;
   compact?: boolean;
+  /** Free plan: play only the tiles shown, without YouTube's playlist queue. */
+  limited?: boolean;
 }) {
   const [picked, setPicked] = useState<PlaylistVideo | null>(null);
   // Start on the newest public video: the bare playlist embed shows "Video
@@ -25,7 +28,7 @@ export function PlaylistPlayer({
   const current = picked ?? videos[0] ?? null;
 
   const src = current
-    ? `https://www.youtube-nocookie.com/embed/${current.id}?list=${playlistId}`
+    ? `https://www.youtube-nocookie.com/embed/${current.id}${limited ? "?rel=0" : `?list=${playlistId}`}`
     : playlistEmbedUrl(playlistId);
 
   return (
