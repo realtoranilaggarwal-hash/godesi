@@ -7,7 +7,7 @@ export type NyeDress = {
   image: string;
 };
 
-export const NYE_DRESSES_PATH = "/shop/new-years-eve-dresses";
+export const NYE_DRESSES_PATH = "/new-years-eve-dresses";
 
 export const NYE_DRESSES: NyeDress[] = [
   {
