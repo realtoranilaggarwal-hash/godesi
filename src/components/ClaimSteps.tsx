@@ -16,8 +16,7 @@ export function ClaimSteps({ signedIn }: { signedIn: boolean }) {
               <Link href="/signup" className="font-semibold underline">
                 Sign up free
               </Link>{" "}
-              or log in. Don&apos;t make a new business card: each account owns one business, and
-              this page is already yours to claim.
+              or log in. Don&apos;t make a new business card; claim this one instead.
             </>
           )}
         </li>
