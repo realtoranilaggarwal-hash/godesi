@@ -20,6 +20,7 @@ import { notifyInvoicePaid } from "@/lib/invoices";
 import { confirmLocalFeature } from "@/lib/localFeature";
 import { notifyMarketingShopOrder } from "@/lib/marketingShopOrders";
 import { db } from "@/lib/db";
+import { confirmCouponSale } from "@/lib/couponMarket";
 
 export const dynamic = "force-dynamic";
 
@@ -118,6 +119,15 @@ export async function POST(request: Request) {
       } else if (session.metadata?.kind === "gig" && gigOrderId) {
         await confirmGigOrder({
           orderId: gigOrderId,
+          sessionId: session.id,
+          paymentIntentId:
+            typeof session.payment_intent === "string"
+              ? session.payment_intent
+              : (session.payment_intent?.id ?? null),
+        });
+      } else if (session.metadata?.kind === "coupon" && session.metadata?.couponSaleId) {
+        await confirmCouponSale({
+          saleId: session.metadata.couponSaleId,
           sessionId: session.id,
           paymentIntentId:
             typeof session.payment_intent === "string"

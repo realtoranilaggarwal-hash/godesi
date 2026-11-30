@@ -62,6 +62,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
   { href: "/admin/upi", label: "UPI payments", icon: "🧾", need: "admin" },
   { href: "/admin/coupons", label: "Coupons", icon: "🏷️", need: "admin" },
+  { href: "/admin/coupon-sales", label: "Coupon sales", icon: "🎟️", need: "admin" },
   { href: "/admin/news", label: "News", icon: "📰", need: "admin" },
   {
     href: "/admin/journalists",

@@ -220,14 +220,16 @@ enum RedemptionStatus {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String
-  passwordHash  String
-  role          Role      @default(BUSINESS)
-  plan          Plan      @default(FREE)
-  planExpiresAt DateTime?
-  createdAt     DateTime  @default(now())
+  couponListings  CouponListing[] @relation("CouponListings")
+  couponPurchases CouponSale[]    @relation("CouponPurchases")
+  id              String          @id @default(cuid())
+  email           String          @unique
+  name            String
+  passwordHash    String
+  role            Role            @default(BUSINESS)
+  plan            Plan            @default(FREE)
+  planExpiresAt   DateTime?
+  createdAt       DateTime        @default(now())
 
   emailVerifiedAt DateTime?
 
@@ -318,26 +320,26 @@ model User {
   location  String?
 
   /// One-line "who I am" shown under the name on the public profile.
-  headline        String?
+  headline              String?
   /// What the member wants from the community — work, clients, partners, help.
-  lookingFor      String?
+  lookingFor            String?
   /// School, college and courses, one per line.
-  education       String?
+  education             String?
   /// Work history, projects and achievements, one per line.
-  experience      String?
+  experience            String?
   /// Fun get-to-know-me answers: {question key → answer} shown on the profile.
-  profileFacts    Json?
-  skills          String[] @default([])
-  languages       String[] @default([])
+  profileFacts          Json?
+  skills                String[] @default([])
+  languages             String[] @default([])
   /// YouTube/Vimeo links embedded on the profile.
-  videoUrls       String[] @default([])
+  videoUrls             String[] @default([])
   /// Public YouTube playlist; every video in it is listed on the profile.
-  playlistUrl     String?
+  playlistUrl           String?
   /// Playlist saved while free members could still show one; it stays visible.
-  keptPlaylistUrl String?
-  openToWork      Boolean  @default(false)
+  keptPlaylistUrl       String?
+  openToWork            Boolean  @default(false)
   /// Off: godesi.com/<username> stays hidden and only the business card shows.
-  personalProfileHidden Boolean @default(false)
+  personalProfileHidden Boolean  @default(false)
 
   websiteUrl     String?
   instagramUrl   String?
@@ -776,28 +778,28 @@ enum Faith {
 
 /// Places of worship: imported from OpenStreetMap and grown by user submissions.
 model WorshipPlace {
-  id          String        @id @default(cuid())
-  slug        String        @unique
-  faith       Faith
-  name        String
-  description String?
-  address     String?
-  city        String
-  state       String?
-  country     String        @default("India")
-  latitude    Float?
-  longitude   Float?
-  whatsapp    String?
-  phone       String?
-  websiteUrl  String?
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  faith        Faith
+  name         String
+  description  String?
+  address      String?
+  city         String
+  state        String?
+  country      String        @default("India")
+  latitude     Float?
+  longitude    Float?
+  whatsapp     String?
+  phone        String?
+  websiteUrl   String?
   /// Diwan / service timings as plain lines, e.g. "Sunday diwan: 10 AM – 2:30 PM".
   serviceTimes String?
   /// "osm" for imported rows, "user" for submissions.
-  source      String        @default("user")
-  osmId       String?       @unique
-  status      ListingStatus @default(APPROVED)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  source       String        @default("user")
+  osmId        String?       @unique
+  status       ListingStatus @default(APPROVED)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   submittedById String?
   submittedBy   User?   @relation(fields: [submittedById], references: [id], onDelete: SetNull)
@@ -947,7 +949,7 @@ model Business {
   /// When the paid term runs out; null on a card that was never paid for.
   featuredUntil      DateTime?
   /// Stripe Checkout sessions already applied as "local support" feature years (see localFeature.ts).
-  featurePaymentRefs String[]  @default([])
+  featurePaymentRefs String[]      @default([])
   /// Paid cards show phone and email unless the owner switches them off here.
   hideContact        Boolean       @default(false)
   /// "osm" for openly-licensed starter rows; null for user-created cards.
@@ -988,18 +990,19 @@ model Business {
   sponsorsEvents Boolean        @default(false)
   sponsorships   EventSponsor[]
 
-  agentProfile  AgentProfile?
-  vehicle       VehicleDetails?
-  media         Media[]
-  claims        BusinessClaim[]
-  packages      VendorPackage[]
-  reviews       Review[]
-  trackedEvents AnalyticsEvent[]
-  eventListings Event[]
-  deals         Deal[]
-  scratchGifts  ScratchGift[]
-  cardLeads     CardLead[]
-  bookings      Booking[]
+  agentProfile   AgentProfile?
+  vehicle        VehicleDetails?
+  media          Media[]
+  claims         BusinessClaim[]
+  packages       VendorPackage[]
+  reviews        Review[]
+  trackedEvents  AnalyticsEvent[]
+  eventListings  Event[]
+  deals          Deal[]
+  couponListings CouponListing[]
+  scratchGifts   ScratchGift[]
+  cardLeads      CardLead[]
+  bookings       Booking[]
 
   @@index([category])
   @@index([city])
@@ -3824,4 +3827,82 @@ model PromoEvent {
   createdAt DateTime @default(now())
 
   @@index([campaign, kind, target])
+}
+
+enum CouponListingKind {
+  /// A business's own prepaid voucher; GoDesi issues a unique code per buyer.
+  VOUCHER
+  /// A member reselling a coupon or gift card they hold, from any store.
+  RESALE
+  /// A free code anyone can claim.
+  GIVEAWAY
+}
+
+enum CouponListingStatus {
+  ACTIVE
+  PAUSED
+  REMOVED
+}
+
+enum CouponSaleStatus {
+  AWAITING_PAYMENT
+  PAID
+  REPORTED
+  REFUNDED
+}
+
+model CouponListing {
+  id             String              @id @default(cuid())
+  sellerId       String
+  seller         User                @relation("CouponListings", fields: [sellerId], references: [id], onDelete: Cascade)
+  businessId     String?
+  business       Business?           @relation(fields: [businessId], references: [id], onDelete: SetNull)
+  kind           CouponListingKind
+  brand          String
+  title          String
+  details        String?
+  category       String?
+  faceValueMinor Int                 @default(0)
+  priceMinor     Int                 @default(0)
+  currency       String              @default("USD")
+  quantity       Int                 @default(1)
+  sold           Int                 @default(0)
+  /// Seller's code (resale/giveaway); shown only to buyers after payment.
+  code           String?
+  linkUrl        String?
+  imageUrl       String?
+  expiresAt      DateTime?
+  status         CouponListingStatus @default(ACTIVE)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  sales          CouponSale[]
+
+  @@index([status, createdAt])
+  @@index([sellerId])
+}
+
+model CouponSale {
+  id              String           @id @default(cuid())
+  listingId       String
+  listing         CouponListing    @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  buyerId         String
+  buyer           User             @relation("CouponPurchases", fields: [buyerId], references: [id], onDelete: Cascade)
+  priceMinor      Int
+  feeMinor        Int
+  payoutMinor     Int
+  currency        String           @default("USD")
+  status          CouponSaleStatus @default(AWAITING_PAYMENT)
+  voucherCode     String           @unique
+  stripeSessionId String?          @unique
+  paymentIntentId String?
+  paidAt          DateTime?
+  redeemedAt      DateTime?
+  reportedAt      DateTime?
+  reportNote      String?
+  payoutSentAt    DateTime?
+  createdAt       DateTime         @default(now())
+
+  @@index([listingId])
+  @@index([buyerId])
+  @@index([status, paidAt])
 }

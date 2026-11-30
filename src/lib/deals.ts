@@ -28,6 +28,7 @@ export const dealSelect = {
       name: true,
       city: true,
       logoUrl: true,
+      websiteUrl: true,
       categorySlug: true,
       categoryRef: { select: { name: true, icon: true } },
       subcategoryRef: { select: { name: true } },
