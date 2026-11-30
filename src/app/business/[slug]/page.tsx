@@ -35,6 +35,7 @@ import { PostedBy } from "@/components/PostedBy";
 import { PlaceLink } from "@/components/PlaceLink";
 import { ShareButtons } from "@/components/ShareButtons";
 import { BadgeEmbed } from "@/components/BadgeEmbed";
+import { ClaimSteps } from "@/components/ClaimSteps";
 import { ClaimBusinessForm } from "@/components/forms/ClaimBusinessForm";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
@@ -1080,6 +1081,7 @@ export default async function BusinessProfilePage({
                 and support GoDesi&apos;s New Year&apos;s Eve party.
               </p>
             ) : null}
+            <ClaimSteps signedIn={!!viewer} />
             {viewer ? (
               <ClaimBusinessForm
                 businessId={business.id}
