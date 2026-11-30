@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NYE_2027_EVENT_SLUG } from "@/lib/nyeSponsorLevels";
+import { NYE_DRESSES_PATH } from "@/lib/nyeDresses";
 
 const NYE_2027_SLUGS = [NYE_2027_EVENT_SLUG, "singles-new-years-eve-party-2027-nj"];
 const VENUE_NAME = "Royal Albert Palace";
@@ -27,6 +28,10 @@ export function NyeExtras() {
         <a href={OUTFITS_URL} target="_blank" rel="nofollow sponsored noopener" className="font-semibold underline">
           Party outfits — Indian &amp; western party wear on Amazon ↗
         </a>
+        {" "}or{" "}
+        <Link href={NYE_DRESSES_PATH} className="font-semibold underline">
+          New Year&apos;s Eve dresses under $50
+        </Link>
       </p>
       <p>
         🚗{" "}

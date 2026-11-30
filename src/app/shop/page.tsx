@@ -8,6 +8,7 @@ import { StoreOfferCard } from "@/components/StoreOfferCard";
 import { MarketingShopCard } from "@/components/MarketingShopCard";
 import { TemuPicks } from "@/components/TemuPicks";
 import { Card } from "@/components/ui";
+import { NYE_DRESSES_PATH } from "@/lib/nyeDresses";
 import {
   ALIEXPRESS_AFFILIATE_URL,
   ALIEXPRESS_AUTO_PIXEL,
@@ -94,6 +95,23 @@ export default async function ShopPage() {
           links never earn GoDesi points.
         </p>
       </header>
+
+      <Card className="flex flex-col gap-3 border-pink-300 bg-gradient-to-r from-pink-50 to-amber-50 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-pink-950">
+            ✨ New Year&apos;s Eve dresses under $50
+          </h2>
+          <p className="text-sm text-pink-900">
+            Satin, chiffon, sequin and Gatsby party dresses for the big night.
+          </p>
+        </div>
+        <Link
+          href={NYE_DRESSES_PATH}
+          className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800 hover:border-indigo-300 hover:text-indigo-700"
+        >
+          See the dresses →
+        </Link>
+      </Card>
 
       <Card className="flex flex-col gap-3 border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 sm:flex-row sm:items-center sm:justify-between">
         <div>
