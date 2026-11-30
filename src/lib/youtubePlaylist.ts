@@ -85,6 +85,7 @@ export const GODESI_PLAYLISTS = {
   astrology: "https://www.youtube.com/playlist?list=PLVYb7eXhvoXM",
   festivals: "https://www.youtube.com/playlist?list=PLVeaBJwvIpiM",
   marketing: "https://www.youtube.com/playlist?list=PLY5LTx5nCX406Iv4g9vr8byyiiJYukbUR",
+  nyeDance: "https://www.youtube.com/playlist?list=PLflK1ThyS4P8",
 };
 
 /** The events playlist is mostly NYE 2027 party videos: show it only until the party night ends (midnight Eastern, Jan 1). */
