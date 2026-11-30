@@ -112,6 +112,8 @@ export const RESERVED_USERNAMES = new Set([
   "traffic",
   "ambassador",
   "daily",
+  "automated-content",
+  "coupons",
 ]);
 
 export const USERNAME_PATTERN = /^[a-z0-9](?:[a-z0-9._-]{1,28})[a-z0-9]$/;
