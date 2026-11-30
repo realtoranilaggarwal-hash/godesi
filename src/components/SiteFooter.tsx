@@ -33,6 +33,7 @@ const sections = (): { title: string; links: { href: string; label: string }[] }
         { href: "/guide", label: "City guides" },
         { href: "/clubs", label: "Clubs" },
         { href: "/deals", label: "🏷️ Deals & offers" },
+        { href: "/coupons", label: "🎟️ Coupons: buy, sell, free" },
         { href: "/shop", label: "🛍️ Desi shop" },
         { href: "/events", label: "Events" },
         { href: "/classifieds", label: "📣 Free desi classifieds" },

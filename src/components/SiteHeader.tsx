@@ -74,6 +74,7 @@ const STRIP_GROUPS: StripGroup[] = [
   { id: "clubs", label: "Clubs", icon: "🎤", href: "/clubs" },
   { id: "wedding", label: "Wedding", icon: "💐", href: "/wedding" },
   { id: "deals", label: "Deals", icon: "🏷️", href: "/deals" },
+  { id: "coupons", label: "Coupons", icon: "🎟️", href: "/coupons" },
   { id: "shop", label: "Shop", icon: "🛍️", href: "/shop" },
   {
     id: "property",
@@ -134,6 +135,7 @@ const SECTION_LINKS: Record<
     { href: "/marketplace", label: "Buy & Sell", icon: "🛒" },
     { href: "/shop", label: "Shop", icon: "🛍️" },
     { href: "/deals", label: "Deals", icon: "🏷️" },
+    { href: "/coupons", label: "Coupons", icon: "🎟️" },
   ],
   wedding: [
     { href: "/connect", label: "Connect", icon: "🤝" },
@@ -303,6 +305,7 @@ export async function SiteHeader() {
       { href: "/rishta/new", label: "Post Rishta", icon: "💍" },
       { href: "/resources", label: "Links", icon: "🔗" },
       { href: "/deals", label: "Deals", icon: "🏷️" },
+      { href: "/coupons", label: "Coupons", icon: "🎟️" },
       { href: "/shop", label: "Shop", icon: "🛍️" },
       { href: "/festivals", label: "Festivals", icon: "🪔" },
       { href: "/pooja", label: "Video pooja", icon: "🙏" },
