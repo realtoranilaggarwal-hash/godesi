@@ -149,8 +149,11 @@ async function enroll(prospects: ProspectMap) {
   return fresh.length;
 }
 
-async function stopReason(email: string, prospects: ProspectMap) {
-  if (!prospects.has(email)) return "removed";
+async function stopReason(email: string, step: number, prospects: ProspectMap) {
+  const prospect = prospects.get(email);
+  if (!prospect) return "removed";
+  // The older one-off directory invite reached them while they were queued here.
+  if (step === 0 && !prospect.fresh) return "invited";
   const optedOut = await db.inviteOptOut.findUnique({ where: { emailCanonical: email } });
   if (optedOut) return "unsubscribed";
   const partner = await db.partnerFollowUp.findFirst({
@@ -195,7 +198,7 @@ export async function sendOrganizerInvites(limit = DAILY_LIMIT) {
   let stopped = 0;
   for (const row of due) {
     if (sent >= limit) break;
-    const reason = await stopReason(row.email, prospects);
+    const reason = await stopReason(row.email, row.step, prospects);
     if (reason) {
       await db.localOutreach.update({
         where: { id: row.id },
