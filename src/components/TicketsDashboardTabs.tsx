@@ -88,7 +88,7 @@ export function TicketsDashboardTabs({
   return (
     <div
       id={hasPayments ? undefined : "offline-payments"}
-      className="scroll-mt-24 space-y-4"
+      className="scroll-mt-36 space-y-4"
     >
       <div
         role="tablist"

@@ -87,7 +87,7 @@ export default async function MyTicketsPage({
 
   const paymentsPanel = claimGroups.length ? (
     <Card>
-      <h2 id="offline-payments" className="scroll-mt-24 text-lg font-bold">
+      <h2 id="offline-payments" className="scroll-mt-36 text-lg font-bold">
         Zelle / Venmo payments to approve ({claimGroups.length})
       </h2>
       <p className="mt-1 text-sm text-slate-600">
