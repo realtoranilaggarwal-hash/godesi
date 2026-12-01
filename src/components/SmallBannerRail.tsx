@@ -128,8 +128,8 @@ export function SmallBannerRail({
         setFit(0);
         return;
       }
-      // Label row on top and the "book this spot" tile at the end.
-      setFit(Math.max(0, Math.floor((height - 16) / (width / 3 + 12)) - 1));
+      // Count how many 320x100 slots fit below the "Sponsored" label.
+      setFit(Math.max(0, Math.floor((height - 16) / (width / 3 + 12))));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -197,12 +197,19 @@ export function SmallBannerRail({
     return null;
   }
 
-  // Desktop rails keep their size: pinned bookings take spots from rotation.
-  const total = fills
+  // Desktop rails keep their size: paid banners get priority before the booking tile.
+  const slots = fills
     ? Math.min(fit ?? 0, banners.length + HOUSE_BANNERS.length + 1)
     : show;
-  const visiblePinned = fills ? pinned.slice(0, total) : pinned;
-  const count = phone ? total : Math.max(0, total - visiblePinned.length);
+  const visiblePinned = fills ? pinned.slice(0, slots) : pinned;
+  const remaining = Math.max(0, slots - visiblePinned.length);
+  const showBookSpot =
+    !fills || remaining >= 2 || (remaining === 1 && banners.length === 0);
+  const count = phone
+    ? slots
+    : fills
+      ? Math.max(0, remaining - (showBookSpot ? 1 : 0))
+      : Math.max(0, slots - visiblePinned.length);
   const visible = Array.from(
     { length: Math.min(count, banners.length) },
     (_, index) => banners[(offset + index) % banners.length],
@@ -292,12 +299,14 @@ export function SmallBannerRail({
           </span>
         </Link>
       ))}
-      <Link
-        href="/advertise?slot=MOBILE#book"
-        className="flex aspect-[16/5] w-full items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-3 text-center text-xs font-semibold text-slate-500 hover:border-indigo-400 hover:text-indigo-600"
-      >
-        Your 320 × 100 banner here — book this spot
-      </Link>
+      {showBookSpot ? (
+        <Link
+          href="/advertise?slot=MOBILE#book"
+          className="flex aspect-[16/5] w-full items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-3 text-center text-xs font-semibold text-slate-500 hover:border-indigo-400 hover:text-indigo-600"
+        >
+          Your 320 × 100 banner here — book this spot
+        </Link>
+      ) : null}
     </div>
   );
 
