@@ -31,6 +31,7 @@ export function TicketsDashboardTabs({
   paymentsCount,
   ticketsCount,
   eventsCount,
+  defaultTab,
   paymentsPanel,
   ticketsPanel,
   eventsPanel,
@@ -38,13 +39,14 @@ export function TicketsDashboardTabs({
   paymentsCount: number;
   ticketsCount: number;
   eventsCount: number;
+  defaultTab?: TabId;
   paymentsPanel: ReactNode;
   ticketsPanel: ReactNode;
   eventsPanel: ReactNode;
 }) {
   const hasPayments = paymentsCount > 0;
   const [activeTab, setActiveTab] = useState<TabId>(
-    hasPayments ? "payments" : "tickets",
+    defaultTab ?? (hasPayments ? "payments" : "tickets"),
   );
 
   useEffect(() => {

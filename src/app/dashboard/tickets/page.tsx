@@ -328,6 +328,7 @@ export default async function MyTicketsPage({
         paymentsCount={claimGroups.length}
         ticketsCount={tickets.length}
         eventsCount={events.length}
+        defaultTab={searchParams.booked ? "tickets" : undefined}
         paymentsPanel={paymentsPanel}
         ticketsPanel={ticketsPanel}
         eventsPanel={eventsPanel}
