@@ -10,7 +10,9 @@ import { SITE } from "@/lib/site";
 /**
  * "Push your event to GoDesi" emails to desi / South Asian event organisers:
  * email 1, then reminders on day 4 and day 10. New addresses go out region by
- * region (NJ, then PA, then NY, then the rest of the USA). An address stops when
+ * region (NJ, then PA, then NY, then the rest of the USA). Addresses come from
+ * `ORGANIZER_PROSPECTS` and from event-running businesses in the imported desi
+ * directories that never got the older one-off invite. An address stops when
  * it opts out, is already getting a partner proposal, or its owner has joined
  * GoDesi and posted an event.
  */
@@ -43,14 +45,42 @@ export const ORGANIZER_PROSPECTS: OrganizerProspect[] = [
   { email: "info@eventscapture.com", name: "Events Capture", region: "NY", source: "https://eventscapture.com" },
 ];
 
-const prospectByEmail = new Map(
-  ORGANIZER_PROSPECTS.map((p) => [canonicalEmail(p.email), p]),
-);
+/** Directory trades that run desi events: halls, temples, planners, associations. */
+const EVENT_TRADE =
+  /planner|banquet|ballroom|hall|temple|mandir|masjid|mosque|gurudwara|gurdwara|auditorium|convention|event|association|society|cultural/i;
 
-function regionRank(email: string) {
-  const region = prospectByEmail.get(email)?.region ?? "US";
-  return REGION_ORDER.indexOf(region);
+function regionOf(state: string | null): OrganizerRegion {
+  return state === "NJ" || state === "PA" || state === "NY" ? state : "US";
 }
+
+/**
+ * Hand-checked list plus event-running businesses from the imported desi
+ * directories (`Prospect`), keyed by canonical email. `fresh` marks directory
+ * rows that have never had the older one-off invite.
+ */
+async function allProspects() {
+  const byEmail = new Map<string, OrganizerProspect & { fresh: boolean }>();
+  const rows = await db.prospect.findMany({
+    where: { email: { not: null } },
+    select: { name: true, trade: true, state: true, email: true, sourceUrl: true, status: true, invitedAt: true },
+    orderBy: { createdAt: "asc" },
+  });
+  for (const row of rows) {
+    if (!EVENT_TRADE.test(row.trade)) continue;
+    const email = canonicalEmail(row.email ?? "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+    const fresh = row.status === "NEW" && !row.invitedAt;
+    const prev = byEmail.get(email);
+    if (prev && (prev.fresh || !fresh)) continue;
+    byEmail.set(email, { email, name: row.name, region: regionOf(row.state), source: row.sourceUrl, fresh });
+  }
+  for (const p of ORGANIZER_PROSPECTS) {
+    byEmail.set(canonicalEmail(p.email), { ...p, email: canonicalEmail(p.email), fresh: true });
+  }
+  return byEmail;
+}
+
+type ProspectMap = Awaited<ReturnType<typeof allProspects>>;
 
 export function organizerPushEmail(step: number, email: string, name: string) {
   const who = escapeHtml(name);
@@ -90,15 +120,15 @@ export function organizerPushEmail(step: number, email: string, name: string) {
        Push your event to GoDesi →</a></p>
      <p style="margin:0 0 12px">Questions? Call or text Anil at
      <a href="${WEBSITE_OFFER.ownerPhoneTel}">${WEBSITE_OFFER.ownerPhoneDisplay}</a>, or just reply to this email.</p>
-     <p style="margin:14px 0 0;font-size:12px;color:#94a3b8">We emailed you because this address is listed as the
-     contact for ${who} on its website. You'll get at most two reminders.
+     <p style="margin:14px 0 0;font-size:12px;color:#94a3b8">We emailed you because this address is listed publicly
+     as the contact for ${who}. You'll get at most two reminders.
      <a href="${inviteOptOutUrl(email)}" style="color:#94a3b8">Never email me again</a>, or write to
      ${SITE.supportEmail}.</p>`,
   );
   return { subject, html };
 }
 
-async function enroll() {
+async function enroll(prospects: ProspectMap) {
   const existing = new Set(
     (
       await db.localOutreach.findMany({
@@ -107,7 +137,9 @@ async function enroll() {
       })
     ).map((r) => r.email),
   );
-  const fresh = Array.from(prospectByEmail.keys()).filter((e) => !existing.has(e));
+  const fresh = Array.from(prospects.values())
+    .filter((p) => p.fresh && !existing.has(p.email))
+    .map((p) => p.email);
   if (fresh.length) {
     await db.localOutreach.createMany({
       data: fresh.map((email) => ({ campaign: ORGANIZER_CAMPAIGN, email })),
@@ -117,8 +149,8 @@ async function enroll() {
   return fresh.length;
 }
 
-async function stopReason(email: string) {
-  if (!prospectByEmail.has(email)) return "removed";
+async function stopReason(email: string, prospects: ProspectMap) {
+  if (!prospects.has(email)) return "removed";
   const optedOut = await db.inviteOptOut.findUnique({ where: { emailCanonical: email } });
   if (optedOut) return "unsubscribed";
   const partner = await db.partnerFollowUp.findFirst({
@@ -136,7 +168,10 @@ async function stopReason(email: string) {
 
 /** Daily: due reminders first, then new addresses region by region, up to the daily limit. */
 export async function sendOrganizerInvites(limit = DAILY_LIMIT) {
-  const enrolled = await enroll();
+  const prospects = await allProspects();
+  const enrolled = await enroll(prospects);
+  const regionRank = (email: string) =>
+    REGION_ORDER.indexOf(prospects.get(email)?.region ?? "US");
   if (!emailEnabled()) return { enrolled, sent: 0, stopped: 0, skipped: "email disabled" };
 
   const now = Date.now();
@@ -160,7 +195,7 @@ export async function sendOrganizerInvites(limit = DAILY_LIMIT) {
   let stopped = 0;
   for (const row of due) {
     if (sent >= limit) break;
-    const reason = await stopReason(row.email);
+    const reason = await stopReason(row.email, prospects);
     if (reason) {
       await db.localOutreach.update({
         where: { id: row.id },
@@ -169,10 +204,15 @@ export async function sendOrganizerInvites(limit = DAILY_LIMIT) {
       stopped += 1;
       continue;
     }
-    const prospect = prospectByEmail.get(row.email)!;
+    const prospect = prospects.get(row.email)!;
     const { subject, html } = organizerPushEmail(row.step, row.email, prospect.name);
     const ok = await sendEmail({ to: row.email, subject, html, replyTo: SITE.alertsEmail });
     if (!ok) break;
+    // The older one-off directory invite skips anyone already contacted here.
+    await db.prospect.updateMany({
+      where: { email: { equals: row.email, mode: "insensitive" }, invitedAt: null },
+      data: { invitedAt: new Date() },
+    });
     const step = row.step + 1;
     await db.localOutreach.update({
       where: { id: row.id },
