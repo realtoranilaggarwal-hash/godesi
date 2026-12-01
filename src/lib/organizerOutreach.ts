@@ -19,6 +19,8 @@ import { SITE } from "@/lib/site";
 export const ORGANIZER_CAMPAIGN = "organizer-push-2027";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REMINDER_DAYS = [4, 10];
+/** The cron runs once a day, so a reminder is due a little before the exact hour. */
+const RUN_SLACK_MS = 60 * 60 * 1000;
 /** Resend's daily quota is shared with receipts, the Oak Tree emails and the morning email. */
 const DAILY_LIMIT = 20;
 
@@ -186,7 +188,7 @@ export async function sendOrganizerInvites(limit = DAILY_LIMIT) {
     .filter((row) => {
       if (row.step === 0) return true;
       const days = REMINDER_DAYS[row.step - 1];
-      return days !== undefined && row.firstSentAt && now >= row.firstSentAt.getTime() + days * DAY_MS;
+      return days !== undefined && row.firstSentAt && now >= row.firstSentAt.getTime() + days * DAY_MS - RUN_SLACK_MS;
     })
     .sort(
       (a, b) =>
