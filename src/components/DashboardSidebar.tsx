@@ -104,6 +104,36 @@ export function DashboardSidebar({
         { href: "/dashboard/advertise", label: "Advertise" },
       ],
     },
+    {
+      id: "post",
+      title: "5. Post / List Something",
+      items: [
+        { href: "/dashboard/post/property-sale", label: "🏠 Property for sale" },
+        { href: "/dashboard/post/property-rent", label: "🔑 Property for rent" },
+        { href: "/dashboard/post/room-offered", label: "🛏️ Room available" },
+        { href: "/dashboard/post/room-wanted", label: "🔎 Looking for a room" },
+        { href: "/dashboard/post/marketplace", label: "🛍️ Something to sell" },
+        { href: "/dashboard/deals", label: "🏷️ A deal or coupon" },
+        {
+          href: "/dashboard/post/requirement",
+          label: "📋 A requirement — get quotes",
+        },
+        { href: "/dashboard/gigs", label: "🛠️ A gig (fixed-price service)" },
+        { href: "/dashboard/post/job", label: "💼 A job or mini job" },
+        { href: "/dashboard/post/event", label: "🎟️ Event" },
+        { href: "/dashboard/post/club", label: "🎤 Club" },
+        { href: "/dashboard/post/connect", label: "🤝 Connect profile" },
+        {
+          href: "/dashboard/post/worship",
+          label: "🛕 Temple / place of worship",
+        },
+        { href: "/dashboard/post/news", label: "📰 News / report" },
+        {
+          href: "/dashboard/post/rishta",
+          label: "💍 Matrimonial (Rishta) profile",
+        },
+      ],
+    },
   ];
 
   const activeTierId =
