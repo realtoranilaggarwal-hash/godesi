@@ -337,14 +337,22 @@ export async function SiteHeader() {
         topRight={
           <>
             {user ? (
-              <form action={logoutAction} className="sm:hidden">
-                <button
-                  type="submit"
-                  className="whitespace-nowrap rounded-full border border-white/40 bg-white/10 px-2.5 py-0.5 text-xs font-bold text-white hover:bg-white/20"
+              <span className="flex items-center gap-1 sm:hidden">
+                <Link
+                  href={staffHome(user)}
+                  className="whitespace-nowrap rounded-full bg-indigo-500 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-indigo-400"
                 >
-                  Log out
-                </button>
-              </form>
+                  📊 {staffLabel(user, "Admin", "Dashboard")}
+                </Link>
+                <form action={logoutAction}>
+                  <button
+                    type="submit"
+                    className="whitespace-nowrap rounded-full border border-white/40 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/20"
+                  >
+                    Log out
+                  </button>
+                </form>
+              </span>
             ) : (
               <span className="flex items-center gap-1 sm:hidden">
                 <Link
@@ -482,7 +490,7 @@ export async function SiteHeader() {
                   {/* Always-visible way back to your own listings and content. */}
                   <Link
                     href={staffHome(user)}
-                    className="hidden rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-200 sm:inline-flex"
+                    className="hidden items-center rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 sm:inline-flex"
                   >
                     <span aria-hidden className="mr-1">
                       📊

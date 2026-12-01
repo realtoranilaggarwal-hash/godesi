@@ -66,7 +66,7 @@ export async function signupAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  let target = "/dashboard";
+  let target = "/";
   try {
     const parsed = signupSchema.safeParse({
       name: formData.get("name"),
@@ -153,10 +153,7 @@ export async function signupAction(
       await issueEmailOtp(email);
       target = "/verify-email";
     } else {
-      const home = username
-        ? "/dashboard/me"
-        : "/start";
-      target = safeNext(formData.get("next")) ?? home;
+      target = safeNext(formData.get("next")) ?? "/";
     }
   } catch (error) {
     return fieldError(error);
@@ -168,7 +165,7 @@ export async function loginAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  let target = "/dashboard";
+  let target = "/";
   try {
     const email = String(formData.get("email") ?? "").toLowerCase();
     const password = String(formData.get("password") ?? "");
@@ -188,7 +185,11 @@ export async function loginAction(
     await createSession(user.id);
     target =
       safeNext(formData.get("next")) ??
-      (user.role === "ADMIN" ? "/admin" : "/dashboard");
+      (user.role === "ADMIN"
+        ? "/admin"
+        : user.role === "MODERATOR"
+          ? "/admin/content"
+          : "/");
   } catch (error) {
     return fieldError(error);
   }

@@ -56,7 +56,7 @@ export default async function DashboardPage({
   };
 }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect("/login?next=/dashboard");
   if (user.role === "ADMIN") redirect("/admin");
   if (user.role === "MODERATOR" && !searchParams.me) redirect("/admin/content");
 
