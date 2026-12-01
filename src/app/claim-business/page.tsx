@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cachedCurrentUser } from "@/lib/auth";
+import { YouTubeShortEmbed } from "@/components/YouTubeShortEmbed";
 import { Card, inputClass } from "@/components/ui";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "How to claim your business on GoDesi — free",
@@ -40,7 +44,10 @@ const STEPS = [
   },
 ];
 
-export default function ClaimBusinessPage() {
+export default async function ClaimBusinessPage() {
+  const user = await cachedCurrentUser();
+  const addBusinessHref = user ? "/dashboard/profile" : "/signup?role=BUSINESS";
+
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6">
       <div className="space-y-2">
@@ -61,7 +68,7 @@ export default function ClaimBusinessPage() {
         <h2 className="text-base font-bold text-slate-900">
           Step 1 — Search for your business listing
         </h2>
-        <form action="/find" className="flex flex-col gap-2 sm:flex-row">
+        <form action="/search" className="flex flex-col gap-2 sm:flex-row">
           <input
             name="q"
             type="search"
@@ -79,7 +86,7 @@ export default function ClaimBusinessPage() {
         <p className="text-xs text-slate-600">
           Don&apos;t see your business listed yet?{" "}
           <Link
-            href="/signup?role=BUSINESS"
+            href={addBusinessHref}
             className="font-semibold text-indigo-700 underline"
           >
             Add your business free →
@@ -89,15 +96,10 @@ export default function ClaimBusinessPage() {
 
       <div className="grid gap-6 md:grid-cols-[280px_1fr] md:items-start">
         <div className="mx-auto w-full max-w-[280px] space-y-2">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-sm aspect-[9/16]">
-            <iframe
-              src={`https://www.youtube.com/embed/${VIDEO_ID}`}
-              title="Connecting You With the Desi Community — GoDesi.com"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="h-full w-full"
-            />
-          </div>
+          <YouTubeShortEmbed
+            videoId={VIDEO_ID}
+            title="Connecting You With the Desi Community"
+          />
           <a
             href={VIDEO_URL}
             target="_blank"
@@ -139,9 +141,9 @@ export default function ClaimBusinessPage() {
             .
           </div>
 
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <Link
-              href="/find"
+              href="/search"
               className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700"
             >
               Browse directory
@@ -152,12 +154,31 @@ export default function ClaimBusinessPage() {
             >
               How to post a new business
             </Link>
-            <Link
-              href="/claim"
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Claim godesi.com/yourname
-            </Link>
+            {user?.username ? (
+              <span className="inline-flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700">
+                <Link
+                  href={`/${user.username}`}
+                  className="px-3.5 py-2 hover:bg-slate-50"
+                >
+                  godesi.com/{user.username}
+                </Link>
+                <Link
+                  href="/claim?edit=1"
+                  title="Change your GoDesi link"
+                  aria-label="Change your GoDesi link"
+                  className="border-l border-slate-200 px-2.5 py-2 text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                >
+                  ✏️
+                </Link>
+              </span>
+            ) : (
+              <Link
+                href="/claim"
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Claim godesi.com/yourname
+              </Link>
+            )}
           </div>
         </Card>
       </div>
