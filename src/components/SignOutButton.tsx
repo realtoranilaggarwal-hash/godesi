@@ -1,14 +1,22 @@
 import { logoutAction } from "@/app/actions/auth";
 
 /** Signing out has to be reachable from the account pages, not just the header menu. */
-export function SignOutButton({ className = "" }: { className?: string }) {
+export function SignOutButton({
+  className = "",
+  fullWidth = false,
+}: {
+  className?: string;
+  fullWidth?: boolean;
+}) {
   return (
     <form action={logoutAction} className={className}>
       <button
         type="submit"
-        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        className={`${
+          fullWidth ? "w-full " : ""
+        }rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-100 transition`}
       >
-        Sign out
+        Log out
       </button>
     </form>
   );

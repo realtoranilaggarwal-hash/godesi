@@ -12,7 +12,6 @@ import { Badge, Card } from "@/components/ui";
 import { ShareButtons } from "@/components/ShareButtons";
 import { RedeemPanel } from "@/components/forms/RedeemPanel";
 import { InviteFriends } from "@/components/forms/InviteFriends";
-import { SidebarBanners } from "@/components/Banners";
 import { DashboardTabs } from "@/components/DashboardTabs";
 
 export const dynamic = "force-dynamic";
@@ -229,8 +228,6 @@ export default async function RewardsPage() {
           </Card>
         </div>
       </div>
-
-      <SidebarBanners />
     </div>
   );
 }

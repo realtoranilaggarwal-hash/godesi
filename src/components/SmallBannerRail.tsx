@@ -74,7 +74,7 @@ function usedWidth(element: Element, depth = 0): number {
 }
 
 /** Sections where the page needs the full width and ads would be in the way. */
-const HIDDEN_ON = ["/admin", "/login", "/forgot-password"];
+const HIDDEN_ON = ["/admin", "/login", "/forgot-password", "/dashboard"];
 
 /**
  * A stack of 320x100 banners. The root layout stays mounted between pages, so
@@ -116,8 +116,8 @@ export function SmallBannerRail({
   const hasRoom = roomFor === pathname;
   const fillRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<number | null>(null);
-  // The left rail runs the full height of the page beside it.
-  const fills = fill || (!embedded && !phone && side === "left");
+  // Both site-wide rails match the height of the page beside them so neither side looks taller than the other.
+  const fills = fill || (!embedded && !phone);
 
   useEffect(() => {
     const box = fillRef.current;
@@ -326,8 +326,15 @@ export function SmallBannerRail({
       className={hasRoom ? "w-[320px] shrink-0" : "hidden"}
     >
       {hasRoom && fills ? (
-        <div ref={fillRef} className="relative h-full">
-          <div className="absolute inset-0 overflow-hidden">{stack}</div>
+        <div className="flex h-full flex-col gap-4">
+          {categories.length ? (
+            <div className="shrink-0">
+              <CategoryTree groups={categories} />
+            </div>
+          ) : null}
+          <div ref={fillRef} className="relative min-h-0 flex-1">
+            <div className="absolute inset-0 overflow-hidden">{stack}</div>
+          </div>
         </div>
       ) : hasRoom ? (
         <div className="space-y-4">

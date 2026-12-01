@@ -3,7 +3,6 @@ import Script from "next/script";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
-import { DealRibbon } from "@/components/DealRibbon";
 import { TopSkinBanner } from "@/components/TopSkinBanner";
 import { ThanksgivingBanner } from "@/components/ThanksgivingBanner";
 import { BlackFridayBanner } from "@/components/BlackFridayBanner";
@@ -219,7 +218,6 @@ export default async function RootLayout({
         <div className="xl:hidden">
           <TopSkinBanner />
         </div>
-        <DealRibbon />
         <SiteTicker />
         <main className="mx-auto flex w-full max-w-screen-2xl gap-6 px-4 py-6">
           <SmallBanners side="left" start={10} />

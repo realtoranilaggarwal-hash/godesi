@@ -1,0 +1,257 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+
+type NavItem = { href: string; label: string };
+type NavTier = { id: string; title: string; items: NavItem[] };
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="currentColor"
+      className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
+        open ? "rotate-180" : ""
+      }`}
+    >
+      <path
+        fillRule="evenodd"
+        d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
+
+function itemActive(pathname: string, href: string) {
+  if (href === "/dashboard") return pathname === "/dashboard";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/**
+ * Left-side tiered navigation for the client dashboard (/dashboard/*).
+ * Clicking any tab opens its section in the right-hand panel; tiers collapse
+ * so newly joined clients are not overwhelmed by too many links at once.
+ */
+export function DashboardSidebar({
+  businessSlug,
+  isAgent = false,
+  signOut,
+}: {
+  businessSlug?: string | null;
+  isAgent?: boolean;
+  signOut: ReactNode;
+}) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const tiers: NavTier[] = [
+    {
+      id: "profile",
+      title: "1. Profile & Card",
+      items: [
+        { href: "/dashboard/profile", label: "Edit business profile" },
+        { href: "/dashboard/me", label: "My personal profile" },
+        { href: "/dashboard/media", label: "Manage gallery" },
+        { href: "/dashboard/packages", label: "Packages & pricing" },
+        { href: "/dashboard/reviews", label: "Reviews on my card" },
+        ...(businessSlug
+          ? [{ href: `/business/${businessSlug}`, label: "🪪 View my digital card" }]
+          : []),
+        ...(isAgent
+          ? [{ href: "/dashboard/agent", label: "Agent credentials" }]
+          : []),
+      ],
+    },
+    {
+      id: "leads",
+      title: "2. Leads, Bookings & Deals",
+      items: [
+        { href: "/dashboard/bookings", label: "📅 Bookings" },
+        { href: "/dashboard/deals", label: "🏷️ Deals & offers" },
+        { href: "/dashboard/card-leads", label: "Card leads" },
+        { href: "/dashboard/scan-card", label: "📷 Scan card" },
+        { href: "/dashboard/leads", label: "Unlocked leads" },
+        { href: "/leads", label: "Browse leads" },
+      ],
+    },
+    {
+      id: "events",
+      title: "3. Events, Gigs & Listings",
+      items: [
+        { href: "/dashboard/tickets", label: "🎟️ My tickets & events" },
+        { href: "/dashboard/coupons", label: "Event coupons" },
+        { href: "/dashboard/gigs", label: "🛠️ My gigs" },
+        { href: "/dashboard/listings", label: "My listings" },
+      ],
+    },
+    {
+      id: "account",
+      title: "4. Plan, Rewards & Account",
+      items: [
+        { href: "/dashboard/plan", label: "My plan" },
+        { href: "/dashboard/payouts", label: "Payouts" },
+        { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
+        { href: "/dashboard/offers", label: "Member benefits" },
+        { href: "/dashboard/notifications", label: "🔔 Notifications" },
+        { href: "/dashboard/ads", label: "My ads" },
+        { href: "/advertise", label: "Advertise" },
+      ],
+    },
+  ];
+
+  const activeTierId =
+    tiers.find((tier) =>
+      tier.items.some((item) => itemActive(pathname, item.href)),
+    )?.id ?? "profile";
+
+  const [openTier, setOpenTier] = useState<string | null>(activeTierId);
+
+  useEffect(() => {
+    setOpenTier(activeTierId);
+    setMobileOpen(false);
+  }, [activeTierId, pathname]);
+
+  const activeLabel =
+    pathname === "/dashboard"
+      ? "Overview"
+      : tiers
+          .flatMap((tier) => tier.items)
+          .find((item) => itemActive(pathname, item.href))?.label ??
+        "My account";
+
+  const navContent = (
+    <div className="space-y-2">
+      <Link
+        href="/dashboard"
+        aria-current={pathname === "/dashboard" ? "page" : undefined}
+        className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
+          pathname === "/dashboard"
+            ? "bg-indigo-600 text-white shadow-sm"
+            : "text-slate-800 hover:bg-slate-100"
+        }`}
+      >
+        <span>🏠 Overview</span>
+      </Link>
+
+      {tiers.map((tier) => {
+        const isOpen = openTier === tier.id;
+        return (
+          <div
+            key={tier.id}
+            className="rounded-xl border border-slate-200 bg-slate-50/70"
+          >
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => setOpenTier(isOpen ? null : tier.id)}
+              className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-slate-700 hover:bg-slate-100"
+            >
+              <span className="min-w-0 truncate">{tier.title}</span>
+              <Chevron open={isOpen} />
+            </button>
+            <ul hidden={!isOpen} className="space-y-1 px-2 pb-2">
+              {tier.items.map((item) => {
+                const active = itemActive(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`block rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+                        active
+                          ? "bg-indigo-600 font-semibold text-white shadow-sm"
+                          : "text-slate-700 hover:bg-white hover:text-indigo-700"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+
+      <div className="border-t border-slate-200 pt-2">{signOut}</div>
+    </div>
+  );
+
+  return (
+    <aside
+      aria-label="Client dashboard navigation"
+      className="w-full shrink-0 lg:w-64"
+    >
+      {/* Mobile collapsible drawer trigger */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:hidden">
+        <button
+          type="button"
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-2 text-left text-sm font-bold text-slate-900"
+        >
+          <span className="min-w-0 truncate">
+            📂 Dashboard menu ·{" "}
+            <span className="font-semibold text-indigo-600">{activeLabel}</span>
+          </span>
+          <Chevron open={mobileOpen} />
+        </button>
+        <div hidden={!mobileOpen} className="mt-3">
+          {navContent}
+        </div>
+      </div>
+
+      {/* Desktop sticky left sidebar */}
+      <div className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:block">
+        <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-400">
+          My Account
+        </p>
+        {navContent}
+      </div>
+    </aside>
+  );
+}
+
+/**
+ * Collapsible tier card for /dashboard overview so new clients see essentials
+ * first and expand extra sections only when needed.
+ */
+export function DashboardTier({
+  title,
+  subtitle,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left hover:bg-slate-50 transition"
+      >
+        <div className="min-w-0">
+          <h2 className="text-base font-bold text-slate-900">{title}</h2>
+          {subtitle ? (
+            <p className="text-xs text-slate-500">{subtitle}</p>
+          ) : null}
+        </div>
+        <Chevron open={open} />
+      </button>
+      <div hidden={!open} className="space-y-4 border-t border-slate-100 p-5">
+        {children}
+      </div>
+    </section>
+  );
+}
