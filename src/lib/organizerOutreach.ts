@@ -1,0 +1,189 @@
+import { db } from "@/lib/db";
+import { escapeHtml, sendEmail, shell, emailEnabled } from "@/lib/email";
+import { siteUrl } from "@/lib/format";
+import { canonicalEmail, inviteOptOutUrl } from "@/lib/invites";
+import { PLATFORM_FEE_BPS } from "@/lib/connect";
+import { PLANS } from "@/lib/plans";
+import { WEBSITE_OFFER } from "@/lib/websiteOffer";
+import { SITE } from "@/lib/site";
+
+/**
+ * "Push your event to GoDesi" emails to desi / South Asian event organisers:
+ * email 1, then reminders on day 4 and day 10. New addresses go out region by
+ * region (NJ, then PA, then NY, then the rest of the USA). An address stops when
+ * it opts out, is already getting a partner proposal, or its owner has joined
+ * GoDesi and posted an event.
+ */
+export const ORGANIZER_CAMPAIGN = "organizer-push-2027";
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REMINDER_DAYS = [4, 10];
+/** Resend's daily quota is shared with receipts, the Oak Tree emails and the morning email. */
+const DAILY_LIMIT = 20;
+
+export type OrganizerRegion = "NJ" | "PA" | "NY" | "US";
+const REGION_ORDER: OrganizerRegion[] = ["NJ", "PA", "NY", "US"];
+
+export type OrganizerProspect = {
+  email: string;
+  name: string;
+  region: OrganizerRegion;
+  /** Public page the address was taken from. */
+  source: string;
+};
+
+/** Only addresses published on the organiser's own website. */
+export const ORGANIZER_PROSPECTS: OrganizerProspect[] = [
+  { email: "info@fianynjct.org", name: "Federation of Indian Associations NY-NJ-CT", region: "NJ", source: "https://fianynjct.org" },
+  { email: "info@sanskritiofnj.org", name: "Sanskriti of New Jersey", region: "NJ", source: "https://sanskritiofnj.org" },
+  { email: "icsofnj@hotmail.com", name: "Indian Culture Society of NJ", region: "NJ", source: "https://icsnj.org" },
+  { email: "ibausa2023@gmail.com", name: "Indian Business Association", region: "NJ", source: "https://ibausa.org" },
+  { email: "contact@indiasquare.org", name: "IndiaSquare Jersey City", region: "NJ", source: "https://indiasquare.com" },
+  { email: "iacfnj@yahoo.com", name: "Indo-American Cultural Foundation of NJ", region: "NJ", source: "https://iacfnj.org" },
+  { email: "info@gotimedjs.com", name: "Luxe Event Group", region: "NJ", source: "https://gotimedjs.com" },
+  { email: "info@eventscapture.com", name: "Events Capture", region: "NY", source: "https://eventscapture.com" },
+];
+
+const prospectByEmail = new Map(
+  ORGANIZER_PROSPECTS.map((p) => [canonicalEmail(p.email), p]),
+);
+
+function regionRank(email: string) {
+  const region = prospectByEmail.get(email)?.region ?? "US";
+  return REGION_ORDER.indexOf(region);
+}
+
+export function organizerPushEmail(step: number, email: string, name: string) {
+  const who = escapeHtml(name);
+  const push = `${siteUrl()}/events/push`;
+  const pricing = `${siteUrl()}/pricing`;
+  const freeFee = PLATFORM_FEE_BPS / 100;
+  const subject =
+    step === 0
+      ? `${name}: promote your next event free on GoDesi.com`
+      : step === 1
+        ? `Reminder: push your next event to GoDesi (free)`
+        : `Last reminder: your events on GoDesi.com`;
+  const intro =
+    step === 0
+      ? `<p style="margin:0 0 12px">Namaste! I'm Anil from <b>GoDesi.com</b>, the desi community site for New
+         Jersey and the USA. We'd love to help the <b>${who}</b> team reach more of the community with your
+         next event.</p>`
+      : `<p style="margin:0 0 12px">Namaste! A quick reminder that <b>${who}</b> can list its next event on
+         <b>GoDesi.com</b> for free. It takes about two minutes.</p>`;
+  const html = shell(
+    "Push your event to GoDesi in 1-2-3",
+    `${intro}
+     <p style="margin:0 0 6px"><b>Already on Sulekha, Eventbrite or Facebook?</b> Paste that link on
+     <a href="${push}" style="color:#4f46e5;font-weight:700">GoDesi Push</a>. GoDesi fills in the date, venue and
+     poster, and you press Publish.</p>
+     <ul style="margin:0 0 12px;padding-left:18px">
+       <li><b>Listing is free</b>, unlimited events.</li>
+       <li><b>Low ticket fees:</b> 0% GoDesi fee on the ${PLANS.PRO.name} and ${PLANS.PREMIUM.name} plans, and
+       ${freeFee}% on the ${PLANS.FREE.name} plan. The card processor charges its own fee (about 2.9% + 30¢ per
+       ticket), paid to them. <a href="${pricing}" style="color:#4f46e5">See plans</a></li>
+       <li><b>Share your pictures:</b> link a Google Photos album and it shows as a gallery on your event page.</li>
+       <li><b>Reviews:</b> show what guests said about your past events.</li>
+       <li><b>Discount coupons:</b> make as many ticket codes as you like, e.g. early-bird or sponsor codes.</li>
+     </ul>
+     <p style="margin:0 0 16px"><a href="${push}"
+       style="display:inline-block;background:#4f46e5;color:#fff;font-weight:800;padding:12px 18px;border-radius:12px;text-decoration:none">
+       Push your event to GoDesi →</a></p>
+     <p style="margin:0 0 12px">Questions? Call or text Anil at
+     <a href="${WEBSITE_OFFER.ownerPhoneTel}">${WEBSITE_OFFER.ownerPhoneDisplay}</a>, or just reply to this email.</p>
+     <p style="margin:14px 0 0;font-size:12px;color:#94a3b8">We emailed you because this address is listed as the
+     contact for ${who} on its website. You'll get at most two reminders.
+     <a href="${inviteOptOutUrl(email)}" style="color:#94a3b8">Never email me again</a>, or write to
+     ${SITE.supportEmail}.</p>`,
+  );
+  return { subject, html };
+}
+
+async function enroll() {
+  const existing = new Set(
+    (
+      await db.localOutreach.findMany({
+        where: { campaign: ORGANIZER_CAMPAIGN },
+        select: { email: true },
+      })
+    ).map((r) => r.email),
+  );
+  const fresh = Array.from(prospectByEmail.keys()).filter((e) => !existing.has(e));
+  if (fresh.length) {
+    await db.localOutreach.createMany({
+      data: fresh.map((email) => ({ campaign: ORGANIZER_CAMPAIGN, email })),
+      skipDuplicates: true,
+    });
+  }
+  return fresh.length;
+}
+
+async function stopReason(email: string) {
+  if (!prospectByEmail.has(email)) return "removed";
+  const optedOut = await db.inviteOptOut.findUnique({ where: { emailCanonical: email } });
+  if (optedOut) return "unsubscribed";
+  const partner = await db.partnerFollowUp.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+    select: { id: true },
+  });
+  if (partner) return "partner";
+  const member = await db.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" }, events: { some: {} } },
+    select: { id: true },
+  });
+  if (member) return "joined";
+  return null;
+}
+
+/** Daily: due reminders first, then new addresses region by region, up to the daily limit. */
+export async function sendOrganizerInvites(limit = DAILY_LIMIT) {
+  const enrolled = await enroll();
+  if (!emailEnabled()) return { enrolled, sent: 0, stopped: 0, skipped: "email disabled" };
+
+  const now = Date.now();
+  const open = await db.localOutreach.findMany({
+    where: { campaign: ORGANIZER_CAMPAIGN, stoppedAt: null },
+    orderBy: { createdAt: "asc" },
+  });
+  const due = open
+    .filter((row) => {
+      if (row.step === 0) return true;
+      const days = REMINDER_DAYS[row.step - 1];
+      return days !== undefined && row.firstSentAt && now >= row.firstSentAt.getTime() + days * DAY_MS;
+    })
+    .sort(
+      (a, b) =>
+        Number(a.step === 0) - Number(b.step === 0) ||
+        (a.step === 0 ? regionRank(a.email) - regionRank(b.email) : 0),
+    );
+
+  let sent = 0;
+  let stopped = 0;
+  for (const row of due) {
+    if (sent >= limit) break;
+    const reason = await stopReason(row.email);
+    if (reason) {
+      await db.localOutreach.update({
+        where: { id: row.id },
+        data: { stoppedAt: new Date(), stopReason: reason },
+      });
+      stopped += 1;
+      continue;
+    }
+    const prospect = prospectByEmail.get(row.email)!;
+    const { subject, html } = organizerPushEmail(row.step, row.email, prospect.name);
+    const ok = await sendEmail({ to: row.email, subject, html, replyTo: SITE.alertsEmail });
+    if (!ok) break;
+    const step = row.step + 1;
+    await db.localOutreach.update({
+      where: { id: row.id },
+      data: {
+        step,
+        lastSentAt: new Date(),
+        ...(row.step === 0 ? { firstSentAt: new Date() } : {}),
+        ...(step > REMINDER_DAYS.length ? { stoppedAt: new Date(), stopReason: "done" } : {}),
+      },
+    });
+    sent += 1;
+  }
+  return { enrolled, sent, stopped, open: open.length - stopped };
+}
