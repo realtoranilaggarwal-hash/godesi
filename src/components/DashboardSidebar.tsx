@@ -55,13 +55,14 @@ export function DashboardSidebar({
       id: "profile",
       title: "1. Profile & Card",
       items: [
-        { href: "/dashboard/profile", label: "Edit business profile" },
+        { href: "/dashboard/profile", label: "My business profile" },
         { href: "/dashboard/me", label: "My personal profile" },
+        { href: "/dashboard/interests", label: "My interests" },
         { href: "/dashboard/media", label: "Manage gallery" },
         { href: "/dashboard/packages", label: "Packages & pricing" },
         { href: "/dashboard/reviews", label: "Reviews on my card" },
         ...(businessSlug
-          ? [{ href: `/business/${businessSlug}`, label: "🪪 View my digital card" }]
+          ? [{ href: "/dashboard/card", label: "🪪 View my digital card" }]
           : []),
         ...(isAgent
           ? [{ href: "/dashboard/agent", label: "Agent credentials" }]
@@ -77,7 +78,7 @@ export function DashboardSidebar({
         { href: "/dashboard/card-leads", label: "Card leads" },
         { href: "/dashboard/scan-card", label: "📷 Scan card" },
         { href: "/dashboard/leads", label: "Unlocked leads" },
-        { href: "/leads", label: "Browse leads" },
+        { href: "/dashboard/browse-leads", label: "Browse leads" },
       ],
     },
     {
@@ -100,7 +101,37 @@ export function DashboardSidebar({
         { href: "/dashboard/offers", label: "Member benefits" },
         { href: "/dashboard/notifications", label: "🔔 Notifications" },
         { href: "/dashboard/ads", label: "My ads" },
-        { href: "/advertise", label: "Advertise" },
+        { href: "/dashboard/advertise", label: "Advertise" },
+      ],
+    },
+    {
+      id: "post",
+      title: "5. Post / List Something",
+      items: [
+        { href: "/dashboard/post/property-sale", label: "🏠 Property for sale" },
+        { href: "/dashboard/post/property-rent", label: "🔑 Property for rent" },
+        { href: "/dashboard/post/room-offered", label: "🛏️ Room available" },
+        { href: "/dashboard/post/room-wanted", label: "🔎 Looking for a room" },
+        { href: "/dashboard/post/marketplace", label: "🛍️ Something to sell" },
+        { href: "/dashboard/deals", label: "🏷️ A deal or coupon" },
+        {
+          href: "/dashboard/post/requirement",
+          label: "📋 A requirement — get quotes",
+        },
+        { href: "/dashboard/gigs", label: "🛠️ A gig (fixed-price service)" },
+        { href: "/dashboard/post/job", label: "💼 A job or mini job" },
+        { href: "/dashboard/post/event", label: "🎟️ Event" },
+        { href: "/dashboard/post/club", label: "🎤 Club" },
+        { href: "/dashboard/post/connect", label: "🤝 Connect profile" },
+        {
+          href: "/dashboard/post/worship",
+          label: "🛕 Temple / place of worship",
+        },
+        { href: "/dashboard/post/news", label: "📰 News / report" },
+        {
+          href: "/dashboard/post/rishta",
+          label: "💍 Matrimonial (Rishta) profile",
+        },
       ],
     },
   ];

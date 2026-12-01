@@ -212,6 +212,23 @@ export async function savePersonalProfileAction(
 }
 
 /** Takes a handle for the signed-in member straight from the claim page. */
+export async function togglePersonalProfileVisibilityAction(
+  formData: FormData,
+): Promise<void> {
+  const user = await requireUser();
+  const hide = formData.get("hide") === "1";
+  await db.user.update({
+    where: { id: user.id },
+    data: { personalProfileHidden: hide },
+  });
+  revalidatePath("/dashboard/me");
+  revalidatePath("/professionals");
+  revalidatePath("/alumni");
+  revalidateTag("home-members");
+  revalidateTag("wall-items");
+  if (user.username) revalidatePath(`/${user.username}`);
+}
+
 export async function claimHandleAction(
   _prev: ActionState,
   formData: FormData,
@@ -245,7 +262,10 @@ export async function claimHandleAction(
       throw error;
     }
 
+    revalidatePath("/", "layout");
     revalidatePath("/dashboard/me");
+    revalidatePath("/claim");
+    revalidatePath("/claim-business");
     revalidatePath(`/${username}`);
     if (previous && previous !== username) revalidatePath(`/${previous}`);
     return { success: `Yours — your page is live at godesi.com/${username}` };

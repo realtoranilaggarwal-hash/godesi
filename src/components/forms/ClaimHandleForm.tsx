@@ -8,9 +8,16 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/forms/FormError";
 import { FormSuccess } from "@/components/forms/FormSuccess";
 
-/** The one-click take for a member who is already signed in. */
-export function ClaimHandleForm({ handle }: { handle: string }) {
+/** The one-click take (or change) for a member who is already signed in. */
+export function ClaimHandleForm({
+  handle,
+  currentHandle,
+}: {
+  handle: string;
+  currentHandle?: string | null;
+}) {
   const [state, formAction] = useFormState(claimHandleAction, emptyState);
+  const changing = Boolean(currentHandle && currentHandle !== handle);
 
   return (
     <form action={formAction} className="space-y-3">
@@ -25,8 +32,10 @@ export function ClaimHandleForm({ handle }: { handle: string }) {
           Open godesi.com/{handle} →
         </Link>
       ) : (
-        <SubmitButton pendingLabel="Claiming…">
-          Take godesi.com/{handle}
+        <SubmitButton pendingLabel={changing ? "Updating…" : "Claiming…"}>
+          {changing
+            ? `Change to godesi.com/${handle}`
+            : `Take godesi.com/${handle}`}
         </SubmitButton>
       )}
     </form>

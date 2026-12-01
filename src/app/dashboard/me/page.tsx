@@ -13,6 +13,7 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { EarnStrip } from "@/components/EarnStrip";
 import { JoinGoalSteps } from "@/components/JoinGoalSteps";
 import { pointValues, wallet } from "@/lib/rewardsQueries";
+import { togglePersonalProfileVisibilityAction } from "@/app/actions/profile";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My profile" };
@@ -62,6 +63,39 @@ export default async function PersonalProfilePage() {
           <SignOutButton />
         </div>
 
+        <Card className="border-indigo-200 bg-indigo-50/70">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1 space-y-0.5 text-sm text-indigo-950">
+              <p className="font-bold">
+                👤{" "}
+                {user.personalProfileHidden
+                  ? "Your personal profile is currently switched off on GoDesi"
+                  : "Did you know you can switch your personal profile on or off on GoDesi?"}
+              </p>
+              <p className="text-xs text-indigo-900">
+                {user.personalProfileHidden
+                  ? "Only your business card, posts and events are shown publicly. Switch it back on anytime."
+                  : "You can hide your personal profile if you want to show only your business on GoDesi — your business card, posts and events stay live."}
+              </p>
+            </div>
+            <form action={togglePersonalProfileVisibilityAction}>
+              <input
+                type="hidden"
+                name="hide"
+                value={user.personalProfileHidden ? "0" : "1"}
+              />
+              <button
+                type="submit"
+                className="whitespace-nowrap rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"
+              >
+                {user.personalProfileHidden
+                  ? "Show my personal profile"
+                  : "Switch off personal profile"}
+              </button>
+            </form>
+          </div>
+        </Card>
+
         {business ? null : (
           <JoinGoalSteps
             goals={[
@@ -101,6 +135,7 @@ export default async function PersonalProfilePage() {
 
         <Card>
           <PersonalProfileForm
+            key={String(user.personalProfileHidden)}
             profile={{
               name: user.name,
               username: user.username ?? "",

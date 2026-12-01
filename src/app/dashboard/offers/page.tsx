@@ -8,12 +8,10 @@ import { liveStoreOffers } from "@/lib/storeOffers";
 import { circleEvents } from "@/lib/connectCircle";
 import { formatEventDate } from "@/lib/events";
 import { BENEFITS_TITLE, offerInterest } from "@/lib/offerInterests";
-import { Badge, Card } from "@/components/ui";
+import { Badge } from "@/components/ui";
 import { DealCard } from "@/components/DealCard";
 import { EventCard } from "@/components/EventCard";
 import { StoreOfferCard } from "@/components/StoreOfferCard";
-import { OfferInterestsForm } from "@/components/forms/OfferInterestsForm";
-import { OpenSpinButton } from "@/components/OpenSpinButton";
 import type { PublicDeal } from "@/lib/deals";
 
 export const dynamic = "force-dynamic";
@@ -266,23 +264,17 @@ export default async function DashboardOffersPage() {
         </Section>
       ) : null}
 
-      <Card className="space-y-4">
-        <h2 className="text-lg font-bold">
-          ⚙️ Your interests and contact choice
-        </h2>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-          <p>
-            🎁 <strong>Each interest you pick = one bonus spin</strong> of the
-            GoDesi wheel for points, on top of your free daily spin.
-          </p>
-          <OpenSpinButton>🎡 Spin now</OpenSpinButton>
-        </div>
-        <OfferInterestsForm
-          selected={user.offerInterests}
-          phone={user.offerPhone ?? ""}
-          contactOk={user.offerContactOk}
-        />
-      </Card>
+      <p className="text-xs text-slate-500">
+        Want to update your topics or contact preferences? Manage them anytime
+        under{" "}
+        <Link
+          href="/dashboard/interests"
+          className="font-semibold text-indigo-600 hover:underline"
+        >
+          Profile &amp; Card → My interests
+        </Link>
+        .
+      </p>
     </div>
   );
 }

@@ -110,6 +110,31 @@ export default async function AdminProspectsPage({
     slug ??
     "unsorted";
 
+  const sortedBeats = [...beats].sort((a, b) => {
+    if (!a.categorySlug) return 1;
+    if (!b.categorySlug) return -1;
+    return beatName(a.categorySlug).localeCompare(beatName(b.categorySlug), undefined, {
+      sensitivity: "base",
+    });
+  });
+
+  const sortedSources = [...sources].sort((a, b) =>
+    a.source.localeCompare(b.source, undefined, { sensitivity: "base" }),
+  );
+  const majorSources = sortedSources.filter(
+    (row) => row._count._all >= 5 || searchParams.source === row.source,
+  );
+  const sourceGroups = Array.from(
+    sortedSources.reduce((map, row) => {
+      const first = row.source.trim().charAt(0).toUpperCase();
+      const letter = /^[A-Z]$/.test(first) ? first : "#";
+      const list = map.get(letter) ?? [];
+      list.push(row);
+      map.set(letter, list);
+      return map;
+    }, new Map<string, typeof sortedSources>()),
+  ).sort(([a], [b]) => (a === "#" ? -1 : b === "#" ? 1 : a.localeCompare(b)));
+
   /** Keeps the current filters when only one of them changes. */
   const link = (change: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
@@ -225,39 +250,103 @@ export default async function AdminProspectsPage({
           ))}
         </div>
 
-        {sources.length > 1 ? (
-          <div className="flex flex-wrap gap-1 text-xs">
-            <span className="py-0.5 font-semibold text-slate-500">
-              Found on
-            </span>
-            {sources.map((row) => (
-              <Link
-                key={row.source}
-                href={link({
-                  source:
-                    searchParams.source === row.source ? undefined : row.source,
-                })}
-                className={`rounded-full border px-2 py-0.5 font-semibold ${
-                  searchParams.source === row.source
-                    ? "border-slate-500 bg-slate-100"
-                    : "border-slate-200 text-slate-600"
-                }`}
+        {sortedSources.length > 1 ? (
+          <div className="space-y-2 text-xs">
+            {majorSources.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="w-20 shrink-0 font-semibold text-slate-500">
+                  Found on
+                </span>
+                {majorSources.map((row) => (
+                  <Link
+                    key={row.source}
+                    href={link({
+                      source:
+                        searchParams.source === row.source
+                          ? undefined
+                          : row.source,
+                    })}
+                    className={`rounded-full border px-2.5 py-0.5 font-semibold ${
+                      searchParams.source === row.source
+                        ? "border-slate-700 bg-slate-900 text-white"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {row.source} ({row._count._all})
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+
+            {sortedSources.length > majorSources.length ? (
+              <details
+                open={Boolean(
+                  searchParams.source &&
+                    !majorSources.some(
+                      (row) =>
+                        row.source === searchParams.source &&
+                        row._count._all >= 5,
+                    ),
+                )}
+                className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2"
               >
-                {row.source} ({row._count._all})
-              </Link>
-            ))}
+                <summary className="cursor-pointer select-none font-semibold text-slate-700 hover:text-slate-900">
+                  All {sortedSources.length} sources grouped A–Z
+                </summary>
+                <div className="mt-2.5 space-y-2 border-t border-slate-200 pt-2.5">
+                  {sourceGroups.map(([letter, rows]) => (
+                    <div
+                      key={letter}
+                      className="grid grid-cols-[2rem_1fr] items-start gap-2"
+                    >
+                      <span className="inline-flex h-6 w-7 items-center justify-center rounded-md bg-slate-200/80 text-[11px] font-black text-slate-700">
+                        {letter}
+                      </span>
+                      <div className="flex flex-wrap gap-1">
+                        {rows.map((row) => (
+                          <Link
+                            key={row.source}
+                            href={link({
+                              source:
+                                searchParams.source === row.source
+                                  ? undefined
+                                  : row.source,
+                            })}
+                            className={`rounded-full border px-2 py-0.5 font-semibold ${
+                              searchParams.source === row.source
+                                ? "border-slate-700 bg-slate-900 text-white"
+                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                            }`}
+                          >
+                            {row.source} ({row._count._all})
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ) : null}
           </div>
         ) : null}
 
-        <div className="flex flex-wrap gap-1 text-xs">
-          {beats.map((row) => (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="w-20 shrink-0 font-semibold text-slate-500">
+            Category
+          </span>
+          {sortedBeats.map((row) => (
             <Link
               key={row.categorySlug ?? "none"}
-              href={link({ category: row.categorySlug ?? undefined })}
-              className={`rounded-full border px-2 py-0.5 font-semibold ${
+              href={link({
+                category:
+                  searchParams.category === row.categorySlug
+                    ? undefined
+                    : (row.categorySlug ?? undefined),
+              })}
+              className={`rounded-full border px-2.5 py-0.5 font-semibold ${
                 searchParams.category === row.categorySlug
                   ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                  : "border-slate-200 text-slate-600"
+                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               }`}
             >
               {beatName(row.categorySlug)} ({row._count._all})
