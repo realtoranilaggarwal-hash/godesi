@@ -124,8 +124,12 @@ export function SmallBannerRail({
     if (!fills || !box) return;
     const measure = () => {
       const { width, height } = box.getBoundingClientRect();
+      if (width <= 0 || height <= 0) {
+        setFit(0);
+        return;
+      }
       // Label row on top and the "book this spot" tile at the end.
-      setFit(Math.max(1, Math.floor((height - 16) / (width / 3 + 12)) - 1));
+      setFit(Math.max(0, Math.floor((height - 16) / (width / 3 + 12)) - 1));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -195,9 +199,10 @@ export function SmallBannerRail({
 
   // Desktop rails keep their size: pinned bookings take spots from rotation.
   const total = fills
-    ? Math.min(fit ?? show, banners.length + HOUSE_BANNERS.length + 1)
+    ? Math.min(fit ?? 0, banners.length + HOUSE_BANNERS.length + 1)
     : show;
-  const count = phone ? total : Math.max(0, total - pinned.length);
+  const visiblePinned = fills ? pinned.slice(0, total) : pinned;
+  const count = phone ? total : Math.max(0, total - visiblePinned.length);
   const visible = Array.from(
     { length: Math.min(count, banners.length) },
     (_, index) => banners[(offset + index) % banners.length],
@@ -211,9 +216,9 @@ export function SmallBannerRail({
   const stack = (
     <div className="space-y-3" aria-label="Sponsored">
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-        {pinned.length || visible.length ? "Sponsored" : "Explore GoDesi"}
+        {visiblePinned.length || visible.length ? "Sponsored" : "Explore GoDesi"}
       </p>
-      {[...pinned, ...visible].map((banner) => (
+      {[...visiblePinned, ...visible].map((banner) => (
         <a
           key={banner.id}
           href={`/api/banners/${banner.id}/click`}
@@ -333,7 +338,9 @@ export function SmallBannerRail({
             </div>
           ) : null}
           <div ref={fillRef} className="relative min-h-0 flex-1">
-            <div className="absolute inset-0 overflow-hidden">{stack}</div>
+            {fit && fit > 0 ? (
+              <div className="absolute inset-0 overflow-hidden">{stack}</div>
+            ) : null}
           </div>
         </div>
       ) : hasRoom ? (
