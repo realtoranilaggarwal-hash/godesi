@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -43,6 +44,33 @@ export default async function MediaPage() {
           {business.media.length} of {limit} items used on the {effectivePlan(user)} plan.
         </p>
       </div>
+
+      <Card className="border-indigo-200 bg-indigo-50/60">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 space-y-0.5 text-sm text-indigo-950">
+            <p className="font-bold">
+              💡 Tip: Connect a Google Photos album &amp; YouTube playlist
+            </p>
+            <p className="text-xs text-indigo-900">
+              Did you know you can showcase your Google Photos album and YouTube
+              playlist right on your business card? Add your links anytime in{" "}
+              <Link
+                href="/dashboard/profile"
+                className="font-semibold underline"
+              >
+                My business profile
+              </Link>
+              .
+            </p>
+          </div>
+          <Link
+            href="/dashboard/profile"
+            className="whitespace-nowrap rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"
+          >
+            Add album / playlist →
+          </Link>
+        </div>
+      </Card>
 
       <Card>
         <AddMediaForm used={business.media.length} limit={limit} />

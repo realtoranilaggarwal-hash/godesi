@@ -212,6 +212,20 @@ export async function savePersonalProfileAction(
 }
 
 /** Takes a handle for the signed-in member straight from the claim page. */
+export async function togglePersonalProfileVisibilityAction(
+  formData: FormData,
+): Promise<void> {
+  const user = await requireUser();
+  const hide = formData.get("hide") === "1";
+  await db.user.update({
+    where: { id: user.id },
+    data: { personalProfileHidden: hide },
+  });
+  revalidatePath("/dashboard/me");
+  revalidatePath("/professionals");
+  if (user.username) revalidatePath(`/${user.username}`);
+}
+
 export async function claimHandleAction(
   _prev: ActionState,
   formData: FormData,
