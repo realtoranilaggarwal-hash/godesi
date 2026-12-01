@@ -57,7 +57,7 @@
       "schedule": "30 15 * * *"
     },
     {
-      "path": "/api/cron/organizer-invites",
+      "path": "/api/cron/organizer-push",
       "schedule": "0 16 * * *"
     }
   ]
