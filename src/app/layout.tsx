@@ -75,6 +75,12 @@ export default async function RootLayout({
   return (
     <html lang="en" className="overflow-x-hidden">
       <head>
+          <meta
+            name="impact-site-verification"
+            {...({
+              value: "db09a437-e3be-4119-b4a7-18842a4658d9",
+            } as Record<string, string>)}
+          />
           {adsenseClient ? (
             /* Plain script tag so AdSense's site verifier finds it in the
                raw HTML (next/script injects after hydration). */
