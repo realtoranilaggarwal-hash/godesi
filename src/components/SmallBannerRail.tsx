@@ -199,7 +199,10 @@ export function SmallBannerRail({
 
   // Desktop rails keep their size: paid banners get priority before the booking tile.
   const slots = fills
-    ? Math.min(fit ?? 0, banners.length + HOUSE_BANNERS.length + 1)
+    ? Math.min(
+        fit ?? 0,
+        pinned.length + banners.length + HOUSE_BANNERS.length + 2,
+      )
     : show;
   const visiblePinned = fills ? pinned.slice(0, slots) : pinned;
   const remaining = Math.max(0, slots - visiblePinned.length);
