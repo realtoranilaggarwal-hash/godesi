@@ -62,6 +62,7 @@ export const RESERVED_USERNAMES = new Set([
   "gapodi",
   "city",
   "claim",
+  "claim-business",
   "connect",
   "rishta",
   "deals",

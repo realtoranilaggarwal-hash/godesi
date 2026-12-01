@@ -52,6 +52,7 @@ const sections = (): { title: string; links: { href: string; label: string }[] }
       links: [
         { href: "/advertise", label: "Advertise on Godesi" },
         { href: "/claim", label: "Claim godesi.com/yourname" },
+        { href: "/claim-business", label: "How to claim your business" },
         { href: "/dashboard", label: "Dashboard" },
         { href: "/tools", label: "🧰 Free business tools" },
         {
