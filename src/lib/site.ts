@@ -8,6 +8,8 @@ export const SITE = {
   salesEmail: process.env.NEXT_PUBLIC_SALES_EMAIL ?? "sales@godesi.com",
   /** Private inbox that receives every staff alert addressed to the support or sales address. */
   alertsEmail: process.env.ALERTS_EMAIL ?? "godesibiz@gmail.com",
+  /** Postal address required in marketing emails (CAN-SPAM). */
+  mailingAddress: "1 Austin Ave, Suite C, Iselin, NJ 08830",
 };
 
 /** The public GoDesi community group — announcements, jobs, events, chat. */

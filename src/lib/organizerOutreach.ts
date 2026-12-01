@@ -25,6 +25,10 @@ const RUN_SLACK_MS = 60 * 60 * 1000;
 const DAILY_LIMIT = 20;
 
 export type OrganizerRegion = "NJ" | "PA" | "NY" | "US";
+/** GoDesi's "Connecting You With the Desi Community" YouTube Short. */
+const INTRO_VIDEO_URL = "https://www.youtube.com/shorts/u6l4KnKUQuY";
+const INTRO_VIDEO_THUMB = "https://i.ytimg.com/vi/u6l4KnKUQuY/hqdefault.jpg";
+
 const REGION_ORDER: OrganizerRegion[] = ["NJ", "PA", "NY", "US"];
 
 export type OrganizerProspect = {
@@ -120,12 +124,17 @@ export function organizerPushEmail(step: number, email: string, name: string) {
      <p style="margin:0 0 16px"><a href="${push}"
        style="display:inline-block;background:#4f46e5;color:#fff;font-weight:800;padding:12px 18px;border-radius:12px;text-decoration:none">
        Push your event to GoDesi →</a></p>
+     <p style="margin:0 0 6px"><b>See GoDesi in 30 seconds:</b></p>
+     <p style="margin:0 0 16px"><a href="${INTRO_VIDEO_URL}" style="text-decoration:none">
+       <img src="${INTRO_VIDEO_THUMB}" alt="▶ Watch: Connecting You With the Desi Community" width="240"
+         style="display:block;width:240px;max-width:100%;border-radius:12px;border:0" /></a>
+       <a href="${INTRO_VIDEO_URL}" style="color:#e11d48;font-weight:700">▶ Watch the video on YouTube</a></p>
      <p style="margin:0 0 12px">Questions? Call or text Anil at
      <a href="${WEBSITE_OFFER.ownerPhoneTel}">${WEBSITE_OFFER.ownerPhoneDisplay}</a>, or just reply to this email.</p>
      <p style="margin:14px 0 0;font-size:12px;color:#94a3b8">We emailed you because this address is listed publicly
      as the contact for ${who}. You'll get at most two reminders.
      <a href="${inviteOptOutUrl(email)}" style="color:#94a3b8">Never email me again</a>, or write to
-     ${SITE.supportEmail}.</p>`,
+     ${SITE.supportEmail}. GoDesi.com, ${SITE.mailingAddress}.</p>`,
   );
   return { subject, html };
 }
