@@ -245,7 +245,10 @@ export async function claimHandleAction(
       throw error;
     }
 
+    revalidatePath("/", "layout");
     revalidatePath("/dashboard/me");
+    revalidatePath("/claim");
+    revalidatePath("/claim-business");
     revalidatePath(`/${username}`);
     if (previous && previous !== username) revalidatePath(`/${previous}`);
     return { success: `Yours — your page is live at godesi.com/${username}` };

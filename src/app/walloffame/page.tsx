@@ -209,6 +209,26 @@ export default async function WallOfFamePage({
         ) : null}
       </section>
 
+      <section className="grid gap-3 sm:grid-cols-3">
+        {STEPS.map((step) => (
+          <div
+            key={step.title}
+            className="rounded-2xl border border-rose-100 bg-gradient-to-b from-white to-rose-50/60 p-4 shadow-sm"
+          >
+            <p className="text-2xl">{step.icon}</p>
+            <p className="mt-1 font-bold text-slate-900">{step.title}</p>
+            <p className="mt-1 text-sm text-slate-600">{step.body}</p>
+          </div>
+        ))}
+      </section>
+
+      <p className="text-center text-sm text-slate-500">
+        Prefer a bigger banner instead?{" "}
+        <Link href="/advertise" className="font-semibold text-indigo-600 hover:underline">
+          See all ad options →
+        </Link>
+      </p>
+
       <PixelWall
         blocks={blocks}
         priceUsd={PRICE}
@@ -229,26 +249,6 @@ export default async function WallOfFamePage({
           </p>
         </section>
       )}
-
-      <section className="grid gap-3 sm:grid-cols-3">
-        {STEPS.map((step) => (
-          <div
-            key={step.title}
-            className="rounded-2xl border border-rose-100 bg-gradient-to-b from-white to-rose-50/60 p-4 shadow-sm"
-          >
-            <p className="text-2xl">{step.icon}</p>
-            <p className="mt-1 font-bold text-slate-900">{step.title}</p>
-            <p className="mt-1 text-sm text-slate-600">{step.body}</p>
-          </div>
-        ))}
-      </section>
-
-      <p className="text-center text-sm text-slate-500">
-        Prefer a bigger banner instead?{" "}
-        <Link href="/advertise" className="font-semibold text-indigo-600 hover:underline">
-          See all ad options →
-        </Link>
-      </p>
     </div>
   );
 }

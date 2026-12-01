@@ -9,6 +9,7 @@ import { displayCurrency } from "@/lib/displayCurrency";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 import { partnerPackages } from "@/lib/partnerPackage";
 import { trafficReportUrl } from "@/lib/traffic";
+import { cachedCurrentUser } from "@/lib/auth";
 
 const statsUrl = trafficReportUrl();
 
@@ -21,7 +22,12 @@ function partnershipLabel() {
     : `Elite partnership — ${prices}`;
 }
 
-const sections = (): { title: string; links: { href: string; label: string }[] }[] =>
+const sections = (
+  username?: string | null,
+): {
+  title: string;
+  links: { href: string; label: string; editHref?: string }[];
+}[] =>
   [
     {
       title: "Directory",
@@ -51,7 +57,13 @@ const sections = (): { title: string; links: { href: string; label: string }[] }
       title: "For business",
       links: [
         { href: "/advertise", label: "Advertise on Godesi" },
-        { href: "/claim", label: "Claim godesi.com/yourname" },
+        username
+          ? {
+              href: `/${username}`,
+              label: `godesi.com/${username}`,
+              editHref: "/claim?edit=1",
+            }
+          : { href: "/claim", label: "Claim godesi.com/yourname" },
         { href: "/claim-business", label: "How to claim your business" },
         { href: "/dashboard", label: "Dashboard" },
         { href: "/tools", label: "🧰 Free business tools" },
@@ -139,8 +151,10 @@ const sections = (): { title: string; links: { href: string; label: string }[] }
     },
   ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const socials = socialLinks();
+  const user = await cachedCurrentUser();
+  const username = user?.username ?? null;
 
   return (
     <footer className="mt-12 border-t border-slate-200 bg-white">
@@ -205,7 +219,7 @@ export function SiteFooter() {
           ) : null}
         </div>
 
-        {sections().map((section) => (
+        {sections(username).map((section) => (
           <div key={section.title}>
             <p className="text-sm font-bold text-slate-900">{section.title}</p>
             <ul className="mt-2 space-y-1 text-sm text-slate-600 [&>li]:truncate">
@@ -220,6 +234,20 @@ export function SiteFooter() {
                     >
                       {link.label} ↗
                     </a>
+                  ) : link.editHref ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Link href={link.href} className="hover:text-slate-900">
+                        {link.label}
+                      </Link>
+                      <Link
+                        href={link.editHref}
+                        title="Change your GoDesi link"
+                        aria-label="Change your GoDesi link"
+                        className="text-xs text-slate-400 hover:text-slate-900"
+                      >
+                        ✏️
+                      </Link>
+                    </span>
                   ) : (
                     <Link href={link.href} className="hover:text-slate-900">
                       {link.label}
