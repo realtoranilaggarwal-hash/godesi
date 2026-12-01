@@ -61,12 +61,36 @@ export async function shareSettings(): Promise<Record<ShareKind, boolean>> {
   ) as Record<ShareKind, boolean>;
 }
 
-function message(payload: SharePayload) {
+function plainText(markdown: string) {
+  return markdown
+    .replace(/!\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)/g, "")
+    .replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/(\*\*|__)(.+?)\1/g, "$2")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Keeps the link and hashtags even when the body must be cut to fit `max`. */
+function message(payload: SharePayload, max = Infinity) {
   const url = `${siteUrl()}${payload.path}`;
   const tags = ["#godesi", ...(payload.tags ?? [])]
     .map((tag) => (tag.startsWith("#") ? tag : `#${tag.replace(/\W+/g, "")}`))
     .join(" ");
-  return `${payload.title}\n\n${payload.body}\n\n${url}\n${tags}`.trim();
+  const tail = `\n\n${url}\n${tags}`;
+  const title = cut(payload.title, max - tail.length - 2);
+  const head = `${title}\n\n`;
+  const body = cut(plainText(payload.body), max - head.length - tail.length);
+  return `${head}${body}${tail}`.trim();
+}
+
+/** Shortens to `max` UTF-16 units with "…", never splitting an emoji's surrogate pair. */
+function cut(text: string, max: number) {
+  if (text.length <= max) return text;
+  if (max < 2) return "";
+  let end = max - 1;
+  if (/[\uDC00-\uDFFF]/.test(text[end] ?? "")) end -= 1;
+  return `${text.slice(0, end).trimEnd()}…`;
 }
 
 async function postToFacebook(payload: SharePayload) {
@@ -104,13 +128,13 @@ async function postToTelegram(payload: SharePayload) {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) throw new Error("Telegram channel is not connected");
 
-  const text = message(payload);
+  const text = message(payload, payload.imageUrl ? 1024 : 4096);
   const endpoint = payload.imageUrl
     ? `https://api.telegram.org/bot${token}/sendPhoto`
     : `https://api.telegram.org/bot${token}/sendMessage`;
 
   const body = payload.imageUrl
-    ? { chat_id: chatId, photo: payload.imageUrl, caption: text.slice(0, 1024) }
+    ? { chat_id: chatId, photo: payload.imageUrl, caption: text }
     : { chat_id: chatId, text, disable_web_page_preview: false };
 
   const res = await fetch(endpoint, {
