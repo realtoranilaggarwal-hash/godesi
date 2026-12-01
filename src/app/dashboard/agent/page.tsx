@@ -15,7 +15,6 @@ import { deleteAgentSaleAction } from "@/app/actions/agents";
 import { AgentProfileForm } from "@/components/forms/AgentProfileForm";
 import { AgentSaleForm } from "@/components/forms/AgentSaleForm";
 import { Card } from "@/components/ui";
-import { SidebarBanners } from "@/components/Banners";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Real estate agent profile" };
@@ -172,8 +171,6 @@ export default async function AgentDashboardPage() {
           )}
         </Card>
       </div>
-
-      <SidebarBanners />
     </div>
   );
 }

@@ -336,19 +336,28 @@ export async function SiteHeader() {
         groups={STRIP_GROUPS}
         topRight={
           <>
-            {user ? null : (
-              <span className="flex items-center gap-2 sm:hidden">
+            {user ? (
+              <form action={logoutAction} className="sm:hidden">
+                <button
+                  type="submit"
+                  className="whitespace-nowrap rounded-full border border-white/40 bg-white/10 px-2.5 py-0.5 text-xs font-bold text-white hover:bg-white/20"
+                >
+                  Log out
+                </button>
+              </form>
+            ) : (
+              <span className="flex items-center gap-1 sm:hidden">
                 <Link
                   href="/signup"
-                  className="whitespace-nowrap rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2.5 py-1 text-xs font-black text-white"
+                  className="whitespace-nowrap rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2 py-0.5 text-[11px] font-black text-white"
                 >
-                  🎉 Register
+                  🎉 Join
                 </Link>
                 <Link
                   href="/login"
-                  className="whitespace-nowrap text-xs font-semibold text-white underline"
+                  className="whitespace-nowrap rounded-full border border-white/50 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/20"
                 >
-                  Log in
+                  🔑 Log in
                 </Link>
               </span>
             )}
@@ -363,7 +372,7 @@ export async function SiteHeader() {
           </>
         }
         bar={
-          <div className="relative mx-auto flex max-w-screen-2xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 lg:pr-16">
+          <div className="relative mx-auto flex max-w-screen-2xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4">
             <div className="flex shrink-0 items-center gap-1.5">
               <Link href="/" className="shrink-0" aria-label="Godesi home">
                 <Image
@@ -542,9 +551,9 @@ export async function SiteHeader() {
                     <form action={logoutAction}>
                       <button
                         type="submit"
-                        className="rounded-lg px-2 py-1 font-semibold hover:text-slate-900"
+                        className="whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
                       >
-                        Sign out
+                        Log out
                       </button>
                     </form>
                   </div>
@@ -561,7 +570,7 @@ export async function SiteHeader() {
                     href="/signup"
                     className="whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-3 py-1.5 font-black text-white shadow-sm hover:opacity-90"
                   >
-                    🎉 Register free
+                    🎉 Join / Register
                   </Link>
                 </div>
               )}

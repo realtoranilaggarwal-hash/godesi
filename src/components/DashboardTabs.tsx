@@ -26,6 +26,9 @@ export function DashboardTabs({ children }: { children?: ReactNode }) {
       current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
   }, [pathname]);
 
+  // Inside /dashboard/*, navigation lives in the left-side DashboardSidebar.
+  if (pathname.startsWith("/dashboard")) return null;
+
   return (
     <nav
       ref={nav}

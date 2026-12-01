@@ -74,7 +74,7 @@ function usedWidth(element: Element, depth = 0): number {
 }
 
 /** Sections where the page needs the full width and ads would be in the way. */
-const HIDDEN_ON = ["/admin", "/login", "/forgot-password"];
+const HIDDEN_ON = ["/admin", "/login", "/forgot-password", "/dashboard"];
 
 /**
  * A stack of 320x100 banners. The root layout stays mounted between pages, so
@@ -116,16 +116,20 @@ export function SmallBannerRail({
   const hasRoom = roomFor === pathname;
   const fillRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<number | null>(null);
-  // The left rail runs the full height of the page beside it.
-  const fills = fill || (!embedded && !phone && side === "left");
+  // Both site-wide rails match the height of the page beside them so neither side looks taller than the other.
+  const fills = fill || (!embedded && !phone);
 
   useEffect(() => {
     const box = fillRef.current;
     if (!fills || !box) return;
     const measure = () => {
       const { width, height } = box.getBoundingClientRect();
-      // Label row on top and the "book this spot" tile at the end.
-      setFit(Math.max(1, Math.floor((height - 16) / (width / 3 + 12)) - 1));
+      if (width <= 0 || height <= 0) {
+        setFit(0);
+        return;
+      }
+      // Count how many 320x100 slots fit below the "Sponsored" label.
+      setFit(Math.max(0, Math.floor((height - 16) / (width / 3 + 12))));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -193,11 +197,22 @@ export function SmallBannerRail({
     return null;
   }
 
-  // Desktop rails keep their size: pinned bookings take spots from rotation.
-  const total = fills
-    ? Math.min(fit ?? show, banners.length + HOUSE_BANNERS.length + 1)
+  // Desktop rails keep their size: paid banners get priority before the booking tile.
+  const slots = fills
+    ? Math.min(
+        fit ?? 0,
+        pinned.length + banners.length + HOUSE_BANNERS.length + 2,
+      )
     : show;
-  const count = phone ? total : Math.max(0, total - pinned.length);
+  const visiblePinned = fills ? pinned.slice(0, slots) : pinned;
+  const remaining = Math.max(0, slots - visiblePinned.length);
+  const showBookSpot =
+    !fills || remaining >= 2 || (remaining === 1 && banners.length === 0);
+  const count = phone
+    ? slots
+    : fills
+      ? Math.max(0, remaining - (showBookSpot ? 1 : 0))
+      : Math.max(0, slots - visiblePinned.length);
   const visible = Array.from(
     { length: Math.min(count, banners.length) },
     (_, index) => banners[(offset + index) % banners.length],
@@ -211,9 +226,9 @@ export function SmallBannerRail({
   const stack = (
     <div className="space-y-3" aria-label="Sponsored">
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-        {pinned.length || visible.length ? "Sponsored" : "Explore GoDesi"}
+        {visiblePinned.length || visible.length ? "Sponsored" : "Explore GoDesi"}
       </p>
-      {[...pinned, ...visible].map((banner) => (
+      {[...visiblePinned, ...visible].map((banner) => (
         <a
           key={banner.id}
           href={`/api/banners/${banner.id}/click`}
@@ -287,12 +302,14 @@ export function SmallBannerRail({
           </span>
         </Link>
       ))}
-      <Link
-        href="/advertise?slot=MOBILE#book"
-        className="flex aspect-[16/5] w-full items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-3 text-center text-xs font-semibold text-slate-500 hover:border-indigo-400 hover:text-indigo-600"
-      >
-        Your 320 × 100 banner here — book this spot
-      </Link>
+      {showBookSpot ? (
+        <Link
+          href="/advertise?slot=MOBILE#book"
+          className="flex aspect-[16/5] w-full items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-3 text-center text-xs font-semibold text-slate-500 hover:border-indigo-400 hover:text-indigo-600"
+        >
+          Your 320 × 100 banner here — book this spot
+        </Link>
+      ) : null}
     </div>
   );
 
@@ -326,8 +343,17 @@ export function SmallBannerRail({
       className={hasRoom ? "w-[320px] shrink-0" : "hidden"}
     >
       {hasRoom && fills ? (
-        <div ref={fillRef} className="relative h-full">
-          <div className="absolute inset-0 overflow-hidden">{stack}</div>
+        <div className="flex h-full flex-col gap-4">
+          {categories.length ? (
+            <div className="shrink-0">
+              <CategoryTree groups={categories} />
+            </div>
+          ) : null}
+          <div ref={fillRef} className="relative min-h-0 flex-1">
+            {fit && fit > 0 ? (
+              <div className="absolute inset-0 overflow-hidden">{stack}</div>
+            ) : null}
+          </div>
         </div>
       ) : hasRoom ? (
         <div className="space-y-4">
