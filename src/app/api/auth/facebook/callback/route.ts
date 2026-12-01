@@ -66,6 +66,12 @@ export async function GET(request: Request) {
   await ensureUsername(user.id);
   await createSession(user.id);
 
-  const target = next || (user.role === "ADMIN" ? "/admin" : "/dashboard");
+  const target =
+    next ||
+    (user.role === "ADMIN"
+      ? "/admin"
+      : user.role === "MODERATOR"
+        ? "/admin/content"
+        : "/");
   return NextResponse.redirect(new URL(target, url));
 }

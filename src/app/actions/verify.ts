@@ -56,5 +56,5 @@ export async function verifyEmailOtpAction(
 
   revalidatePath("/dashboard");
   invalidateDirectory();
-  redirect("/start?verified=1");
+  redirect("/?verified=1");
 }

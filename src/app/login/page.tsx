@@ -24,7 +24,12 @@ export default async function LoginPage({
   const user = await getCurrentUser();
   if (user) {
     redirect(
-      searchParams.next || (user.role === "ADMIN" ? "/admin" : "/dashboard"),
+      searchParams.next ||
+        (user.role === "ADMIN"
+          ? "/admin"
+          : user.role === "MODERATOR"
+            ? "/admin/content"
+            : "/"),
     );
   }
 
