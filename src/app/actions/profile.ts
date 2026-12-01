@@ -223,6 +223,9 @@ export async function togglePersonalProfileVisibilityAction(
   });
   revalidatePath("/dashboard/me");
   revalidatePath("/professionals");
+  revalidatePath("/alumni");
+  revalidateTag("home-members");
+  revalidateTag("wall-items");
   if (user.username) revalidatePath(`/${user.username}`);
 }
 
