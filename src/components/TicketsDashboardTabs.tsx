@@ -129,35 +129,34 @@ export function TicketsDashboardTabs({
         })}
       </div>
 
-      {hasPayments && currentTab === "payments" ? (
+      {hasPayments ? (
         <div
           id="tickets-panel-payments"
           role="tabpanel"
           aria-labelledby="tickets-tab-payments"
+          hidden={currentTab !== "payments"}
         >
           {paymentsPanel}
         </div>
       ) : null}
 
-      {currentTab === "tickets" ? (
-        <div
-          id="tickets-panel-tickets"
-          role="tabpanel"
-          aria-labelledby="tickets-tab-tickets"
-        >
-          {ticketsPanel}
-        </div>
-      ) : null}
+      <div
+        id="tickets-panel-tickets"
+        role="tabpanel"
+        aria-labelledby="tickets-tab-tickets"
+        hidden={currentTab !== "tickets"}
+      >
+        {ticketsPanel}
+      </div>
 
-      {currentTab === "events" ? (
-        <div
-          id="tickets-panel-events"
-          role="tabpanel"
-          aria-labelledby="tickets-tab-events"
-        >
-          {eventsPanel}
-        </div>
-      ) : null}
+      <div
+        id="tickets-panel-events"
+        role="tabpanel"
+        aria-labelledby="tickets-tab-events"
+        hidden={currentTab !== "events"}
+      >
+        {eventsPanel}
+      </div>
     </div>
   );
 }
@@ -191,7 +190,9 @@ function CollapsibleSubSection({
         </span>
         <Chevron open={open} />
       </button>
-      {open ? <div className="px-3 pb-3">{children}</div> : null}
+      <div hidden={!open} className="px-3 pb-3">
+        {children}
+      </div>
     </div>
   );
 }
@@ -235,22 +236,20 @@ export function OrganisedEventRow({
         </div>
       </div>
 
-      {open ? (
-        <div className="mt-3 space-y-2">
-          <CollapsibleSubSection
-            title="Zelle / Venmo settings"
-            hint={offlinePayConfigured ? "Configured" : "Optional"}
-          >
-            {offlinePayContent}
-          </CollapsibleSubSection>
-          <CollapsibleSubSection
-            title="Ticket types"
-            hint={tiersCount ? `${tiersCount} set` : undefined}
-          >
-            {ticketTypesContent}
-          </CollapsibleSubSection>
-        </div>
-      ) : null}
+      <div hidden={!open} className="mt-3 space-y-2">
+        <CollapsibleSubSection
+          title="Zelle / Venmo settings"
+          hint={offlinePayConfigured ? "Configured" : "Optional"}
+        >
+          {offlinePayContent}
+        </CollapsibleSubSection>
+        <CollapsibleSubSection
+          title="Ticket types"
+          hint={tiersCount ? `${tiersCount} set` : undefined}
+        >
+          {ticketTypesContent}
+        </CollapsibleSubSection>
+      </div>
     </li>
   );
 }
