@@ -39,10 +39,12 @@ function itemActive(pathname: string, href: string) {
 export function DashboardSidebar({
   businessSlug,
   isAgent = false,
+  overviewHref = "/dashboard",
   signOut,
 }: {
   businessSlug?: string | null;
   isAgent?: boolean;
+  overviewHref?: string;
   signOut: ReactNode;
 }) {
   const pathname = usePathname();
@@ -126,7 +128,7 @@ export function DashboardSidebar({
   const navContent = (
     <div className="space-y-2">
       <Link
-        href="/dashboard"
+        href={overviewHref}
         aria-current={pathname === "/dashboard" ? "page" : undefined}
         className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
           pathname === "/dashboard"
