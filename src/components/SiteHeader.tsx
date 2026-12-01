@@ -346,16 +346,16 @@ export async function SiteHeader() {
                 </button>
               </form>
             ) : (
-              <span className="flex items-center gap-1.5 sm:hidden">
+              <span className="flex items-center gap-1 sm:hidden">
                 <Link
                   href="/signup"
-                  className="whitespace-nowrap rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2.5 py-0.5 text-xs font-black text-white"
+                  className="whitespace-nowrap rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2 py-0.5 text-[11px] font-black text-white"
                 >
-                  🎉 Join / Register
+                  🎉 Join
                 </Link>
                 <Link
                   href="/login"
-                  className="whitespace-nowrap rounded-full border border-white/50 bg-white/10 px-2.5 py-0.5 text-xs font-bold text-white hover:bg-white/20"
+                  className="whitespace-nowrap rounded-full border border-white/50 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/20"
                 >
                   🔑 Log in
                 </Link>

@@ -48,7 +48,7 @@ export function HeaderShell({
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="bg-gradient-to-r from-slate-900 to-indigo-900">
-        <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-2 px-3 py-1 sm:px-4">
+        <div className="mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-x-2 gap-y-1 px-3 py-1 sm:flex-nowrap sm:px-4">
           <LiveMediaLinks compact />
           <div className="flex items-center gap-3">
             {topRight}
