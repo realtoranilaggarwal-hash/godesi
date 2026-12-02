@@ -6,8 +6,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-const LINK_PATTERN =
-  /\[([^\]\n]+)\]\((https?:\/\/[^\s<>"()]+)\)|(https?:\/\/[^\s<>"]+|(?<![\w.@-])(?:www\.)?godesi\.com\/[^\s<>"]*)|(?<![\w/&])(#[A-Za-z][A-Za-z0-9_]{1,39})/gi;
+const LINK_PATTERN = new RegExp(
+  String.raw`\[([^\]\n]+)\]\((https?:\/\/[^\s<>"()]+)\)|(https?:\/\/[^\s<>"]+|(?<![\w.@-])(?:www\.)?godesi\.com\/[^\s<>"]*)|(?<![\p{L}\p{N}_/&])(#\p{L}[\p{L}\p{N}_]{1,39})`,
+  "giu",
+);
 const TRAILING_PUNCTUATION = /[.,;:!?)\]'"]+$/;
 
 function StoryLink({ href, label }: { href: string; label: string }) {
