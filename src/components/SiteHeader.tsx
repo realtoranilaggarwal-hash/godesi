@@ -356,16 +356,10 @@ export async function SiteHeader() {
             ) : (
               <span className="flex items-center gap-1 sm:hidden">
                 <Link
-                  href="/signup"
-                  className="whitespace-nowrap rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2 py-0.5 text-[11px] font-black text-white"
+                  href="/post"
+                  className="whitespace-nowrap rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2.5 py-0.5 text-[11px] font-black text-white"
                 >
-                  🎉 Join
-                </Link>
-                <Link
-                  href="/login"
-                  className="whitespace-nowrap rounded-full border border-white/50 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/20"
-                >
-                  🔑 Log in
+                  🔑 Log in / Register / Post
                 </Link>
               </span>
             )}
@@ -479,12 +473,6 @@ export async function SiteHeader() {
               <span className="max-[380px]:hidden">
                 <LocalePicker currency={displayCurrency()} />
               </span>
-              <Link
-                href="/post"
-                className="rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-3 py-1.5 font-semibold text-white hover:opacity-90"
-              >
-                + Post
-              </Link>
               {user ? (
                 <>
                   {/* Always-visible way back to your own listings and content. */}
@@ -569,16 +557,10 @@ export async function SiteHeader() {
               ) : (
                 <div className="hidden items-center gap-2 sm:flex">
                   <Link
-                    href="/login"
-                    className="whitespace-nowrap rounded-xl border-2 border-rose-400 bg-white px-3 py-1 font-semibold text-rose-600 hover:bg-rose-50"
+                    href="/post"
+                    className="whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-3.5 py-1.5 font-black text-white shadow-sm hover:opacity-90"
                   >
-                    🔑 Log in
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className="whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-3 py-1.5 font-black text-white shadow-sm hover:opacity-90"
-                  >
-                    🎉 Join / Register
+                    🔑 Log in / Register / Post
                   </Link>
                 </div>
               )}
