@@ -107,6 +107,9 @@ export default async function DealsPage({
               code={deal.code}
               linkUrl={deal.linkUrl}
               expiresAt={deal.expiresAt}
+                    goldPriceCents={deal.goldPriceCents}
+                    goldPriceUpdatedAt={deal.goldPriceUpdatedAt}
+                    imageUrl={deal.imageUrl}
               business={{
                 slug: deal.business.slug,
                 name: deal.business.name,

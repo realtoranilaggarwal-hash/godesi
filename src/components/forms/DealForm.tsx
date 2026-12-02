@@ -56,6 +56,9 @@ export function DealForm() {
           />
         </Field>
       </div>
+      <Field label="Photo" hint="Optional — e.g. the free gift or product">
+        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" className={inputClass} />
+      </Field>
       <SubmitButton pendingLabel="Posting...">Post deal</SubmitButton>
     </form>
   );

@@ -70,6 +70,7 @@ import {
 import { businessIsThin, robotsFor } from "@/lib/thinContent";
 import { liveDealWhere } from "@/lib/deals";
 import { DealCard } from "@/components/DealCard";
+import { GoldPriceForm } from "@/components/forms/GoldPriceForm";
 import { MoreOnGodesi } from "@/components/MoreOnGodesi";
 import { GodesiMark } from "@/components/GodesiMark";
 import { CardSearchStrip } from "@/components/CardSearchStrip";
@@ -1018,7 +1019,7 @@ export default async function BusinessProfilePage({
           </Card>
         ) : null}
 
-        {business.deals.length || isOwner ? (
+        {business.deals.length || isOwner || viewer?.role === "ADMIN" ? (
           <Card id="deals">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold">🏷️ Deals &amp; offers</h2>
@@ -1031,6 +1032,14 @@ export default async function BusinessProfilePage({
                 </Link>
               ) : null}
             </div>
+            {viewer?.role === "ADMIN" && !isOwner ? (
+              <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <p className="mb-2 text-sm font-semibold text-amber-900">
+                  🪙 Admin: today&apos;s gold price for this jeweler
+                </p>
+                <GoldPriceForm businessId={business.id} />
+              </div>
+            ) : null}
             {business.deals.length ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {business.deals.map((deal) => (
@@ -1047,6 +1056,9 @@ export default async function BusinessProfilePage({
                     code={deal.code}
                     linkUrl={deal.linkUrl}
                     expiresAt={deal.expiresAt}
+                    goldPriceCents={deal.goldPriceCents}
+                    goldPriceUpdatedAt={deal.goldPriceUpdatedAt}
+                    imageUrl={deal.imageUrl}
                   />
                 ))}
               </div>

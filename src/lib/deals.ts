@@ -21,6 +21,9 @@ export const dealSelect = {
   code: true,
   linkUrl: true,
   expiresAt: true,
+  goldPriceCents: true,
+  goldPriceUpdatedAt: true,
+  imageUrl: true,
   createdAt: true,
   business: {
     select: {
@@ -83,6 +86,9 @@ export async function cachedLiveDeals({
   return rows.map((deal) => ({
     ...deal,
     expiresAt: deal.expiresAt ? new Date(deal.expiresAt) : null,
+    goldPriceUpdatedAt: deal.goldPriceUpdatedAt
+      ? new Date(deal.goldPriceUpdatedAt)
+      : null,
     createdAt: new Date(deal.createdAt),
     business: {
       ...deal.business,
@@ -94,4 +100,29 @@ export async function cachedLiveDeals({
       },
     },
   }));
+}
+
+/** A business's live gold-price deal for network sites; null when it has none. */
+export async function goldPriceForBusiness(slug: string) {
+  const deal = await db.deal.findFirst({
+    where: {
+      ...liveDealWhere(),
+      goldPriceCents: { not: null },
+      business: { slug, status: "APPROVED" },
+    },
+    orderBy: { goldPriceUpdatedAt: "desc" },
+    select: {
+      goldPriceCents: true,
+      goldPriceUpdatedAt: true,
+      business: { select: { name: true, slug: true } },
+    },
+  });
+  return deal?.goldPriceCents
+    ? {
+        business: deal.business.name,
+        slug: deal.business.slug,
+        priceCents: deal.goldPriceCents,
+        updatedAt: deal.goldPriceUpdatedAt?.toISOString() ?? null,
+      }
+    : null;
 }

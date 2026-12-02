@@ -1053,6 +1053,12 @@ model Deal {
   linkUrl    String?
   /// Last day the offer is valid; null runs until the owner switches it off.
   expiresAt  DateTime?
+  /// Jewelers' daily gold-price deal: today's price for a 1 oz gold bar, in US cents. Null on ordinary deals.
+  goldPriceCents     Int?
+  /// When staff last typed the gold price, so the card can show which day's rate it is.
+  goldPriceUpdatedAt DateTime?
+  /// Optional photo of the offer, e.g. the free silver coin.
+  imageUrl           String?
   active     Boolean     @default(true)
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
