@@ -259,6 +259,33 @@ export default async function ReportPage({
 
           <StoryBody text={report.summary} />
 
+          <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs font-semibold">
+            {Array.from(
+              new Set(
+                [
+                  "#godesi",
+                  report.topic
+                    ? `#${report.topic.trim().replace(/\s+/g, " ")}`
+                    : null,
+                  report.city
+                    ? `#${report.city.trim().replace(/\s+/g, " ")}`
+                    : null,
+                  report.country
+                    ? `#${report.country.trim().replace(/\s+/g, " ")}`
+                    : null,
+                ].filter((tag): tag is string => Boolean(tag && tag.length > 1)),
+              ),
+            ).map((tag) => (
+              <Link
+                key={tag}
+                href={`/trending?tag=${encodeURIComponent(tag)}`}
+                className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-indigo-700 hover:bg-indigo-100"
+              >
+                {tag}
+              </Link>
+            ))}
+          </div>
+
           {report.topic === "consumer" ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               Had the same experience? File it where it counts —{" "}

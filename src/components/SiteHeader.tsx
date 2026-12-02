@@ -336,33 +336,6 @@ export async function SiteHeader() {
         groups={STRIP_GROUPS}
         topRight={
           <>
-            {user ? (
-              <span className="flex items-center gap-1 sm:hidden">
-                <Link
-                  href={staffHome(user)}
-                  className="whitespace-nowrap rounded-full bg-indigo-500 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-indigo-400"
-                >
-                  📊 {staffLabel(user, "Admin", "Dashboard")}
-                </Link>
-                <form action={logoutAction}>
-                  <button
-                    type="submit"
-                    className="whitespace-nowrap rounded-full border border-white/40 bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-white/20"
-                  >
-                    Log out
-                  </button>
-                </form>
-              </span>
-            ) : (
-              <span className="flex items-center gap-1 sm:hidden">
-                <Link
-                  href="/post"
-                  className="whitespace-nowrap rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2.5 py-0.5 text-[11px] font-black text-white"
-                >
-                  🔑 Log in / Register / Post
-                </Link>
-              </span>
-            )}
             {firstName ? (
               <span className="truncate text-xs font-semibold text-white/85">
                 {greetingFor(geo.timezone)}, {firstName} 👋
@@ -374,7 +347,7 @@ export async function SiteHeader() {
           </>
         }
         bar={
-          <div className="relative mx-auto flex max-w-screen-2xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+          <div className="relative mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-3">
             <div className="flex shrink-0 items-center gap-1.5">
               <Link href="/" className="shrink-0" aria-label="Godesi home">
                 <Image
@@ -385,7 +358,7 @@ export async function SiteHeader() {
                   // Without this the optimizer was asked for a 3840px copy of a 120px logo.
                   sizes="122px"
                   priority
-                  className="h-8 w-auto sm:h-9"
+                  className="h-7 w-auto sm:h-9"
                 />
               </Link>
               {turkey ? (
@@ -423,7 +396,7 @@ export async function SiteHeader() {
               <Link
                 href="/find"
                 aria-label="Search Godesi"
-                className="rounded-xl border border-slate-300 px-2 py-1.5 text-lg leading-none sm:hidden"
+                className="rounded-xl border border-slate-300 px-1.5 py-1 text-base leading-none sm:hidden"
               >
                 🔍
               </Link>
@@ -470,7 +443,7 @@ export async function SiteHeader() {
             </div>
 
             <div className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium sm:gap-2">
-              <span className="max-[380px]:hidden">
+              <span className="hidden sm:inline-flex">
                 <LocalePicker currency={displayCurrency()} />
               </span>
               {user ? (
@@ -478,9 +451,9 @@ export async function SiteHeader() {
                   {/* Always-visible way back to your own listings and content. */}
                   <Link
                     href={staffHome(user)}
-                    className="hidden items-center rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 sm:inline-flex"
+                    className="inline-flex items-center whitespace-nowrap rounded-xl bg-indigo-600 px-2 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:px-3 sm:py-1.5 sm:text-xs"
                   >
-                    <span aria-hidden className="mr-1">
+                    <span aria-hidden className="mr-1 max-[380px]:hidden">
                       📊
                     </span>
                     {staffLabel(user, "Admin", "Dashboard")}
@@ -498,7 +471,7 @@ export async function SiteHeader() {
                   ) : null}
                   <Link
                     href="/dashboard/notifications"
-                    className="relative rounded-lg px-2 py-1 hover:text-slate-900"
+                    className="relative rounded-lg px-1.5 py-1 hover:text-slate-900 sm:px-2"
                     aria-label={
                       unread
                         ? `${unread} unread notifications`
@@ -523,10 +496,10 @@ export async function SiteHeader() {
                       <img
                         src={user.avatarUrl}
                         alt=""
-                        className="h-8 w-8 rounded-full border border-slate-200 object-cover"
+                        className="h-7 w-7 rounded-full border border-slate-200 object-cover sm:h-8 sm:w-8"
                       />
                     ) : (
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 via-rose-500 to-fuchsia-600 text-sm font-black text-white">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 via-rose-500 to-fuchsia-600 text-xs font-black text-white sm:h-8 sm:w-8 sm:text-sm">
                         {(user.name || user.email).slice(0, 1).toUpperCase()}
                       </span>
                     )}
@@ -534,7 +507,7 @@ export async function SiteHeader() {
                       ✏️ My profile
                     </span>
                   </Link>
-                  <div className="hidden items-center gap-2 sm:flex">
+                  <div className="flex items-center gap-1.5 sm:gap-2">
                     <span className="hidden 2xl:inline-flex">
                       <Badge
                         tone={
@@ -547,7 +520,7 @@ export async function SiteHeader() {
                     <form action={logoutAction}>
                       <button
                         type="submit"
-                        className="whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                        className="whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 sm:px-3 sm:py-1.5 sm:text-xs"
                       >
                         Log out
                       </button>
@@ -555,10 +528,10 @@ export async function SiteHeader() {
                   </div>
                 </>
               ) : (
-                <div className="hidden items-center gap-2 sm:flex">
+                <div className="flex items-center gap-2">
                   <Link
                     href="/post"
-                    className="whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-3.5 py-1.5 font-black text-white shadow-sm hover:opacity-90"
+                    className="whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2.5 py-1.5 text-xs font-black text-white shadow-sm hover:opacity-90 sm:px-3.5 sm:text-sm"
                   >
                     🔑 Log in / Register / Post
                   </Link>

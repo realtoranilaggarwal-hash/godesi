@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { cachedCurrentUser } from "@/lib/auth";
 import { searchBusinesses } from "@/lib/businesses";
 import { BusinessTile } from "@/components/BusinessTile";
 import { EventCard } from "@/components/EventCard";
@@ -158,6 +159,7 @@ export default async function HomePage() {
     spaCount,
     memberRows,
     fng,
+    user,
   ] = await Promise.all([
     searchBusinesses({ take: 8, sort: "recent" }),
     homeEvents(),
@@ -167,6 +169,7 @@ export default async function HomePage() {
     homeSpaCount(),
     homeMembers(),
     cryptoFearGreed(),
+    cachedCurrentUser(),
   ]);
   // Cached rows come back JSON-serialised, so dates are strings again.
   const eventIds = new Set(eventRows.map((event) => event.id));
@@ -255,13 +258,15 @@ export default async function HomePage() {
                 >
                   🎮 Games
                 </Link>
-                <Link
-                  href="/claim"
-                  className="rounded-full bg-slate-900 px-2.5 py-1 sm:px-3 sm:py-1.5 text-white hover:bg-slate-700"
-                >
-                  Claim godesi.com/you
-                  <span className="max-sm:hidden">rname</span>
-                </Link>
+                {!user?.username ? (
+                  <Link
+                    href="/claim"
+                    className="rounded-full bg-slate-900 px-2.5 py-1 sm:px-3 sm:py-1.5 text-white hover:bg-slate-700"
+                  >
+                    Claim godesi.com/you
+                    <span className="max-sm:hidden">rname</span>
+                  </Link>
+                ) : null}
                 {fng ? (
                   <Link
                     href="/crypto-fear-greed"
@@ -278,6 +283,47 @@ export default async function HomePage() {
                   <AstroToday panchang={today.panchang} place={today.label} />
                 ) : null}
               </div>
+
+              <section className="rounded-2xl border border-fuchsia-200 bg-gradient-to-r from-slate-900 via-indigo-900 to-fuchsia-800 p-4 text-white shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-black sm:text-lg">
+                      🔥 Trending on GoDesi
+                    </h2>
+                    <p className="text-xs text-white/80">
+                      Check how GoDesi is trending across the web — tap any
+                      hashtag to explore live news &amp; posts.
+                    </p>
+                  </div>
+                  <Link
+                    href="/trending"
+                    className="whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-900 shadow-sm hover:bg-slate-100"
+                  >
+                    Check trending →
+                  </Link>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
+                  {[
+                    "#godesi",
+                    "#IndiaDayParade",
+                    "#Diwali",
+                    "#H1B",
+                    "#Bollywood",
+                    "#Cricket",
+                    "#Edison NJ",
+                    "#DesiFood",
+                    "#Garba",
+                  ].map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/trending?tag=${encodeURIComponent(tag)}`}
+                      className="rounded-full bg-white/15 px-2.5 py-1 text-white hover:bg-white/25"
+                    >
+                      {tag}
+                    </Link>
+                  ))}
+                </div>
+              </section>
 
               {newMembers.length ? (
                 <section>
