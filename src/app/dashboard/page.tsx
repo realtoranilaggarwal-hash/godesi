@@ -565,9 +565,10 @@ export default async function DashboardPage({
         ) : null}
 
         <PostAnything
-          title="What would you like to do on GoDesi?"
+          title="What would you like to Post on GoDesi?"
           hasCard={Boolean(business)}
           goals={user.joinGoals}
+          inDashboard
         />
 
         {user.morningEmailAt ? null : <MorningEmailSignup />}
