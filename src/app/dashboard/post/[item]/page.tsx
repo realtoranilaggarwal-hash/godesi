@@ -15,20 +15,22 @@ export const metadata: Metadata = { title: "Post on GoDesi" };
 
 export default async function DashboardPostItemPage({
   params,
+  searchParams,
 }: {
   params: { item: string };
+  searchParams: { kind?: string };
 }) {
   switch (params.item) {
     case "property-sale":
-      return <NewListingPage searchParams={{ kind: "PROPERTY_SALE" }} />;
+      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "PROPERTY_SALE" }} />;
     case "property-rent":
-      return <NewListingPage searchParams={{ kind: "PROPERTY_RENT" }} />;
+      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "PROPERTY_RENT" }} />;
     case "room-offered":
-      return <NewListingPage searchParams={{ kind: "ROOM_OFFERED" }} />;
+      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "ROOM_OFFERED" }} />;
     case "room-wanted":
-      return <NewListingPage searchParams={{ kind: "ROOM_WANTED" }} />;
+      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "ROOM_WANTED" }} />;
     case "marketplace":
-      return <NewListingPage searchParams={{ kind: "MARKETPLACE" }} />;
+      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "MARKETPLACE" }} />;
     case "requirement":
       return <NewLeadPage searchParams={{}} />;
     case "job":

@@ -79,11 +79,28 @@ const SECTIONS: { title: string; options: PostOption[] }[] = [
   },
 ];
 
+const DASHBOARD_HREF: Record<string, string> = {
+  "/listings/new?kind=PROPERTY_SALE": "/dashboard/post/property-sale",
+  "/listings/new?kind=PROPERTY_RENT": "/dashboard/post/property-rent",
+  "/listings/new?kind=ROOM_OFFERED": "/dashboard/post/room-offered",
+  "/listings/new?kind=ROOM_WANTED": "/dashboard/post/room-wanted",
+  "/listings/new?kind=MARKETPLACE": "/dashboard/post/marketplace",
+  "/leads/new": "/dashboard/post/requirement",
+  "/jobs/new": "/dashboard/post/job",
+  "/events/new": "/dashboard/post/event",
+  "/clubs/new": "/dashboard/post/club",
+  "/connect/new": "/dashboard/post/connect",
+  "/religious/new": "/dashboard/post/worship",
+  "/news/report": "/dashboard/post/news",
+  "/rishta/new": "/dashboard/post/rishta",
+};
+
 /** Every kind of post a member can make, grouped, each one click from its form. */
 export function PostAnything({
   title,
   hasCard = false,
   goals = [],
+  inDashboard = false,
   children,
 }: {
   title: string;
@@ -91,6 +108,8 @@ export function PostAnything({
   hasCard?: boolean;
   /** Goals ticked at signup — shown as "your next steps" on top. */
   goals?: string[];
+  /** Keep signed-in members inside /dashboard/post/* so the left sidebar stays visible. */
+  inDashboard?: boolean;
   /** Extra block at the bottom (e.g. the member's profiles). */
   children?: ReactNode;
 }) {
@@ -98,16 +117,17 @@ export function PostAnything({
     const goal = joinGoal(id);
     return goal ? [goal] : [];
   });
-  const sections = hasCard
-    ? SECTIONS.map((section) => ({
-        ...section,
-        options: section.options.map((option) =>
-          option.href === "/dashboard/profile"
-            ? { ...option, label: "My card ✓ — edit" }
-            : option,
-        ),
-      }))
-    : SECTIONS;
+  const sections = SECTIONS.map((section) => ({
+    ...section,
+    options: section.options.map((option) => ({
+      ...option,
+      href: inDashboard ? (DASHBOARD_HREF[option.href] ?? option.href) : option.href,
+      label:
+        hasCard && option.href === "/dashboard/profile"
+          ? "My card ✓ — edit"
+          : option.label,
+    })),
+  }));
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4">
       <h2 className="text-lg font-bold text-slate-900">{title}</h2>

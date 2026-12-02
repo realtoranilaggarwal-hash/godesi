@@ -77,6 +77,7 @@ export default async function MyListingsPage() {
       <PostAnything
         title="What would you like to list?"
         hasCard={Boolean(card)}
+        inDashboard
       />
 
       {listings.length ? (

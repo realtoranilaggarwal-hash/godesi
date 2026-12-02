@@ -50,6 +50,35 @@ export default async function PostPage({
           </p>
         </div>
 
+        {user ? null : (
+          <Card className="flex flex-wrap items-center justify-between gap-3 border-indigo-200 bg-indigo-50/70">
+            <div className="space-y-0.5">
+              <p className="text-base font-bold text-slate-900">
+                Sign in or create your free GoDesi account
+              </p>
+              <p className="text-xs text-slate-600">
+                Already a member? Log in to open your dashboard. New here?
+                Register free in under a minute, or pick what you want to post
+                below.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/login"
+                className="rounded-xl border-2 border-rose-400 bg-white px-4 py-2 text-sm font-bold text-rose-600 hover:bg-rose-50"
+              >
+                🔑 Log in
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-4 py-2 text-sm font-black text-white shadow-sm hover:opacity-90"
+              >
+                🎉 Register free
+              </Link>
+            </div>
+          </Card>
+        )}
+
         {card ? (
           <Card className="space-y-3 border-emerald-200 bg-emerald-50">
             <h2 className="text-lg font-bold text-emerald-900">
@@ -76,6 +105,7 @@ export default async function PostPage({
           title="What would you like to list?"
           hasCard={Boolean(card)}
           goals={user?.joinGoals ?? []}
+          inDashboard={Boolean(user)}
         />
 
         <p className="text-sm text-slate-500">
