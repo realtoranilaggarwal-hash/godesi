@@ -125,14 +125,15 @@ export function StoryBody({ text }: { text: string }) {
           lines.length === 1 &&
           lines[0].length <= 70 &&
           !/[.!?:;,]$/.test(lines[0]) &&
-          !/https?:\/\/|godesi\.com\//i.test(lines[0])
+          !/https?:\/\/|godesi\.com\//i.test(lines[0]) &&
+          !lines[0].startsWith("#")
         ) {
           return (
             <h2
               key={index}
               className="pt-1 text-base font-black text-slate-900"
             >
-              {lines[0]}
+              <Linkified text={lines[0]} />
             </h2>
           );
         }
