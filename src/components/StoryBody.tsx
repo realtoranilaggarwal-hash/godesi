@@ -3,10 +3,11 @@
  * is React text, never HTML, so anything a member pastes — including markup —
  * shows as the characters they typed and can never run.
  */
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 const LINK_PATTERN =
-  /\[([^\]\n]+)\]\((https?:\/\/[^\s<>"()]+)\)|(https?:\/\/[^\s<>"]+|(?<![\w.@-])(?:www\.)?godesi\.com\/[^\s<>"]*)/gi;
+  /\[([^\]\n]+)\]\((https?:\/\/[^\s<>"()]+)\)|(https?:\/\/[^\s<>"]+|(?<![\w.@-])(?:www\.)?godesi\.com\/[^\s<>"]*)|(?<![\w/&])(#[A-Za-z][A-Za-z0-9_]{1,39})/gi;
 const TRAILING_PUNCTUATION = /[.,;:!?)\]'"]+$/;
 
 function StoryLink({ href, label }: { href: string; label: string }) {
@@ -45,6 +46,19 @@ function Linkified({ text }: { text: string }) {
     cursor = start + match[0].length;
     if (match[1] && match[2]) {
       nodes.push(<StoryLink key={start} href={match[2]} label={match[1]} />);
+      continue;
+    }
+    if (match[4]) {
+      const tag = match[4];
+      nodes.push(
+        <Link
+          key={start}
+          href={`/trending?tag=${encodeURIComponent(tag)}`}
+          className="font-semibold text-indigo-700 hover:underline"
+        >
+          {tag}
+        </Link>,
+      );
       continue;
     }
     const raw = match[3];
