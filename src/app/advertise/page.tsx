@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { AdvertiseContent } from "@/components/AdvertiseContent";
+import { DashboardAdvertiseRedirect } from "@/components/DashboardAdvertiseRedirect";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -22,7 +22,8 @@ export default async function AdvertisePage({
     if (searchParams.slot) query.set("slot", searchParams.slot);
     if (searchParams.months) query.set("months", searchParams.months);
     const suffix = query.toString();
-    redirect(suffix ? `/dashboard/advertise?${suffix}` : "/dashboard/advertise");
+    const target = suffix ? `/dashboard/advertise?${suffix}` : "/dashboard/advertise";
+    return <DashboardAdvertiseRedirect target={target} />;
   }
 
   return <AdvertiseContent searchParams={searchParams} />;
