@@ -264,10 +264,14 @@ export default async function ReportPage({
               new Set(
                 [
                   "#godesi",
-                  report.topic ? `#${report.topic.replace(/[^a-z0-9]+/gi, "")}` : null,
-                  report.city ? `#${report.city.replace(/[^a-z0-9]+/gi, "")}` : null,
+                  report.topic
+                    ? `#${report.topic.trim().replace(/\s+/g, " ")}`
+                    : null,
+                  report.city
+                    ? `#${report.city.trim().replace(/\s+/g, " ")}`
+                    : null,
                   report.country
-                    ? `#${report.country.replace(/[^a-z0-9]+/gi, "")}`
+                    ? `#${report.country.trim().replace(/\s+/g, " ")}`
                     : null,
                 ].filter((tag): tag is string => Boolean(tag && tag.length > 1)),
               ),
