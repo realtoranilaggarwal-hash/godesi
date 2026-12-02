@@ -347,7 +347,7 @@ export async function SiteHeader() {
           </>
         }
         bar={
-          <div className="relative mx-auto flex max-w-screen-2xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+          <div className="relative mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-3">
             <div className="flex shrink-0 items-center gap-1.5">
               <Link href="/" className="shrink-0" aria-label="Godesi home">
                 <Image
@@ -453,7 +453,7 @@ export async function SiteHeader() {
                     href={staffHome(user)}
                     className="inline-flex items-center whitespace-nowrap rounded-xl bg-indigo-600 px-2 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:px-3 sm:py-1.5 sm:text-xs"
                   >
-                    <span aria-hidden className="mr-1">
+                    <span aria-hidden className="mr-1 max-[380px]:hidden">
                       📊
                     </span>
                     {staffLabel(user, "Admin", "Dashboard")}
