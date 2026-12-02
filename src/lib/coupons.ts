@@ -27,6 +27,24 @@ export function normalizeCouponCode(input: string) {
   return input.trim().toUpperCase().replace(/\s+/g, "");
 }
 
+/** Shareable discount link that opens an event's ticket box with the coupon pre-filled. */
+export function eventCouponShareUrl(
+  eventSlug: string,
+  code: string,
+  baseUrl: string,
+) {
+  const normalized = normalizeCouponCode(code);
+  const encoded = encodeURIComponent(normalized);
+  const origin = baseUrl.replace(/\/+$/, "");
+  if (eventSlug === "new-year-eves-party-2027-edison") {
+    return `${origin}/nye2027/${encoded}`;
+  }
+  if (eventSlug === "singles-new-years-eve-party-2027-nj") {
+    return `${origin}/927/${encoded}`;
+  }
+  return `${origin}/events/${eventSlug}?coupon=${encoded}#tickets`;
+}
+
 export function describeCoupon(coupon: Coupon) {
   const money =
     coupon.amount > 0

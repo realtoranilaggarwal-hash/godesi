@@ -11,7 +11,9 @@ import { toggleCouponAction } from "@/app/actions/coupons";
 import { generateFreeCourseCodeAction } from "@/app/actions/course";
 import { FREE_CODE_PROVIDER } from "@/lib/courseCodes";
 import { courseBySlug } from "@/lib/courses";
-import { describeCoupon } from "@/lib/coupons";
+import { describeCoupon, eventCouponShareUrl } from "@/lib/coupons";
+import { siteUrl } from "@/lib/format";
+import { CopyButton } from "@/components/CopyButton";
 import {
   CouponUses,
   couponTicketsInclude,
@@ -38,7 +40,7 @@ export default async function Page({
     orderBy: { createdAt: "desc" },
     take: 50,
     include: {
-      event: { select: { title: true } },
+      event: { select: { title: true, slug: true } },
       createdBy: { select: { email: true } },
       tickets: couponTicketsInclude,
       redemptions: {
@@ -185,6 +187,17 @@ export default async function Page({
                     : ""}
                   {coupon.createdBy ? ` · by ${coupon.createdBy.email}` : ""}
                 </p>
+                {coupon.active && coupon.scope === "TICKETS" && coupon.event?.slug && !coupon.sentToEmail ? (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700">
+                      {eventCouponShareUrl(coupon.event.slug, coupon.code, siteUrl()).replace(/^https?:\/\//, "")}
+                    </code>
+                    <CopyButton
+                      value={eventCouponShareUrl(coupon.event.slug, coupon.code, siteUrl())}
+                      label="Copy discount link"
+                    />
+                  </div>
+                ) : null}
                 <CouponUses coupon={coupon} />
                 {coupon.scope !== "TICKETS" && coupon.redemptions.length ? (
                   <ul className="mt-1 text-xs text-slate-500">

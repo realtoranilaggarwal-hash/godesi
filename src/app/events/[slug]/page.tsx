@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import {
   couponTierLimits,
+  describeCoupon,
   maxTicketsPerBooking,
   normalizeCouponCode,
 } from "@/lib/coupons";
@@ -309,7 +310,7 @@ export default async function EventPage({
   searchParams,
 }: {
   params: { slug: string };
-  searchParams: { error?: string; promo?: string; comp?: string; pushed?: string };
+  searchParams: { error?: string; promo?: string; comp?: string; coupon?: string; pushed?: string };
 }) {
   const event = await loadEvent(params.slug);
   if (!event || event.status === "REJECTED") notFound();
@@ -455,6 +456,31 @@ export default async function EventPage({
           couponTierLimits(comp).map((limit) => [limit.tierId, limit.maxQuantity]),
         )
       : undefined;
+  const requestedCouponCode = searchParams.coupon
+    ? normalizeCouponCode(searchParams.coupon)
+    : "";
+  const rawLinkCoupon =
+    !compCounts && requestedCouponCode
+      ? await db.coupon.findUnique({ where: { code: requestedCouponCode } })
+      : null;
+  const linkCoupon =
+    rawLinkCoupon &&
+    rawLinkCoupon.active &&
+    rawLinkCoupon.scope === "TICKETS" &&
+    (!rawLinkCoupon.eventId || rawLinkCoupon.eventId === event.id) &&
+    (!rawLinkCoupon.expiresAt || rawLinkCoupon.expiresAt > new Date()) &&
+    (rawLinkCoupon.maxRedemptions === null ||
+      rawLinkCoupon.timesRedeemed < rawLinkCoupon.maxRedemptions) &&
+    (!rawLinkCoupon.sentToEmail ||
+      (Boolean(user?.email && user.emailVerifiedAt) &&
+        rawLinkCoupon.sentToEmail.toLowerCase() === user!.email!.toLowerCase()))
+      ? rawLinkCoupon
+      : null;
+  const loginReturnQuery = new URLSearchParams();
+  if (compCounts && comp) loginReturnQuery.set("comp", comp.code);
+  else if (linkCoupon) loginReturnQuery.set("coupon", linkCoupon.code);
+  if (ambassadorCode) loginReturnQuery.set("promo", ambassadorCode);
+  const loginNext = `/events/${event.slug}${loginReturnQuery.toString() ? `?${loginReturnQuery.toString()}` : ""}#tickets`;
   const maxPerBooking = Math.min(maxTicketsPerBooking(comp, event.id), left);
   /** Somebody else's calendar entry until it is claimed: no network ads on it. */
   const thin = eventIsThin(event);
@@ -1247,11 +1273,16 @@ export default async function EventPage({
               </p>
             ) : !user ? (
               <div className="mt-3 space-y-2">
+                {linkCoupon ? (
+                  <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900">
+                    🎟️ Discount code <span className="font-black">{linkCoupon.code}</span> ({describeCoupon(linkCoupon)}) is applied to your link — it will be pre-filled after you sign in.
+                  </p>
+                ) : null}
                 <p className="text-sm text-slate-600">
                   Sign in (or join free) to buy tickets. Your tickets are saved
                   in your account and emailed to you.
                 </p>
-                <LinkButton href={`/login?next=${encodeURIComponent(`/events/${event.slug}${compCounts && comp ? `?comp=${comp.code}` : ""}`)}`}>
+                <LinkButton href={`/login?next=${encodeURIComponent(loginNext)}`}>
                   Sign in to buy tickets
                 </LinkButton>
               </div>
@@ -1276,7 +1307,12 @@ export default async function EventPage({
                   hideSeatsLeft={hideCounts}
                   maxPerBooking={maxPerBooking}
                   initialCounts={compCounts}
-                  initialCoupon={compCounts ? comp?.code : undefined}
+                  initialCoupon={compCounts ? comp?.code : linkCoupon?.code}
+                  initialCouponSummary={
+                    !compCounts && linkCoupon
+                      ? describeCoupon(linkCoupon)
+                      : undefined
+                  }
                   offlinePay={{
                     zelleTo: event.zelleTo,
                     venmoHandle: event.venmoHandle,

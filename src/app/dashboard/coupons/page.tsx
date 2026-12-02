@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { describeCoupon, hasPremiumCoupons } from "@/lib/coupons";
+import {
+  describeCoupon,
+  eventCouponShareUrl,
+  hasPremiumCoupons,
+} from "@/lib/coupons";
+import { siteUrl } from "@/lib/format";
+import { CopyButton } from "@/components/CopyButton";
 import { toggleCouponAction } from "@/app/actions/coupons";
 import {
   EventCouponForm,
@@ -44,7 +50,7 @@ export default async function MyCouponsPage() {
       where: { createdById: user.id },
       orderBy: { createdAt: "desc" },
       include: {
-        event: { select: { title: true } },
+        event: { select: { title: true, slug: true } },
         tickets: couponTicketsInclude,
       },
     })
@@ -128,6 +134,17 @@ export default async function MyCouponsPage() {
                       ? ` · expires ${coupon.expiresAt.toLocaleDateString()}`
                       : ""}
                   </p>
+                  {coupon.active && coupon.scope === "TICKETS" && coupon.event?.slug && !coupon.sentToEmail ? (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-700">
+                        {eventCouponShareUrl(coupon.event.slug, coupon.code, siteUrl()).replace(/^https?:\/\//, "")}
+                      </code>
+                      <CopyButton
+                        value={eventCouponShareUrl(coupon.event.slug, coupon.code, siteUrl())}
+                        label="Copy discount link"
+                      />
+                    </div>
+                  ) : null}
                   <CouponUses coupon={coupon} />
                 </div>
                 <form action={toggleCouponAction}>

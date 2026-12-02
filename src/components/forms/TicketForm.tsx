@@ -108,6 +108,7 @@ export function TicketForm({
   ambassadorCode,
   initialCounts,
   initialCoupon,
+  initialCouponSummary,
   offlinePay,
 }: {
   eventId: string;
@@ -129,6 +130,8 @@ export function TicketForm({
   /** Tickets to pre-pick, e.g. from a comp email link. */
   initialCounts?: Record<string, number>;
   initialCoupon?: string;
+  /** Human summary shown when a discount code was auto-applied from a share link. */
+  initialCouponSummary?: string;
   /** Zelle/Venmo details when the organiser takes payments outside card checkout. */
   offlinePay?: {
     zelleTo: string | null;
@@ -339,6 +342,11 @@ export function TicketForm({
                 placeholder="e.g. EARLYBIRD"
                 className={`${inputClass} uppercase`}
               />
+              {initialCoupon && initialCouponSummary ? (
+                <p className="mt-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                  ✓ {initialCoupon} applied from link ({initialCouponSummary})
+                </p>
+              ) : null}
               {promoCodesHref ? (
                 <a
                   href={promoCodesHref}
