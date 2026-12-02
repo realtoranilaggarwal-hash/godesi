@@ -3,11 +3,6 @@
 import { useEffect, useState } from "react";
 import { OfferCountdown } from "@/components/OfferCountdown";
 
-/**
- * SUHAG JEWELERS LINK — their GoDesi listing (Iselin NJ); swap for an ad page URL if one is made.
- */
-const SUHAG_JEWELLERS_URL = "/business/suhag-jewelers-iselin";
-
 /** New Year's Eve 2026 midnight, New York time. */
 const NYE_MIDNIGHT = "2027-01-01T00:00:00-05:00";
 
@@ -36,26 +31,6 @@ const SKIN_HOUSE: SkinCreative[] = [
     line: "Buy Tickets",
     colors: "border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100",
     countdownTo: NYE_MIDNIGHT,
-  },
-  {
-    slug: "nye-thanks",
-    href: "https://www.newyearevesparty.com/blog/thank-you-nye-2026",
-    emoji: "📸",
-    title: "Thank you for NYE 2026",
-    shortTitle: "NYE 2026 photos",
-    line: "See the photo album · Book NYE 2027",
-    colors: "border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100",
-    countdownTo: NYE_MIDNIGHT,
-    external: true,
-  },
-  {
-    slug: "suhag",
-    href: SUHAG_JEWELLERS_URL,
-    emoji: "💎",
-    title: "Suhag Jewelers",
-    shortTitle: "Suhag Jewelers · Iselin NJ",
-    line: "22Kt Gold & Diamond Center · Iselin NJ",
-    colors: "border-red-800 bg-red-50 text-red-900 hover:bg-red-100",
   },
 ];
 
