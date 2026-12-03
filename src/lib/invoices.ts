@@ -28,6 +28,15 @@ const RENU = {
 
 export const INVOICES: Invoice[] = [
   {
+    key: "preet-jewelers-fff36349d174",
+    client: "Preet Jewelers — Iselin NJ",
+    email: "info@preetjewelers.com",
+    title: "GoDesi Premium listing — 1 year (Dec 2026 – Dec 2027)",
+    description:
+      "Featured Premium GoDesi page for Preet Jewelers (1373 Oak Tree Rd, Iselin NJ) with header photo, website, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews Dec 2027.",
+    amountMinor: 10000,
+  },
+  {
     key: "chic-shagun-6ccbcd7a494a",
     client: "Chic Shagun — One Stop Wedding & Gift Store, Iselin NJ",
     email: "chicshagun@gmail.com",
