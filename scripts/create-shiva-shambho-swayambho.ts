@@ -62,7 +62,8 @@ async function main() {
     return;
   }
   const event = await db.event.update({ where: { id: existing.id }, data });
-  for (const [index, spec] of TIERS.entries()) {
+  for (let index = 0; index < TIERS.length; index += 1) {
+    const spec = TIERS[index];
     const row = existing?.tiers.find((tier) => tier.name === spec.name);
     const tierData = { name: spec.name, price: spec.price, seatsTotal: Math.max(spec.seats, row?.seatsBooked ?? 0), sortOrder: index };
     if (row) await db.ticketTier.update({ where: { id: row.id }, data: tierData });
