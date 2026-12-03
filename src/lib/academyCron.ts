@@ -11,15 +11,22 @@ import { formatEventDate } from "@/lib/events";
 export async function extendAcademySeries(now = new Date()) {
   const created: string[] = [];
   for (const series of ACADEMY_SERIES) {
+    const prefix = academySlug(series, "");
+    /** Slugs keep the originally scheduled date even if a session is moved. */
     const latest = await db.event.findFirst({
-      where: { organizerId: ACADEMY.organizerId, tags: { has: `academy-${series.key}` } },
-      orderBy: { startsAt: "desc" },
-      select: { startsAt: true },
+      where: {
+        organizerId: ACADEMY.organizerId,
+        tags: { has: `academy-${series.key}` },
+        slug: { startsWith: prefix },
+      },
+      orderBy: { slug: "desc" },
+      select: { slug: true },
     });
     if (!latest) continue;
+    const latestYmd = latest.slug.slice(prefix.length);
     for (const ymd of academyDates(series, now, ACADEMY.weeksAhead)) {
       /** Only add dates after the last one; a session the organiser deleted stays deleted. */
-      if (academyEventData(series, ymd).startsAt <= latest.startsAt) continue;
+      if (ymd <= latestYmd) continue;
       const slug = academySlug(series, ymd);
       if (await db.event.findUnique({ where: { slug }, select: { id: true } })) continue;
       await db.event.create({ data: academyEventData(series, ymd) });
