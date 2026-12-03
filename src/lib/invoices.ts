@@ -28,6 +28,15 @@ const RENU = {
 
 export const INVOICES: Invoice[] = [
   {
+    key: "chic-shagun-6ccbcd7a494a",
+    client: "Chic Shagun — One Stop Wedding & Gift Store, Iselin NJ",
+    email: "chicshagun@gmail.com",
+    title: "GoDesi Premium listing — 1 year (Dec 2026 – Dec 2027)",
+    description:
+      "Featured Premium GoDesi page for Chic Shagun (63 Middlesex Ave, Iselin NJ) with YouTube videos, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews Dec 2027.",
+    amountMinor: 10000,
+  },
+  {
     key: "nakula-3025fb37f5cf",
     ...NAKULA,
     title: "Website + daily astrology page — 1st half (50%) to start",
