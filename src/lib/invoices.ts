@@ -30,6 +30,24 @@ const RENU = {
 
 export const INVOICES: Invoice[] = [
   {
+    key: "preet-jewelers-5yr-8d41c7e2b9a6",
+    client: "Preet Jewelers — Iselin NJ",
+    email: "info@preetjewelers.com",
+    title: "GoDesi Partnership — 5 years of marketing for $500 + 2 free New Year's Eve tickets",
+    description:
+      "One payment of $500 for 5 years (2026–2031): featured Premium GoDesi page and sidebar banner with QR code, GoDesi daily emails and social posts, plus 2 complimentary tickets to the GoDesi New Year's Eve party this year.",
+    amountMinor: 50000,
+  },
+  {
+    key: "nakula-premium-3f7a2c91d0e4",
+    ...NAKULA,
+    title: "GoDesi Premium — $100 a year, renews automatically",
+    description:
+      "Premium membership, featured astrologer page on GoDesi, astrology + sidebar banner ads, featured classified and GoDesi News Desk story.",
+    amountMinor: 10000,
+    renewsYearly: true,
+  },
+  {
     key: "preet-jewelers-videos-5b1e9c27a4d3",
     client: "Preet Jewelers — Iselin NJ",
     email: "info@preetjewelers.com",
