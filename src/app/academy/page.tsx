@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { CONTENT_TTL, cachedQuery } from "@/lib/cache";
 import { formatEventDate, seatsLeft } from "@/lib/events";
 import {
   ACADEMY,
@@ -14,14 +13,15 @@ import {
 import { ShareButtons } from "@/components/ShareButtons";
 import { siteUrl } from "@/lib/format";
 
-export const revalidate = 300;
+/** Seats left must be live, so no page or query cache. */
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: `${ACADEMY.name} — free daily workshops`,
   description: `${ACADEMY.tagline} Free 5–7 PM workshops every day at the Vylla office: money, mortgages, homeowner protection, real estate, retirement, credit and business networking.`,
   alternates: { canonical: ACADEMY.path },
 };
 
-const upcoming = cachedQuery("academy-upcoming", CONTENT_TTL, async () =>
+const upcoming = async () =>
     db.event.findMany({
       where: {
         organizerId: ACADEMY.organizerId,
@@ -40,8 +40,7 @@ const upcoming = cachedQuery("academy-upcoming", CONTENT_TTL, async () =>
         seatsBooked: true,
         tags: true,
       },
-    }),
-);
+    });
 
 export default async function AcademyPage() {
   const sessions = (await upcoming()).map((event) => ({
