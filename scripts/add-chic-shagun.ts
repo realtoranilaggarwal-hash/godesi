@@ -45,6 +45,7 @@ async function main() {
       keptPlaylistUrl: PLAYLIST,
       categorySlug: "events-wedding",
       subcategorySlug: "events-wedding-gift-hampers",
+      category: "Gift Hampers",
       status: "APPROVED",
       featured: true,
       featuredUntil: ENDS,
