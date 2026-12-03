@@ -10,6 +10,8 @@ export type Invoice = {
   title: string;
   description: string;
   amountMinor: number;
+  /** Charged again every year by Stripe until cancelled. */
+  renewsYearly?: boolean;
 };
 
 const NAKULA = {
@@ -28,22 +30,33 @@ const RENU = {
 
 export const INVOICES: Invoice[] = [
   {
+    key: "preet-jewelers-videos-5b1e9c27a4d3",
+    client: "Preet Jewelers — Iselin NJ",
+    email: "info@preetjewelers.com",
+    title: "4 AI promo videos ($50 each) + GoDesi Premium listing for 1 year",
+    description:
+      "Four 10-second AI videos of Preet Jewelers' collections and offers for Instagram Reels, YouTube Shorts, WhatsApp and the GoDesi page, plus the featured Premium GoDesi page and sidebar banner for 1 year.",
+    amountMinor: 20000,
+  },
+  {
     key: "preet-jewelers-fff36349d174",
     client: "Preet Jewelers — Iselin NJ",
     email: "info@preetjewelers.com",
-    title: "GoDesi Premium listing — 1 year (Dec 2026 – Dec 2027)",
+    title: "GoDesi Premium listing — $100 a year, renews automatically",
     description:
-      "Featured Premium GoDesi page for Preet Jewelers (1373 Oak Tree Rd, Iselin NJ) with header photo, website, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews Dec 2027.",
+      "Featured Premium GoDesi page for Preet Jewelers (1373 Oak Tree Rd, Iselin NJ) with header photo, website, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews every year until you cancel.",
     amountMinor: 10000,
+    renewsYearly: true,
   },
   {
     key: "chic-shagun-6ccbcd7a494a",
     client: "Chic Shagun — One Stop Wedding & Gift Store, Iselin NJ",
     email: "chicshagun@gmail.com",
-    title: "GoDesi Premium listing — 1 year (Dec 2026 – Dec 2027)",
+    title: "GoDesi Premium listing — $100 a year, renews automatically",
     description:
-      "Featured Premium GoDesi page for Chic Shagun (63 Middlesex Ave, Iselin NJ) with YouTube videos, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews Dec 2027.",
+      "Featured Premium GoDesi page for Chic Shagun (63 Middlesex Ave, Iselin NJ) with YouTube videos, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews every year until you cancel.",
     amountMinor: 10000,
+    renewsYearly: true,
   },
   {
     key: "nakula-3025fb37f5cf",
@@ -105,6 +118,13 @@ export function findInvoice(key: string | null | undefined) {
 /** Whether this installment already has a succeeded card payment, so a reopened link can't charge it twice. */
 export async function invoicePaid(key: string) {
   if (!stripeEnabled()) return false;
+  if (findInvoice(key)?.renewsYearly) {
+    const subs = await getStripe().subscriptions.search({
+      query: `metadata['invoiceKey']:'${key}' AND status:'active'`,
+      limit: 1,
+    });
+    return subs.data.length > 0;
+  }
   const found = await getStripe().paymentIntents.search({
     query: `metadata['invoiceKey']:'${key}' AND status:'succeeded'`,
     limit: 1,
