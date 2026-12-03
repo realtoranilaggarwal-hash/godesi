@@ -195,10 +195,15 @@ export async function setGoldPriceAction(
 
 /** A photo URL from /api/upload (Vercel Blob), or null. */
 function dealPhoto(value: FormDataEntryValue | string | null) {
-  const url = String(value ?? "").trim();
-  return url.startsWith("https://") && url.includes(".public.blob.vercel-storage.com/")
-    ? url
-    : null;
+  try {
+    const url = new URL(String(value ?? "").trim());
+    return url.protocol === "https:" &&
+      url.hostname.endsWith(".public.blob.vercel-storage.com")
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Adds or replaces the photo on one of the owner's deals. */
