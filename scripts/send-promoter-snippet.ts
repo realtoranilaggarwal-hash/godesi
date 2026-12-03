@@ -1,13 +1,14 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import { escapeHtml, sendEmail } from "@/lib/email";
 import { canonicalEmail, inviteOptOutUrl } from "@/lib/invites";
 
 /**
  * How GoDesi helps event promoters, to organizers who already post events on
- * GoDesi. Skips InviteOptOut. Writes /tmp/promoter-snippet.html; --send emails them.
+ * GoDesi, or to a list file of `email|name` lines (--file). Skips InviteOptOut.
+ * Writes /tmp/promoter-snippet.html; --send emails them.
  *
- *   npx tsx scripts/send-promoter-snippet.ts [--send]
+ *   npx tsx scripts/send-promoter-snippet.ts [--file list.txt] [--send]
  */
 const db = new PrismaClient();
 const SITE = "https://godesi.com";
@@ -29,10 +30,23 @@ const PROMOTERS: [string, string][] = [
 
 const a = (path: string) => `<a href="${SITE}${path}" style="color:#4f46e5">godesi.com${path}</a>`;
 
+const fileArg = process.argv.indexOf("--file");
+const FROM_FILE = fileArg > 0;
+const RECIPIENTS: [string, string][] = FROM_FILE
+  ? readFileSync(process.argv[fileArg + 1], "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => {
+        const [email, name] = line.split("|");
+        return [name?.trim() || "team", email.trim()];
+      })
+  : PROMOTERS;
+
 function emailHtml(name: string, email: string) {
+  const thanks = FROM_FILE ? "" : " Thank you for posting your events on GoDesi!";
   return `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#1f2937;line-height:1.5">
 <p>Namaste ${escapeHtml(name)},</p>
-<p>This is Anil from GoDesi.com, the desi community site for NJ and the USA. Thank you for posting your events on GoDesi! Here is everything GoDesi can do to help you fill seats at your next garba, Diwali mela, concert, party, workshop or puja:</p>
+<p>This is Anil from GoDesi.com, the desi community site for NJ and the USA.${thanks} Here is everything GoDesi can do to help you fill seats at your next garba, Diwali mela, concert, party, workshop or puja:</p>
 <ul style="padding-left:20px">
 <li><b>List your event free</b>, unlimited events: ${a("/events/new")}</li>
 <li><b>Already on Sulekha, Eventbrite or Facebook?</b> Paste that link and GoDesi fills in the date, venue and poster: ${a("/events/push")}</li>
@@ -51,9 +65,9 @@ function emailHtml(name: string, email: string) {
 }
 
 async function main() {
-  const [firstName, firstEmail] = PROMOTERS[0];
+  const [firstName, firstEmail] = RECIPIENTS[0];
   writeFileSync("/tmp/promoter-snippet.html", emailHtml(firstName, firstEmail));
-  if (!process.argv.includes("--send")) return console.log(`Preview: /tmp/promoter-snippet.html (${PROMOTERS.length})`);
+  if (!process.argv.includes("--send")) return console.log(`Preview: /tmp/promoter-snippet.html (${RECIPIENTS.length})`);
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !process.env.AUTH_SECRET || !process.env.NEXT_PUBLIC_SITE_URL) {
     console.error("RESEND_API_KEY, EMAIL_FROM, AUTH_SECRET and NEXT_PUBLIC_SITE_URL must be set to send");
     process.exit(1);
@@ -62,7 +76,7 @@ async function main() {
     (await db.inviteOptOut.findMany({ select: { emailCanonical: true } })).map((o) => o.emailCanonical),
   );
   const result = { sent: 0, skipped: 0, failed: [] as string[] };
-  for (const [name, email] of PROMOTERS) {
+  for (const [name, email] of RECIPIENTS) {
     if (optedOut.has(canonicalEmail(email))) {
       result.skipped++;
       continue;
