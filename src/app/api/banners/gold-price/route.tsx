@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 
   const business = slug
     ? await db.business.findFirst({
-        where: { slug, status: "APPROVED" },
+        where: { status: "APPROVED", OR: [{ slug }, { previousSlugs: { has: slug } }] },
         select: { name: true, slug: true, phone: true },
       })
     : null;
