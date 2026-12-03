@@ -11,11 +11,15 @@ import { formatEventDate } from "@/lib/events";
 export async function extendAcademySeries(now = new Date()) {
   const created: string[] = [];
   for (const series of ACADEMY_SERIES) {
-    const started = await db.event.count({
+    const latest = await db.event.findFirst({
       where: { organizerId: ACADEMY.organizerId, tags: { has: `academy-${series.key}` } },
+      orderBy: { startsAt: "desc" },
+      select: { startsAt: true },
     });
-    if (!started) continue;
+    if (!latest) continue;
     for (const ymd of academyDates(series, now, ACADEMY.weeksAhead)) {
+      /** Only add dates after the last one; a session the organiser deleted stays deleted. */
+      if (academyEventData(series, ymd).startsAt <= latest.startsAt) continue;
       const slug = academySlug(series, ymd);
       if (await db.event.findUnique({ where: { slug }, select: { id: true } })) continue;
       await db.event.create({ data: academyEventData(series, ymd) });
@@ -33,6 +37,7 @@ export async function sendEventReminders(now = new Date()) {
       status: "CONFIRMED",
       remindedAt: null,
       event: {
+        status: "APPROVED",
         sendReminders: true,
         startsAt: { gt: now, lt: new Date(now.getTime() + 14 * 3600_000) },
       },
