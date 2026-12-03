@@ -5,7 +5,7 @@ import { ACADEMY, ACADEMY_AMENITIES, ACADEMY_DISCLAIMER } from "@/lib/academy";
 
 const upcomingCount = cachedQuery("academy-promo", CONTENT_TTL, async () =>
   db.event.count({
-    where: { tags: { has: ACADEMY.tag }, status: "APPROVED", startsAt: { gt: new Date() } },
+    where: { organizerId: ACADEMY.organizerId, tags: { has: ACADEMY.tag }, status: "APPROVED", startsAt: { gt: new Date() } },
   }),
 );
 

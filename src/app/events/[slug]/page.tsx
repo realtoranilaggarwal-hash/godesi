@@ -1071,7 +1071,9 @@ export default async function EventPage({
                 heading="💃 Learn the dance moves for New Year's Eve"
               />
             ) : null}
-            {event.tags.includes(ACADEMY.tag) ? <AcademyEventNote /> : null}
+            {event.organizerId === ACADEMY.organizerId && event.tags.includes(ACADEMY.tag) ? (
+              <AcademyEventNote />
+            ) : null}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
               <PostedBy user={event.organizer} />
               <ShareButtons

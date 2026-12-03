@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 const upcoming = cachedQuery("academy-upcoming", CONTENT_TTL, async () =>
     db.event.findMany({
       where: {
+        organizerId: ACADEMY.organizerId,
         tags: { has: ACADEMY.tag },
         status: "APPROVED",
         startsAt: { gt: new Date() },

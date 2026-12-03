@@ -12,7 +12,7 @@ export async function extendAcademySeries(now = new Date()) {
   const created: string[] = [];
   for (const series of ACADEMY_SERIES) {
     const started = await db.event.count({
-      where: { tags: { has: `academy-${series.key}` } },
+      where: { organizerId: ACADEMY.organizerId, tags: { has: `academy-${series.key}` } },
     });
     if (!started) continue;
     for (const ymd of academyDates(series, now, ACADEMY.weeksAhead)) {
