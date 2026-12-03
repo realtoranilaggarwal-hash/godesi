@@ -115,21 +115,23 @@ export function findInvoice(key: string | null | undefined) {
   return INVOICES.find((invoice) => invoice.key === key) ?? null;
 }
 
-/** Whether this installment already has a succeeded card payment, so a reopened link can't charge it twice. */
+const LIVE_SUBSCRIPTION = new Set(["active", "trialing", "past_due", "unpaid", "incomplete"]);
+
+/** Whether this installment is already paid (or billed yearly), so a reopened link can't charge it twice. */
 export async function invoicePaid(key: string) {
   if (!stripeEnabled()) return false;
-  if (findInvoice(key)?.renewsYearly) {
-    const subs = await getStripe().subscriptions.search({
-      query: `metadata['invoiceKey']:'${key}' AND status:'active'`,
-      limit: 1,
-    });
-    return subs.data.length > 0;
-  }
-  const found = await getStripe().paymentIntents.search({
+  const stripe = getStripe();
+  const found = await stripe.paymentIntents.search({
     query: `metadata['invoiceKey']:'${key}' AND status:'succeeded'`,
     limit: 1,
   });
-  return found.data.length > 0;
+  if (found.data.length > 0) return true;
+  if (!findInvoice(key)?.renewsYearly) return false;
+  const subs = await stripe.subscriptions.search({
+    query: `metadata['invoiceKey']:'${key}'`,
+    limit: 10,
+  });
+  return subs.data.some((sub) => LIVE_SUBSCRIPTION.has(sub.status));
 }
 
 export function usdMinor(amountMinor: number) {
