@@ -76,8 +76,12 @@ async function main() {
     (await db.inviteOptOut.findMany({ select: { emailCanonical: true } })).map((o) => o.emailCanonical),
   );
   const result = { sent: 0, skipped: 0, failed: [] as string[] };
+  const seen = new Set<string>();
   for (const [name, email] of RECIPIENTS) {
-    if (optedOut.has(canonicalEmail(email))) {
+    const canonical = canonicalEmail(email);
+    if (seen.has(canonical)) continue;
+    seen.add(canonical);
+    if (optedOut.has(canonical)) {
       result.skipped++;
       continue;
     }
