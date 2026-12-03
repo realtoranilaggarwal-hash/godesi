@@ -22,7 +22,7 @@ export async function extendAcademySeries(now = new Date()) {
     /** Slugs keep the originally scheduled date even if a session is moved. */
     const latest = await db.event.findFirst({
       where: {
-        organizerId: ACADEMY.organizerId,
+        organizerId: series.organizerId,
         tags: { has: `academy-${series.key}` },
         slug: { startsWith: prefix },
       },
@@ -41,7 +41,7 @@ export async function extendAcademySeries(now = new Date()) {
           OR: [
             { slug: data.slug },
             {
-              organizerId: ACADEMY.organizerId,
+              organizerId: series.organizerId,
               tags: { has: `academy-${series.key}` },
               startsAt: { gte: nyInstant(ymd, 0), lt: nyInstant(ymd, 23) },
             },

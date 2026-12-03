@@ -1,11 +1,21 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { CONTENT_TTL, cachedQuery } from "@/lib/cache";
-import { ACADEMY, ACADEMY_AMENITIES, ACADEMY_DISCLAIMER } from "@/lib/academy";
+import {
+  ACADEMY,
+  ACADEMY_AMENITIES,
+  ACADEMY_DISCLAIMER,
+  ACADEMY_ORGANIZER_IDS,
+} from "@/lib/academy";
 
 const upcomingCount = cachedQuery("academy-promo", CONTENT_TTL, async () =>
   db.event.count({
-    where: { organizerId: ACADEMY.organizerId, tags: { has: ACADEMY.tag }, status: "APPROVED", startsAt: { gt: new Date() } },
+    where: {
+      organizerId: { in: ACADEMY_ORGANIZER_IDS },
+      tags: { has: ACADEMY.tag },
+      status: "APPROVED",
+      startsAt: { gt: new Date() },
+    },
   }),
 );
 

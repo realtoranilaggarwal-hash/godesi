@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { formatEventDate, seatsLeft } from "@/lib/events";
 import {
   ACADEMY,
+  ACADEMY_ORGANIZER_IDS,
   ACADEMY_AMENITIES,
   ACADEMY_CATEGORIES,
   ACADEMY_DISCLAIMER,
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 const upcoming = async () =>
     db.event.findMany({
       where: {
-        organizerId: ACADEMY.organizerId,
+        organizerId: { in: ACADEMY_ORGANIZER_IDS },
         tags: { has: ACADEMY.tag },
         status: "APPROVED",
         startsAt: { gt: new Date() },

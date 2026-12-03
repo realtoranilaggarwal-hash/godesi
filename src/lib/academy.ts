@@ -14,15 +14,13 @@ export const ACADEMY = {
   timeZone: "America/New_York",
   startHour: 17,
   endHour: 19,
-  /** Seats in the Vylla office training room. */
-  seats: 30,
+  /** Seats in the Vylla office. */
+  seats: 12,
   venue: "Vylla office",
-  address: null as string | null,
+  address: "1 Austin Ave, Suite C, Iselin, NJ 08830" as string | null,
   city: "Iselin",
   state: "NJ",
   country: "US",
-  /** Anil Aggarwal-Vylla on GoDesi. */
-  organizerId: "cmu0afi8b00004h29xq792q79",
   minAge: 8,
   weeksAhead: 4,
   tag: "godesi-academy",
@@ -43,8 +41,18 @@ export const ACADEMY_CATEGORIES = EVENT_CATEGORIES.filter((option) =>
   ACADEMY_CATEGORY_SLUGS.includes(option.slug),
 );
 
+/** Anil's GoDesi accounts that host Academy sessions. */
+export const ACADEMY_HOSTS = {
+  realEstate: "cmu0afi8b00004h29xq792q79", // Anil Aggarwal-Vylla (Anil Sells NJ)
+  mortgage: "cmsjzvmap0001dtlto806s575", // Anil Aggarwal Do Mortgage (Refi Your Loans)
+  insurance: "cms6n20v70003traagjtv9hq6", // Future Finance Planning
+} as const;
+
+export const ACADEMY_ORGANIZER_IDS: string[] = Object.values(ACADEMY_HOSTS);
+
 export type AcademySeries = {
   key: string;
+  organizerId: string;
   /** 0 = Sunday … 6 = Saturday. */
   weekday: number;
   dayName: string;
@@ -58,6 +66,7 @@ export type AcademySeries = {
 export const ACADEMY_SERIES: AcademySeries[] = [
   {
     key: "money-matters-monday",
+    organizerId: ACADEMY_HOSTS.insurance,
     weekday: 1,
     dayName: "Monday",
     title: "Money Matters Monday",
@@ -68,6 +77,7 @@ export const ACADEMY_SERIES: AcademySeries[] = [
   },
   {
     key: "mortgage-tuesday",
+    organizerId: ACADEMY_HOSTS.mortgage,
     weekday: 2,
     dayName: "Tuesday",
     title: "Mortgage Tuesday",
@@ -78,6 +88,7 @@ export const ACADEMY_SERIES: AcademySeries[] = [
   },
   {
     key: "wealth-wednesday",
+    organizerId: ACADEMY_HOSTS.insurance,
     weekday: 3,
     dayName: "Wednesday",
     title: "Wealth Wednesday",
@@ -88,6 +99,7 @@ export const ACADEMY_SERIES: AcademySeries[] = [
   },
   {
     key: "homeowner-protection-thursday",
+    organizerId: ACADEMY_HOSTS.mortgage,
     weekday: 4,
     dayName: "Thursday",
     title: "Homeowner Protection Thursday",
@@ -98,6 +110,7 @@ export const ACADEMY_SERIES: AcademySeries[] = [
   },
   {
     key: "financial-freedom-friday",
+    organizerId: ACADEMY_HOSTS.insurance,
     weekday: 5,
     dayName: "Friday",
     title: "Financial Freedom Friday",
@@ -108,6 +121,7 @@ export const ACADEMY_SERIES: AcademySeries[] = [
   },
   {
     key: "real-estate-saturday",
+    organizerId: ACADEMY_HOSTS.realEstate,
     weekday: 6,
     dayName: "Saturday",
     title: "Real Estate Saturday",
@@ -118,6 +132,7 @@ export const ACADEMY_SERIES: AcademySeries[] = [
   },
   {
     key: "business-networking-sunday",
+    organizerId: ACADEMY_HOSTS.realEstate,
     weekday: 0,
     dayName: "Sunday",
     title: "Business & Networking Sunday",
@@ -246,7 +261,7 @@ export function academyEventData(series: AcademySeries, ymd: string) {
     seatsTotal: ACADEMY.seats,
     hallCapacity: ACADEMY.seats,
     status: "APPROVED" as const,
-    organizerId: ACADEMY.organizerId,
+    organizerId: series.organizerId,
     genres: [...series.categories, "workshop-class", "networking"],
     eventType: "Workshop",
     frequency: "RECURRING" as const,

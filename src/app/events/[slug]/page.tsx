@@ -41,7 +41,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { EventComments } from "@/components/chatter/EventComments";
 import { EventShareKit } from "@/components/EventShareKit";
 import { AcademyEventNote } from "@/components/AcademyPromo";
-import { ACADEMY } from "@/lib/academy";
+import { ACADEMY, ACADEMY_ORGANIZER_IDS } from "@/lib/academy";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { EventEmbed } from "@/components/EventEmbed";
 import { EventClaimPitch } from "@/components/EventClaimPitch";
@@ -1071,7 +1071,7 @@ export default async function EventPage({
                 heading="💃 Learn the dance moves for New Year's Eve"
               />
             ) : null}
-            {event.organizerId === ACADEMY.organizerId && event.tags.includes(ACADEMY.tag) ? (
+            {ACADEMY_ORGANIZER_IDS.includes(event.organizerId) && event.tags.includes(ACADEMY.tag) ? (
               <AcademyEventNote />
             ) : null}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
