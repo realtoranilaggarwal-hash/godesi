@@ -73,12 +73,17 @@ const LAYOUT = {
     box: "h-9 gap-1.5 px-2 sm:gap-2 sm:px-3",
     short: "sm:hidden",
     long: "hidden sm:inline",
+    /** The book-me strip carries more words, so its long copy waits for lg. */
+    reachShort: "lg:hidden",
+    reachLong: "hidden lg:inline",
     timer: "text-[11px] sm:text-xs",
   },
   header: {
     box: "h-8 gap-1.5 px-2",
     short: "",
     long: "hidden",
+    reachShort: "",
+    reachLong: "hidden",
     timer: "text-[11px]",
   },
 } as const;
@@ -124,13 +129,13 @@ export function TopSkinHouse({
       >
         <a href={creative.href} className="min-w-0 truncate hover:underline">
           <span aria-hidden>{creative.emoji} </span>
-          <span className={layout.short}>
+          <span className={layout.reachShort}>
             {creative.shortTitle.replace("{price}", stripPrice)}
           </span>
-          <span className={layout.long}>
+          <span className={layout.reachLong}>
             {creative.title.replace("{price}", stripPrice)}
           </span>
-          <span className={`${layout.long} font-normal`}>
+          <span className={`${layout.reachLong} font-normal`}>
             {" "}
             — {creative.line}
           </span>
@@ -141,10 +146,10 @@ export function TopSkinHouse({
             className={`shrink-0 font-normal underline hover:text-emerald-700 ${layout.timer}`}
           >
             <span aria-hidden>👀 </span>
-            <span className={layout.short}>
+            <span className={layout.reachShort}>
               {COMPACT.format(monthVisitors)} saw me
             </span>
-            <span className={layout.long}>
+            <span className={layout.reachLong}>
               {monthVisitors.toLocaleString("en-US")} people saw me in the last
               30 days
             </span>

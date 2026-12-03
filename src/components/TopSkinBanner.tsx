@@ -22,6 +22,10 @@ export async function TopSkinBanner({
 }) {
   const [banner] = await activeBanners(SLOT, 1);
   const monthVisitors = banner ? null : await gaMonthVisitors();
+  const stripPrice = formatAdPrice(
+    AD_PLACEMENTS[SLOT],
+    requestCurrency(),
+  ).replace(/\.00$/, "");
   const header = variant === "header";
 
   return (
@@ -53,7 +57,7 @@ export async function TopSkinBanner({
         <TopSkinHouse
           variant={variant}
           monthVisitors={monthVisitors}
-          stripPrice={formatAdPrice(AD_PLACEMENTS[SLOT], requestCurrency())}
+          stripPrice={stripPrice}
         />
       )}
       <BookThisSpot
