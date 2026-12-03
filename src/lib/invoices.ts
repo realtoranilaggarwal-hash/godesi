@@ -28,6 +28,31 @@ const RENU = {
     "GRM Advisory package for the first year, $500 total in two halves (regular GoDesi price $1,308): website on GRMAdvisory.com, domain included (Home, About us, Services, Areas we serve, Contact; call, WhatsApp, inquiry, quote and appointment buttons), 52 weekly emails (one a week) with a new ready-to-share content picture on her topics carrying her GoDesi QR code, first-year hosting and domain free (from year 2: domain $19/yr, hosting $100/yr, paid separately), her 5 latest website posts on her GoDesi page by RSS, 2 promo videos (normally $50 each), a featured GoDesi classified, and her 320×100 side banner plus other GoDesi banner spots.",
 };
 
+/** Same $500 / 5-year + 2 NYE tickets offer, one pay link per jeweler: [key, name, city, email]. */
+export const JEWELER_5YR: [string, string, string, string][] = [
+  ["kaypee-jewelers-burlington-5yr-00eb0f43f2", "Kaypee Jewelers", "Burlington MA", "kaypeejewelers@gmail.com"],
+  ["zaveri-jewelers-iselin-5yr-7df91399f7", "Zaveri Jewelers", "Iselin NJ", "info@zaveriusa.com"],
+  ["silver-n-gifts-silver-gifts-gold-diamond-iselin-5yr-5636615c2d", "Silver N Gifts", "Iselin NJ", "silverngifts@gmail.com"],
+  ["9lakha-jewelers-iselin-5yr-f71af989e9", "9lakha Jewelers", "Iselin NJ", "info@9lakha.com"],
+  ["aurum-jewel-boutique-iselin-5yr-7d16bc0aba", "Aurum Jewel Boutique", "Iselin NJ", "info@aurumjewelboutique.com"],
+  ["cp-jewelers-iselin-5yr-a03585f545", "CP Jewelers", "Iselin NJ", "cpjewellers@gmail.com"],
+  ["pintoo-jewelers-iselin-5yr-94d5e76bb0", "Pintoo Jewelers", "Iselin NJ", "pintooint@hotmail.com"],
+  ["rk-jewels-iselin-5yr-9e0cba1b66", "RK Jewels", "Iselin NJ", "sales@rkjewels.com"],
+  ["layam-jewellery-iselin-5yr-90a90f1ff8", "Layam Jewellery", "Iselin NJ", "layam.care@gmail.com"],
+  ["rajni-jewelers-inc-iselin-5yr-1fb968be4d", "Rajni Jewelers", "Iselin NJ", "rajnijew@gmail.com"],
+  ["raj-jewels-iselin-5yr-1778acb440", "Raj Jewels", "Iselin NJ", "info@rajjewels.com"],
+  ["abhushan-jewelers-iselin-5yr-6bda8588e6", "Abhushan Jewelers", "Iselin NJ", "aabhushanjewels@gmail.com"],
+  ["krishna-jewelers-iselin-5yr-4a79bad84b", "Krishna Jewelers", "Iselin NJ", "onlinesales@krishnajewellers.com"],
+  ["maaya-fine-jewels-iselin-5yr-0853ce1f43", "Maaya Fine Jewels", "Iselin NJ", "info@maayafinejewels.com"],
+  ["sri-vrinda-jewelers-edison-5yr-25da76cdb7", "Sri Vrinda Jewelers", "Edison NJ", "srivrindajewelers@gmail.com"],
+  ["kirtilals-woodbridge-5yr-4dbb081604", "Kirtilals", "Woodbridge NJ", "enquiry@online-kirtilals.com"],
+  ["mati-jewelry-new-york-5yr-22d1fc0c50", "Mati Jewelry", "New York NY", "hello@mati-jewelry.com"],
+  ["joseph-jewelry-bellevue-5yr-5ca8212079", "Joseph Jewelry", "Bellevue WA", "general@josephjewelry.com"],
+  ["lams-design-jewelry-los-angeles-5yr-7f53ba578b", "Lam's Design Jewelry", "Los Angeles CA", "info@lamsdesign.com"],
+  ["temple-st-clair-new-york-5yr-dc53987291", "Temple St. Clair", "New York NY", "clientservices@templestclair.com"],
+  ["nikki-smith-designs-dallas-5yr-5531db3bcb", "Nikki Smith Designs", "Dallas TX", "contact@nikkismithdesigns.com"],
+];
+
 export const INVOICES: Invoice[] = [
   {
     key: "bangle-house-5yr-dbc3bd8d8603",
@@ -137,6 +162,15 @@ export const INVOICES: Invoice[] = [
     title: "GRM Advisory website + marketing package — 2nd half (50%) on completion",
     amountMinor: 25000,
   },
+  ...JEWELER_5YR.map(([key, name, city, email]) => ({
+    key,
+    client: `${name} — ${city}`,
+    email,
+    title: "GoDesi Partnership — 5 years of marketing for $500 + 2 free New Year's Eve tickets",
+    description:
+      "One payment of $500 for 5 years (2026–2031): featured Premium GoDesi page and sidebar banner with QR code, GoDesi daily emails and social posts, plus 2 complimentary tickets to the GoDesi New Year's Eve party this year.",
+    amountMinor: 50000,
+  })),
 ];
 
 export function findInvoice(key: string | null | undefined) {
