@@ -4,6 +4,8 @@ import { BannerImpression } from "@/components/BannerImpression";
 import { BookThisSpot } from "@/components/Banners";
 import { TopSkinHouse } from "@/components/TopSkinHouse";
 import { gaMonthVisitors } from "@/lib/ga";
+import { AD_PLACEMENTS, formatAdPrice } from "@/lib/ads";
+import { requestCurrency } from "@/lib/currency";
 
 const SLOT: BannerSlot = "SKIN";
 /** Tailwind's `xl`: the header copy shows from here up, the row copy below it. */
@@ -48,7 +50,11 @@ export async function TopSkinBanner({
           </span>
         </a>
       ) : (
-        <TopSkinHouse variant={variant} monthVisitors={monthVisitors} />
+        <TopSkinHouse
+          variant={variant}
+          monthVisitors={monthVisitors}
+          stripPrice={formatAdPrice(AD_PLACEMENTS[SLOT], requestCurrency())}
+        />
       )}
       <BookThisSpot
         slot={SLOT}

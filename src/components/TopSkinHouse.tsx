@@ -22,7 +22,7 @@ type SkinCreative = {
   colors: string;
   countdownTo?: string;
   external?: boolean;
-  /** Adds "N people saw me" linked to the traffic page. */
+  /** Adds "N people saw me" linked to the traffic page; titles may use `{price}`. */
   showReach?: boolean;
 };
 
@@ -44,7 +44,8 @@ const SKIN_HOUSE: SkinCreative[] = [
     title: "Thank you for NYE 2026",
     shortTitle: "NYE 2026 photos",
     line: "See the photo album · Book NYE 2027",
-    colors: "border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100",
+    colors:
+      "border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100",
     countdownTo: NYE_MIDNIGHT,
     external: true,
   },
@@ -52,8 +53,8 @@ const SKIN_HOUSE: SkinCreative[] = [
     slug: "book-me",
     href: BOOK_STRIP_URL,
     emoji: "📣",
-    title: "Book me for $100 per month",
-    shortTitle: "Book me · $100/mo",
+    title: "Book me for {price} per month",
+    shortTitle: "Book me · {price}/mo",
     line: "your business at the top of every page",
     colors: "border-emerald-500 bg-emerald-50 text-emerald-900",
     showReach: true,
@@ -91,10 +92,13 @@ const COMPACT = new Intl.NumberFormat("en-US", {
 export function TopSkinHouse({
   variant = "row",
   monthVisitors = null,
+  stripPrice = "$100",
 }: {
   variant?: keyof typeof LAYOUT;
   /** Site visitors in the last 30 days, for the "book me" strip. */
   monthVisitors?: number | null;
+  /** The top strip's monthly price in the visitor's currency. */
+  stripPrice?: string;
 }) {
   const layout = LAYOUT[variant];
   const [creative, setCreative] = useState<SkinCreative | null>(null);
@@ -120,8 +124,12 @@ export function TopSkinHouse({
       >
         <a href={creative.href} className="min-w-0 truncate hover:underline">
           <span aria-hidden>{creative.emoji} </span>
-          <span className={layout.short}>{creative.shortTitle}</span>
-          <span className={layout.long}>{creative.title}</span>
+          <span className={layout.short}>
+            {creative.shortTitle.replace("{price}", stripPrice)}
+          </span>
+          <span className={layout.long}>
+            {creative.title.replace("{price}", stripPrice)}
+          </span>
           <span className={`${layout.long} font-normal`}>
             {" "}
             — {creative.line}
@@ -137,8 +145,8 @@ export function TopSkinHouse({
               {COMPACT.format(monthVisitors)} saw me
             </span>
             <span className={layout.long}>
-              {monthVisitors.toLocaleString("en-US")} people saw me in the
-              last 30 days
+              {monthVisitors.toLocaleString("en-US")} people saw me in the last
+              30 days
             </span>
           </a>
         ) : null}
