@@ -128,6 +128,7 @@ export async function cancelMyTicketAction(formData: FormData) {
   if (!ticket || ticket.userId !== user.id) redirect("/dashboard/tickets");
   if (
     ticket.status !== "CONFIRMED" ||
+    ticket.checkedInAt ||
     ticket.amountMinor > 0 ||
     ticket.event.startsAt.getTime() < Date.now()
   ) {
@@ -136,7 +137,7 @@ export async function cancelMyTicketAction(formData: FormData) {
 
   await db.$transaction(async (tx) => {
     const claimed = await tx.ticket.updateMany({
-      where: { id: ticket.id, status: "CONFIRMED" },
+      where: { id: ticket.id, status: "CONFIRMED", checkedInAt: null },
       data: { status: "CANCELLED" },
     });
     if (!claimed.count) return;

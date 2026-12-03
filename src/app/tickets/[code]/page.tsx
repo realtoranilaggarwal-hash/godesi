@@ -60,6 +60,7 @@ export default async function TicketPage({
     confirmed &&
     user.id === ticket.userId &&
     !ticket.amountMinor &&
+    !ticket.checkedInAt &&
     ticket.event.startsAt.getTime() > Date.now();
   const offlineMethod = isOfflineMethod(ticket.provider) ? offlineMethodLabel(ticket.provider) : null;
   const claim =
