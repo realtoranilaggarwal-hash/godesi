@@ -30,6 +30,15 @@ const RENU = {
 
 export const INVOICES: Invoice[] = [
   {
+    key: "bangle-house-5yr-dbc3bd8d8603",
+    client: "Bangle House — Iselin NJ",
+    email: "banglehousenj@gmail.com",
+    title: "GoDesi Partnership — 5 years of marketing for $500 + 2 free New Year's Eve tickets",
+    description:
+      "One payment of $500 for 5 years (2026–2031): featured Premium GoDesi page and sidebar banner with QR code, GoDesi daily emails and social posts, plus 2 complimentary tickets to the GoDesi New Year's Eve party this year.",
+    amountMinor: 50000,
+  },
+  {
     key: "preet-jewelers-5yr-8d41c7e2b9a6",
     client: "Preet Jewelers — Iselin NJ",
     email: "info@preetjewelers.com",
