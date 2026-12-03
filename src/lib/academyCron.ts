@@ -1,5 +1,12 @@
 import { db } from "@/lib/db";
-import { ACADEMY, ACADEMY_SERIES, academyDates, academyEventData, academySlug } from "@/lib/academy";
+import {
+  ACADEMY,
+  ACADEMY_SERIES,
+  academyDates,
+  academyEventData,
+  academySlug,
+  nyInstant,
+} from "@/lib/academy";
 import { emailEnabled, eventReminderEmail, sendEmail } from "@/lib/email";
 import { formatEventDate } from "@/lib/events";
 
@@ -27,10 +34,24 @@ export async function extendAcademySeries(now = new Date()) {
     for (const ymd of academyDates(series, now, ACADEMY.weeksAhead)) {
       /** Only add dates after the last one; a session the organiser deleted stays deleted. */
       if (ymd <= latestYmd) continue;
-      const slug = academySlug(series, ymd);
-      if (await db.event.findUnique({ where: { slug }, select: { id: true } })) continue;
-      await db.event.create({ data: academyEventData(series, ymd) });
-      created.push(slug);
+      const data = academyEventData(series, ymd);
+      /** A session moved onto this date already fills the slot. */
+      const taken = await db.event.findFirst({
+        where: {
+          OR: [
+            { slug: data.slug },
+            {
+              organizerId: ACADEMY.organizerId,
+              tags: { has: `academy-${series.key}` },
+              startsAt: { gte: nyInstant(ymd, 0), lt: nyInstant(ymd, 23) },
+            },
+          ],
+        },
+        select: { id: true },
+      });
+      if (taken) continue;
+      await db.event.create({ data });
+      created.push(data.slug);
     }
   }
   return created;
