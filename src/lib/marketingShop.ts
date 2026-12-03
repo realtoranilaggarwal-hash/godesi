@@ -17,12 +17,14 @@ export const MARKETING_CATEGORIES = [
   { id: "print", label: "Stickers & print" },
   { id: "reviews", label: "Reviews & social" },
   { id: "gifts", label: "Promo gifts" },
+  { id: "video", label: "AI videos" },
 ] as const;
 
 export type MarketingCategory = (typeof MARKETING_CATEGORIES)[number]["id"];
 
 /** GoDesi Marketing Shop: custom-printed items we design with the client's logo and GoDesi QR, then ship to them. */
 export const MARKETING_PRODUCTS: MarketingProduct[] = [
+  { id: "ai-video-10s", name: "10-second AI promo video", blurb: "We make a 10-second AI video of your business, offer or event for Instagram Reels, YouTube Shorts, WhatsApp status and your GoDesi page. Tell us your offer and send your logo and photos.", image: "/images/shop/ai-video-10s.jpg", priceUsd: 50, category: "video", size: "10 seconds, vertical 9:16" },
   { id: "triangle-flags", name: "Custom triangle flags", blurb: "Pennant flag with your photo, logo, phone and GoDesi QR code for doors, stores, weddings and festivals. We design one like the example.", image: "/images/shop/triangle-flags.jpg", priceUsd: 10.24, category: "flags", size: "11.81 × 15.75 in", example: "/marketing-shop/example/triangle-flags" },
   { id: "car-sticker", name: "Large custom car sticker", blurb: "Waterproof, removable sticker with your logo, phone and QR code.", image: "/images/shop/car-sticker.jpg", priceUsd: 11.55, category: "print", size: "7.87 × 7.87 in", example: "/marketing-shop/example/car-sticker" },
   { id: "wall-banner", name: "Custom photo / text wall banner", blurb: "Big entrance banner or photo backdrop with your photo, text and QR code for events, openings and parties. Price includes design. Stand not included.", image: "/images/shop/wall-banner.jpg", priceUsd: 49.99, category: "flags", size: "70.87 × 90.55 in", example: "/marketing-shop/example/wall-banner" },
