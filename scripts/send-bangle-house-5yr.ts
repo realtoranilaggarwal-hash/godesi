@@ -15,7 +15,7 @@ const BANNER = "https://wui097wknpuic6dl.public.blob.vercel-storage.com/banners/
 
 const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#1f2937;line-height:1.5">
 <p>Namaste Naveed ji,</p>
-<p>Thank you for meeting with Anil today. Here is the same special offer the other Oak Tree Road jewelers are getting for Bangle House:</p>
+<p>Here is the same special offer the other Oak Tree Road jewelers are getting for Bangle House:</p>
 <div style="border:2px solid #b8860b;border-radius:12px;padding:14px 18px;margin:14px 0;background:#fffbeb">
 <p style="margin:0;font-size:20px"><b>$500 once — 5 years of GoDesi marketing</b></p>
 <ul style="margin:10px 0 0;padding-left:20px">
