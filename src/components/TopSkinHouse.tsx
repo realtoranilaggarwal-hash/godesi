@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 import { OfferCountdown } from "@/components/OfferCountdown";
 
-/**
- * SUHAG JEWELERS LINK — their GoDesi listing (Iselin NJ); swap for an ad page URL if one is made.
- */
-const SUHAG_JEWELLERS_URL = "/business/suhag-jewelers-iselin";
+const BOOK_STRIP_URL = "/advertise?slot=SKIN#book";
+const TRAFFIC_URL = "/traffic";
 
 /** New Year's Eve 2026 midnight, New York time. */
 const NYE_MIDNIGHT = "2027-01-01T00:00:00-05:00";
@@ -24,6 +22,8 @@ type SkinCreative = {
   colors: string;
   countdownTo?: string;
   external?: boolean;
+  /** Adds "N people saw me" linked to the traffic page; titles may use `{price}`. */
+  showReach?: boolean;
 };
 
 const SKIN_HOUSE: SkinCreative[] = [
@@ -44,18 +44,20 @@ const SKIN_HOUSE: SkinCreative[] = [
     title: "Thank you for NYE 2026",
     shortTitle: "NYE 2026 photos",
     line: "See the photo album · Book NYE 2027",
-    colors: "border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100",
+    colors:
+      "border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100",
     countdownTo: NYE_MIDNIGHT,
     external: true,
   },
   {
-    slug: "suhag",
-    href: SUHAG_JEWELLERS_URL,
-    emoji: "💎",
-    title: "Suhag Jewelers",
-    shortTitle: "Suhag Jewelers · Iselin NJ",
-    line: "22Kt Gold & Diamond Center · Iselin NJ",
-    colors: "border-red-800 bg-red-50 text-red-900 hover:bg-red-100",
+    slug: "book-me",
+    href: BOOK_STRIP_URL,
+    emoji: "📣",
+    title: "Book me for {price} per month",
+    shortTitle: "Book me · {price}/mo",
+    line: "your business at the top of every page",
+    colors: "border-emerald-500 bg-emerald-50 text-emerald-900",
+    showReach: true,
   },
 ];
 
@@ -71,21 +73,37 @@ const LAYOUT = {
     box: "h-9 gap-1.5 px-2 sm:gap-2 sm:px-3",
     short: "sm:hidden",
     long: "hidden sm:inline",
+    /** The book-me strip carries more words, so its long copy waits for lg. */
+    reachShort: "lg:hidden",
+    reachLong: "hidden lg:inline",
     timer: "text-[11px] sm:text-xs",
   },
   header: {
     box: "h-8 gap-1.5 px-2",
     short: "",
     long: "hidden",
+    reachShort: "",
+    reachLong: "hidden",
     timer: "text-[11px]",
   },
 } as const;
 
 /** Picks one house creative per page view, in the browser. */
+const COMPACT = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
 export function TopSkinHouse({
   variant = "row",
+  monthVisitors = null,
+  stripPrice = "$100",
 }: {
   variant?: keyof typeof LAYOUT;
+  /** Site visitors in the last 30 days, for the "book me" strip. */
+  monthVisitors?: number | null;
+  /** The top strip's monthly price in the visitor's currency. */
+  stripPrice?: string;
 }) {
   const layout = LAYOUT[variant];
   const [creative, setCreative] = useState<SkinCreative | null>(null);
@@ -101,6 +119,46 @@ export function TopSkinHouse({
       <div
         className={`${layout.box} w-full rounded-lg border-2 border-slate-200`}
       />
+    );
+  }
+
+  if (creative.showReach) {
+    return (
+      <div
+        className={`flex w-full min-w-0 items-center justify-center rounded-lg border-2 text-sm font-semibold ${layout.box} ${creative.colors}`}
+      >
+        <a href={creative.href} className="min-w-0 truncate hover:underline">
+          <span aria-hidden>{creative.emoji} </span>
+          <span className={layout.reachShort}>
+            {creative.shortTitle.replace("{price}", stripPrice)}
+          </span>
+          <span className={layout.reachLong}>
+            {creative.title.replace("{price}", stripPrice)}
+          </span>
+          <span className={`${layout.reachLong} font-normal`}>
+            {" "}
+            — {creative.line}
+          </span>
+        </a>
+        {monthVisitors ? (
+          <a
+            href={TRAFFIC_URL}
+            className={`shrink-0 font-normal underline hover:text-emerald-700 ${layout.timer}`}
+          >
+            <span aria-hidden>👀 </span>
+            <span className={layout.reachShort}>
+              {COMPACT.format(monthVisitors)} saw me
+            </span>
+            <span className={layout.reachLong}>
+              {monthVisitors.toLocaleString("en-US")} people saw me in the last
+              30 days
+            </span>
+          </a>
+        ) : null}
+        <a href={creative.href} className="shrink-0 hover:underline">
+          Book →
+        </a>
+      </div>
     );
   }
 
