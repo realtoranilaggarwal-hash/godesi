@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormState } from "react-dom";
 import { ImageDropzone } from "@/components/ImageDropzone";
 import { addDealAction } from "@/app/actions/deals";
@@ -13,6 +13,10 @@ import { FormSuccess } from "@/components/forms/FormSuccess";
 export function DealForm() {
   const [state, formAction] = useFormState(addDealAction, emptyState);
   const [imageUrl, setImageUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  useEffect(() => {
+    if (state.success) setImageUrl("");
+  }, [state]);
 
   return (
     <form action={formAction} className="space-y-3">
@@ -65,9 +69,11 @@ export function DealForm() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={imageUrl} alt="" className="mb-2 max-h-32 rounded-lg" />
         ) : null}
-        <ImageDropzone purpose="logo" compact onUploaded={setImageUrl} />
+        <ImageDropzone purpose="logo" compact onUploaded={setImageUrl} onBusyChange={setUploading} />
       </Field>
-      <SubmitButton pendingLabel="Posting...">Post deal</SubmitButton>
+      <SubmitButton pendingLabel="Posting..." disabled={uploading}>
+        {uploading ? "Uploading photo..." : "Post deal"}
+      </SubmitButton>
     </form>
   );
 }
