@@ -1,6 +1,9 @@
 /** "$4,920.19", "4920.19" or "4920" → 492019 cents; null if it isn't a sensible 1 oz price. */
 export function parseGoldPrice(input: string) {
-  const cleaned = input.replace(/[$,\s]/g, "");
+  const trimmed = input.replace(/[$\s]/g, "");
+  // Commas only as thousands separators: "4,920.19" yes, "4920,0" (decimal comma) no.
+  if (!/^\d{1,3}(,\d{3})*(\.\d{1,2})?$|^\d+(\.\d{1,2})?$/.test(trimmed)) return null;
+  const cleaned = trimmed.replace(/,/g, "");
   if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
   const cents = Math.round(Number(cleaned) * 100);
   return cents >= 50_000 && cents <= 5_000_000 ? cents : null;

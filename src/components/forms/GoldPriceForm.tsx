@@ -28,7 +28,6 @@ export function GoldPriceForm({
         <Field label="Today's price for a 1 oz gold bar (USD)" hint="Type it every morning, e.g. 4920.19">
           <input
             name="price"
-            required
             inputMode="decimal"
             placeholder={current ?? "4920.19"}
             className={`${inputClass} max-w-[12rem]`}
