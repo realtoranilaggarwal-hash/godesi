@@ -52,6 +52,7 @@ export async function cachedDealOfTheDay(now = new Date()) {
     deal: deal && {
       ...deal,
       expiresAt: date(deal.expiresAt),
+      goldPriceUpdatedAt: date(deal.goldPriceUpdatedAt),
       createdAt: new Date(deal.createdAt),
       business: {
         ...deal.business,

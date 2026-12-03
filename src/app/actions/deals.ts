@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { type ActionState, fieldError } from "@/lib/actions";
 import { endOfDay, liveDealWhere, MAX_ACTIVE_DEALS } from "@/lib/deals";
+import { formatGoldPrice, parseGoldPrice } from "@/lib/goldPrice";
 
 const schema = z.object({
   title: z
@@ -41,6 +42,7 @@ function refresh(slug: string) {
   revalidatePath("/deals");
   revalidatePath(`/business/${slug}`);
   revalidatePath("/");
+  revalidatePath("/api/deals/gold-price");
 }
 
 export async function addDealAction(
@@ -85,6 +87,7 @@ export async function addDealAction(
     await db.deal.create({
       data: {
         businessId: business.id,
+        imageUrl: dealPhoto(formData.get("imageUrl")),
         title: parsed.data.title,
         details: parsed.data.details || null,
         code: parsed.data.code ? parsed.data.code.toUpperCase() : null,
@@ -129,5 +132,85 @@ export async function deleteDealAction(formData: FormData) {
   const deal = await ownedDeal(String(formData.get("id") ?? ""));
   if (!deal) return;
   await db.deal.delete({ where: { id: deal.id } });
+  refresh(deal.business.slug);
+}
+
+const GOLD_DEAL_TITLE = "1 oz gold bar at today's rate";
+
+/** Creates or refreshes the business's one gold-price deal; admins may pass businessId. */
+export async function setGoldPriceAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const user = await requireUser();
+    const businessId = String(formData.get("businessId") ?? "");
+    const business =
+      businessId && user.role === "ADMIN"
+        ? await db.business.findUnique({ where: { id: businessId } })
+        : await db.business.findUnique({ where: { ownerId: user.id } });
+    if (!business) return { error: "Create your business profile first." };
+
+    const existing = await db.deal.findFirst({
+      where: { businessId: business.id, goldPriceCents: { not: null } },
+    });
+
+    if (formData.get("off")) {
+      if (existing) {
+        await db.deal.update({ where: { id: existing.id }, data: { active: false } });
+      }
+      refresh(business.slug);
+      return { success: "The gold price is hidden. Type a new price to show it again." };
+    }
+
+    const cents = parseGoldPrice(String(formData.get("price") ?? ""));
+    if (!cents) return { error: "Type the price of 1 oz of gold, e.g. 4920.19" };
+
+    const data = {
+      goldPriceCents: cents,
+      goldPriceUpdatedAt: new Date(),
+      active: true,
+      expiresAt: null,
+    };
+    if (existing) {
+      await db.deal.update({ where: { id: existing.id }, data });
+    } else {
+      await db.deal.create({
+        data: {
+          ...data,
+          businessId: business.id,
+          title: GOLD_DEAL_TITLE,
+          details: "Rate subject to change daily. Call or visit the store to buy.",
+          linkUrl: business.websiteUrl || null,
+        },
+      });
+    }
+
+    refresh(business.slug);
+    return { success: `Gold price set to ${formatGoldPrice(cents)} for today.` };
+  } catch (error) {
+    return fieldError(error);
+  }
+}
+
+/** A photo URL from /api/upload (Vercel Blob), or null. */
+function dealPhoto(value: FormDataEntryValue | string | null) {
+  try {
+    const url = new URL(String(value ?? "").trim());
+    return url.protocol === "https:" &&
+      url.hostname.endsWith(".public.blob.vercel-storage.com")
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Adds or replaces the photo on one of the owner's deals. */
+export async function setDealPhotoAction(id: string, url: string) {
+  const deal = await ownedDeal(id);
+  const imageUrl = dealPhoto(url);
+  if (!deal || !imageUrl) return;
+  await db.deal.update({ where: { id: deal.id }, data: { imageUrl } });
   refresh(deal.business.slug);
 }

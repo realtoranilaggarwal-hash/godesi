@@ -48,6 +48,7 @@ export function ImageDropzone({
   hint,
   fields,
   onUploaded,
+  onBusyChange,
   compact = false,
   square = false,
 }: {
@@ -58,6 +59,8 @@ export function ImageDropzone({
   /** Extra form fields the upload route needs, e.g. a project id. */
   fields?: Record<string, string>;
   onUploaded: (url: string) => void;
+  /** Told when an upload starts and ends, e.g. to hold a form's submit button. */
+  onBusyChange?: (busy: boolean) => void;
   /** Smaller box for a single square photo or logo. */
   compact?: boolean;
   /** Forces a square box — signals the image itself should be square (logos). */
@@ -76,6 +79,7 @@ export function ImageDropzone({
       return;
     }
     setBusy(true);
+    onBusyChange?.(true);
     setError(null);
     for (const file of multiple ? list : list.slice(0, 1)) {
       try {
@@ -97,6 +101,7 @@ export function ImageDropzone({
       }
     }
     setBusy(false);
+    onBusyChange?.(false);
   }
 
   return (

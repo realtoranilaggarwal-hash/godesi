@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CopyButton } from "@/components/CopyButton";
 import { LogoTile } from "@/components/LogoTile";
 import { expiryLabel } from "@/lib/dealFormat";
+import { GoldBarPrice } from "@/components/GoldBarPrice";
 
 export type DealCardProps = {
   title: string;
@@ -9,6 +10,10 @@ export type DealCardProps = {
   code: string | null;
   linkUrl: string | null;
   expiresAt: Date | null;
+  /** Set on a jeweler's daily gold-price deal. */
+  goldPriceCents?: number | null;
+  goldPriceUpdatedAt?: Date | null;
+  imageUrl?: string | null;
   business?: {
     slug: string;
     name: string;
@@ -26,6 +31,9 @@ export function DealCard({
   code,
   linkUrl,
   expiresAt,
+  goldPriceCents,
+  goldPriceUpdatedAt,
+  imageUrl,
   business,
 }: DealCardProps) {
   const ends = expiryLabel(expiresAt);
@@ -52,7 +60,19 @@ export function DealCard({
           </span>
         </Link>
       ) : null}
-      <p className="break-words font-bold text-rose-900">🏷️ {title}</p>
+      <p className="break-words font-bold text-rose-900">{goldPriceCents ? "🪙" : "🏷️"} {title}</p>
+      {goldPriceCents ? (
+        <GoldBarPrice cents={goldPriceCents} updatedAt={goldPriceUpdatedAt ?? null} />
+      ) : null}
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageUrl}
+          alt={title}
+          loading="lazy"
+          className="max-h-48 w-full rounded-xl object-contain"
+        />
+      ) : null}
       {details ? (
         <p className="line-clamp-4 whitespace-pre-line break-words text-sm text-slate-700">
           {details}
