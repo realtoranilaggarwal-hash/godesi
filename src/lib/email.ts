@@ -258,12 +258,16 @@ export function eventReminderEmail({
   venue: string;
   code: string;
 }) {
-  const url = `${siteUrl()}/tickets/${code}`;
+  const url = `${siteUrl()}/tickets/${encodeURIComponent(code)}`;
+  name = escapeHtml(name);
+  when = escapeHtml(when);
+  venue = escapeHtml(venue);
+  const title = escapeHtml(eventTitle);
   return {
     subject: `Reminder: ${eventTitle} is today`,
     html: shell(
       "See you today! 📅",
-      `<p style="margin:0 0 12px;color:#334155">Hi ${name}, this is a reminder that you're registered for <strong>${eventTitle}</strong>.</p>
+      `<p style="margin:0 0 12px;color:#334155">Hi ${name}, this is a reminder that you're registered for <strong>${title}</strong>.</p>
        <p style="margin:0 0 4px;color:#334155">📅 ${when}</p>
        <p style="margin:0 0 16px;color:#334155">📍 ${venue}</p>
        <p style="margin:0 0 16px"><a href="${url}" style="display:inline-block;background:#4f46e5;color:#fff;border-radius:10px;padding:12px 18px;font-weight:700;text-decoration:none">Open my registration</a></p>
