@@ -18,6 +18,7 @@ const PAID = process.argv.includes("--paid");
 const ENDS = new Date(PAID ? "2027-12-04T05:00:00Z" : "2026-12-04T05:00:00Z");
 const TITLE = "Preet Jewelers — GIA Diamonds & 22K Gold, Iselin NJ";
 const DIR = "banners/preet-jewelers";
+const OUR_BANNER = { slot: "SIDEBAR" as const, imageUrl: { endsWith: `/${DIR}/preet-sidebar.png` } };
 
 const description = [
   "Preet Jewelers — The Name You Trust. Indian gold and diamond jewelry store at 1373 Oak Tree Road, Iselin, New Jersey.",
@@ -46,7 +47,8 @@ async function main() {
   if (PAID) {
     // Keep any edits the owner made after claiming; only extend the term.
     await db.business.update({ where: { id: business.id }, data: { featured: true, featuredUntil: ENDS } });
-    const banner = await db.banner.updateMany({ where: { linkUrl: LINK, slot: "SIDEBAR" }, data: { endsAt: ENDS, active: true, status: "ACTIVE" } });
+    const banner = await db.banner.updateMany({ where: OUR_BANNER, data: { endsAt: ENDS, active: true, status: "ACTIVE" } });
+    if (banner.count !== 1) throw new Error(`Expected 1 Preet sidebar banner, found ${banner.count}`);
     return console.log({ business: business.id, bannersExtended: banner.count, ends: ENDS.toISOString() });
   }
 
@@ -76,7 +78,7 @@ async function main() {
   });
 
   const data = { slot: "SIDEBAR" as const, title: TITLE, imageUrl: sidebar, linkUrl: LINK, endsAt: ENDS };
-  const existing = await db.banner.findFirst({ where: { linkUrl: LINK, slot: "SIDEBAR" }, select: { id: true } });
+  const existing = await db.banner.findFirst({ where: OUR_BANNER, select: { id: true } });
   if (existing) await db.banner.update({ where: { id: existing.id }, data: { ...data, active: true, status: "ACTIVE" } });
   else {
     const last = await db.banner.aggregate({ where: { slot: "SIDEBAR" }, _max: { position: true } });
