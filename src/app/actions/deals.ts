@@ -7,7 +7,6 @@ import { requireUser } from "@/lib/auth";
 import { type ActionState, fieldError } from "@/lib/actions";
 import { endOfDay, liveDealWhere, MAX_ACTIVE_DEALS } from "@/lib/deals";
 import { formatGoldPrice, parseGoldPrice } from "@/lib/goldPrice";
-import { storeImage, uploadsEnabled, validateImage } from "@/lib/uploads";
 
 const schema = z.object({
   title: z
@@ -85,13 +84,10 @@ export async function addDealAction(
       };
     }
 
-    const imageUrl = await dealPhoto(formData, user.id);
-    if (imageUrl && typeof imageUrl === "object") return imageUrl;
-
     await db.deal.create({
       data: {
         businessId: business.id,
-        imageUrl,
+        imageUrl: dealPhoto(formData.get("imageUrl")),
         title: parsed.data.title,
         details: parsed.data.details || null,
         code: parsed.data.code ? parsed.data.code.toUpperCase() : null,
@@ -197,23 +193,19 @@ export async function setGoldPriceAction(
   }
 }
 
-/** The deal photo's URL, null when none was attached, or an error state. */
-async function dealPhoto(formData: FormData, userId: string) {
-  const photo = formData.get("photo");
-  if (!(photo instanceof File) || photo.size === 0) return null;
-  if (!uploadsEnabled()) return { error: "Photo uploads are switched off." };
-  const invalid = validateImage(photo);
-  if (invalid) return { error: invalid };
-  return storeImage({ file: photo, folder: "listings", ownerId: userId });
+/** A photo URL from /api/upload (Vercel Blob), or null. */
+function dealPhoto(value: FormDataEntryValue | string | null) {
+  const url = String(value ?? "").trim();
+  return url.startsWith("https://") && url.includes(".public.blob.vercel-storage.com/")
+    ? url
+    : null;
 }
 
 /** Adds or replaces the photo on one of the owner's deals. */
-export async function setDealPhotoAction(formData: FormData) {
-  const user = await requireUser();
-  const deal = await ownedDeal(String(formData.get("id") ?? ""));
-  if (!deal) return;
-  const imageUrl = await dealPhoto(formData, user.id);
-  if (typeof imageUrl !== "string") return;
+export async function setDealPhotoAction(id: string, url: string) {
+  const deal = await ownedDeal(id);
+  const imageUrl = dealPhoto(url);
+  if (!deal || !imageUrl) return;
   await db.deal.update({ where: { id: deal.id }, data: { imageUrl } });
   refresh(deal.business.slug);
 }

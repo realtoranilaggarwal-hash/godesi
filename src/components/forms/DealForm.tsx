@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useFormState } from "react-dom";
+import { ImageDropzone } from "@/components/ImageDropzone";
 import { addDealAction } from "@/app/actions/deals";
 import { emptyState } from "@/lib/actions";
 import { Field, inputClass } from "@/components/ui";
@@ -10,6 +12,7 @@ import { FormSuccess } from "@/components/forms/FormSuccess";
 
 export function DealForm() {
   const [state, formAction] = useFormState(addDealAction, emptyState);
+  const [imageUrl, setImageUrl] = useState("");
 
   return (
     <form action={formAction} className="space-y-3">
@@ -57,7 +60,12 @@ export function DealForm() {
         </Field>
       </div>
       <Field label="Photo" hint="Optional — e.g. the free gift or product">
-        <input name="photo" type="file" accept="image/jpeg,image/png,image/webp" className={inputClass} />
+        <input type="hidden" name="imageUrl" value={imageUrl} />
+        {imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} alt="" className="mb-2 max-h-32 rounded-lg" />
+        ) : null}
+        <ImageDropzone purpose="logo" compact onUploaded={setImageUrl} />
       </Field>
       <SubmitButton pendingLabel="Posting...">Post deal</SubmitButton>
     </form>

@@ -6,7 +6,8 @@ import { Badge, Card, EmptyState, LinkButton } from "@/components/ui";
 import { DealForm } from "@/components/forms/DealForm";
 import { GoldPriceForm } from "@/components/forms/GoldPriceForm";
 import { GoldBarPrice } from "@/components/GoldBarPrice";
-import { deleteDealAction, setDealPhotoAction, toggleDealAction } from "@/app/actions/deals";
+import { deleteDealAction, toggleDealAction } from "@/app/actions/deals";
+import { DealPhotoButton } from "@/components/forms/DealPhotoButton";
 import { expiryLabel, MAX_ACTIVE_DEALS } from "@/lib/deals";
 
 export const dynamic = "force-dynamic";
@@ -106,22 +107,7 @@ export default async function DashboardDealsPage() {
                           </button>
                         </form>
                       ) : null}
-                      <form action={setDealPhotoAction} className="flex items-center gap-1">
-                        <input type="hidden" name="id" value={deal.id} />
-                        <input
-                          name="photo"
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          aria-label="Deal photo"
-                          className="max-w-[9rem] text-xs"
-                        />
-                        <button
-                          type="submit"
-                          className="text-xs font-semibold text-indigo-700 hover:underline"
-                        >
-                          {deal.imageUrl ? "Change photo" : "Add photo"}
-                        </button>
-                      </form>
+                      <DealPhotoButton id={deal.id} hasPhoto={Boolean(deal.imageUrl)} />
                       <form action={deleteDealAction}>
                         <input type="hidden" name="id" value={deal.id} />
                         <button
