@@ -38,7 +38,18 @@ async function upload(file: string) {
 }
 
 async function main() {
-  const business = await db.business.findUniqueOrThrow({ where: { slug: SLUG } });
+  const business = await db.business.findFirstOrThrow({
+    where: { OR: [{ slug: SLUG }, { previousSlugs: { has: SLUG } }] },
+    select: { id: true },
+  });
+
+  if (PAID) {
+    // Keep any edits the owner made after claiming; only extend the term.
+    await db.business.update({ where: { id: business.id }, data: { featured: true, featuredUntil: ENDS } });
+    const banner = await db.banner.updateMany({ where: { linkUrl: LINK, slot: "SIDEBAR" }, data: { endsAt: ENDS, active: true, status: "ACTIVE" } });
+    return console.log({ business: business.id, bannersExtended: banner.count, ends: ENDS.toISOString() });
+  }
+
   const [header, sidebar] = await Promise.all([upload("preet-header.png"), upload("preet-sidebar.png")]);
 
   await db.business.update({
