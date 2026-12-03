@@ -40,6 +40,7 @@ export async function GET(request: Request) {
   const updatedAt = price?.updatedAt ? new Date(price.updatedAt) : null;
   const priceText = price ? formatGoldPrice(price.priceCents) : "Call for today's rate";
   const rateLabel = price ? goldRateLabel(updatedAt) : "Today's rate";
+  const headline = !price || rateLabel === "Today's rate" ? "TODAY'S GOLD PRICE" : "GOLD PRICE";
   const qr = await QRCode.toDataURL(`${siteUrl()}/business/${business.slug}`, { width: 300, margin: 1 });
   // Same rule as the business page: only paid owners who haven't hidden contact show their phone.
   const showPhone = Boolean(business.owner && effectivePlan(business.owner) !== "FREE" && !business.hideContact);
@@ -77,7 +78,7 @@ export async function GET(request: Request) {
     body = (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%", padding: 28 }}>
         <div style={{ display: "flex", fontSize: 22, fontWeight: 800, color: "#f5c451", letterSpacing: 4 }}>
-          TODAY&apos;S GOLD PRICE
+          {headline}
         </div>
         <div style={{ display: "flex", fontSize: 50, fontWeight: 900, marginTop: 6, textAlign: "center" }}>
           {business.name}
@@ -101,7 +102,7 @@ export async function GET(request: Request) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "0 14px" }}>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 13, fontWeight: 800, color: "#f5c451", letterSpacing: 2 }}>
-            TODAY&apos;S GOLD PRICE
+            {headline}
           </div>
           <div style={{ display: "flex", fontSize: 26, fontWeight: 900 }}>{business.name}</div>
           {phone ? <div style={{ display: "flex", fontSize: 13, color: "#fde7b0" }}>Call {phone} · GoDesi.com</div> : null}
