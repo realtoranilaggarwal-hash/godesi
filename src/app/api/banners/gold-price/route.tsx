@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   const showPhone = Boolean(business.owner && effectivePlan(business.owner) !== "FREE" && !business.hideContact);
   const digits = (showPhone ? (business.phone ?? "") : "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   const phone =
-    digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : "";
+    digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : showPhone ? (business.phone ?? "") : "";
 
   const qrImg = (px: number) => (
     // eslint-disable-next-line @next/next/no-img-element
