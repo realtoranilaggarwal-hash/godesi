@@ -83,10 +83,11 @@ export const INVOICES: Invoice[] = [
     key: "master-lakshman-0b09bc7020fc",
     client: "Pandit Lakshman Ji — Astrologer & Psychic Healer",
     email: "astrologerlakshman9@gmail.com",
-    title: "GoDesi Premium — 1-year package (Nov 2026 – Nov 2027)",
+    title: "GoDesi Premium — $100 a year, renews automatically",
     description:
-      "Premium membership, Featured astrologer page, astrology + sidebar banner ads, featured classified, 5 gigs and GoDesi News Desk story. Renews Nov 26, 2027.",
-    amountMinor: 20000,
+      "Premium membership, Featured astrologer page, astrology + sidebar banner ads, featured classified, 5 gigs and GoDesi News Desk story.",
+    amountMinor: 10000,
+    renewsYearly: true,
   },
   {
     key: "pandit-lakshman-cea49a8a968b",
