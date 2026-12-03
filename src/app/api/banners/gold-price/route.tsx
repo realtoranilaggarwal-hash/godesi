@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { goldPriceForBusiness } from "@/lib/deals";
 import { siteUrl } from "@/lib/format";
 import { formatGoldPrice, goldRateLabel } from "@/lib/goldPrice";
+import { effectivePlan } from "@/lib/plans";
 
 const SIZES = { "600x500": [600, 500], "728x90": [728, 90], "320x100": [320, 100] } as const;
 type Size = keyof typeof SIZES;
@@ -24,7 +25,13 @@ export async function GET(request: Request) {
   const business = slug
     ? await db.business.findFirst({
         where: { status: "APPROVED", OR: [{ slug }, { previousSlugs: { has: slug } }] },
-        select: { name: true, slug: true, phone: true },
+        select: {
+          name: true,
+          slug: true,
+          phone: true,
+          hideContact: true,
+          owner: { select: { plan: true, planExpiresAt: true } },
+        },
       })
     : null;
   if (!business) return new Response("Business not found", { status: 404 });
@@ -34,9 +41,11 @@ export async function GET(request: Request) {
   const priceText = price ? formatGoldPrice(price.priceCents) : "Call for today's rate";
   const rateLabel = price ? goldRateLabel(updatedAt) : "Today's rate";
   const qr = await QRCode.toDataURL(`${siteUrl()}/business/${business.slug}`, { width: 300, margin: 1 });
-  const digits = (business.phone ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  // Same rule as the business page: only paid owners who haven't hidden contact show their phone.
+  const showPhone = Boolean(business.owner && effectivePlan(business.owner) !== "FREE" && !business.hideContact);
+  const digits = (showPhone ? (business.phone ?? "") : "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
   const phone =
-    digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : (business.phone ?? "");
+    digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : "";
 
   const qrImg = (px: number) => (
     // eslint-disable-next-line @next/next/no-img-element
