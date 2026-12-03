@@ -16,6 +16,7 @@ const LINK = `https://godesi.com/business/${SLUG}`;
 const ENDS = new Date("2027-12-04T05:00:00Z");
 const TITLE = "Chic Shagun — One Stop Wedding & Gift Store, Iselin NJ";
 const FILE = "chic-shagun-sidebar.png";
+const PLAYLIST = "https://www.youtube.com/playlist?list=PLNWEnWMlqjts";
 
 const description = [
   "Chic Shagun is a one stop wedding and gift store at 63 Middlesex Ave, Iselin, New Jersey — winner of BusinessRate's Best of 2026 award for Wedding Store in Central Jersey, based on Google reviews.",
@@ -39,7 +40,9 @@ async function main() {
       publicEmail: "chicshagun@gmail.com",
       instagramUrl: "https://www.instagram.com/chicshagun/",
       facebookUrl: "https://www.facebook.com/ChicShagunLLC/",
-      playlistUrl: "https://www.youtube.com/playlist?list=PLNWEnWMlqjts",
+      playlistUrl: PLAYLIST,
+      // Kept so the videos show before they claim the page and unlock media.
+      keptPlaylistUrl: PLAYLIST,
       categorySlug: "events-wedding",
       subcategorySlug: "events-wedding-gift-hampers",
       status: "APPROVED",
