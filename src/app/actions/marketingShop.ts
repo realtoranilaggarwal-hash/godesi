@@ -67,7 +67,9 @@ export async function startMarketingShopCheckout(formData: FormData) {
     mode: "payment",
     customer_email: email,
     payment_method_types: ["card"],
-    shipping_address_collection: { allowed_countries: ["US"] },
+    ...(items.every(({ product }) => product.digital)
+      ? {}
+      : { shipping_address_collection: { allowed_countries: ["US"] as const } }),
     metadata,
     payment_intent_data: { metadata: { kind: metadata.kind, items: metadata.items } },
     line_items: items.map(({ product, qty }) => ({
