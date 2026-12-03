@@ -51,20 +51,24 @@ async function main() {
     eventType: "Theatre / Drama",
     categorySlugs: ["theatre-drama"],
     genres: ["theatre-drama", "religious-spiritual"],
-    languages: ["Telugu"],
+    languages: ["telugu"],
     tags: [HIDE_SEATS_LEFT_TAG, "shiva", "telugu", "drama", "stage-show", "kalavedika", "indraneil-varma", "bridgewater", "balaji-temple"],
   };
   const existing = await db.event.findUnique({ where: { slug: SLUG }, include: { tiers: true } });
-  const event = existing
-    ? await db.event.update({ where: { id: existing.id }, data })
-    : await db.event.create({ data });
+  const tierRows = TIERS.map((spec, index) => ({ name: spec.name, price: spec.price, seatsTotal: spec.seats, sortOrder: index }));
+  if (!existing) {
+    const event = await db.event.create({ data: { ...data, tiers: { create: tierRows } } });
+    console.log("created", event.id, `https://godesi.com/events/${SLUG}`, organizer.name);
+    return;
+  }
+  const event = await db.event.update({ where: { id: existing.id }, data });
   for (const [index, spec] of TIERS.entries()) {
     const row = existing?.tiers.find((tier) => tier.name === spec.name);
     const tierData = { name: spec.name, price: spec.price, seatsTotal: Math.max(spec.seats, row?.seatsBooked ?? 0), sortOrder: index };
     if (row) await db.ticketTier.update({ where: { id: row.id }, data: tierData });
     else await db.ticketTier.create({ data: { ...tierData, eventId: event.id } });
   }
-  console.log(existing ? "updated" : "created", event.id, `https://godesi.com/events/${SLUG}`, organizer.name);
+  console.log("updated", event.id, `https://godesi.com/events/${SLUG}`, organizer.name);
 }
 
 main().finally(() => db.$disconnect());
