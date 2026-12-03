@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { eventAttendees } from "@/lib/eventAttendees";
 import { fromMinor } from "@/lib/format";
+import { foodChoiceLabel } from "@/lib/academy";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,9 @@ export async function GET(
       "Seats",
       "Ticket type",
       "Referred by",
+      "Food",
+      "Allergies / diet",
+      "Question for speaker",
       "Paid",
       "Currency",
       "Ticket code",
@@ -54,6 +58,9 @@ export async function GET(
       row.quantity,
       row.tier?.name ?? null,
       row.referredBy,
+      row.foodChoice ? foodChoiceLabel(row.foodChoice) : null,
+      row.dietNote,
+      row.question,
       fromMinor(row.amountMinor),
       row.currency,
       row.code,

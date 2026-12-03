@@ -1,20 +1,27 @@
 import { Card } from "@/components/ui";
-import { eventAttendees, referralTally } from "@/lib/eventAttendees";
+import { eventAttendees, foodTally, referralTally } from "@/lib/eventAttendees";
+import { foodChoiceLabel } from "@/lib/academy";
 
 export async function EventAttendees({
   eventId,
   slug,
   askReferredBy,
+  askFood = false,
 }: {
   eventId: string;
   slug: string;
   askReferredBy: boolean;
+  askFood?: boolean;
 }) {
   const rows = await eventAttendees(eventId);
   const seats = rows.reduce((sum, row) => sum + row.quantity, 0);
   const showReferrals =
     askReferredBy || rows.some((row) => Boolean(row.referredBy));
   const tally = showReferrals ? referralTally(rows) : [];
+  const showFood = askFood || rows.some((row) => Boolean(row.foodChoice));
+  const food = showFood ? foodTally(rows) : [];
+  const diets = rows.filter((row) => row.dietNote);
+  const questions = rows.filter((row) => row.question);
 
   return (
     <Card>
@@ -54,6 +61,48 @@ export async function EventAttendees({
         </div>
       ) : null}
 
+      {showFood && rows.length ? (
+        <div className="mt-3 rounded-xl bg-emerald-50 p-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-emerald-900">
+            Food summary for catering
+          </p>
+          <ul className="mt-1 flex flex-wrap gap-2 text-sm">
+            {food.map((item) => (
+              <li
+                key={item.choice}
+                className="rounded-full bg-white px-3 py-1 font-semibold text-emerald-900 ring-1 ring-emerald-200"
+              >
+                {foodChoiceLabel(item.choice)} · {item.seats}
+              </li>
+            ))}
+          </ul>
+          {diets.length ? (
+            <ul className="mt-2 space-y-0.5 text-sm text-emerald-950">
+              {diets.map((row) => (
+                <li key={row.code} className="break-words">
+                  ⚠️ <span className="font-semibold">{row.buyerName}</span> ({row.quantity}): {row.dietNote}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
+      {questions.length ? (
+        <div className="mt-3 rounded-xl bg-indigo-50 p-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-indigo-900">
+            Questions for the speaker
+          </p>
+          <ul className="mt-1 space-y-1 text-sm text-indigo-950">
+            {questions.map((row) => (
+              <li key={row.code} className="break-words">
+                <span className="font-semibold">{row.buyerName}:</span> {row.question}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       {rows.length ? (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -65,6 +114,7 @@ export async function EventAttendees({
                 {showReferrals ? (
                   <th className="py-1 pr-3">Referred by</th>
                 ) : null}
+                {showFood ? <th className="py-1 pr-3">Food</th> : null}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -88,6 +138,11 @@ export async function EventAttendees({
                   </td>
                   {showReferrals ? (
                     <td className="py-1.5 pr-3">{row.referredBy ?? "—"}</td>
+                  ) : null}
+                  {showFood ? (
+                    <td className="py-1.5 pr-3">
+                      {row.foodChoice ? foodChoiceLabel(row.foodChoice) : "—"}
+                    </td>
                   ) : null}
                 </tr>
               ))}
