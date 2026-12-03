@@ -37,12 +37,12 @@ export function generateMetadata({
   };
 }
 
-/** Every outside search carries #godesi and godesi.com alongside the visitor's word. */
+/** Every outside search carries #godesi alongside the visitor's word. */
 function godesiQuery(tag: string) {
   const word = tag.replace(/^#+/, "").trim();
   return !word || word.toLowerCase() === "godesi"
-    ? "#godesi godesi.com"
-    : `${tag.trim()} #godesi godesi.com`;
+    ? "#godesi"
+    : `${tag.trim()} #godesi`;
 }
 
 function xSearchUrl(tag: string) {
