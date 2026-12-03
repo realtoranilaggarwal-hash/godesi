@@ -54,8 +54,8 @@ async function main() {
   const [firstName, firstEmail] = PROMOTERS[0];
   writeFileSync("/tmp/promoter-snippet.html", emailHtml(firstName, firstEmail));
   if (!process.argv.includes("--send")) return console.log(`Preview: /tmp/promoter-snippet.html (${PROMOTERS.length})`);
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !process.env.AUTH_SECRET) {
-    console.error("RESEND_API_KEY, EMAIL_FROM and AUTH_SECRET must be set to send");
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !process.env.AUTH_SECRET || !process.env.NEXT_PUBLIC_SITE_URL) {
+    console.error("RESEND_API_KEY, EMAIL_FROM, AUTH_SECRET and NEXT_PUBLIC_SITE_URL must be set to send");
     process.exit(1);
   }
   const optedOut = new Set(
