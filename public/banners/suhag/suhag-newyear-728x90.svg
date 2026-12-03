@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="90" viewBox="0 0 728 90" role="img" aria-label="Suhag Jewelers, Iselin NJ — Happy New Year. Gold, diamond and bridal jewelry. Visit the showroom at 1367 Oak Tree Rd, Iselin. (732) 283-1200.">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a0508"/>
+      <stop offset="0.5" stop-color="#6e1018"/>
+      <stop offset="1" stop-color="#3a070c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1c4"/>
+      <stop offset="0.5" stop-color="#f5c451"/>
+      <stop offset="1" stop-color="#c8901f"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c9"/>
+      <stop offset="0.45" stop-color="#f5c451"/>
+      <stop offset="1" stop-color="#a8741a"/>
+    </linearGradient>
+    <radialGradient id="silver" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#cfd3da"/>
+      <stop offset="1" stop-color="#8a909a"/>
+    </radialGradient>
+    <g id="petal"><path d="M0 -30 C7 -20 7 -12 0 -6 C-7 -12 -7 -20 0 -30 Z"/></g>
+    <g id="mandala" fill="none" stroke="#f5c451" stroke-width="1">
+      <circle r="38"/><circle r="31"/><circle r="6"/>
+      <g fill="#f5c451" stroke="none">
+        <use href="#petal"/><use href="#petal" transform="rotate(30)"/><use href="#petal" transform="rotate(60)"/>
+        <use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(150)"/>
+        <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(210)"/><use href="#petal" transform="rotate(240)"/>
+        <use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(300)"/><use href="#petal" transform="rotate(330)"/>
+      </g>
+      <circle r="44" stroke-dasharray="2 4"/>
+    </g>
+  </defs>
+  <rect width="728" height="90" fill="url(#bg)"/>
+  <g opacity="0.16">
+    <use href="#mandala" transform="translate(300 45) scale(1.25)"/>
+    <use href="#mandala" transform="translate(560 90) scale(1.1)"/>
+    <use href="#mandala" transform="translate(40 0) scale(0.9)"/>
+  </g>
+  <rect x="3" y="3" width="722" height="84" fill="none" stroke="url(#gold)" stroke-width="1.5"/>
+  <rect x="7" y="7" width="714" height="76" fill="none" stroke="#f5c451" stroke-opacity="0.45" stroke-width="0.75"/>
+
+  <!-- Logo -->
+  <g transform="translate(22 18)">
+    <path d="M0 0 H26 V12 C26 22 19 28 13 32 C7 28 0 22 0 12 Z" fill="url(#gold)"/>
+    <path d="M3 3 C9 10 17 10 23 3 M13 31 C9 22 8 12 13 3 M13 31 C17 22 18 12 13 3 M1 13 C8 14 18 14 25 13" fill="none" stroke="#5a0c12" stroke-width="1.3"/>
+  </g>
+  <text x="56" y="42" font-family="Georgia, 'Times New Roman', serif" font-size="25" letter-spacing="5" fill="url(#gold)">SUHAG</text>
+  <text x="58" y="60" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" letter-spacing="3.2" font-weight="bold" fill="#f7e7c1">JEWELERS</text>
+  <text x="22" y="76" font-family="Georgia, 'Times New Roman', serif" font-size="9" letter-spacing="1" fill="#f7e7c1" fill-opacity="0.8">ISELIN, NJ · (732) 283-1200</text>
+
+  <line x1="180" y1="16" x2="180" y2="74" stroke="#f5c451" stroke-opacity="0.6"/>
+
+  <text x="196" y="38" font-family="Georgia, 'Times New Roman', serif" font-size="25" font-style="italic" font-weight="bold" fill="url(#gold)">Happy New Year</text>
+  <text x="196" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#f7e7c1">Gold, <tspan font-weight="bold" fill="#f5c451">diamond</tspan> &amp; bridal jewelry</text>
+  <text x="196" y="72" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#f7e7c1" fill-opacity="0.85">Start 2027 with something that sparkles</text>
+
+  <line x1="432" y1="16" x2="432" y2="74" stroke="#f5c451" stroke-opacity="0.6"/>
+
+  <g transform="translate(468 47)">
+    <circle r="15" fill="none" stroke="url(#gold)" stroke-width="4.5"/>
+    <path d="M-9 -15 L-5 -23 H5 L9 -15 L0 -6 Z" fill="#eef6ff" stroke="#f5c451" stroke-width="1"/>
+    <path d="M-9 -15 H9 M-5 -23 L-2 -15 L0 -6 M5 -23 L2 -15 L0 -6" fill="none" stroke="#9fb4c8" stroke-width="0.6"/>
+  </g>
+  <text x="500" y="35" font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#f7e7c1">Visit our showroom</text>
+  <text x="500" y="55" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="bold" fill="url(#gold)">1367 Oak Tree Rd</text>
+  <text x="500" y="71" font-family="Arial, Helvetica, sans-serif" font-size="9" fill="#f7e7c1" fill-opacity="0.85">Iselin, NJ 08830 · Oak Tree Road</text>
+
+  <g transform="translate(652 45)">
+    <rect x="-1" y="-15" width="62" height="30" rx="15" fill="url(#gold)"/>
+    <text x="30" y="-2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="0.5" fill="#4a0a10">VISIT</text>
+    <text x="30" y="9" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="bold" letter-spacing="0.5" fill="#4a0a10">STORE ›</text>
+  </g>
+</svg>
