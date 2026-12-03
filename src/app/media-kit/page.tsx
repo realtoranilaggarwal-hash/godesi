@@ -40,6 +40,36 @@ export default function MediaKitPage() {
         </div>
       </section>
 
+      <section className="grid items-center gap-5 overflow-hidden rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:grid-cols-[200px_1fr] sm:p-5">
+        <a href="/media-kit/godesi-brand-partner-proposal.pdf" target="_blank" rel="noopener noreferrer">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/media-kit/godesi-brand-partner-proposal.jpg"
+            alt="First page of the GoDesi Brand Partner sponsor proposal"
+            width={800}
+            height={1035}
+            loading="lazy"
+            className="mx-auto h-auto w-40 rounded-lg shadow sm:w-full"
+          />
+        </a>
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">For sponsors &amp; big brands</p>
+          <h2 className="text-xl font-bold">GoDesi Brand Partner proposal 2027</h2>
+          <p className="text-sm text-slate-700">
+            How GoDesi puts your brand in front of desi families online every day and face to face at our New Year,
+            Valentine&apos;s and Community Club events, with a chart of how one post reaches all 28 network websites.
+          </p>
+          <p className="text-xs text-slate-500">3-page PDF</p>
+          <a
+            href="/media-kit/godesi-brand-partner-proposal.pdf"
+            download
+            className="inline-block rounded-xl bg-amber-700 px-3 py-2 text-sm font-bold text-white"
+          >
+            ⬇ Download proposal (PDF)
+          </a>
+        </div>
+      </section>
+
       <section className="grid gap-5 md:grid-cols-3">
         {GODESI_FLYERS.map((flyer) => (
           <figure
