@@ -115,7 +115,7 @@ export function findInvoice(key: string | null | undefined) {
   return INVOICES.find((invoice) => invoice.key === key) ?? null;
 }
 
-const LIVE_SUBSCRIPTION = new Set(["active", "trialing", "past_due", "unpaid", "incomplete"]);
+const LIVE_SUBSCRIPTION = new Set(["active", "trialing", "past_due", "unpaid"]);
 
 /** Whether this installment is already paid (or billed yearly), so a reopened link can't charge it twice. */
 export async function invoicePaid(key: string) {
