@@ -10,6 +10,8 @@ export type Invoice = {
   title: string;
   description: string;
   amountMinor: number;
+  /** Charged again every year by Stripe until cancelled. */
+  renewsYearly?: boolean;
 };
 
 const NAKULA = {
@@ -28,13 +30,33 @@ const RENU = {
 
 export const INVOICES: Invoice[] = [
   {
+    key: "preet-jewelers-videos-5b1e9c27a4d3",
+    client: "Preet Jewelers — Iselin NJ",
+    email: "info@preetjewelers.com",
+    title: "4 AI promo videos ($50 each) + GoDesi Premium listing for 1 year",
+    description:
+      "Four 10-second AI videos of Preet Jewelers' collections and offers for Instagram Reels, YouTube Shorts, WhatsApp and the GoDesi page, plus the featured Premium GoDesi page and sidebar banner for 1 year.",
+    amountMinor: 20000,
+  },
+  {
+    key: "preet-jewelers-fff36349d174",
+    client: "Preet Jewelers — Iselin NJ",
+    email: "info@preetjewelers.com",
+    title: "GoDesi Premium listing — $100 a year, renews automatically",
+    description:
+      "Featured Premium GoDesi page for Preet Jewelers (1373 Oak Tree Rd, Iselin NJ) with header photo, website, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews every year until you cancel.",
+    amountMinor: 10000,
+    renewsYearly: true,
+  },
+  {
     key: "chic-shagun-6ccbcd7a494a",
     client: "Chic Shagun — One Stop Wedding & Gift Store, Iselin NJ",
     email: "chicshagun@gmail.com",
-    title: "GoDesi Premium listing — 1 year (Dec 2026 – Dec 2027)",
+    title: "GoDesi Premium listing — $100 a year, renews automatically",
     description:
-      "Featured Premium GoDesi page for Chic Shagun (63 Middlesex Ave, Iselin NJ) with YouTube videos, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews Dec 2027.",
+      "Featured Premium GoDesi page for Chic Shagun (63 Middlesex Ave, Iselin NJ) with YouTube videos, Instagram and Facebook, plus a sidebar banner ad shown to GoDesi visitors. Renews every year until you cancel.",
     amountMinor: 10000,
+    renewsYearly: true,
   },
   {
     key: "nakula-3025fb37f5cf",
@@ -93,14 +115,23 @@ export function findInvoice(key: string | null | undefined) {
   return INVOICES.find((invoice) => invoice.key === key) ?? null;
 }
 
-/** Whether this installment already has a succeeded card payment, so a reopened link can't charge it twice. */
+const LIVE_SUBSCRIPTION = new Set(["active", "trialing", "past_due", "unpaid"]);
+
+/** Whether this installment is already paid (or billed yearly), so a reopened link can't charge it twice. */
 export async function invoicePaid(key: string) {
   if (!stripeEnabled()) return false;
-  const found = await getStripe().paymentIntents.search({
+  const stripe = getStripe();
+  const found = await stripe.paymentIntents.search({
     query: `metadata['invoiceKey']:'${key}' AND status:'succeeded'`,
     limit: 1,
   });
-  return found.data.length > 0;
+  if (found.data.length > 0) return true;
+  if (!findInvoice(key)?.renewsYearly) return false;
+  const subs = await stripe.subscriptions.search({
+    query: `metadata['invoiceKey']:'${key}'`,
+    limit: 10,
+  });
+  return subs.data.some((sub) => LIVE_SUBSCRIPTION.has(sub.status));
 }
 
 export function usdMinor(amountMinor: number) {
