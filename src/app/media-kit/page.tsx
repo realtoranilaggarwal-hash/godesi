@@ -37,6 +37,12 @@ export default function MediaKitPage() {
           >
             Astrologer media kit
           </Link>
+          <a
+            href="/media-kit/godesi-events-media-kit.pdf"
+            className="rounded-xl bg-white/15 px-3 py-2 text-white ring-1 ring-white/40"
+          >
+            Events media kit
+          </a>
         </div>
       </section>
 
@@ -67,6 +73,41 @@ export default function MediaKitPage() {
           >
             ⬇ Download proposal (PDF)
           </a>
+        </div>
+      </section>
+
+      <section className="grid items-center gap-5 overflow-hidden rounded-2xl border border-rose-300 bg-rose-50 p-4 sm:grid-cols-[200px_1fr] sm:p-5">
+        <a href="/media-kit/godesi-events-media-kit.pdf" target="_blank" rel="noopener noreferrer">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/media-kit/godesi-events-media-kit.jpg"
+            alt="First page of the GoDesi Events media kit"
+            width={800}
+            height={1035}
+            loading="lazy"
+            className="mx-auto h-auto w-40 rounded-lg shadow sm:w-full"
+          />
+        </a>
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-rose-800">For event organizers &amp; promoters</p>
+          <h2 className="text-xl font-bold">GoDesi Events media kit 2027</h2>
+          <p className="text-sm text-slate-700">
+            GoDesi&apos;s reach, where your event gets published, free ticketing tools, organizer plans, promotion
+            add-ons and sponsor spots at GoDesi&apos;s own parties.
+          </p>
+          <p className="text-xs text-slate-500">2-page PDF</p>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="/media-kit/godesi-events-media-kit.pdf"
+              download
+              className="inline-block rounded-xl bg-rose-700 px-3 py-2 text-sm font-bold text-white"
+            >
+              ⬇ Download events kit (PDF)
+            </a>
+            <Link href="/events/new" className="inline-block rounded-xl bg-white px-3 py-2 text-sm font-bold text-rose-700 ring-1 ring-rose-300">
+              Post your event free
+            </Link>
+          </div>
         </div>
       </section>
 
