@@ -115,6 +115,19 @@ export async function gaTotals(): Promise<GaTotals | null> {
   return { views: num(rows[0], 0), visitors: num(rows[0], 1) };
 }
 
+/** People who visited in the last 30 days; null when GA can't be read. */
+export async function gaMonthVisitors(): Promise<number | null> {
+  const rows = await run(
+    "runReport",
+    {
+      dateRanges: [{ startDate: "30daysAgo", endDate: "today" }],
+      metrics: [{ name: "totalUsers" }],
+    },
+    1800,
+  );
+  return rows ? num(rows[0], 0) : null;
+}
+
 /** People on the site in the last 30 minutes. */
 export async function gaActiveNow(): Promise<number | null> {
   const rows = await run(

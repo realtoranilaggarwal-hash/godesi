@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 import { OfferCountdown } from "@/components/OfferCountdown";
 
-/**
- * SUHAG JEWELERS LINK — their GoDesi listing (Iselin NJ); swap for an ad page URL if one is made.
- */
-const SUHAG_JEWELLERS_URL = "/business/suhag-jewelers-iselin";
+const BOOK_STRIP_URL = "/advertise?slot=SKIN#book";
+const TRAFFIC_URL = "/traffic";
 
 /** New Year's Eve 2026 midnight, New York time. */
 const NYE_MIDNIGHT = "2027-01-01T00:00:00-05:00";
@@ -24,6 +22,8 @@ type SkinCreative = {
   colors: string;
   countdownTo?: string;
   external?: boolean;
+  /** Adds "N people saw me" linked to the traffic page. */
+  showReach?: boolean;
 };
 
 const SKIN_HOUSE: SkinCreative[] = [
@@ -49,13 +49,14 @@ const SKIN_HOUSE: SkinCreative[] = [
     external: true,
   },
   {
-    slug: "suhag",
-    href: SUHAG_JEWELLERS_URL,
-    emoji: "💎",
-    title: "Suhag Jewelers",
-    shortTitle: "Suhag Jewelers · Iselin NJ",
-    line: "22Kt Gold & Diamond Center · Iselin NJ",
-    colors: "border-red-800 bg-red-50 text-red-900 hover:bg-red-100",
+    slug: "book-me",
+    href: BOOK_STRIP_URL,
+    emoji: "📣",
+    title: "Book me for $100 per month",
+    shortTitle: "Book me · $100/mo",
+    line: "your business at the top of every page",
+    colors: "border-emerald-500 bg-emerald-50 text-emerald-900",
+    showReach: true,
   },
 ];
 
@@ -82,10 +83,18 @@ const LAYOUT = {
 } as const;
 
 /** Picks one house creative per page view, in the browser. */
+const COMPACT = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
 export function TopSkinHouse({
   variant = "row",
+  monthVisitors = null,
 }: {
   variant?: keyof typeof LAYOUT;
+  /** Site visitors in the last 30 days, for the "book me" strip. */
+  monthVisitors?: number | null;
 }) {
   const layout = LAYOUT[variant];
   const [creative, setCreative] = useState<SkinCreative | null>(null);
@@ -101,6 +110,42 @@ export function TopSkinHouse({
       <div
         className={`${layout.box} w-full rounded-lg border-2 border-slate-200`}
       />
+    );
+  }
+
+  if (creative.showReach) {
+    return (
+      <div
+        className={`flex w-full min-w-0 items-center justify-center rounded-lg border-2 text-sm font-semibold ${layout.box} ${creative.colors}`}
+      >
+        <a href={creative.href} className="min-w-0 truncate hover:underline">
+          <span aria-hidden>{creative.emoji} </span>
+          <span className={layout.short}>{creative.shortTitle}</span>
+          <span className={layout.long}>{creative.title}</span>
+          <span className={`${layout.long} font-normal`}>
+            {" "}
+            — {creative.line}
+          </span>
+        </a>
+        {monthVisitors ? (
+          <a
+            href={TRAFFIC_URL}
+            className={`shrink-0 font-normal underline hover:text-emerald-700 ${layout.timer}`}
+          >
+            <span aria-hidden>👀 </span>
+            <span className={layout.short}>
+              {COMPACT.format(monthVisitors)} saw me
+            </span>
+            <span className={layout.long}>
+              {monthVisitors.toLocaleString("en-US")} people saw me in the
+              last 30 days
+            </span>
+          </a>
+        ) : null}
+        <a href={creative.href} className="shrink-0 hover:underline">
+          Book →
+        </a>
+      </div>
     );
   }
 

@@ -3,6 +3,7 @@ import { activeBanners } from "@/lib/banners";
 import { BannerImpression } from "@/components/BannerImpression";
 import { BookThisSpot } from "@/components/Banners";
 import { TopSkinHouse } from "@/components/TopSkinHouse";
+import { gaMonthVisitors } from "@/lib/ga";
 
 const SLOT: BannerSlot = "SKIN";
 /** Tailwind's `xl`: the header copy shows from here up, the row copy below it. */
@@ -18,6 +19,7 @@ export async function TopSkinBanner({
   variant?: "row" | "header";
 }) {
   const [banner] = await activeBanners(SLOT, 1);
+  const monthVisitors = banner ? null : await gaMonthVisitors();
   const header = variant === "header";
 
   return (
@@ -46,7 +48,7 @@ export async function TopSkinBanner({
           </span>
         </a>
       ) : (
-        <TopSkinHouse variant={variant} />
+        <TopSkinHouse variant={variant} monthVisitors={monthVisitors} />
       )}
       <BookThisSpot
         slot={SLOT}
