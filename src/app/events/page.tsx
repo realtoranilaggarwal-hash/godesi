@@ -1,3 +1,4 @@
+import { AcademyPromo } from "@/components/AcademyPromo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
@@ -471,6 +472,8 @@ export default async function EventsPage({
             ) : null}
           </div>
         </section>
+
+        <AcademyPromo />
 
         <FeaturedEventStrip />
 

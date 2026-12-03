@@ -110,3 +110,49 @@ export async function saveOfflinePayAction(formData: FormData) {
   revalidatePath(`/events/${event.slug}`);
   redirect("/dashboard/tickets?pay=saved#offline-payments");
 }
+
+/**
+ * The holder cancels a free booking before the event starts; the seats go back
+ * on sale. Paid bookings need a refund, so they go through the organiser.
+ */
+export async function cancelMyTicketAction(formData: FormData) {
+  const user = await requireUser();
+  const code = String(formData.get("code") ?? "");
+  const ticket = await db.ticket.findUnique({
+    where: { code },
+    include: {
+      event: { select: { slug: true, startsAt: true } },
+      tier: { select: { kind: true } },
+    },
+  });
+  if (!ticket || ticket.userId !== user.id) redirect("/dashboard/tickets");
+  if (
+    ticket.status !== "CONFIRMED" ||
+    ticket.amountMinor > 0 ||
+    ticket.event.startsAt.getTime() < Date.now()
+  ) {
+    redirect(`/tickets/${code}`);
+  }
+
+  await db.$transaction(async (tx) => {
+    const claimed = await tx.ticket.updateMany({
+      where: { id: ticket.id, status: "CONFIRMED" },
+      data: { status: "CANCELLED" },
+    });
+    if (!claimed.count) return;
+    if (ticket.tier?.kind !== "SPONSOR") {
+      await tx.event.update({
+        where: { id: ticket.eventId },
+        data: { seatsBooked: { decrement: ticket.quantity } },
+      });
+    }
+    if (ticket.tierId) {
+      await tx.ticketTier.update({
+        where: { id: ticket.tierId },
+        data: { seatsBooked: { decrement: ticket.quantity } },
+      });
+    }
+  });
+  revalidatePath(`/events/${ticket.event.slug}`);
+  redirect(`/tickets/${code}?cancelled=1`);
+}

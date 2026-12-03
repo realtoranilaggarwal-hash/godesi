@@ -58,6 +58,7 @@ import {
 import { clubIsPremium } from "@/lib/clubs";
 import { BRING_OPTIONS, PARTICIPATE_OPTIONS } from "@/lib/clubs";
 import { isClubOrganizer } from "@/lib/clubAccess";
+import { isFoodChoice } from "@/lib/academy";
 
 /** Seat types per event, e.g. Early bird / Couple / Online / VIP. */
 const MAX_TIERS = 8;
@@ -600,6 +601,20 @@ export async function bookTicketAction(
       },
     });
     if (!event) return { error: "This event no longer exists." };
+    const foodChoice = String(formData.get("foodChoice") ?? "").trim();
+    if (event.askFood && !isFoodChoice(foodChoice))
+      return { error: "Pick a food preference so we can plan the catering." };
+    if (event.minAge && formData.get("ageConfirmed") !== "on")
+      return { error: `Tick the box: children under ${event.minAge} are not permitted.` };
+    const extras = {
+      foodChoice: event.askFood ? foodChoice : null,
+      dietNote: event.askFood
+        ? String(formData.get("dietNote") ?? "").trim().slice(0, 200) || null
+        : null,
+      question: event.askQuestions
+        ? String(formData.get("question") ?? "").trim().slice(0, 500) || null
+        : null,
+    };
     if (event.status !== "APPROVED")
       return { error: "This event is not open for booking." };
     if (event.startsAt.getTime() < Date.now())
@@ -768,6 +783,7 @@ export async function bookTicketAction(
             referredBy: event.askReferredBy
               ? parsed.data.referredBy || null
               : null,
+            ...extras,
             ambassadorId: promo?.ambassadorId ?? null,
             promoCode: promo?.code ?? null,
             quantity: line.quantity,

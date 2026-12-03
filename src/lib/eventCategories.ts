@@ -80,6 +80,18 @@ export const EVENT_CATEGORY_GROUPS = [
     ],
   },
   {
+    label: "Money, Home & Life Academy",
+    options: [
+      { slug: "life-insurance-protection", label: "Life Insurance & Family Protection", icon: "🛡️", match: /life insurance|family protection|term life|final expense/i },
+      { slug: "mortgage-loan-education", label: "Mortgage & Loan Education", icon: "🏦", match: /mortgage (class|workshop|education|seminar)|first[- ]time (home)?buyer (class|seminar|workshop)|loan (education|workshop)/i },
+      { slug: "foreclosure-prevention", label: "Foreclosure Prevention & Homeowner Protection", icon: "🏠", match: /foreclosure|homeowner protection|loan modification/i },
+      { slug: "real-estate-investment", label: "Real Estate & Investment", icon: "🏘️", match: /real estate (investing|investment|seminar|workshop)|rental property (class|seminar|workshop)/i },
+      { slug: "retirement-wealth", label: "Retirement & Wealth Planning", icon: "📈", match: /retirement (planning|seminar|workshop)|wealth (planning|building)/i },
+      { slug: "business-networking", label: "Business & Entrepreneur Networking", icon: "💼", match: /entrepreneur (networking|meetup)|business networking/i },
+      { slug: "credit-financial-literacy", label: "Credit & Financial Literacy", icon: "💳", match: /credit (repair|score|workshop)|financial literacy|budgeting (class|workshop)/i },
+    ],
+  },
+  {
     label: "Family & community",
     options: [
       { slug: "kids-family", label: "Kids & family", icon: "👨‍👩‍👧", match: /kids|children|family (day|fun)|toddler|storytelling|summer camp/i },
@@ -247,6 +259,13 @@ export const GENRE_TO_EVENT_TYPE: Record<
   "job-fair": "Job fair / Career event",
   "immigration-legal": "Seminar / Webinar",
   "money-tax": "Seminar / Webinar",
+  "life-insurance-protection": "Workshop",
+  "mortgage-loan-education": "Workshop",
+  "foreclosure-prevention": "Workshop",
+  "real-estate-investment": "Workshop",
+  "retirement-wealth": "Workshop",
+  "business-networking": "Meetup / Networking",
+  "credit-financial-literacy": "Workshop",
   "kids-family": "Kids & family",
   "youth-college": "Youth / Student event",
   seniors: "Senior / Community gathering",

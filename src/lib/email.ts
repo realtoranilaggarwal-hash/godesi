@@ -243,3 +243,31 @@ export function compTicketEmail({
     ),
   };
 }
+
+/** Morning-of reminder for a confirmed booking, with the cancel link. */
+export function eventReminderEmail({
+  name,
+  eventTitle,
+  when,
+  venue,
+  code,
+}: {
+  name: string;
+  eventTitle: string;
+  when: string;
+  venue: string;
+  code: string;
+}) {
+  const url = `${siteUrl()}/tickets/${code}`;
+  return {
+    subject: `Reminder: ${eventTitle} is today`,
+    html: shell(
+      "See you today! 📅",
+      `<p style="margin:0 0 12px;color:#334155">Hi ${name}, this is a reminder that you're registered for <strong>${eventTitle}</strong>.</p>
+       <p style="margin:0 0 4px;color:#334155">📅 ${when}</p>
+       <p style="margin:0 0 16px;color:#334155">📍 ${venue}</p>
+       <p style="margin:0 0 16px"><a href="${url}" style="display:inline-block;background:#4f46e5;color:#fff;border-radius:10px;padding:12px 18px;font-weight:700;text-decoration:none">Open my registration</a></p>
+       <p style="margin:0;font-size:13px;color:#64748b">Can't make it? Open your registration and cancel so your seat goes to someone else.</p>`,
+    ),
+  };
+}

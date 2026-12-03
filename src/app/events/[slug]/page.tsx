@@ -40,6 +40,8 @@ import { PostedBy } from "@/components/PostedBy";
 import { ShareButtons } from "@/components/ShareButtons";
 import { EventComments } from "@/components/chatter/EventComments";
 import { EventShareKit } from "@/components/EventShareKit";
+import { AcademyEventNote } from "@/components/AcademyPromo";
+import { ACADEMY } from "@/lib/academy";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { EventEmbed } from "@/components/EventEmbed";
 import { EventClaimPitch } from "@/components/EventClaimPitch";
@@ -1069,6 +1071,7 @@ export default async function EventPage({
                 heading="💃 Learn the dance moves for New Year's Eve"
               />
             ) : null}
+            {event.tags.includes(ACADEMY.tag) ? <AcademyEventNote /> : null}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
               <PostedBy user={event.organizer} />
               <ShareButtons
@@ -1337,6 +1340,9 @@ export default async function EventPage({
                   defaultName={user.name}
                   defaultEmail={user.email}
                   askReferredBy={event.askReferredBy}
+                  askFood={event.askFood}
+                  askQuestions={event.askQuestions}
+                  minAge={event.minAge}
                 />
               </div>
             )}
@@ -1620,6 +1626,7 @@ export default async function EventPage({
             eventId={event.id}
             slug={event.slug}
             askReferredBy={event.askReferredBy}
+            askFood={event.askFood}
           />
         ) : null}
 

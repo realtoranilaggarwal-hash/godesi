@@ -1042,27 +1042,27 @@ model StoreOffer {
 
 /// An offer a business runs for GoDesi visitors, shown on its card and /deals.
 model Deal {
-  id         String      @id @default(cuid())
-  businessId String
-  business   Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  title      String
-  details    String?
+  id                 String      @id @default(cuid())
+  businessId         String
+  business           Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  title              String
+  details            String?
   /// Promo code to quote or type at checkout; null when the offer needs none.
-  code       String?
+  code               String?
   /// Where to claim it, e.g. the business's booking page.
-  linkUrl    String?
+  linkUrl            String?
   /// Last day the offer is valid; null runs until the owner switches it off.
-  expiresAt  DateTime?
+  expiresAt          DateTime?
   /// Jewelers' daily gold-price deal: today's price for a 1 oz gold bar, in US cents. Null on ordinary deals.
   goldPriceCents     Int?
   /// When staff last typed the gold price, so the card can show which day's rate it is.
   goldPriceUpdatedAt DateTime?
   /// Optional photo of the offer, e.g. the free silver coin.
   imageUrl           String?
-  active     Boolean     @default(true)
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
-  spins      DailySpin[]
+  active             Boolean     @default(true)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  spins              DailySpin[]
 
   @@index([active, expiresAt])
   @@index([businessId])
@@ -1355,6 +1355,14 @@ model Event {
   liveTicketOnly    Boolean            @default(false)
   /// Booking form asks "Referred by" (networking events track who brought whom).
   askReferredBy     Boolean            @default(false)
+  /// Booking form asks a food choice and allergies (catered workshops); the organiser gets a food summary.
+  askFood           Boolean            @default(false)
+  /// Booking form takes an optional question for the speaker.
+  askQuestions      Boolean            @default(false)
+  /// Youngest age allowed in; the booking form asks buyers to confirm it.
+  minAge            Int?
+  /// Email each confirmed booking a reminder on the morning of the event.
+  sendReminders     Boolean            @default(false)
   /// Zelle phone/email and Venmo handle buyers can pay outside card checkout; the organiser approves each claim.
   zelleTo           String?
   /// Name on the Zelle account, shown in the checkout QR (e.g. "ANIL").
@@ -1689,6 +1697,14 @@ model Ticket {
   buyerPhone  String?
   /// Who referred the buyer, typed at booking when the event asks for it.
   referredBy  String?
+  /// Food picked at booking when the event asks (lib/academy FOOD_CHOICES).
+  foodChoice  String?
+  /// Allergies or dietary restrictions typed at booking.
+  dietNote    String?
+  /// Question for the speaker typed at booking.
+  question    String?
+  /// When the morning-of reminder email went out.
+  remindedAt  DateTime?
   quantity    Int          @default(1)
   amountMinor Int          @default(0)
   currency    String       @default("INR")

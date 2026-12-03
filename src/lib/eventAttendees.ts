@@ -10,6 +10,9 @@ export function eventAttendees(eventId: string) {
       buyerEmail: true,
       buyerPhone: true,
       referredBy: true,
+      foodChoice: true,
+      dietNote: true,
+      question: true,
       quantity: true,
       amountMinor: true,
       currency: true,
@@ -34,4 +37,16 @@ export function referralTally(rows: EventAttendee[]) {
     counts.set(key, entry);
   }
   return Array.from(counts.values()).sort((a, b) => b.seats - a.seats);
+}
+
+/** Seats per food choice for the caterer, most first. */
+export function foodTally(rows: EventAttendee[]) {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    if (!row.foodChoice) continue;
+    counts.set(row.foodChoice, (counts.get(row.foodChoice) ?? 0) + row.quantity);
+  }
+  return Array.from(counts.entries())
+    .map(([choice, seats]) => ({ choice, seats }))
+    .sort((a, b) => b.seats - a.seats);
 }
