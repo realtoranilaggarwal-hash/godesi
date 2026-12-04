@@ -38,8 +38,9 @@ export type EventListItem = {
 };
 
 /**
- * `compact` shrinks the poster and hides feature chips so rows stay even;
- * `tile` trims it further for the six-across home page rows.
+ * Posters show whole in a 1200×630 frame, letterboxed if their shape differs.
+ * `compact` hides feature chips so rows stay even; `tile` trims padding
+ * further for the six-across home page rows.
  * `featured` wraps the card in a gold frame with a ribbon and shows the whole
  * poster (letterboxed, never cropped) at a larger size.
  * `posterTop` crops the poster to its top half (8:5) instead of a fixed height.
@@ -64,13 +65,7 @@ export function EventCard({
     event.category?.icon,
     event.category?.color,
   );
-  const posterHeight = posterTop
-    ? "aspect-[8/5] object-top"
-    : tile
-      ? "h-28"
-      : compact
-        ? "h-24"
-        : "h-32";
+  const posterHeight = posterTop ? "aspect-[8/5] object-top" : "aspect-[40/21]";
 
   return (
     <div
@@ -119,7 +114,7 @@ export function EventCard({
               loading="lazy"
             />
           </div>
-        ) : event.imageUrl ? (
+        ) : event.imageUrl && posterTop ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={thumbImage(event.imageUrl, 640)}
@@ -127,6 +122,26 @@ export function EventCard({
             className={`${posterHeight} w-full object-cover`}
             loading="lazy"
           />
+        ) : event.imageUrl ? (
+          <div
+            className={`relative ${posterHeight} w-full overflow-hidden bg-slate-900`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={thumbImage(event.imageUrl, 640)}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl"
+              loading="lazy"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={thumbImage(event.imageUrl, 640)}
+              alt={event.title}
+              className="absolute inset-0 h-full w-full object-contain"
+              loading="lazy"
+            />
+          </div>
         ) : compact ? (
           <span
             aria-hidden

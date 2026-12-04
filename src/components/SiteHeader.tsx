@@ -82,18 +82,19 @@ const SECTION_LINKS: Record<
   { href: string; label: string; icon: string }[]
 > = {
   explore: [
+    { href: "/events", label: "Events", icon: "🎟️" },
+    { href: "/search", label: "Cards", icon: "🪪" },
+    { href: "/crypto-fear-greed", label: "Crypto Fear & Greed", icon: "😱" },
+    { href: "/usd-to-inr", label: "Dollar to rupee today", icon: "💱" },
+    { href: "/earn", label: "Earn", icon: "💸" },
+    { href: "/buzz", label: "#godesi social wall", icon: "🌍" },
     { href: "/daily", label: "GoDesi Daily", icon: "☀️" },
+    { href: "/resources", label: "Links", icon: "🔗" },
     { href: "/live-radio", label: "Live Radio", icon: "🎧" },
     { href: "/live-tv", label: "Live TV", icon: "📺" },
-    { href: "/resources", label: "Links", icon: "🔗" },
-    { href: "/search", label: "Cards", icon: "🪪" },
-    { href: "/tools", label: "Tools", icon: "🧰" },
-    { href: "/earn", label: "Earn", icon: "💸" },
     { href: "/marketing-shop", label: "Marketing Shop", icon: "🛒" },
+    { href: "/tools", label: "Tools", icon: "🧰" },
     { href: "/trending", label: "Trending hashtags", icon: "🔥" },
-    { href: "/usd-to-inr", label: "Dollar to rupee today", icon: "💱" },
-    { href: "/crypto-fear-greed", label: "Crypto Fear & Greed", icon: "😱" },
-    { href: "/buzz", label: "#godesi social wall", icon: "🌍" },
   ],
   community: [
     { href: "/religious", label: "Temples", icon: "🛕" },
@@ -387,14 +388,18 @@ export async function SiteHeader() {
               {user ? (
                 <>
                   {/* Always-visible way back to your own listings and content. */}
+                  {/* Icon-only on phones so the logged-in bar fits on one line. */}
                   <Link
                     href={staffHome(user)}
+                    aria-label={staffLabel(user, "Admin", "Dashboard")}
                     className="inline-flex items-center whitespace-nowrap rounded-xl bg-indigo-600 px-2 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:px-3 sm:py-1.5 sm:text-xs"
                   >
-                    <span aria-hidden className="mr-1 max-[380px]:hidden">
+                    <span aria-hidden className="sm:mr-1">
                       📊
                     </span>
-                    {staffLabel(user, "Admin", "Dashboard")}
+                    <span className="max-sm:hidden">
+                      {staffLabel(user, "Admin", "Dashboard")}
+                    </span>
                   </Link>
                   {user.role === "ADMIN" ? (
                     <Link
