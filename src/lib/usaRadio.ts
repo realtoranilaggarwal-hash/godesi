@@ -44,12 +44,12 @@ const USA_STATIONS: UsaStationInfo[] = [
   },
   {
     id: "radio-nyra",
-    city: "New York",
-    state: "New York",
+    city: "Raleigh–Durham",
+    state: "North Carolina",
     languages: ["Hindi", "Bollywood"],
-    website: null,
+    website: "https://www.radionyra.com/",
     about:
-      "Bollywood music around the clock from New York, from new film releases to the classics.",
+      "Raleigh–Durham's round-the-clock Hindi station, with Bollywood music and community programming for desi families in North Carolina.",
   },
   {
     id: "krpi-sher-e-punjab",

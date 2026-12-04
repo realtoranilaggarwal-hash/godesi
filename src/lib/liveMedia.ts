@@ -39,7 +39,7 @@ export const RADIO_STATIONS: RadioStation[] = [
   {
     id: "radio-nyra",
     name: "Radio Nyra — Bollywood",
-    place: "New York, USA",
+    place: "Raleigh–Durham, North Carolina, USA",
     streamUrl: "https://streams.radio.co/s8d06d0298/listen",
   },
   {

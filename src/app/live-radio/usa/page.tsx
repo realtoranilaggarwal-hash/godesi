@@ -9,7 +9,7 @@ import { usaPlace, usaStationPath, usaStations } from "@/lib/usaRadio";
 export const metadata: Metadata = {
   title: "USA desi radio live — Hindi, Punjabi, Tamil and Bollywood stations | Godesi",
   description:
-    "Listen live to desi radio stations broadcasting in the USA — Bollywood, Hindi, Punjabi and Tamil from California, Texas, New York, Washington and more. Free, nothing to download, and it keeps playing while you browse Godesi.",
+    "Listen live to desi radio stations broadcasting in the USA — Bollywood, Hindi, Punjabi and Tamil from California, Texas, North Carolina, Washington and more. Free, nothing to download, and it keeps playing while you browse Godesi.",
   alternates: { canonical: "/live-radio/usa" },
 };
 
