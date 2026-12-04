@@ -394,10 +394,10 @@ export async function SiteHeader() {
                     aria-label={staffLabel(user, "Admin", "Dashboard")}
                     className="inline-flex items-center whitespace-nowrap rounded-xl bg-indigo-600 px-2 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:px-3 sm:py-1.5 sm:text-xs"
                   >
-                    <span aria-hidden className="sm:mr-1">
+                    <span aria-hidden className="md:mr-1">
                       📊
                     </span>
-                    <span className="max-sm:hidden">
+                    <span className="max-md:hidden">
                       {staffLabel(user, "Admin", "Dashboard")}
                     </span>
                   </Link>
