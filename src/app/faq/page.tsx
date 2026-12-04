@@ -60,6 +60,7 @@ const ACTIONS: { href: string; label: string }[] = [
   { href: "/connect", label: "🤝 Connect & meet-ups" },
   { href: "/alumni", label: "🎓 Find your batchmates" },
   { href: "/resources", label: "🔗 Useful resources" },
+  { href: "/faq#free-photos-videos", label: "🎬 Add photos & videos free" },
   { href: "/pricing", label: "💎 Membership plans" },
   { href: "/report", label: "🛡 Report an issue" },
 ];
@@ -140,6 +141,41 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
           year) shows every photo in your album and the whole playlist.{" "}
           <Link href={MEDIA_UPGRADE_HREF}>Upgrade to Featured →</Link>
         </p>
+      </>
+    ),
+  },
+  {
+    q: "🎬 How do I add more pictures and videos for free?",
+    id: "free-photos-videos",
+    a: (
+      <>
+        <p>
+          Link your free Google Photos album and YouTube playlist once, and
+          everything you add there shows on your Godesi page by itself:
+        </p>
+        <ul>
+          <li>
+            1. Go to <Link href="/dashboard/profile">My card</Link> (sign in
+            first).
+          </li>
+          <li>
+            2. Paste your Google Photos album link in{" "}
+            <strong>Photo album link</strong>.{" "}
+            <Link href="#google-photos-album">How to make an album link →</Link>
+          </li>
+          <li>
+            3. Paste your YouTube playlist or channel link in{" "}
+            <strong>YouTube playlist or channel link</strong>, then save.
+          </li>
+        </ul>
+        <p>
+          New photos and uploads appear on your page automatically, with no
+          upload limits on Godesi.
+        </p>
+        <VideoEmbed
+          url="https://youtube.com/shorts/lXiPGJzgrO4"
+          title="Build your business website in minutes on Godesi"
+        />
       </>
     ),
   },
