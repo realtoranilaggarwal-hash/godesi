@@ -25,6 +25,7 @@ import { DealsStrip } from "@/components/DealsStrip";
 import { AcademyPromo } from "@/components/AcademyPromo";
 import { CONTENT_TTL, cachedQuery } from "@/lib/cache";
 import { ChatterHomeBox } from "@/components/chatter/ChatterHomeBox";
+import { HomeMenuGrid } from "@/components/HomeMenuGrid";
 
 import { visitorPanchang } from "@/lib/panchangGeo";
 import { todaysFestivals, festivalSlug } from "@/lib/festivals";
@@ -221,6 +222,8 @@ export default async function HomePage() {
       </h1>
       <div className="space-y-8">
         <div className="space-y-3">
+          <HomeMenuGrid />
+
           {todayFests.length ? (
             <div className="flex flex-wrap gap-2">
               {todayFests.map((f) => (

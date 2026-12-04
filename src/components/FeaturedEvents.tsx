@@ -4,6 +4,7 @@ import { planRank } from "@/lib/plans";
 import { EventCard } from "@/components/EventCard";
 import { SmallBanners } from "@/components/Banners";
 import { formatEventDate } from "@/lib/events";
+import { AutoScrollRow } from "@/components/AutoScrollRow";
 
 /**
  * Upcoming events an admin has pinned, then those on a paid plan, by date.
@@ -49,33 +50,35 @@ export async function FeaturedEventStrip({ take = 12 }: { take?: number }) {
         </Link>
       </div>
 
-      {/* Three cards share the row on desktop; narrower screens scroll. */}
-      <div className="no-scrollbar -mx-1 mt-3 flex snap-x gap-4 overflow-x-auto px-1 pb-3 pt-1">
+      {/* Half-size cards showing each poster's top half; the row steps along one card at a time. */}
+      <AutoScrollRow className="no-scrollbar -mx-1 mt-3 flex snap-x gap-3 overflow-x-auto px-1 pb-3 pt-1">
         {events.map((event) => (
           <div
             key={event.id}
-            className="w-[280px] shrink-0 snap-start sm:w-[320px] lg:w-[calc((100%-2rem)/3)]"
+            className="flex w-[160px] shrink-0 snap-start sm:w-[190px] lg:w-[calc((100%-3.75rem)/6)]"
           >
-            <EventCard event={event} featured />
+            <EventCard event={event} variant="tile" featured posterTop />
           </div>
         ))}
 
         <Link
           href="/pricing"
-          className={`flex w-[260px] shrink-0 snap-start flex-col justify-center rounded-2xl bg-gradient-to-br from-rose-500 via-fuchsia-600 to-indigo-600 p-5 text-white sm:w-[300px] lg:w-[calc((100%-2rem)/3)] ${
-            events.length >= 3 ? "lg:hidden" : ""
+          className={`flex w-[160px] shrink-0 snap-start flex-col justify-center rounded-2xl bg-gradient-to-br from-rose-500 via-fuchsia-600 to-indigo-600 p-3 text-white sm:w-[190px] lg:w-[calc((100%-3.75rem)/6)] ${
+            events.length >= 6 ? "lg:hidden" : ""
           }`}
         >
           <span className="text-2xl" aria-hidden>
             ⭐
           </span>
-          <span className="mt-2 text-base font-black leading-tight">
+          <span className="mt-1 text-sm font-black leading-tight">
             Feature your event here
           </span>
-          <span className="mt-1 text-sm text-white/90">{UPGRADE_COPY}</span>
-          <span className="mt-3 text-sm font-bold underline">See plans →</span>
+          <span className="mt-1 text-[11px] leading-snug text-white/90">
+            {UPGRADE_COPY}
+          </span>
+          <span className="mt-2 text-xs font-bold underline">See plans →</span>
         </Link>
-      </div>
+      </AutoScrollRow>
     </section>
   );
 }

@@ -42,15 +42,18 @@ export type EventListItem = {
  * `tile` trims it further for the six-across home page rows.
  * `featured` wraps the card in a gold frame with a ribbon and shows the whole
  * poster (letterboxed, never cropped) at a larger size.
+ * `posterTop` crops the poster to its top half (8:5) instead of a fixed height.
  */
 export function EventCard({
   event,
   variant = "default",
   featured = false,
+  posterTop = false,
 }: {
   event: EventListItem;
   variant?: "default" | "compact" | "tile";
   featured?: boolean;
+  posterTop?: boolean;
 }) {
   const left = seatsLeft(event);
   const imported = Boolean(event.sourceId);
@@ -61,7 +64,13 @@ export function EventCard({
     event.category?.icon,
     event.category?.color,
   );
-  const posterHeight = tile ? "h-28" : compact ? "h-24" : "h-32";
+  const posterHeight = posterTop
+    ? "aspect-[8/5] object-top"
+    : tile
+      ? "h-28"
+      : compact
+        ? "h-24"
+        : "h-32";
 
   return (
     <div
