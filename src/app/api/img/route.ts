@@ -49,7 +49,8 @@ export async function GET(request: NextRequest) {
     }
     const bytes = await readCapped(upstream.body, MAX_BYTES);
     if (!bytes) return new NextResponse("image too large", { status: 413 });
-    const type = rasterType(bytes);
+    const declared = (upstream.headers.get("content-type") ?? "").toLowerCase();
+    const type = declared.startsWith("image/") ? rasterType(bytes) : null;
     if (!type) return new NextResponse("not an image", { status: 415 });
 
     return new NextResponse(bytes, {
@@ -95,8 +96,7 @@ function rasterType(b: Uint8Array) {
   if (ascii(0, 8) === "\x89PNG\r\n\x1a\n") return "image/png";
   if (ascii(0, 4) === "GIF8") return "image/gif";
   if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
-  if (ascii(4, 8) === "ftyp" && /^(avif|avis)$/.test(ascii(8, 12))) return "image/avif";
-  if (ascii(0, 2) === "BM") return "image/bmp";
-  if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return "image/x-icon";
+  // AVIF: an ISO-BMFF "ftyp" box whose major or compatible brands include avif/avis.
+  if (ascii(4, 8) === "ftyp" && /avi[fs]/.test(ascii(8, Math.min(b[3], 64)))) return "image/avif";
   return null;
 }
