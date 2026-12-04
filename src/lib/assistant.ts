@@ -29,14 +29,14 @@ type SitePage = {
  */
 const SITE_PAGES: SitePage[] = [
   {
-    match: /\bradio|\bfm\b|gurbani/i,
+    match: /\bradio|\bfm\b|gurbani|\blisten|\b(bollywood|hindi|punjabi|tamil|desi) (songs|music)/i,
     name: "Live desi radio",
     url: "/live-radio",
     pitch:
       "Tons of desi radio stations (Hindi, Punjabi, Tamil, Gurbani, UK and US desi radio) play right on the page, plus a free search across thousands more. Nothing to download, and the mini player keeps playing while you browse listings.",
   },
   {
-    match: /\bradio|\b(tv|radio) (station|channel)/i,
+    match: /\bradio|\b(tv|television|radio) (station|channel)|(add|submit|list)\w*\b.{0,20}\b(station|channel)/i,
     name: "Add your radio station or TV channel",
     url: "/live/submit",
     pitch:
@@ -141,7 +141,8 @@ export async function buildContext(question: string) {
   );
 
   // A question about a GoDesi feature shouldn't come back with unrelated businesses.
-  const wantsListings = !pages.length || pages.some((page) => page.withListings);
+  const wantsListings =
+    pages.every((page) => page.withListings) || pages.some((page) => page.url === "/find");
   const businesses: BusinessListItem[] = [];
   for (const list of results) {
     for (const item of list) {
@@ -167,7 +168,7 @@ export async function buildContext(question: string) {
       : "GoDesi pages for this question: none matched; check ALL SECTIONS.",
     `ALL SECTIONS: ${siteMenuLinks()
       .map((link) => `${link.label} ${link.href}`)
-      .join(", ")}, Live radio /live-radio, Live TV /live-tv, Post an event /events/new, Search /find, Get a website /website, FAQ /faq.`,
+      .join(", ")}, Live radio /live-radio, Live TV /live-tv, Add your radio station or TV channel /live/submit, Post an event /events/new, Search /find, Get a website /website, FAQ /faq.`,
     `BY THE WAY tip: ${tip.name} — ${tip.pitch} Link: ${tip.url}`,
     `Categories on Godesi: ${CATEGORY_TREE.map((c) => c.name).join(", ")}.`,
     `Open buyer requirements right now: ${leads} (browse at /leads).`,
