@@ -17,7 +17,7 @@ const NAV: SiteMenuLink[] = [
   { href: "/wedding", label: "Wedding", icon: "💐" },
   { href: "/religious", label: "Temples", icon: "🛕" },
   { href: "/connect", label: "Connect", icon: "🤝" },
-  { href: "/chatter", label: "Chatter", icon: "💬" },
+  { href: "/chatter", label: "Gapodi Chatter", icon: "💬" },
   { href: "/rishta", label: "Rishta", icon: "💍" },
   { href: "/clubs", label: "Clubs", icon: "🎤" },
   { href: "/people", label: "People", icon: "👥" },
@@ -38,6 +38,9 @@ export function siteMenuLinks(): SiteMenuLink[] {
     ...[
       ...otherNav,
       { href: "/daily", label: "GoDesi Daily", icon: "☀️" },
+      { href: "/games", label: "Games", icon: "🎮" },
+      { href: "/live-radio", label: "Live Radio", icon: "🎧" },
+      { href: "/live-tv", label: "Live TV", icon: "📺" },
       { href: "/journalists", label: "Journalists", icon: "🗞️" },
       { href: "/buzz", label: "#godesi wall", icon: "🌍" },
       { href: "/walloffame", label: "Wall of Fame", icon: "🧱" },
