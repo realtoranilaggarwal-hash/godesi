@@ -696,6 +696,16 @@ export default async function EventPage({
               {imported ? (
                 <Badge tone="slate">📅 Community calendar</Badge>
               ) : null}
+              {event.status === "APPROVED" &&
+              (event.reviews.length || event.reviewsAlbumUrl) ? (
+                <Link
+                  href={`/events/${event.slug}/reviews`}
+                  className="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-900 shadow-sm hover:bg-amber-300"
+                >
+                  ⭐ Reviews
+                  {event.reviews.length ? ` (${event.reviews.length})` : ""} →
+                </Link>
+              ) : null}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
