@@ -45,7 +45,11 @@ export async function searchStations({
   });
   if (query) params.set("name", query);
   if (country) params.set("countrycode", country);
-  if (!query && !country) params.set("tag", "indian");
+  // Exact match, or "indian" also pulls in every station from Indiana.
+  if (!query && !country) {
+    params.set("tag", "indian");
+    params.set("tagExact", "true");
+  }
 
   try {
     const response = await fetch(`${API}?${params.toString()}`, {

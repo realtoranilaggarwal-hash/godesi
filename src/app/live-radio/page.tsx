@@ -49,6 +49,12 @@ export default async function LiveRadioPage() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <LinkButton href="/live/submit">➕ Submit your station</LinkButton>
           <Link
+            href="/live-radio/usa"
+            className="text-sm font-bold text-emerald-800 underline"
+          >
+            🇺🇸 USA desi stations →
+          </Link>
+          <Link
             href="/live-tv"
             className="text-sm font-bold text-emerald-800 underline"
           >

@@ -39,7 +39,7 @@ export const RADIO_STATIONS: RadioStation[] = [
   {
     id: "radio-nyra",
     name: "Radio Nyra — Bollywood",
-    place: "New York, USA",
+    place: "Raleigh–Durham, North Carolina, USA",
     streamUrl: "https://streams.radio.co/s8d06d0298/listen",
   },
   {
@@ -47,6 +47,25 @@ export const RADIO_STATIONS: RadioStation[] = [
     name: "Radio Zindagi 87.7 FM",
     place: "California, USA",
     streamUrl: "https://18093.live.streamtheworld.com/SP_R4994213_SC",
+  },
+  {
+    id: "radio-mirchi-bay-area",
+    name: "Radio Mirchi Bay Area",
+    place: "Bollywood · San Francisco Bay Area, USA",
+    streamUrl:
+      "https://playerservices.streamtheworld.com/api/livestream-redirect/SFO_HIN_PSTAAC.aac",
+  },
+  {
+    id: "sangeet-radio-houston",
+    name: "Sangeet Radio Houston",
+    place: "Hindi · Houston, Texas, USA",
+    streamUrl: "https://ice8.securenetsystems.net/SGTRADIO",
+  },
+  {
+    id: "krpi-sher-e-punjab",
+    name: "KRPI 1550 AM Sher-E-Punjab",
+    place: "Punjabi · Ferndale, Washington, USA",
+    streamUrl: "https://18243.live.streamtheworld.com/KRPIAMAAC_SC",
   },
   {
     id: "mixify-hindi-hits",
