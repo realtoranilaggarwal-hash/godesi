@@ -28,8 +28,9 @@ export async function TopSkinBanner({
     requestCurrency(),
   ).replace(/\.00$/, "");
   const header = variant === "header";
-  /** The party's image banner shows under the header at every width. */
+  /** The party's image banner shows under the header at every width, so skip the header copy while it is live. */
   const rowWide = !banner && nyeStripLive();
+  if (header && rowWide) return null;
 
   return (
     <div
