@@ -48,7 +48,7 @@ export function AutoScrollRow({
   }, [intervalMs]);
 
   const hover = (on: boolean) => (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse") hovering.current = on;
+    if (event.pointerType !== "touch") hovering.current = on;
   };
 
   return (
