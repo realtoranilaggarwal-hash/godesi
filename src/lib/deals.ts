@@ -127,38 +127,48 @@ export async function goldPriceForBusiness(slug: string) {
     : null;
 }
 
-/** Image URL prefix of the live gold-price banner (src/app/api/banners/gold-price). */
-export const GOLD_BANNER_PATH = "/api/banners/gold-price?business=";
+/** Image URL path of the live gold-price banner (src/app/api/banners/gold-price). */
+export const GOLD_BANNER_PATH = "/api/banners/gold-price?";
 
-function liveBannerWhere(now: Date): Prisma.BannerWhereInput {
-  return {
-    active: true,
-    status: "ACTIVE",
-    imageUrl: { contains: GOLD_BANNER_PATH },
-    OR: [{ endsAt: null }, { endsAt: { gt: now } }],
-  };
+const bannerSlug = (imageUrl: string) =>
+  new URLSearchParams(imageUrl.slice(imageUrl.indexOf("?"))).get("business")?.trim() ?? "";
+
+/** Slugs named by live gold-price banners (may include a business's old slugs). */
+async function goldBannerSlugs(now: Date) {
+  const banners = await db.banner.findMany({
+    where: {
+      active: true,
+      status: "ACTIVE",
+      imageUrl: { contains: GOLD_BANNER_PATH },
+      OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+    },
+    select: { imageUrl: true },
+  });
+  return banners.map((banner) => bannerSlug(banner.imageUrl)).filter(Boolean);
 }
 
 /** Jewelers on the daily gold-price program: a live gold-price banner or a gold-price deal. */
 export async function goldProgramSlugs(now = new Date()) {
-  const [banners, deals] = await Promise.all([
-    db.banner.findMany({ where: liveBannerWhere(now), select: { imageUrl: true } }),
+  const [bannerSlugs, deals] = await Promise.all([
+    goldBannerSlugs(now),
     db.deal.findMany({
       where: { ...liveDealWhere(now), goldPriceCents: { not: null } },
       select: { business: { select: { slug: true } } },
     }),
   ]);
-  const slugs = banners.map((banner) => {
-    const query = banner.imageUrl.slice(banner.imageUrl.indexOf("?"));
-    return new URLSearchParams(query).get("business") ?? "";
-  });
-  return Array.from(new Set([...slugs, ...deals.map((deal) => deal.business.slug)].filter(Boolean)));
+  const bannerBusinesses = bannerSlugs.length
+    ? await db.business.findMany({
+        where: { OR: [{ slug: { in: bannerSlugs } }, { previousSlugs: { hasSome: bannerSlugs } }] },
+        select: { slug: true },
+      })
+    : [];
+  return Array.from(
+    new Set([...bannerBusinesses, ...deals.map((deal) => deal.business)].map((b) => b.slug)),
+  );
 }
 
-/** True when the business runs a live gold-price banner. */
-export async function hasGoldBanner(slug: string, now = new Date()) {
-  const banners = await db.banner.findMany({ where: liveBannerWhere(now), select: { imageUrl: true } });
-  return banners.some(
-    (banner) => new URLSearchParams(banner.imageUrl.slice(banner.imageUrl.indexOf("?"))).get("business") === slug,
-  );
+/** True when the business runs a live gold-price banner, under its current or an old slug. */
+export async function hasGoldBanner(business: { slug: string; previousSlugs: string[] }, now = new Date()) {
+  const slugs = new Set([business.slug, ...business.previousSlugs]);
+  return (await goldBannerSlugs(now)).some((slug) => slugs.has(slug));
 }

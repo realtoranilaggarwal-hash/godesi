@@ -260,7 +260,7 @@ export default async function BusinessProfilePage({
     : false;
   const contactVisible = isOwner || viewer?.role === "ADMIN" || paidContact;
   const goldDeal = business.deals.find((deal) => deal.goldPriceCents);
-  const showGoldBar = Boolean(goldDeal) || (await hasGoldBanner(business.slug));
+  const showGoldBar = Boolean(goldDeal) || (await hasGoldBanner(business));
   // Free listings agreed to WhatsApp-only contact, so details typed into the
   // description are masked rather than left as a paid-field workaround.
   const description = business.description
