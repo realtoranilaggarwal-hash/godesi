@@ -22,7 +22,7 @@ type SkinCreative = {
   /** Tailwind border/background/text classes; kept as literals so Tailwind ships them. */
   colors: string;
   countdownTo?: string;
-  /** Wide banner art shown in the row variant instead of words. */
+  /** Slim title art shown in the strip instead of words. */
   image?: string;
   /** Stops showing `image` at this time, falling back to the text strip until `countdownTo`. */
   imageEndsAt?: string;
@@ -121,36 +121,26 @@ export function TopSkinHouse({
     );
   }
 
-  if (showImage && creative.image && variant === "row") {
+  if (showImage && creative.image) {
     return (
       <a
         href={creative.href}
         aria-label={`${creative.title} — ${creative.line}`}
-        className="flex h-[76px] w-full min-w-0 items-center justify-center gap-6 overflow-hidden rounded-lg bg-gradient-to-r from-indigo-950 via-fuchsia-950 to-indigo-950 sm:h-24 lg:h-28"
+        className={`flex w-full min-w-0 items-center justify-center overflow-hidden rounded-lg border-2 border-amber-400 bg-gradient-to-r from-indigo-950 via-fuchsia-950 to-indigo-950 text-white hover:brightness-125 ${layout.box}`}
       >
-        <span className="hidden flex-1 flex-col items-end text-right md:flex">
-          <span className="text-lg font-black text-amber-300 lg:text-xl">
-            🎆 Day tickets going fast
-          </span>
-          <span className="text-xs font-semibold text-white/80 lg:text-sm">
-            {creative.title}
-          </span>
-        </span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={creative.image}
           alt={creative.title}
-          className="h-full w-auto max-w-full object-contain"
+          className="h-full min-w-0 object-contain py-0.5"
         />
-        <span className="hidden flex-1 flex-col items-start gap-1.5 md:flex">
-          {creative.countdownTo ? (
-            <span className="text-sm font-semibold text-white">
-              ⏳ <OfferCountdown endsAt={creative.countdownTo} />
-            </span>
-          ) : null}
-          <span className="rounded-full bg-yellow-400 px-4 py-1.5 text-sm font-black text-slate-900 shadow">
-            Buy Tickets →
+        {creative.countdownTo ? (
+          <span className={`shrink-0 font-semibold text-amber-200 ${layout.timer}`}>
+            <OfferCountdown endsAt={creative.countdownTo} />
           </span>
+        ) : null}
+        <span className="shrink-0 rounded-full bg-yellow-400 px-2 py-0.5 text-xs font-black text-slate-900">
+          Tickets →
         </span>
       </a>
     );
