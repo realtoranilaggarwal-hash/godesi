@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 
 /**
  * A sideways-scrolling row that moves one card at a time on its own and
@@ -47,16 +47,16 @@ export function AutoScrollRow({
     return () => window.clearInterval(timer);
   }, [intervalMs]);
 
-  const hover = (on: boolean) => () => {
-    hovering.current = on;
+  const hover = (on: boolean) => (event: PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse") hovering.current = on;
   };
 
   return (
     <div
       ref={ref}
       className={className}
-      onMouseEnter={hover(true)}
-      onMouseLeave={hover(false)}
+      onPointerEnter={hover(true)}
+      onPointerLeave={hover(false)}
       onTouchStart={() => {
         holdUntil.current = Date.now() + 8000;
       }}
