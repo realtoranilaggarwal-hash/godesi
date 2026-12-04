@@ -149,6 +149,15 @@ export default async function RootLayout({
           ) : null}
           {/* Meta Pixel: page views for Facebook and Instagram ads. */}
           {metaPixel ? <MetaPixel id={metaPixel} /> : null}
+          {/* Travelpayouts Drive: affiliate travel links site-wide; skipped after "Essential only". */}
+          <script
+            data-noptimize="1"
+            data-cfasync="false"
+            data-wpfc-render="false"
+            dangerouslySetInnerHTML={{
+              __html: `(function(){try{if(localStorage.getItem("godesi_cookie_consent")==="rejected")return}catch(e){}var script=document.createElement("script");script.async=1;script.setAttribute("data-cmp-ab","2");script.src="https://emrldco.com/NTg3NTE5.js?t=587519";document.head.appendChild(script);})();`,
+            }}
+          />
           {/* Google Reader Revenue Manager (swg-basic): enables the GoDesi
               publication's newsletter/reader CTAs and is required for Google
               News Publisher Center review. Plain script tags (not next/script)
