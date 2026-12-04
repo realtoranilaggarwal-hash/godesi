@@ -22,6 +22,7 @@ import { planRank } from "@/lib/plans";
 import { newestMembers } from "@/lib/membersQueries";
 import { MemberTile } from "@/components/MemberTile";
 import { DealsStrip } from "@/components/DealsStrip";
+import { AcademyPromo } from "@/components/AcademyPromo";
 import { CONTENT_TTL, cachedQuery } from "@/lib/cache";
 import { ChatterHomeBox } from "@/components/chatter/ChatterHomeBox";
 
@@ -353,6 +354,8 @@ export default async function HomePage() {
             </aside>
           </div>
         </div>
+
+        <AcademyPromo />
 
         <DealsStrip />
 

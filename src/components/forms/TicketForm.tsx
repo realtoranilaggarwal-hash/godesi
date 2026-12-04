@@ -7,6 +7,7 @@ import { emptyState } from "@/lib/actions";
 import { formatMoney, toMinor } from "@/lib/format";
 import { CARD_FEE_LABEL, cardFeeMinor } from "@/lib/cardFee";
 import { VENMO_INVITE } from "@/lib/venmo";
+import { FOOD_CHOICES } from "@/lib/academy";
 import { Field, inputClass } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/forms/FormError";
@@ -103,6 +104,9 @@ export function TicketForm({
   defaultName,
   defaultEmail,
   askReferredBy = false,
+  askFood = false,
+  askQuestions = false,
+  minAge,
   nameLabel = "Your name",
   promoCodesHref,
   ambassadorCode,
@@ -122,6 +126,12 @@ export function TicketForm({
   defaultName?: string;
   defaultEmail?: string;
   askReferredBy?: boolean;
+  /** Ask a food choice and allergies for catering. */
+  askFood?: boolean;
+  /** Take an optional question for the speaker. */
+  askQuestions?: boolean;
+  /** Youngest age allowed in; buyers tick that they understand. */
+  minAge?: number | null;
   nameLabel?: string;
   /** Where the event lists sponsor promo codes, e.g. "#sponsors". */
   promoCodesHref?: string;
@@ -334,6 +344,42 @@ export function TicketForm({
               />
             </Field>
           ) : null}
+          {askFood ? (
+            <>
+              <Field label="Food preference" hint="For catering — one choice per registration">
+                <select name="foodChoice" required defaultValue="" className={inputClass}>
+                  <option value="" disabled>
+                    Pick one
+                  </option>
+                  {FOOD_CHOICES.map((choice) => (
+                    <option key={choice.value} value={choice.value}>
+                      {choice.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Food allergies or dietary restrictions" hint="Optional">
+                <input
+                  name="dietNote"
+                  maxLength={200}
+                  placeholder="e.g. nut allergy, Jain, vegan"
+                  className={inputClass}
+                />
+              </Field>
+            </>
+          ) : null}
+          {askQuestions ? (
+            <div className="sm:col-span-2">
+              <Field label="Questions for the speaker" hint="Optional">
+                <textarea
+                  name="question"
+                  maxLength={500}
+                  rows={2}
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+          ) : null}
           {paid ? (
             <Field label="Coupon code" hint="Optional — from the organiser">
               <input
@@ -514,6 +560,15 @@ export function TicketForm({
           </p>
         ) : null}
       </div>
+
+      {minAge ? (
+        <label className="flex items-start gap-2 text-sm text-slate-700">
+          <input type="checkbox" name="ageConfirmed" required className="mt-1" />
+          <span>
+            I understand children under {minAge} are not permitted at this event.
+          </span>
+        </label>
+      ) : null}
 
       <SubmitButton
         disabled={count < 1}

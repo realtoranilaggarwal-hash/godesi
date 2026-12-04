@@ -26,7 +26,12 @@ function serviceAccount(): ServiceAccount | null {
   return null;
 }
 
+/** Google requests give up after this, so a slow Analytics never holds up a page. */
+const TIMEOUT_MS = 3000;
+let cachedToken: { value: string; expires: number } | null = null;
+
 async function accessToken(account: ServiceAccount): Promise<string | null> {
+  if (cachedToken && cachedToken.expires > Date.now()) return cachedToken.value;
   const key = await importPKCS8(account.private_key, "RS256");
   const assertion = await new SignJWT({ scope: SCOPE })
     .setProtectedHeader({ alg: "RS256", typ: "JWT" })
@@ -43,10 +48,19 @@ async function accessToken(account: ServiceAccount): Promise<string | null> {
       assertion,
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) return null;
-  const { access_token } = (await res.json()) as { access_token?: string };
-  return access_token ?? null;
+  const { access_token, expires_in } = (await res.json()) as {
+    access_token?: string;
+    expires_in?: number;
+  };
+  if (!access_token) return null;
+  cachedToken = {
+    value: access_token,
+    expires: Date.now() + ((expires_in ?? 3600) - 300) * 1000,
+  };
+  return access_token;
 }
 
 type Row = {
@@ -80,6 +94,7 @@ async function run(
         },
         body: JSON.stringify(body),
         next: { revalidate },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       },
     );
     if (!res.ok) return null;
@@ -113,6 +128,15 @@ export async function gaTotals(): Promise<GaTotals | null> {
   );
   if (!rows) return null;
   return { views: num(rows[0], 0), visitors: num(rows[0], 1) };
+}
+
+/**
+ * Visitors over the last 30 days, summed day by day exactly like the
+ * "Visitors, last 30 days" figure on /traffic; null when GA can't be read.
+ */
+export async function gaMonthVisitors(): Promise<number | null> {
+  const rows = await last30Daily();
+  return rows ? rows.reduce((sum, r) => sum + num(r, 1), 0) : null;
 }
 
 /** People on the site in the last 30 minutes. */
@@ -159,14 +183,29 @@ function ranks(rows: Row[] | null, labelOf: (r: Row) => string): GaRank[] {
     .filter((r) => r.label && r.label !== "(not set)" && r.value > 0);
 }
 
+const LAST_30 = { dateRanges: [{ startDate: "30daysAgo", endDate: "today" }] };
+
+/** Page views and users per day over the last 30 days. */
+function last30Daily() {
+  return run(
+    "runReport",
+    {
+      ...LAST_30,
+      dimensions: [{ name: "date" }],
+      metrics: [{ name: "screenPageViews" }, { name: "totalUsers" }],
+      orderBys: [{ dimension: { dimensionName: "date" } }],
+    },
+    900,
+  );
+}
+
 /** The last 30 days in detail, for the public /traffic page. */
 export async function gaReport(): Promise<GaReport | null> {
-  const range = { dateRanges: [{ startDate: "30daysAgo", endDate: "today" }] };
   const top = (dimension: string, metric: string) =>
     run(
       "runReport",
       {
-        ...range,
+        ...LAST_30,
         dimensions: [{ name: dimension }],
         metrics: [{ name: metric }],
         orderBys: [{ metric: { metricName: metric }, desc: true }],
@@ -176,16 +215,7 @@ export async function gaReport(): Promise<GaReport | null> {
     );
 
   const [daily, pages, cities, countries, sources] = await Promise.all([
-    run(
-      "runReport",
-      {
-        ...range,
-        dimensions: [{ name: "date" }],
-        metrics: [{ name: "screenPageViews" }, { name: "totalUsers" }],
-        orderBys: [{ dimension: { dimensionName: "date" } }],
-      },
-      900,
-    ),
+    last30Daily(),
     top("pagePath", "screenPageViews"),
     top("city", "totalUsers"),
     top("country", "totalUsers"),

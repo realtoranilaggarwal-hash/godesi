@@ -18,6 +18,7 @@ import {
 import { wallCreditMinor } from "@/lib/adOrders";
 import { formatMinor } from "@/lib/format";
 import { UpgradeCart } from "@/components/UpgradeCart";
+import { YearEndSpecial } from "@/components/YearEndSpecial";
 import { Alert, Card, inputClass } from "@/components/ui";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 import { SocialGrowthServices } from "@/components/social/SocialGrowthServices";
@@ -143,6 +144,8 @@ export default async function UpgradePage({
           {saving.percent}%).
         </p>
       </div>
+
+      <YearEndSpecial />
 
       {/* Ad spend converts to lifetime wall bricks — surface the balance so
         * the credit is obvious instead of a hidden checkout discount. */}

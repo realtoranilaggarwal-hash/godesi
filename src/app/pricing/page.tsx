@@ -34,6 +34,7 @@ import {
 import { formatUsd, fromMinor, toMinor } from "@/lib/format";
 import { checkCoupon, discountFor, planCouponScopes } from "@/lib/coupons";
 import { MarketingShopCard } from "@/components/MarketingShopCard";
+import { YearEndSpecial } from "@/components/YearEndSpecial";
 import { WhyGodesi } from "@/components/WhyGodesi";
 import { monthlyOffer } from "@/lib/monthlyOffer";
 import { FiveYearUpsell } from "@/components/FiveYearUpsell";
@@ -158,6 +159,8 @@ export default async function PricingPage({
           ))}
         </div>
       </div>
+
+      <YearEndSpecial />
 
       <Link
         href="/upgrade"

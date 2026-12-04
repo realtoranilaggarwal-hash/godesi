@@ -11,20 +11,21 @@ export async function startInvoiceCheckout(formData: FormData) {
   const back = `${siteUrl()}/pay/${invoice.key}`;
   if (await invoicePaid(invoice.key)) redirect(back);
 
+  const metadata = { kind: "invoice", invoiceKey: invoice.key };
+  const yearly = Boolean(invoice.renewsYearly);
   const session = await getStripe().checkout.sessions.create({
-    mode: "payment",
+    mode: yearly ? "subscription" : "payment",
     customer_email: invoice.email,
     payment_method_types: ["card"],
-    metadata: { kind: "invoice", invoiceKey: invoice.key },
-    payment_intent_data: {
-      metadata: { kind: "invoice", invoiceKey: invoice.key },
-    },
+    metadata,
+    ...(yearly ? { subscription_data: { metadata } } : { payment_intent_data: { metadata } }),
     line_items: [
       {
         quantity: 1,
         price_data: {
           currency: "usd",
           unit_amount: invoice.amountMinor,
+          ...(yearly ? { recurring: { interval: "year" as const } } : {}),
           product_data: {
             name: `${invoice.title} — ${invoice.client}`,
             description: invoice.description,

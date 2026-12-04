@@ -30,7 +30,13 @@ export default async function PayInvoicePage({
         <p className="text-sm font-semibold text-slate-500">{invoice.client}</p>
         <p className="text-lg font-bold">{invoice.title}</p>
         <p className="text-sm text-slate-600">{invoice.description}</p>
-        <p className="text-3xl font-black">{amount}</p>
+        <p className="text-3xl font-black">
+          {amount}
+          {invoice.renewsYearly ? <span className="text-base font-semibold text-slate-500"> / year</span> : null}
+        </p>
+        {invoice.renewsYearly ? (
+          <p className="text-xs text-slate-500">Renews automatically every year. To cancel, call or WhatsApp Anil.</p>
+        ) : null}
         {paid ? (
           <p className="rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-800">
             We received your payment. A receipt is on its way to your email.

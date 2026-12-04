@@ -9,7 +9,7 @@ import { Alert, Badge, LinkButton } from "@/components/ui";
 import { QuoraEvent, usdValue } from "@/components/QuoraEvent";
 import { ScrollTop } from "@/components/ScrollTop";
 import { SubmitButton } from "@/components/SubmitButton";
-import { checkInTicketAction } from "@/app/actions/tickets";
+import { cancelMyTicketAction, checkInTicketAction } from "@/app/actions/tickets";
 import { sponsorsForEvent } from "@/lib/sponsors";
 import { isOfflineMethod, offlineMethodLabel } from "@/lib/offlinePay";
 
@@ -21,7 +21,7 @@ export default async function TicketPage({
   searchParams,
 }: {
   params: { code: string };
-  searchParams: { paid?: string; checkin?: string; offline?: string };
+  searchParams: { paid?: string; checkin?: string; offline?: string; cancelled?: string };
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=/tickets/${params.code}`);
@@ -38,6 +38,7 @@ export default async function TicketPage({
           venue: true,
           city: true,
           organizerId: true,
+          endsAt: true,
         },
       },
       tier: { select: { name: true, kind: true, admits: true, price: true } },
@@ -55,6 +56,12 @@ export default async function TicketPage({
       : undefined;
 
   const confirmed = ticket.status === "CONFIRMED";
+  const canCancel =
+    confirmed &&
+    user.id === ticket.userId &&
+    !ticket.amountMinor &&
+    !ticket.checkedInAt &&
+    ticket.event.startsAt.getTime() > Date.now();
   const offlineMethod = isOfflineMethod(ticket.provider) ? offlineMethodLabel(ticket.provider) : null;
   const claim =
     offlineMethod && ticket.payGroup
@@ -198,6 +205,14 @@ export default async function TicketPage({
               <LinkButton href={`/api/tickets/${ticket.code}/qr?download=1`} variant="secondary">
                 Download ticket QR
               </LinkButton>
+              {canCancel ? (
+                <form action={cancelMyTicketAction} className="pt-1">
+                  <input type="hidden" name="code" value={ticket.code} />
+                  <SubmitButton variant="secondary" pendingLabel="Cancelling…">
+                    Can&apos;t make it? Cancel my registration
+                  </SubmitButton>
+                </form>
+              ) : null}
             </>
           ) : (
             <Alert>
@@ -207,6 +222,10 @@ export default async function TicketPage({
                       ? ` of ${formatMinor(claim.paidClaimMinor, claim.currency)}`
                       : ""
                   }. Your QR ticket appears here and in your email as soon as they tick yes.`
+                : ticket.status === "CANCELLED" && !offlineMethod
+                  ? searchParams.cancelled
+                    ? "Your registration is cancelled and your seat went back to others. Thanks for letting us know — book again any time."
+                    : "This registration was cancelled."
                 : offlineMethod && ticket.status === "CANCELLED"
                   ? `The organiser couldn't find your ${offlineMethod} payment, so this booking was cancelled. Contact them if you did pay.`
                   : "This ticket is not confirmed yet. If you completed the payment it will confirm within a minute — refresh this page."}

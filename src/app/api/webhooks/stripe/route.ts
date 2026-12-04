@@ -226,6 +226,20 @@ export async function POST(request: Request) {
     }
   }
 
+  /** Yearly invoice renewals: tell the team (who extend the listing) and thank the client. */
+  if (event.type === "invoice.paid") {
+    const bill = event.data.object;
+    const metadata = bill.parent?.subscription_details?.metadata;
+    if (bill.billing_reason === "subscription_cycle" && metadata?.kind === "invoice") {
+      await notifyInvoicePaid({
+        id: bill.id ?? "",
+        amount_total: bill.amount_paid,
+        customer_email: bill.customer_email,
+        metadata,
+      });
+    }
+  }
+
   /** Keeps the organiser's "can take payments" flag in step with Stripe Connect. */
   if (event.type === "account.updated") {
     const account = event.data.object;
