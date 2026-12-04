@@ -382,7 +382,7 @@ export async function SiteHeader() {
             </div>
 
             <div className="ml-auto flex shrink-0 items-center gap-1 text-sm font-medium sm:gap-2">
-              <span className="hidden sm:inline-flex">
+              <span className="hidden md:inline-flex">
                 <LocalePicker currency={displayCurrency()} />
               </span>
               {user ? (
