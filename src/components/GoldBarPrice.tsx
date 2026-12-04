@@ -6,7 +6,8 @@ export function GoldBarPrice({
   updatedAt,
   size = "md",
 }: {
-  cents: number;
+  /** Null until the shop types today's price. */
+  cents: number | null;
   updatedAt: Date | null;
   size?: "md" | "lg";
 }) {
@@ -22,15 +23,19 @@ export function GoldBarPrice({
         <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-900/80">
           1 oz · Fine Gold
         </span>
-        <span className={`font-serif font-black tabular-nums ${big ? "text-4xl" : "text-2xl"}`}>
-          {formatGoldPrice(cents)}
+        <span
+          className={`font-serif font-black tabular-nums ${
+            cents === null ? (big ? "text-2xl" : "text-lg") : big ? "text-4xl" : "text-2xl"
+          }`}
+        >
+          {cents === null ? "Call for today's rate" : formatGoldPrice(cents)}
         </span>
         <span className="text-[10px] font-bold uppercase tracking-widest text-amber-900/80">
           999.9
         </span>
       </div>
       <p className="text-center text-xs text-slate-600">
-        {goldRateLabel(updatedAt)} · subject to change daily
+        {cents === null ? "Updated every morning" : goldRateLabel(updatedAt)} · subject to change daily
       </p>
     </div>
   );

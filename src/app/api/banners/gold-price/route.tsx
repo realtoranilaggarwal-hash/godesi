@@ -9,7 +9,6 @@ import { effectivePlan } from "@/lib/plans";
 const SIZES = { "600x500": [600, 500], "728x90": [728, 90], "320x100": [320, 100] } as const;
 type Size = keyof typeof SIZES;
 
-const GOLD = "linear-gradient(180deg, #fff1c4 0%, #f5c451 50%, #c8901f 100%)";
 const BG = "linear-gradient(135deg, #2a0508 0%, #6e1018 55%, #3a070c 100%)";
 
 /**
@@ -52,23 +51,51 @@ export async function GET(request: Request) {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={qr} alt="" width={px} height={px} style={{ borderRadius: 6, border: "3px solid #f5c451" }} />
   );
-  const bar = (fontSize: number, pad: string) => (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        background: GOLD,
-        color: "#3b1d00",
-        borderRadius: 8,
-        padding: pad,
-      }}
-    >
-      <div style={{ display: "flex", fontSize: Math.round(fontSize * 0.32), fontWeight: 800, letterSpacing: 2 }}>
-        1 OZ GOLD BAR · {rateLabel.toUpperCase()}
-      </div>
-      <div style={{ display: "flex", fontSize: price ? fontSize : Math.round(fontSize * 0.6), fontWeight: 900 }}>
-        {priceText}
+  // A 1 oz bar seen from the front: trapezoid face, bevelled top, stamped border.
+  const barSvg = (w: number, h: number) => {
+    const inset = Math.round(w * 0.07);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff4cc"/><stop offset="0.45" stop-color="#f5c451"/><stop offset="1" stop-color="#b8801a"/>
+        </linearGradient>
+        <linearGradient id="t" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e0a93a"/><stop offset="0.5" stop-color="#fff8dc"/><stop offset="1" stop-color="#e0a93a"/>
+        </linearGradient>
+      </defs>
+      <polygon points="${inset},0 ${w - inset},0 ${w},${h} 0,${h}" fill="url(#g)" stroke="#8a5a10" stroke-width="3"/>
+      <polygon points="${inset},0 ${w - inset},0 ${w - inset * 1.35},${h * 0.14} ${inset * 1.35},${h * 0.14}" fill="url(#t)" opacity="0.85"/>
+      <polygon points="${inset * 1.5},${h * 0.2} ${w - inset * 1.5},${h * 0.2} ${w - inset * 0.55},${h * 0.9} ${inset * 0.55},${h * 0.9}" fill="none" stroke="#8a5a10" stroke-opacity="0.45" stroke-width="2"/>
+    </svg>`;
+    return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+  };
+  const bar = (fontSize: number, w: number, h: number) => (
+    <div style={{ display: "flex", position: "relative", width: w, height: h }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={barSvg(w, h)} alt="" width={w} height={h} style={{ position: "absolute", top: 0, left: 0 }} />
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          width: w,
+          height: h,
+          paddingTop: Math.round(h * 0.1),
+          color: "#3b1d00",
+        }}
+      >
+        <div style={{ display: "flex", fontSize: Math.max(8, Math.round(fontSize * 0.3)), fontWeight: 800, letterSpacing: 2 }}>
+          1 OZ · FINE GOLD 999.9
+        </div>
+        <div style={{ display: "flex", fontSize: price ? fontSize : Math.round(fontSize * 0.55), fontWeight: 900 }}>
+          {priceText}
+        </div>
+        {price && h >= 60 ? (
+          <div style={{ display: "flex", fontSize: Math.max(8, Math.round(fontSize * 0.26)), fontWeight: 700, letterSpacing: 1 }}>
+            {rateLabel.toUpperCase()}
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -83,7 +110,7 @@ export async function GET(request: Request) {
         <div style={{ display: "flex", fontSize: 50, fontWeight: 900, marginTop: 6, textAlign: "center" }}>
           {business.name}
         </div>
-        <div style={{ display: "flex", marginTop: 18 }}>{bar(64, "14px 34px")}</div>
+        <div style={{ display: "flex", marginTop: 18 }}>{bar(60, 430, 150)}</div>
         <div style={{ display: "flex", fontSize: 20, marginTop: 14, color: "#fde7b0" }}>
           Buy gold today · price changes daily
         </div>
@@ -107,7 +134,7 @@ export async function GET(request: Request) {
           <div style={{ display: "flex", fontSize: 26, fontWeight: 900 }}>{business.name}</div>
           {phone ? <div style={{ display: "flex", fontSize: 13, color: "#fde7b0" }}>Call {phone} · GoDesi.com</div> : null}
         </div>
-        {bar(34, "4px 16px")}
+        {bar(30, 250, 76)}
         {qrImg(72)}
       </div>
     );
@@ -116,7 +143,7 @@ export async function GET(request: Request) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", padding: "0 8px" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
           <div style={{ display: "flex", fontSize: 15, fontWeight: 900 }}>{business.name}</div>
-          <div style={{ display: "flex", marginTop: 3 }}>{bar(26, "2px 10px")}</div>
+          <div style={{ display: "flex", marginTop: 3 }}>{bar(22, 180, 52)}</div>
           <div style={{ display: "flex", fontSize: 10, color: "#fde7b0", marginTop: 3 }}>Buy gold today · scan for price</div>
         </div>
         {qrImg(78)}

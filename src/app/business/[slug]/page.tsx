@@ -68,8 +68,9 @@ import {
   formatBookingMoney,
 } from "@/lib/bookings";
 import { businessIsThin, robotsFor } from "@/lib/thinContent";
-import { liveDealWhere } from "@/lib/deals";
+import { liveDealWhere, hasGoldBanner } from "@/lib/deals";
 import { DealCard } from "@/components/DealCard";
+import { GoldBarPrice } from "@/components/GoldBarPrice";
 import { GoldPriceForm } from "@/components/forms/GoldPriceForm";
 import { MoreOnGodesi } from "@/components/MoreOnGodesi";
 import { GodesiMark } from "@/components/GodesiMark";
@@ -258,6 +259,8 @@ export default async function BusinessProfilePage({
     ? effectivePlan(business.owner) !== "FREE" && !business.hideContact
     : false;
   const contactVisible = isOwner || viewer?.role === "ADMIN" || paidContact;
+  const goldDeal = business.deals.find((deal) => deal.goldPriceCents);
+  const showGoldBar = Boolean(goldDeal) || (await hasGoldBanner(business.slug));
   // Free listings agreed to WhatsApp-only contact, so details typed into the
   // description are masked rather than left as a paid-field workaround.
   const description = business.description
@@ -954,6 +957,34 @@ export default async function BusinessProfilePage({
             </div>
             </div>
           </Card>
+
+          {showGoldBar ? (
+            <Card id="gold-price" className="border-amber-300 bg-gradient-to-br from-amber-50 to-yellow-50">
+              <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
+                <div className="space-y-1">
+                  <h2 className="text-lg font-bold">🪙 Today&apos;s gold price at {business.name}</h2>
+                  <p className="text-sm text-slate-600">
+                    Price for a 1 oz gold bar, updated by the store every morning. Call or visit to buy.
+                  </p>
+                  {contactVisible && business.phone ? (
+                    <a href={`tel:${business.phone}`} className="inline-block font-semibold text-amber-800 underline">
+                      📞 {business.phone}
+                    </a>
+                  ) : null}
+                  {isOwner || viewer?.role === "ADMIN" ? (
+                    <Link href={isOwner ? "/dashboard/deals" : "#deals"} className="block text-sm font-semibold text-indigo-700 hover:underline">
+                      Update today&apos;s price →
+                    </Link>
+                  ) : null}
+                </div>
+                <GoldBarPrice
+                  cents={goldDeal?.goldPriceCents ?? null}
+                  updatedAt={goldDeal?.goldPriceUpdatedAt ?? null}
+                  size="lg"
+                />
+              </div>
+            </Card>
+          ) : null}
 
           {/* Card face + tools under the info on phones */}
           <div className="space-y-4 lg:hidden">{cardColumn}</div>

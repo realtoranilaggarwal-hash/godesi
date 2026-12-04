@@ -126,3 +126,39 @@ export async function goldPriceForBusiness(slug: string) {
       }
     : null;
 }
+
+/** Image URL prefix of the live gold-price banner (src/app/api/banners/gold-price). */
+export const GOLD_BANNER_PATH = "/api/banners/gold-price?business=";
+
+function liveBannerWhere(now: Date): Prisma.BannerWhereInput {
+  return {
+    active: true,
+    status: "ACTIVE",
+    imageUrl: { contains: GOLD_BANNER_PATH },
+    OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+  };
+}
+
+/** Jewelers on the daily gold-price program: a live gold-price banner or a gold-price deal. */
+export async function goldProgramSlugs(now = new Date()) {
+  const [banners, deals] = await Promise.all([
+    db.banner.findMany({ where: liveBannerWhere(now), select: { imageUrl: true } }),
+    db.deal.findMany({
+      where: { ...liveDealWhere(now), goldPriceCents: { not: null } },
+      select: { business: { select: { slug: true } } },
+    }),
+  ]);
+  const slugs = banners.map((banner) => {
+    const query = banner.imageUrl.slice(banner.imageUrl.indexOf("?"));
+    return new URLSearchParams(query).get("business") ?? "";
+  });
+  return Array.from(new Set([...slugs, ...deals.map((deal) => deal.business.slug)].filter(Boolean)));
+}
+
+/** True when the business runs a live gold-price banner. */
+export async function hasGoldBanner(slug: string, now = new Date()) {
+  const banners = await db.banner.findMany({ where: liveBannerWhere(now), select: { imageUrl: true } });
+  return banners.some(
+    (banner) => new URLSearchParams(banner.imageUrl.slice(banner.imageUrl.indexOf("?"))).get("business") === slug,
+  );
+}
