@@ -4,8 +4,6 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TopSkinBanner } from "@/components/TopSkinBanner";
-import { ThanksgivingBanner } from "@/components/ThanksgivingBanner";
-import { BlackFridayBanner } from "@/components/BlackFridayBanner";
 import { SiteTicker } from "@/components/SiteTicker";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PageViewCount } from "@/components/PageViewCount";
@@ -228,11 +226,7 @@ export default async function RootLayout({
         />
         <UnregisterServiceWorkers />
         <SiteHeader />
-        <ThanksgivingBanner />
-        <BlackFridayBanner />
-        <div className="xl:hidden">
-          <TopSkinBanner />
-        </div>
+        <TopSkinBanner />
         <SiteTicker />
         <main className="mx-auto flex w-full max-w-screen-2xl gap-6 px-4 py-6">
           <SmallBanners side="left" start={10} />
