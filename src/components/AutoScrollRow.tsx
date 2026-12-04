@@ -4,7 +4,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /**
  * A sideways-scrolling row that moves one card at a time on its own and
- * loops back to the start; it holds still while a visitor touches or points at it.
+ * loops back to the start; it holds still while a visitor points at it, has
+ * a card focused, or has just touched it.
  */
 export function AutoScrollRow({
   children,
@@ -16,13 +17,21 @@ export function AutoScrollRow({
   intervalMs?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const hovering = useRef(false);
   const holdUntil = useRef(0);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       const row = ref.current;
-      if (!row || document.hidden || Date.now() < holdUntil.current) return;
+      if (
+        !row ||
+        document.hidden ||
+        hovering.current ||
+        row.contains(document.activeElement) ||
+        Date.now() < holdUntil.current
+      )
+        return;
       if (row.scrollWidth <= row.clientWidth + 4) return;
       if (row.scrollLeft + row.clientWidth >= row.scrollWidth - 4) {
         row.scrollTo({ left: 0, behavior: "smooth" });
@@ -38,19 +47,19 @@ export function AutoScrollRow({
     return () => window.clearInterval(timer);
   }, [intervalMs]);
 
-  const hold = (ms: number) => () => {
-    holdUntil.current = Date.now() + ms;
+  const hover = (on: boolean) => () => {
+    hovering.current = on;
   };
 
   return (
     <div
       ref={ref}
       className={className}
-      onPointerEnter={hold(60_000)}
-      onPointerLeave={hold(0)}
-      onTouchStart={hold(8000)}
-      onFocus={hold(60_000)}
-      onBlur={hold(0)}
+      onMouseEnter={hover(true)}
+      onMouseLeave={hover(false)}
+      onTouchStart={() => {
+        holdUntil.current = Date.now() + 8000;
+      }}
     >
       {children}
     </div>
