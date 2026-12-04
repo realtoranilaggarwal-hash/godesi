@@ -74,7 +74,7 @@ export function EventCard({
 
   return (
     <div
-      className={`relative flex ${
+      className={`relative flex min-w-0 ${
         featured
           ? "rounded-[20px] bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-600 p-[3px] shadow-lg shadow-amber-200/60"
           : ""
@@ -92,7 +92,7 @@ export function EventCard({
       />
       <Link
         href={`/events/${event.slug}`}
-        className={`group relative flex flex-1 flex-col overflow-hidden bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+        className={`group relative flex min-w-0 flex-1 flex-col overflow-hidden bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
           featured ? "rounded-[17px]" : "rounded-2xl border border-slate-200"
         }`}
       >
@@ -208,7 +208,9 @@ export function EventCard({
               ))}
             </div>
           ) : null}
-          <div className="mt-auto flex items-center justify-between gap-1 pt-2">
+          <div
+            className={`mt-auto flex items-center justify-between gap-1 pt-2 ${tile ? "flex-wrap" : ""}`}
+          >
             <span
               className={`font-bold text-indigo-600 ${tile ? "text-sm" : ""}`}
             >
