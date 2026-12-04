@@ -44,22 +44,59 @@ export async function GET(request: NextRequest) {
     }
 
     // Only thumbnails: anything else would turn this into a free relay for any file.
-    const type = upstream.headers.get("content-type") ?? "";
-    if (!type.startsWith("image/") || type.includes("svg")) {
-      return new NextResponse("not an image", { status: 415 });
-    }
     if (Number(upstream.headers.get("content-length") ?? 0) > MAX_BYTES) {
       return new NextResponse("image too large", { status: 413 });
     }
+    const bytes = await readCapped(upstream.body, MAX_BYTES);
+    if (!bytes) return new NextResponse("image too large", { status: 413 });
+    const type = rasterType(bytes);
+    if (!type) return new NextResponse("not an image", { status: 415 });
 
-    return new NextResponse(upstream.body, {
+    return new NextResponse(bytes, {
       headers: {
         "content-type": type,
         "cache-control": "public, max-age=86400, s-maxage=604800",
         "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'none'",
       },
     });
   } catch {
     return new NextResponse("fetch failed", { status: 502 });
   }
+}
+
+async function readCapped(body: ReadableStream<Uint8Array>, max: number) {
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return out;
+}
+
+/** Media type from the file's magic bytes; null for anything that isn't a raster image. */
+function rasterType(b: Uint8Array) {
+  const ascii = (from: number, to: number) => String.fromCharCode(...Array.from(b.subarray(from, to)));
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (ascii(0, 8) === "\x89PNG\r\n\x1a\n") return "image/png";
+  if (ascii(0, 4) === "GIF8") return "image/gif";
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(4, 8) === "ftyp" && /^(avif|avis)$/.test(ascii(8, 12))) return "image/avif";
+  if (ascii(0, 2) === "BM") return "image/bmp";
+  if (b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0) return "image/x-icon";
+  return null;
 }
