@@ -22,10 +22,10 @@ type SkinCreative = {
   /** Tailwind border/background/text classes; kept as literals so Tailwind ships them. */
   colors: string;
   countdownTo?: string;
-  /** Leaves the rotation at this time; defaults to `countdownTo`. */
-  endsAt?: string;
   /** Wide banner art shown in the row variant instead of words. */
   image?: string;
+  /** Stops showing `image` at this time, falling back to the text strip until `countdownTo`. */
+  imageEndsAt?: string;
   external?: boolean;
   /** Adds "N people saw me" linked to the traffic page; titles may use `{price}`. */
   showReach?: boolean;
@@ -41,14 +41,22 @@ const SKIN_HOUSE: SkinCreative[] = [
     line: "Day tickets going fast — Buy Tickets",
     colors: "border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100",
     countdownTo: NYE_MIDNIGHT,
-    endsAt: NYE_STRIP_ENDS,
     image: NYE_STRIP_IMAGE,
+    imageEndsAt: NYE_STRIP_ENDS,
   },
 ];
 
 function live(creative: SkinCreative, now: number) {
-  const end = creative.endsAt ?? creative.countdownTo;
-  return !end || new Date(end).getTime() > now;
+  return (
+    !creative.countdownTo || new Date(creative.countdownTo).getTime() > now
+  );
+}
+
+function imageLive(creative: SkinCreative, now: number) {
+  return (
+    Boolean(creative.image) &&
+    (!creative.imageEndsAt || new Date(creative.imageEndsAt).getTime() > now)
+  );
 }
 
 /** Literal class sets so Tailwind ships them: "row" goes short below sm, "header" is always short. */
@@ -91,12 +99,15 @@ export function TopSkinHouse({
 }) {
   const layout = LAYOUT[variant];
   const [creative, setCreative] = useState<SkinCreative | null>(null);
+  const [showImage, setShowImage] = useState(false);
   const [picked, setPicked] = useState(false);
 
   useEffect(() => {
     const now = Date.now();
     const options = SKIN_HOUSE.filter((item) => live(item, now));
-    setCreative(options[Math.floor(Math.random() * options.length)] ?? null);
+    const chosen = options[Math.floor(Math.random() * options.length)] ?? null;
+    setCreative(chosen);
+    setShowImage(chosen ? imageLive(chosen, now) : false);
     setPicked(true);
   }, []);
 
@@ -110,7 +121,7 @@ export function TopSkinHouse({
     );
   }
 
-  if (creative.image && variant === "row") {
+  if (showImage && creative.image && variant === "row") {
     return (
       <a
         href={creative.href}
