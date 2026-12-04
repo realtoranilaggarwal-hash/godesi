@@ -50,7 +50,8 @@ export async function GET(request: NextRequest) {
     const bytes = await readCapped(upstream.body, MAX_BYTES);
     if (!bytes) return new NextResponse("image too large", { status: 413 });
     const declared = (upstream.headers.get("content-type") ?? "").toLowerCase();
-    const type = declared.startsWith("image/") ? rasterType(bytes) : null;
+    const generic = declared === "" || declared.startsWith("application/octet-stream");
+    const type = declared.startsWith("image/") || generic ? rasterType(bytes) : null;
     if (!type) return new NextResponse("not an image", { status: 415 });
 
     return new NextResponse(bytes, {
