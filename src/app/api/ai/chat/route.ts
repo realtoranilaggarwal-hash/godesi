@@ -67,7 +67,10 @@ export async function POST(request: Request) {
         { status: 502 },
       );
     }
-    return NextResponse.json({ reply, sources });
+    const shown = sources
+      .filter((source) => !source.url.startsWith("/business/") || reply.includes(`(${source.url})`))
+      .slice(0, 4);
+    return NextResponse.json({ reply, sources: shown });
   } catch (error) {
     console.error("assistant failed", error);
     // Gemini's own quota rejection reads as a wait, not a broken feature.

@@ -19,8 +19,6 @@ type SitePage = {
   name: string;
   url: string;
   pitch: string;
-  /** Events and search questions can still want businesses; the rest are about GoDesi itself. */
-  withListings?: boolean;
 };
 
 /**
@@ -29,14 +27,14 @@ type SitePage = {
  */
 const SITE_PAGES: SitePage[] = [
   {
-    match: /\bradio|\bfm\b|gurbani|\blisten|\b(bollywood|hindi|punjabi|tamil|desi) (songs|music)/i,
+    match: /\bradio|\bfm\b|gurbani|\blisten|\b(bollywood|hindi|punjabi|tamil|desi) songs/i,
     name: "Live desi radio",
     url: "/live-radio",
     pitch:
       "Tons of desi radio stations (Hindi, Punjabi, Tamil, Gurbani, UK and US desi radio) play right on the page, plus a free search across thousands more. Nothing to download, and the mini player keeps playing while you browse listings.",
   },
   {
-    match: /\bradio|\b(tv|television|radio) (station|channel)|(add|submit|list)\w*\b.{0,20}\b(station|channel)/i,
+    match: /\bradio|\b(tv|television|radio) (station|channel)|\b(add|submit|list)(s|ed|ing)?\b.{0,20}\b(station|channel)/i,
     name: "Add your radio station or TV channel",
     url: "/live/submit",
     pitch:
@@ -60,7 +58,6 @@ const SITE_PAGES: SitePage[] = [
     match: /\bevents?\b|part(y|ies)|concert|garba|dandiya|diwali|holi|new year|nye|tickets?/i,
     name: "Events",
     url: "/events",
-    withListings: true,
     pitch: "All upcoming desi events, parties and concerts with tickets in one place.",
   },
   {
@@ -68,7 +65,6 @@ const SITE_PAGES: SitePage[] = [
       /\b(find|search|looking for|where (can|do) i (get|find|buy)|near me|recommend|suggest|any good|best)\b/i,
     name: "Search GoDesi",
     url: "/find",
-    withListings: true,
     pitch:
       "Type it in the search bar at the top: one search shows matching GoDesi listings and, alongside them, web results from the relevant categories, all on one page, so there's no need to hop across sites.",
   },
@@ -140,16 +136,13 @@ export async function buildContext(question: string) {
     ),
   );
 
-  // A question about a GoDesi feature shouldn't come back with unrelated businesses.
-  const wantsListings =
-    pages.every((page) => page.withListings) || pages.some((page) => page.url === "/find");
   const businesses: BusinessListItem[] = [];
   for (const list of results) {
     for (const item of list) {
       if (!businesses.some((existing) => existing.id === item.id)) businesses.push(item);
     }
   }
-  const shortlist = wantsListings ? businesses.slice(0, 10) : [];
+  const shortlist = businesses.slice(0, 10);
 
   const [events, leads] = await Promise.all([
     db.event.findMany({
@@ -187,10 +180,11 @@ export async function buildContext(question: string) {
       : "Upcoming events: none scheduled.",
   ];
 
+  // The route keeps a business chip only if the reply recommends it.
   const sources: AssistantSource[] = [
     ...pages.map((page) => ({ name: page.name, url: page.url })),
     ...shortlist.map((b) => ({ name: b.name, url: `/business/${b.slug}` })),
-  ].slice(0, 4);
+  ];
 
   return { context: lines.join("\n\n"), sources };
 }
@@ -202,7 +196,7 @@ Rules:
 - GoDesi's own pages come first. When "GoDesi pages for this question" or ALL SECTIONS has a page for what the visitor wants (radio, TV, events, posting an event, search, trending, websites, jobs, rooms…), never say GoDesi doesn't have it: tell them warmly, e.g. "Did you know GoDesi has…", give that page's pitch in your own words, and link it. If a page is for owners (e.g. adding a radio station), mention it too.
 - Looking for a business or service (e.g. a baker): recommend matching listings if any, and tell them to type it in the search bar at the top (/find), which shows GoDesi listings plus web results from the relevant categories on one page.
 - If nothing fits at all, suggest /find and invite them to post a requirement at /leads.
-- For questions about using GoDesi itself (banners, ads, account, tickets), answer the how-to only; don't recommend listings.
+- Recommend listings only when the visitor is looking for a business or service. For questions about using GoDesi itself (radio, posting an event, banners, ads, account, tickets), answer the how-to only and don't mention listings.
 - Recommend at most 3 listings, each as a markdown link using the given /business/... path, with city and rating.
 - Site facts you may share: businesses list free and can upgrade at /pricing; buyers post requirements at /leads; advertisers book banners at /advertise; contact details of listings are shown per the listing's plan; WhatsApp chat is open on every listing.
 - Banner ads: book at /advertise (pick a spot, months, optional coupon code, pay online), then upload the banner at /dashboard/ads; GoDesi approves it within a day. Advertisers see their own banner's views, clicks and click rate any time at /dashboard/ads (logged in; only they and admins see them). A view is counted each time a page shows the banner, a click each time someone taps through. Before buying, each spot's page shows its total views and clicks, e.g. /advertise/where/header#stats. Banner sizes and design help: /advertise/design. FAQ: /faq#advertising.
