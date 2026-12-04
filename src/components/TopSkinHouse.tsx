@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { OfferCountdown } from "@/components/OfferCountdown";
+import {
+  NYE_MIDNIGHT,
+  NYE_STRIP_ENDS,
+  NYE_STRIP_IMAGE,
+} from "@/lib/nyeTopStrip";
 
 const TRAFFIC_URL = "/traffic";
-
-/** New Year's Eve 2026 midnight, New York time. */
-const NYE_MIDNIGHT = "2027-01-01T00:00:00-05:00";
 
 /** GoDesi's own top-strip creatives, rotated while the SKIN slot is unsold. */
 type SkinCreative = {
@@ -20,6 +22,10 @@ type SkinCreative = {
   /** Tailwind border/background/text classes; kept as literals so Tailwind ships them. */
   colors: string;
   countdownTo?: string;
+  /** Leaves the rotation at this time; defaults to `countdownTo`. */
+  endsAt?: string;
+  /** Wide banner art shown in the row variant instead of words. */
+  image?: string;
   external?: boolean;
   /** Adds "N people saw me" linked to the traffic page; titles may use `{price}`. */
   showReach?: boolean;
@@ -35,13 +41,14 @@ const SKIN_HOUSE: SkinCreative[] = [
     line: "Day tickets going fast — Buy Tickets",
     colors: "border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100",
     countdownTo: NYE_MIDNIGHT,
+    endsAt: NYE_STRIP_ENDS,
+    image: NYE_STRIP_IMAGE,
   },
 ];
 
 function live(creative: SkinCreative, now: number) {
-  return (
-    !creative.countdownTo || new Date(creative.countdownTo).getTime() > now
-  );
+  const end = creative.endsAt ?? creative.countdownTo;
+  return !end || new Date(end).getTime() > now;
 }
 
 /** Literal class sets so Tailwind ships them: "row" goes short below sm, "header" is always short. */
@@ -84,18 +91,57 @@ export function TopSkinHouse({
 }) {
   const layout = LAYOUT[variant];
   const [creative, setCreative] = useState<SkinCreative | null>(null);
+  const [picked, setPicked] = useState(false);
 
   useEffect(() => {
     const now = Date.now();
     const options = SKIN_HOUSE.filter((item) => live(item, now));
     setCreative(options[Math.floor(Math.random() * options.length)] ?? null);
+    setPicked(true);
   }, []);
+
+  if (picked && !creative) return null;
 
   if (!creative) {
     return (
       <div
         className={`${layout.box} w-full rounded-lg border-2 border-slate-200`}
       />
+    );
+  }
+
+  if (creative.image && variant === "row") {
+    return (
+      <a
+        href={creative.href}
+        aria-label={`${creative.title} — ${creative.line}`}
+        className="flex h-[76px] w-full min-w-0 items-center justify-center gap-6 overflow-hidden rounded-lg bg-gradient-to-r from-indigo-950 via-fuchsia-950 to-indigo-950 sm:h-24 lg:h-28"
+      >
+        <span className="hidden flex-1 flex-col items-end text-right md:flex">
+          <span className="text-lg font-black text-amber-300 lg:text-xl">
+            🎆 Day tickets going fast
+          </span>
+          <span className="text-xs font-semibold text-white/80 lg:text-sm">
+            {creative.title}
+          </span>
+        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={creative.image}
+          alt={creative.title}
+          className="h-full w-auto max-w-full object-contain"
+        />
+        <span className="hidden flex-1 flex-col items-start gap-1.5 md:flex">
+          {creative.countdownTo ? (
+            <span className="text-sm font-semibold text-white">
+              ⏳ <OfferCountdown endsAt={creative.countdownTo} />
+            </span>
+          ) : null}
+          <span className="rounded-full bg-yellow-400 px-4 py-1.5 text-sm font-black text-slate-900 shadow">
+            Buy Tickets →
+          </span>
+        </span>
+      </a>
     );
   }
 

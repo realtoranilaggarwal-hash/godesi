@@ -6,6 +6,7 @@ import { TopSkinHouse } from "@/components/TopSkinHouse";
 import { gaMonthVisitors } from "@/lib/ga";
 import { AD_PLACEMENTS, formatAdPrice } from "@/lib/ads";
 import { requestCurrency } from "@/lib/currency";
+import { nyeStripLive } from "@/lib/nyeTopStrip";
 
 const SLOT: BannerSlot = "SKIN";
 /** Tailwind's `xl`: the header copy shows from here up, the row copy below it. */
@@ -27,13 +28,15 @@ export async function TopSkinBanner({
     requestCurrency(),
   ).replace(/\.00$/, "");
   const header = variant === "header";
+  /** The party's image banner shows under the header at every width. */
+  const rowWide = !banner && nyeStripLive();
 
   return (
     <div
       className={
         header
           ? "relative w-full min-w-0"
-          : "mx-auto w-full max-w-screen-2xl px-4 pt-2"
+          : `mx-auto w-full max-w-screen-2xl px-4 pt-2 ${rowWide ? "" : "xl:hidden"}`
       }
     >
       {banner ? (
