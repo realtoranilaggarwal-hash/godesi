@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { chatterPath } from "@/lib/chatter";
 import { siteUrl } from "@/lib/format";
+import { usaStations, usaStationPath } from "@/lib/usaRadio";
 import { cachedQuery } from "@/lib/cache";
 import { newsPath } from "@/lib/newsLinks";
 import { venuePath } from "@/lib/venues";
@@ -266,6 +267,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
     { url: `${base}/live-radio`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${base}/live-radio/usa`, changeFrequency: "weekly", priority: 0.6 },
+    ...usaStations().map((entry) => ({
+      url: `${base}${usaStationPath(entry.id)}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
+    })),
     { url: `${base}/live/submit`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/leaderboard`, changeFrequency: "daily", priority: 0.6 },
     { url: `${base}/live-tv`, changeFrequency: "weekly", priority: 0.6 },
