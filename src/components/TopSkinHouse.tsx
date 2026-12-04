@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { OfferCountdown } from "@/components/OfferCountdown";
 
-const BOOK_STRIP_URL = "/advertise?slot=SKIN#book";
 const TRAFFIC_URL = "/traffic";
 
 /** New Year's Eve 2026 midnight, New York time. */
@@ -33,31 +32,9 @@ const SKIN_HOUSE: SkinCreative[] = [
     emoji: "🎆",
     title: "New Year's Eve Party 2027",
     shortTitle: "NYE 2027",
-    line: "Buy Tickets",
+    line: "Day tickets going fast — Buy Tickets",
     colors: "border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100",
     countdownTo: NYE_MIDNIGHT,
-  },
-  {
-    slug: "nye-thanks",
-    href: "https://www.newyearevesparty.com/blog/thank-you-nye-2026",
-    emoji: "📸",
-    title: "Thank you for NYE 2026",
-    shortTitle: "NYE 2026 photos",
-    line: "See the photo album · Book NYE 2027",
-    colors:
-      "border-indigo-400 bg-indigo-50 text-indigo-900 hover:bg-indigo-100",
-    countdownTo: NYE_MIDNIGHT,
-    external: true,
-  },
-  {
-    slug: "book-me",
-    href: BOOK_STRIP_URL,
-    emoji: "📣",
-    title: "Book me for {price} per month",
-    shortTitle: "Book me · {price}/mo",
-    line: "your business at the top of every page",
-    colors: "border-emerald-500 bg-emerald-50 text-emerald-900",
-    showReach: true,
   },
 ];
 
