@@ -129,6 +129,33 @@ const AD_STATS_IMAGES = [
   { src: "/banners/advertise-stats-320x100.png", width: 320, height: 100 },
 ];
 
+/** Sells GoDesi's live radio, which keeps playing while visitors browse. */
+const RADIO_PROMO = {
+  emoji: "📻",
+  title: "Desi radio, live 24/7",
+  text: "Keeps playing while you browse. Nothing to download.",
+  cta: "Listen live",
+  href: "/live-radio",
+  tone: "from-orange-500 via-pink-600 to-purple-700",
+};
+
+const RADIO_IMAGES = [
+  { src: "/banners/radio-live-970x90.png", width: 970, height: 90 },
+  { src: "/banners/radio-live-728x90.png", width: 728, height: 90 },
+  { src: "/banners/radio-live-320x100.png", width: 320, height: 100 },
+  { src: "/banners/radio-live-300x250.png", width: 300, height: 250 },
+];
+
+/** The creative whose shape is within 10% of the slot's. */
+function fitting(
+  images: { src: string; width: number; height: number }[],
+  ratio: number,
+) {
+  return images.find(
+    (creative) => Math.abs(creative.width / creative.height - ratio) / ratio < 0.1,
+  );
+}
+
 export function HousePromo({
   width,
   height,
@@ -144,27 +171,32 @@ export function HousePromo({
   let hash = 0;
   for (const character of seed) hash = (hash * 31 + character.charCodeAt(0)) % 9973;
   const ratio = width / height;
-  // Every leaderboard-like strip (970×90, 728×90, 468×60) takes the wide one.
-  const image =
-    ratio >= 7
+  // Empty slots take turns selling ad space and the radio.
+  const radioTurn = hash % 2 === 1;
+  const promoImage = radioTurn ? RADIO_PROMO : AD_STATS_PROMO;
+  // Every leaderboard-like strip (970×90, 728×90, 468×60) takes a wide one.
+  const image = radioTurn
+    ? ratio >= 7
+      ? width < 900
+        ? RADIO_IMAGES[1]
+        : RADIO_IMAGES[0]
+      : fitting(RADIO_IMAGES, ratio)
+    : ratio >= 7
       ? AD_STATS_IMAGES[0]
-      : AD_STATS_IMAGES.find(
-          (creative) =>
-            Math.abs(creative.width / creative.height - ratio) / ratio < 0.1,
-        );
+      : fitting(AD_STATS_IMAGES, ratio);
 
   if (image) {
     return (
       <Link
-        href={AD_STATS_PROMO.href}
-        title={AD_STATS_PROMO.title}
+        href={promoImage.href}
+        title={promoImage.title}
         style={{ maxWidth: width }}
         className={`mx-auto block overflow-hidden rounded-xl transition hover:opacity-95 ${className}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={image.src}
-          alt={`${AD_STATS_PROMO.title}. ${AD_STATS_PROMO.text}`}
+          alt={`${promoImage.title}. ${promoImage.text}`}
           width={image.width}
           height={image.height}
           loading="lazy"
@@ -175,7 +207,12 @@ export function HousePromo({
   }
 
   // Every other empty slot of the other shapes sells advertising too.
-  const promo = hash % 2 === 0 ? AD_STATS_PROMO : PROMOS[(hash >> 1) % PROMOS.length];
+  const promo =
+    hash % 3 === 0
+      ? AD_STATS_PROMO
+      : hash % 3 === 1
+        ? RADIO_PROMO
+        : PROMOS[Math.floor(hash / 3) % PROMOS.length];
   const tall = height > width;
 
   return (
