@@ -212,10 +212,16 @@ export function LiveMediaPlayer({ signedIn }: { signedIn: boolean }) {
           value={inOptions ? request.id : ""}
           onChange={(event) => {
             if (!event.target.value) return;
-            const next: LiveMediaRequest = {
-              kind: isTv ? "tv" : "radio",
-              id: event.target.value,
-            };
+            // Stations with a direct stream need the audio element, not an iframe.
+            const picked = isTv ? null : findRadio(event.target.value);
+            const next: LiveMediaRequest = picked?.streamUrl
+              ? {
+                  kind: "stream",
+                  id: picked.id,
+                  name: picked.name,
+                  src: picked.streamUrl,
+                }
+              : { kind: isTv ? "tv" : "radio", id: event.target.value };
             if (!radioAllowed(next, signedIn)) {
               setRequest(null);
               sessionStorage.removeItem(STORAGE_KEY);
