@@ -3,13 +3,101 @@ import { searchBusinesses, type BusinessListItem } from "@/lib/businesses";
 import { CATEGORY_TREE } from "@/lib/categories";
 import { formatEventDate, hidesSeatsLeft, seatsLeft } from "@/lib/events";
 import { formatMoney } from "@/lib/format";
+import { siteMenuLinks } from "@/lib/siteMenu";
 
 const STOPWORDS = new Set([
   "a", "an", "and", "any", "are", "best", "can", "find", "for", "get", "good",
   "hi", "hello", "how", "i", "in", "is", "it", "looking", "me", "my", "near",
   "need", "of", "on", "or", "please", "show", "some", "the", "to", "want",
   "was", "what", "where", "who", "with", "you", "your",
+  "godesi", "com", "www", "http", "https", "why", "not", "have", "has", "there",
+  "does", "tell", "about", "know", "recommend", "recommended", "which", "should",
 ]);
+
+type SitePage = {
+  match: RegExp;
+  name: string;
+  url: string;
+  pitch: string;
+};
+
+/**
+ * GoDesi's own features, matched from the question so the assistant sends
+ * visitors to the right page instead of saying "we don't have that".
+ */
+const SITE_PAGES: SitePage[] = [
+  {
+    match: /\bradio|\bfm\b|gurbani|\blisten|\b(bollywood|hindi|punjabi|tamil|desi) songs/i,
+    name: "Live desi radio",
+    url: "/live-radio",
+    pitch:
+      "Tons of desi radio stations (Hindi, Punjabi, Tamil, Gurbani, UK and US desi radio) play right on the page, plus a free search across thousands more. Nothing to download, and the mini player keeps playing while you browse listings.",
+  },
+  {
+    match: /\bradio|\b(tv|television|radio) (station|channel)|\b(add|submit|list)(s|ed|ing)?\b.{0,20}\b(station|channel)/i,
+    name: "Add your radio station or TV channel",
+    url: "/live/submit",
+    pitch:
+      "Own a radio station or TV channel? Add it so people searching GoDesi find and play it (free for charity, non-profit and community stations).",
+  },
+  {
+    match: /\btv\b|television|news channel|live news/i,
+    name: "Live desi TV",
+    url: "/live-tv",
+    pitch: "Desi news channels in Hindi, English, Marathi, Malayalam, Kannada and Tamil, live on the page.",
+  },
+  {
+    match:
+      /(post|add|list|create|submit|host|sell|promote|organi[sz]e|advertise)\w*\b.{0,30}\bevents?\b|\bevents?\b.{0,30}\b(post|add|list|create|tickets? sell|organi[sz]er)/i,
+    name: "Post an event",
+    url: "/events/new",
+    pitch:
+      "Organisers post events free, set ticket prices and seats, take online payments and send QR tickets. How it works: /faq#can-i-post-events-and-sell-tickets",
+  },
+  {
+    match: /\bevents?\b|part(y|ies)|concert|garba|dandiya|diwali|holi|new year|nye|tickets?/i,
+    name: "Events",
+    url: "/events",
+    pitch: "All upcoming desi events, parties and concerts with tickets in one place.",
+  },
+  {
+    match:
+      /\b(find|search|looking for|where (can|do) i (get|find|buy)|near me|recommend|suggest|any good|best)\b/i,
+    name: "Search GoDesi",
+    url: "/find",
+    pitch:
+      "Type it in the search bar at the top: one search shows matching GoDesi listings and, alongside them, web results from the relevant categories, all on one page, so there's no need to hop across sites.",
+  },
+  {
+    match: /trend|hashtag|viral|what'?s happening|buzz/i,
+    name: "Trending",
+    url: "/trending",
+    pitch:
+      "Type any hashtag or keyword and GoDesi pulls live headlines and public posts about it from across the web onto one page.",
+  },
+  {
+    match: /website|web ?site|\bseo\b|google|search engine|domain|online presence|web design|get found|show up/i,
+    name: "Get a website",
+    url: "/website",
+    pitch:
+      "Build your own site or have GoDesi's team build it: mobile-friendly, search-engine optimised and fully automated on new technology, so pages open fast and SEO runs in real time with GoDesi's built-in tools instead of paying outside IT people.",
+  },
+  {
+    match: /\bseo\b|marketing|promot|visibility|google rank/i,
+    name: "Free SEO and marketing",
+    url: "/marketing",
+    pitch: "Free marketing and SEO for GoDesi members.",
+  },
+  {
+    match: /(list|add|register|claim)\w*\b.{0,20}\b(business|shop|store|company|restaurant|services?)\b/i,
+    name: "List your business free",
+    url: "/signup",
+    pitch: "Businesses list free and get found in GoDesi search; upgrade options at /pricing.",
+  },
+];
+
+/** One "by the way" per answer, so every reply also shows off a GoDesi feature. */
+const BY_THE_WAY = ["/website", "/find", "/trending", "/live-radio"];
 
 /** Longest words first: "electrician" is a better query than "pune" for ranking. */
 function keywords(text: string) {
@@ -37,6 +125,10 @@ function businessLine(b: BusinessListItem) {
  */
 export async function buildContext(question: string) {
   const words = keywords(question);
+  const pages = SITE_PAGES.filter((page) => page.match.test(question));
+  const tips = BY_THE_WAY.filter((url) => !pages.some((page) => page.url === url));
+  const tipUrl = tips[Math.floor(Math.random() * tips.length)] ?? BY_THE_WAY[0];
+  const tip = SITE_PAGES.find((page) => page.url === tipUrl)!;
 
   const results = await Promise.all(
     (words.length ? words : [""]).map((word) =>
@@ -62,6 +154,15 @@ export async function buildContext(question: string) {
   ]);
 
   const lines = [
+    pages.length
+      ? `GoDesi pages for this question:\n${pages
+          .map((page) => `- ${page.name} — ${page.pitch} Link: ${page.url}`)
+          .join("\n")}`
+      : "GoDesi pages for this question: none matched; check ALL SECTIONS.",
+    `ALL SECTIONS: ${siteMenuLinks()
+      .map((link) => `${link.label} ${link.href}`)
+      .join(", ")}, Live radio /live-radio, Live TV /live-tv, Add your radio station or TV channel /live/submit, Post an event /events/new, Search /find, Get a website /website, FAQ /faq.`,
+    `BY THE WAY tip: ${tip.name} — ${tip.pitch} Link: ${tip.url}`,
     `Categories on Godesi: ${CATEGORY_TREE.map((c) => c.name).join(", ")}.`,
     `Open buyer requirements right now: ${leads} (browse at /leads).`,
     shortlist.length
@@ -79,9 +180,11 @@ export async function buildContext(question: string) {
       : "Upcoming events: none scheduled.",
   ];
 
-  const sources: AssistantSource[] = shortlist
-    .slice(0, 4)
-    .map((b) => ({ name: b.name, url: `/business/${b.slug}` }));
+  // The route keeps a business chip only if the reply recommends it.
+  const sources: AssistantSource[] = [
+    ...pages.map((page) => ({ name: page.name, url: page.url })),
+    ...shortlist.map((b) => ({ name: b.name, url: `/business/${b.slug}` })),
+  ];
 
   return { context: lines.join("\n\n"), sources };
 }
@@ -90,11 +193,15 @@ export const ASSISTANT_SYSTEM_PROMPT = `You are the Godesi assistant on godesi.c
 
 Rules:
 - Answer only from the GODESI DATA block in the user message. Never invent businesses, events, phone numbers, prices or reviews.
-- If the data has no match, say so plainly and suggest the closest category page (e.g. /categories) or /search, and invite the visitor to post a requirement at /leads.
-- For questions about using GoDesi itself (banners, ads, account, tickets), answer the how-to only; don't recommend listings.
+- GoDesi's own pages come first. When "GoDesi pages for this question" or ALL SECTIONS has a page for what the visitor wants (radio, TV, events, posting an event, search, trending, websites, jobs, rooms…), never say GoDesi doesn't have it: tell them warmly, e.g. "Did you know GoDesi has…", give that page's pitch in your own words, and link it. If a page is for owners (e.g. adding a radio station), mention it too.
+- Looking for a business or service (e.g. a baker): recommend matching listings if any, and tell them to type it in the search bar at the top (/find), which shows GoDesi listings plus web results from the relevant categories on one page.
+- If nothing fits at all, suggest /find and invite them to post a requirement at /leads.
+- Recommend listings only when the visitor is looking for a business or service. For questions about using GoDesi itself (radio, posting an event, banners, ads, account, tickets), answer the how-to only and don't mention listings.
 - Recommend at most 3 listings, each as a markdown link using the given /business/... path, with city and rating.
 - Site facts you may share: businesses list free and can upgrade at /pricing; buyers post requirements at /leads; advertisers book banners at /advertise; contact details of listings are shown per the listing's plan; WhatsApp chat is open on every listing.
 - Banner ads: book at /advertise (pick a spot, months, optional coupon code, pay online), then upload the banner at /dashboard/ads; GoDesi approves it within a day. Advertisers see their own banner's views, clicks and click rate any time at /dashboard/ads (logged in; only they and admins see them). A view is counted each time a page shows the banner, a click each time someone taps through. Before buying, each spot's page shows its total views and clicks, e.g. /advertise/where/header#stats. Banner sizes and design help: /advertise/design. FAQ: /faq#advertising.
 - Comp (free) event tickets: the event's organiser (Featured/Premium plan) or a GoDesi admin opens /dashboard/coupons (admins /admin/coupons) → "Send comp tickets", picks the event, types the guest's name and email and how many of each ticket (up to 50), and picks 100% off (paid in full offline) or a fixed dollar amount (what was already paid; the guest pays the rest online). The guest gets an email with a one-use code and a link that pre-fills those tickets; they log in with that email and book. Tickets show "Complimentary · paid in full" with QR codes emailed. The coupons page shows "booked" and the tickets, and "checked in" after the door scan. Ticket sellers and ambassadors can't send comps; ask the organiser. FAQ: /faq#comp-tickets.
 - Never ask for or repeat card details, passwords or OTPs.
-- Be warm and brief: 120 words maximum, plain language, no headings.`;
+- Write every page as a markdown link, e.g. [Live radio](/live-radio).
+- End with one short line starting "By the way, did you know…" that sells the BY THE WAY tip in one sentence of your own words, linked.
+- Be warm and brief: 150 words maximum, plain language, no headings.`;
