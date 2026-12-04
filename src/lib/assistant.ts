@@ -14,7 +14,14 @@ const STOPWORDS = new Set([
   "does", "tell", "about", "know", "recommend", "recommended", "which", "should",
 ]);
 
-type SitePage = { match: RegExp; name: string; url: string; pitch: string };
+type SitePage = {
+  match: RegExp;
+  name: string;
+  url: string;
+  pitch: string;
+  /** Events and search questions can still want businesses; the rest are about GoDesi itself. */
+  withListings?: boolean;
+};
 
 /**
  * GoDesi's own features, matched from the question so the assistant sends
@@ -22,14 +29,14 @@ type SitePage = { match: RegExp; name: string; url: string; pitch: string };
  */
 const SITE_PAGES: SitePage[] = [
   {
-    match: /\bradio|\bfm\b|station|bollywood songs|\bmusic\b|gaana|gurbani/i,
+    match: /\bradio|\bfm\b|gurbani/i,
     name: "Live desi radio",
     url: "/live-radio",
     pitch:
       "Tons of desi radio stations (Hindi, Punjabi, Tamil, Gurbani, UK and US desi radio) play right on the page, plus a free search across thousands more. Nothing to download, and the mini player keeps playing while you browse listings.",
   },
   {
-    match: /\bradio|station|channel/i,
+    match: /\bradio|\b(tv|radio) (station|channel)/i,
     name: "Add your radio station or TV channel",
     url: "/live/submit",
     pitch:
@@ -53,6 +60,7 @@ const SITE_PAGES: SitePage[] = [
     match: /\bevents?\b|part(y|ies)|concert|garba|dandiya|diwali|holi|new year|nye|tickets?/i,
     name: "Events",
     url: "/events",
+    withListings: true,
     pitch: "All upcoming desi events, parties and concerts with tickets in one place.",
   },
   {
@@ -60,6 +68,7 @@ const SITE_PAGES: SitePage[] = [
       /\b(find|search|looking for|where (can|do) i (get|find|buy)|near me|recommend|suggest|any good|best)\b/i,
     name: "Search GoDesi",
     url: "/find",
+    withListings: true,
     pitch:
       "Type it in the search bar at the top: one search shows matching GoDesi listings and, alongside them, web results from the relevant categories, all on one page, so there's no need to hop across sites.",
   },
@@ -132,7 +141,7 @@ export async function buildContext(question: string) {
   );
 
   // A question about a GoDesi feature shouldn't come back with unrelated businesses.
-  const wantsListings = !pages.length || pages.some((page) => page.url === "/find");
+  const wantsListings = !pages.length || pages.some((page) => page.withListings);
   const businesses: BusinessListItem[] = [];
   for (const list of results) {
     for (const item of list) {
