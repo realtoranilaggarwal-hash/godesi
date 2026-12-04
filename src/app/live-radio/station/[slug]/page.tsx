@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, LinkButton } from "@/components/ui";
 import { LiveRadioRow } from "@/components/LiveRadioRow";
+import { getCurrentUser } from "@/lib/auth";
 import { siteUrl } from "@/lib/format";
+import { liveFavoriteKeys } from "@/lib/liveFavorites";
 import {
   findUsaStation,
   usaPlace,
@@ -25,9 +27,11 @@ export function generateMetadata({ params }: Props): Metadata {
   };
 }
 
-export default function UsaStationPage({ params }: Props) {
+export default async function UsaStationPage({ params }: Props) {
   const entry = findUsaStation(params.slug);
   if (!entry) notFound();
+  const user = await getCurrentUser();
+  const favorites = await liveFavoriteKeys(user?.id ?? null);
 
   const base = siteUrl();
   const page = `${base}${usaStationPath(entry.id)}`;
@@ -79,6 +83,8 @@ export default function UsaStationPage({ params }: Props) {
             src={entry.src}
             stream
             websiteUrl={entry.website}
+            saved={favorites.has(entry.id)}
+            signedIn={Boolean(user)}
           />
         </ul>
         <p className="mt-2 max-w-3xl text-xs text-slate-600">

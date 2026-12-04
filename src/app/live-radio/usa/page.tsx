@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, LinkButton } from "@/components/ui";
 import { LiveRadioRow } from "@/components/LiveRadioRow";
+import { getCurrentUser } from "@/lib/auth";
+import { liveFavoriteKeys } from "@/lib/liveFavorites";
 import { usaPlace, usaStationPath, usaStations } from "@/lib/usaRadio";
 
 export const metadata: Metadata = {
@@ -11,7 +13,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/live-radio/usa" },
 };
 
-export default function UsaRadioPage() {
+export default async function UsaRadioPage() {
+  const user = await getCurrentUser();
+  const favorites = await liveFavoriteKeys(user?.id ?? null);
   const stations = usaStations();
   const byState = new Map<string, typeof stations>();
   for (const entry of stations) {
@@ -29,7 +33,7 @@ export default function UsaRadioPage() {
         </h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-700">
           Desi stations broadcasting from the USA, in one place: Bollywood and
-          Hindi from California, Texas and New York, Punjabi from Washington and
+          Hindi from California, Texas and North Carolina, Punjabi from Washington and
           Tamil streaming nationwide. Press play and the station keeps going in
           Godesi&apos;s mini player while you look at events, businesses and
           deals — nothing to download, no app to install.
@@ -60,6 +64,8 @@ export default function UsaRadioPage() {
                     place={`${usaPlace(entry)} · ${entry.languages.join(", ")}`}
                     src={entry.src}
                     stream
+                    saved={favorites.has(entry.id)}
+                    signedIn={Boolean(user)}
                   />
                 </ul>
                 <Link
