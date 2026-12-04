@@ -286,8 +286,8 @@ export async function SiteHeader() {
           </>
         }
         bar={
-          <div className="relative mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-3">
-            <div className="flex shrink-0 items-center gap-1.5">
+          <div className="relative mx-auto flex max-w-screen-2xl flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-2.5 py-2.5 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-3">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               <Link href="/" className="shrink-0" aria-label="Godesi home">
                 <Image
                   src="/logo-godesi.png"
@@ -297,7 +297,7 @@ export async function SiteHeader() {
                   // Without this the optimizer was asked for a 3840px copy of a 120px logo.
                   sizes="122px"
                   priority
-                  className="h-7 w-auto sm:h-9"
+                  className="h-6 w-auto sm:h-9"
                 />
               </Link>
               {turkey ? (
@@ -388,18 +388,11 @@ export async function SiteHeader() {
               {user ? (
                 <>
                   {/* Always-visible way back to your own listings and content. */}
-                  {/* Icon-only on phones so the logged-in bar fits on one line. */}
                   <Link
                     href={staffHome(user)}
-                    aria-label={staffLabel(user, "Admin", "Dashboard")}
-                    className="inline-flex items-center whitespace-nowrap rounded-xl bg-indigo-600 px-2 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:px-3 sm:py-1.5 sm:text-xs"
+                    className="inline-flex items-center whitespace-nowrap rounded-xl bg-indigo-600 px-1.5 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:px-3 sm:py-1.5 sm:text-xs"
                   >
-                    <span aria-hidden className="md:mr-1">
-                      📊
-                    </span>
-                    <span className="max-md:hidden">
-                      {staffLabel(user, "Admin", "Dashboard")}
-                    </span>
+                    {staffLabel(user, "Admin", "Dashboard")}
                   </Link>
                   {user.role === "ADMIN" ? (
                     <Link
@@ -414,7 +407,7 @@ export async function SiteHeader() {
                   ) : null}
                   <Link
                     href="/dashboard/notifications"
-                    className="relative rounded-lg px-1.5 py-1 hover:text-slate-900 sm:px-2"
+                    className="relative rounded-lg px-1 py-1 hover:text-slate-900 sm:px-2"
                     aria-label={
                       unread
                         ? `${unread} unread notifications`
@@ -463,7 +456,7 @@ export async function SiteHeader() {
                     <form action={logoutAction}>
                       <button
                         type="submit"
-                        className="whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 sm:px-3 sm:py-1.5 sm:text-xs"
+                        className="whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 px-1.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 sm:px-3 sm:py-1.5 sm:text-xs"
                       >
                         Log out
                       </button>
