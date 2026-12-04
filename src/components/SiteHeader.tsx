@@ -10,6 +10,7 @@ import { unreadCount } from "@/lib/notifications";
 import { gradientFor, softFor } from "@/lib/categories";
 import { Badge } from "@/components/ui";
 import { HeaderShell } from "@/components/HeaderShell";
+import { siteMenuLinks } from "@/lib/siteMenu";
 import type { StripGroup } from "@/components/CategoryStrip";
 import { MobileMenu } from "@/components/MobileMenu";
 import { LocalePicker } from "@/components/LocalePicker";
@@ -22,34 +23,6 @@ import { aiEnabled } from "@/lib/ai";
 import { festivalSlug, headerFestival } from "@/lib/festivals";
 import { thanksgivingLink, thanksgivingLive } from "@/lib/thanksgiving";
 
-const NAV = [
-  { href: "/", label: "Home", icon: "🏠" },
-  { href: "/search", label: "Cards", icon: "🪪" },
-  { href: "/leads", label: "Leads", icon: "📋" },
-  { href: "/events", label: "Events", icon: "🎟️" },
-  { href: "/gigs", label: "Gigs", icon: "🛠️" },
-  { href: "/jobs", label: "Jobs", icon: "💼" },
-  { href: "/travel", label: "Travel", icon: "✈️" },
-  { href: "/blog", label: "Blog", icon: "✍️" },
-  { href: "/real-estate", label: "Real Estate", icon: "🏢" },
-  { href: "/rooms", label: "Rooms", icon: "🛋️" },
-  { href: "/marketplace", label: "Buy & Sell", icon: "🛍️" },
-  { href: "/classifieds", label: "Classifieds", icon: "📣" },
-  { href: "/wedding", label: "Wedding", icon: "💐" },
-  { href: "/religious", label: "Temples", icon: "🛕" },
-  { href: "/connect", label: "Connect", icon: "🤝" },
-  { href: "/chatter", label: "Chatter", icon: "💬" },
-  { href: "/rishta", label: "Rishta", icon: "💍" },
-  { href: "/clubs", label: "Clubs", icon: "🎤" },
-  { href: "/people", label: "People", icon: "👥" },
-  { href: "/professionals", label: "Professionals", icon: "👔" },
-  { href: "/news", label: "News", icon: "📰" },
-  { href: "/bollywood", label: "Bollywood", icon: "🎬" },
-  { href: "/complaints", label: "Complaints", icon: "⚠️" },
-  { href: "/trending", label: "Trending", icon: "🔥" },
-  { href: "/desi-elite", label: "GoDesi Elite", icon: "🏆" },
-  { href: "/leaderboard", label: "Top members", icon: "🏅" },
-];
 
 /**
  * Header menu, one short word per section so most fit on one line. Sections
@@ -292,42 +265,7 @@ export async function SiteHeader() {
       name: child.name,
     })),
   }));
-  const [homeLink, ...otherNav] = NAV;
-  const menuLinks = [
-    homeLink,
-    ...[
-      ...otherNav,
-      { href: "/daily", label: "GoDesi Daily", icon: "☀️" },
-      { href: "/journalists", label: "Journalists", icon: "🗞️" },
-      { href: "/buzz", label: "#godesi wall", icon: "🌍" },
-      { href: "/walloffame", label: "Wall of Fame", icon: "🧱" },
-      { href: "/alumni", label: "Find batchmates", icon: "🎓" },
-      { href: "/rishta/new", label: "Post Rishta", icon: "💍" },
-      { href: "/resources", label: "Links", icon: "🔗" },
-      { href: "/deals", label: "Deals", icon: "🏷️" },
-      { href: "/coupons", label: "Coupons", icon: "🎟️" },
-      { href: "/shop", label: "Shop", icon: "🛍️" },
-      { href: "/festivals", label: "Festivals", icon: "🪔" },
-      { href: "/pooja", label: "Video pooja", icon: "🙏" },
-      { href: "/visa-bulletin", label: "Visa Bulletin", icon: "🛂" },
-      { href: "/usd-to-inr", label: "$ to ₹ today", icon: "💱" },
-      { href: "/crypto-fear-greed", label: "Crypto mood", icon: "😱" },
-      { href: "/guide", label: "City guides", icon: "🗺️" },
-      { href: "/marketing", label: "Free SEO", icon: "🌐" },
-      { href: "/advertise", label: "Advertise", icon: "📢" },
-      { href: "/pricing", label: "Pricing", icon: "⭐" },
-      { href: "/tools", label: "Free tools", icon: "🧰" },
-      { href: "/earn", label: "Money & side hustles", icon: "💸" },
-      { href: "/marketing-shop", label: "Marketing Shop", icon: "🛒" },
-      { href: "/rewards", label: "Refer & earn", icon: "🎁" },
-    ].sort((a, b) =>
-      a.label
-        .replace(/^\W+/, "")
-        .localeCompare(b.label.replace(/^\W+/, ""), "en", {
-          sensitivity: "base",
-        }),
-    ),
-  ];
+  const menuLinks = siteMenuLinks();
 
   return (
     <>

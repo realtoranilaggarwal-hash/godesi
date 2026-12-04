@@ -42,15 +42,18 @@ export type EventListItem = {
  * `tile` trims it further for the six-across home page rows.
  * `featured` wraps the card in a gold frame with a ribbon and shows the whole
  * poster (letterboxed, never cropped) at a larger size.
+ * `posterTop` crops the poster to its top half (8:5) instead of a fixed height.
  */
 export function EventCard({
   event,
   variant = "default",
   featured = false,
+  posterTop = false,
 }: {
   event: EventListItem;
   variant?: "default" | "compact" | "tile";
   featured?: boolean;
+  posterTop?: boolean;
 }) {
   const left = seatsLeft(event);
   const imported = Boolean(event.sourceId);
@@ -61,11 +64,17 @@ export function EventCard({
     event.category?.icon,
     event.category?.color,
   );
-  const posterHeight = tile ? "h-28" : compact ? "h-24" : "h-32";
+  const posterHeight = posterTop
+    ? "aspect-[8/5] object-top"
+    : tile
+      ? "h-28"
+      : compact
+        ? "h-24"
+        : "h-32";
 
   return (
     <div
-      className={`relative flex ${
+      className={`relative flex min-w-0 ${
         featured
           ? "rounded-[20px] bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-600 p-[3px] shadow-lg shadow-amber-200/60"
           : ""
@@ -83,7 +92,7 @@ export function EventCard({
       />
       <Link
         href={`/events/${event.slug}`}
-        className={`group relative flex flex-1 flex-col overflow-hidden bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+        className={`group relative flex min-w-0 flex-1 flex-col overflow-hidden bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
           featured ? "rounded-[17px]" : "rounded-2xl border border-slate-200"
         }`}
       >
@@ -199,7 +208,9 @@ export function EventCard({
               ))}
             </div>
           ) : null}
-          <div className="mt-auto flex items-center justify-between gap-1 pt-2">
+          <div
+            className={`mt-auto flex items-center justify-between gap-1 pt-2 ${tile ? "flex-wrap" : ""}`}
+          >
             <span
               className={`font-bold text-indigo-600 ${tile ? "text-sm" : ""}`}
             >
