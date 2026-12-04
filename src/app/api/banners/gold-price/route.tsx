@@ -144,7 +144,9 @@ export async function GET(request: Request) {
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
           <div style={{ display: "flex", fontSize: 15, fontWeight: 900 }}>{business.name}</div>
           <div style={{ display: "flex", marginTop: 3 }}>{bar(22, 180, 52)}</div>
-          <div style={{ display: "flex", fontSize: 10, color: "#fde7b0", marginTop: 3 }}>Buy gold today · scan for price</div>
+          <div style={{ display: "flex", fontSize: 10, color: "#fde7b0", marginTop: 3 }}>
+            {price && rateLabel !== "Today's rate" ? `${rateLabel} · call to confirm` : "Buy gold today · scan for price"}
+          </div>
         </div>
         {qrImg(78)}
       </div>
