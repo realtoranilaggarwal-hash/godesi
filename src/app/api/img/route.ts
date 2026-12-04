@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+const MAX_BYTES = 5 * 1024 * 1024;
+
 const BLOCKED_HOSTS =
   /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?)/i;
 
@@ -41,12 +43,18 @@ export async function GET(request: NextRequest) {
       return new NextResponse("upstream error", { status: 502 });
     }
 
+    // Only thumbnails: anything else would turn this into a free relay for any file.
     const type = upstream.headers.get("content-type") ?? "";
-    const looksLikeImage = type.startsWith("image/");
+    if (!type.startsWith("image/") || type.includes("svg")) {
+      return new NextResponse("not an image", { status: 415 });
+    }
+    if (Number(upstream.headers.get("content-length") ?? 0) > MAX_BYTES) {
+      return new NextResponse("image too large", { status: 413 });
+    }
 
     return new NextResponse(upstream.body, {
       headers: {
-        "content-type": looksLikeImage ? type : "image/jpeg",
+        "content-type": type,
         "cache-control": "public, max-age=86400, s-maxage=604800",
         "x-content-type-options": "nosniff",
       },
