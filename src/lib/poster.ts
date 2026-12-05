@@ -160,10 +160,15 @@ export function eventPosterLines(event: PosterEvent) {
   }).format(startsAt);
   const time = (value: Date) =>
     new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone }).format(value);
+  const shortDate = (value: Date) =>
+    new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone }).format(value);
+  const span = endsAt ? endsAt.getTime() - startsAt.getTime() : 0;
   const times =
-    endsAt && endsAt.getTime() - startsAt.getTime() >= 60_000
-      ? `${time(startsAt)} – ${time(endsAt)}`
-      : time(startsAt);
+    span >= 24 * 3600_000
+      ? `${time(startsAt)} – ${shortDate(endsAt!)}, ${time(endsAt!)}`
+      : span >= 60_000
+        ? `${time(startsAt)} – ${time(endsAt!)}`
+        : time(startsAt);
   const parts = new Intl.DateTimeFormat("en-US", { month: "numeric", day: "numeric", timeZone })
     .formatToParts(startsAt)
     .reduce<Record<string, string>>((acc, part) => ({ ...acc, [part.type]: part.value }), {});
