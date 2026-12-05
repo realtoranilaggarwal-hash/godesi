@@ -95,6 +95,10 @@ const SECTION_LINKS: Record<
     { href: "/marketing-shop", label: "Marketing Shop", icon: "🛒" },
     { href: "/tools", label: "Tools", icon: "🧰" },
     { href: "/trending", label: "Trending hashtags", icon: "🔥" },
+    { href: "/blog", label: "Blog", icon: "✍️" },
+    { href: "/pricing", label: "Pricing", icon: "⭐" },
+    { href: "/advertise", label: "Advertise", icon: "📢" },
+    { href: "/marketing", label: "Free marketing & SEO", icon: "🌐" },
   ],
   community: [
     { href: "/religious", label: "Temples", icon: "🛕" },
@@ -119,14 +123,6 @@ const SECTION_LINKS: Record<
   travel: [
     { href: "/guide", label: "City guides", icon: "🗺️" },
     { href: "/visa-bulletin", label: "Visa Bulletin", icon: "🛂" },
-  ],
-  home: [
-    { href: "/daily", label: "GoDesi Daily", icon: "☀️" },
-    { href: "/blog", label: "Blog", icon: "✍️" },
-    { href: "/tools", label: "Free business tools", icon: "🧰" },
-    { href: "/pricing", label: "Pricing", icon: "⭐" },
-    { href: "/advertise", label: "Advertise", icon: "📢" },
-    { href: "/marketing", label: "Free marketing & SEO", icon: "🌐" },
   ],
   it: [
     {

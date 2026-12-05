@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export type StripItem = {
   href: string;
@@ -39,6 +40,10 @@ export function CategoryStrip({
   links?: StripLink[];
 }) {
   const [open, setOpen] = useState<string | null>(null);
+  const pathname = usePathname() ?? "/";
+  const isHere = (href?: string) =>
+    !!href &&
+    (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
   const ref = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
@@ -60,9 +65,11 @@ export function CategoryStrip({
     };
   }, []);
 
+  useEffect(() => setOpen(null), [pathname]);
+
   useEffect(() => {
     if (!open) return;
-    const onPointer = (event: MouseEvent) => {
+    const onPointer = (event: PointerEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) {
         setOpen(null);
       }
@@ -70,10 +77,10 @@ export function CategoryStrip({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(null);
     };
-    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
     return () => {
-      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -86,6 +93,7 @@ export function CategoryStrip({
     }))
     .filter((section) => section.items.length || section.href);
   const current = sections.find((section) => section.id === open);
+  const direct = sections.some((section) => isHere(section.href));
 
   return (
     <div ref={ref} className="mx-auto max-w-screen-2xl px-4 py-2">
@@ -105,12 +113,21 @@ export function CategoryStrip({
           ))}
           {sections.map((section) => {
             const active = section.id === open;
+            const here =
+              isHere(section.href) ||
+              (!direct && section.items.some((item) => isHere(item.href)));
             if (!section.items.length && section.href) {
               return (
                 <Link
                   key={section.id}
                   href={section.href}
-                  className="shrink-0 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-slate-800 hover:bg-slate-50 sm:px-3 sm:py-1.5"
+                  aria-current={here ? "page" : undefined}
+                  onClick={() => setOpen(null)}
+                  className={`shrink-0 rounded-full border px-2.5 py-1 sm:px-3 sm:py-1.5 ${
+                    here
+                      ? "border-orange-500 bg-orange-500 text-white"
+                      : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                  }`}
                 >
                   {section.icon} {section.label}
                 </Link>
@@ -126,7 +143,9 @@ export function CategoryStrip({
                 className={`shrink-0 rounded-full border px-2.5 py-1 sm:px-3 sm:py-1.5 ${
                   active
                     ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                    : here
+                      ? "border-orange-500 bg-orange-500 text-white"
+                      : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
                 }`}
               >
                 {section.icon} {section.label} {active ? "▴" : "▾"}
