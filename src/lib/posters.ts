@@ -126,11 +126,16 @@ function placeLine(address: string | null, city: string | null, state: string | 
   const street = address?.trim() ?? "";
   const locality = [city, state].filter(Boolean).join(", ");
   if (!street) return locality;
-  if (!locality || (city && street.toLowerCase().includes(city.trim().toLowerCase()))) return street;
-  // "456 Oak Ave, Edison, NJ 08817" already ends in a town (maybe not the listing's city); "Suite 200" does not.
-  const tail = street.split(",").pop()?.trim() ?? "";
-  if (street.includes(",") && /(^|\s)[A-Z]{2}(\s+\d{5}(-\d{4})?)?$|\b\d{5,6}$/.test(tail)) return street;
-  return `${street}, ${locality}`;
+  if (!locality) return street;
+  const parts = street.split(",").map((part) => part.trim().toLowerCase());
+  const town = city?.trim().toLowerCase();
+  // Already a full address — "street, town, state…", or ending in a state code or ZIP/PIN —
+  // possibly in a different town from the listing's city; "123 Main St, Suite 200" is not.
+  const complete =
+    (town && parts.slice(1).some((part) => part === town || part.startsWith(`${town} `))) ||
+    parts.length >= 3 ||
+    (parts.length === 2 && /(^|\s)[A-Z]{2}(\s+\d{5}(-\d{4})?)?$|\b\d{5,6}$/.test(street.split(",")[1].trim()));
+  return complete ? street : `${street}, ${locality}`;
 }
 
 /** An approved New Year event, with its date and venue already written out for print. */
