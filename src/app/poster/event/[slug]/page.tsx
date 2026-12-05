@@ -35,6 +35,7 @@ export default async function EventPosterPage({
         dateLine={event.dateLine}
         venueLine={event.venueLine}
         placeLine={event.placeLine}
+        sellsElsewhere={event.sellsElsewhere}
         eventUrl={`${printedHost()}/events/${event.slug}`}
         qr={qr}
         godesiLogo="/logo-godesi.png"

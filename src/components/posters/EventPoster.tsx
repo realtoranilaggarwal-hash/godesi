@@ -11,6 +11,7 @@ export type EventPosterProps = {
   dateLine: string;
   venueLine: string;
   placeLine: string;
+  sellsElsewhere?: boolean;
   eventUrl: string;
   qr: string;
   godesiLogo: string;
@@ -18,6 +19,7 @@ export type EventPosterProps = {
 };
 
 const LABEL = "Scan to buy tickets on Godesi.com";
+const ELSEWHERE_LABEL = "Scan for tickets & details";
 
 /** "New Year Party" wall poster with one big QR to the event's ticket page. */
 export function EventPoster(p: EventPosterProps) {
@@ -94,7 +96,7 @@ export function EventPoster(p: EventPosterProps) {
         qr={p.qr}
         badge={p.qrBadge}
         size={m.qr}
-        label={LABEL}
+        label={p.sellsElsewhere ? ELSEWHERE_LABEL : LABEL}
         labelSize={m.label}
         caption={p.eventUrl}
         captionSize={fitText(p.eventUrl, m.qr, m.caption, 1)}

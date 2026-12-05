@@ -6,7 +6,7 @@ import { deskFallback } from "@/lib/adminSections";
 import { db } from "@/lib/db";
 import { formatEventDate } from "@/lib/events";
 import { effectivePlan } from "@/lib/plans";
-import { POSTER_SIZES, type PosterSize } from "@/lib/posters";
+import { NEW_YEAR_EVENT_WHERE, POSTER_SIZES, isNewYearEvent, type PosterSize } from "@/lib/posters";
 import { Badge, Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -52,12 +52,13 @@ export default async function AdminPostersPage() {
       },
     }),
     db.event.findMany({
-      where: { status: "APPROVED", startsAt: { gte: new Date(now.getTime() - 86_400_000) } },
+      where: { status: "APPROVED", startsAt: { gte: new Date(now.getTime() - 86_400_000) }, ...NEW_YEAR_EVENT_WHERE },
       orderBy: { startsAt: "asc" },
       take: 60,
-      select: { slug: true, title: true, startsAt: true, timeZone: true, city: true },
+      select: { slug: true, title: true, startsAt: true, timeZone: true, city: true, categorySlug: true, categorySlugs: true },
     }),
   ]);
+  const newYearEvents = events.filter(isNewYearEvent);
   const members = businesses.filter((business) => business.owner && effectivePlan(business.owner) !== "FREE");
 
   return (
@@ -102,7 +103,7 @@ export default async function AdminPostersPage() {
         <h2 className="font-bold">New Year Party posters — upcoming events</h2>
         <p className="text-xs text-slate-500">One big QR to the event page: &ldquo;Scan to buy tickets on Godesi.com&rdquo;.</p>
         <ul className="mt-3 divide-y divide-slate-100">
-          {events.map((event) => (
+          {newYearEvents.map((event) => (
             <li key={event.slug} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div className="min-w-0">
                 <Link href={`/events/${event.slug}`} className="font-semibold hover:underline">
@@ -118,7 +119,7 @@ export default async function AdminPostersPage() {
               />
             </li>
           ))}
-          {events.length === 0 ? <li className="py-2 text-sm text-slate-500">No upcoming events.</li> : null}
+          {newYearEvents.length === 0 ? <li className="py-2 text-sm text-slate-500">No upcoming New Year events.</li> : null}
         </ul>
       </Card>
     </div>

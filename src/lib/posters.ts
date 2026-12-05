@@ -3,6 +3,8 @@ import path from "node:path";
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/format";
+import { EVENT_CATEGORIES } from "@/lib/eventCategories";
+import { publicUrl } from "@/lib/pageRead";
 import { effectivePlan } from "@/lib/plans";
 import { LEGACY_EVENT_ZONE } from "@/lib/time";
 
@@ -100,9 +102,29 @@ export type PosterEvent = {
   dateLine: string;
   venueLine: string;
   placeLine: string;
+  /** Tickets are only sold on the organizer's own site, not on GoDesi. */
+  sellsElsewhere: boolean;
 };
 
-/** An approved event, with its date and venue already written out for print. */
+const NEW_YEAR = EVENT_CATEGORIES.find((option) => option.slug === "new-year-party");
+
+export function isNewYearEvent(event: { title: string; categorySlug: string | null; categorySlugs: string[] }) {
+  return (
+    event.categorySlug === "new-year-party" ||
+    event.categorySlugs.includes("new-year-party") ||
+    Boolean(NEW_YEAR?.match.test(event.title))
+  );
+}
+
+function placeLine(address: string | null, city: string | null, state: string | null) {
+  const street = address?.trim() ?? "";
+  const locality = [city, state].filter(Boolean).join(", ");
+  if (!street) return locality;
+  if (!city || street.toLowerCase().includes(city.trim().toLowerCase())) return street;
+  return `${street}, ${locality}`;
+}
+
+/** An approved New Year event, with its date and venue already written out for print. */
 export async function posterEvent(slug: string): Promise<PosterEvent | null> {
   const event = await db.event.findUnique({
     where: { slug },
@@ -117,9 +139,15 @@ export async function posterEvent(slug: string): Promise<PosterEvent | null> {
       address: true,
       city: true,
       state: true,
+      categorySlug: true,
+      categorySlugs: true,
+      pushedFrom: true,
+      sourceId: true,
+      seatsTotal: true,
+      tiers: { where: { kind: { not: "SPONSOR" } }, select: { id: true }, take: 1 },
     },
   });
-  if (!event || event.status !== "APPROVED") return null;
+  if (!event || event.status !== "APPROVED" || !isNewYearEvent(event)) return null;
   const timeZone = event.timeZone || LEGACY_EVENT_ZONE;
   const day = new Intl.DateTimeFormat("en-US", {
     weekday: "long",
@@ -134,15 +162,25 @@ export async function posterEvent(slug: string): Promise<PosterEvent | null> {
     timeZone,
   }).format(event.startsAt);
   const venue = [event.venue, event.hallName].filter(Boolean).join(" · ");
-  const place = event.address?.trim() || [event.city, event.state].filter(Boolean).join(", ");
   return {
     slug: event.slug,
     title: event.title,
     dateLine: `${day} · ${time}`,
     venueLine: venue,
-    placeLine: place,
+    placeLine: placeLine(event.address, event.city, event.state),
+    sellsElsewhere: event.sourceId === null && Boolean(event.pushedFrom) && event.seatsTotal === 0 && !event.tiers.length,
   };
 }
+
+export const NEW_YEAR_EVENT_WHERE = {
+  OR: [
+    { categorySlug: "new-year-party" },
+    { categorySlugs: { has: "new-year-party" } },
+    { title: { contains: "new year", mode: "insensitive" as const } },
+    { title: { contains: "nye", mode: "insensitive" as const } },
+    { title: { contains: "31st night", mode: "insensitive" as const } },
+  ],
+};
 
 export function eventPosterTarget(slug: string) {
   return `${siteUrl()}/events/${slug}`;
@@ -174,8 +212,14 @@ export async function publicImageDataUrl(publicPath: string) {
 export async function remoteImageDataUrl(url: string | null | undefined) {
   if (!url) return null;
   try {
-    const absolute = new URL(url, siteUrl()).toString();
-    const response = await fetch(absolute, { next: { revalidate: 86400 } });
+    let target = await publicUrl(new URL(url, siteUrl()).toString());
+    let response = await fetch(target.toString(), { redirect: "manual", next: { revalidate: 86400 } });
+    for (let hop = 0; hop < 3 && response.status >= 300 && response.status < 400; hop += 1) {
+      const next = response.headers.get("location");
+      if (!next) return null;
+      target = await publicUrl(new URL(next, target).toString());
+      response = await fetch(target.toString(), { redirect: "manual", next: { revalidate: 86400 } });
+    }
     if (!response.ok) return null;
     const type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
     if (!["image/png", "image/jpeg", "image/jpg", "image/gif", "image/svg+xml"].includes(type)) return null;
@@ -215,6 +259,36 @@ export function posterFonts() {
     if (!fonts.length) fontsPromise = null;
     return fonts;
   });
+}
+
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+
+function crc32(bytes: Buffer) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i += 1) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** Stamps the PNG with its print resolution (pHYs chunk), so print software sizes it at 70 × 100 / 50 × 50 cm. */
+export async function withPrintDpi(png: ArrayBuffer, dpi = POSTER_PNG_DPI) {
+  const bytes = Buffer.from(png);
+  const ihdrEnd = 8 + 4 + 4 + 13 + 4;
+  if (bytes.length < ihdrEnd || bytes.toString("latin1", 12, 16) !== "IHDR") return bytes;
+  const perMetre = Math.round(dpi / 0.0254);
+  const body = Buffer.alloc(13);
+  body.write("pHYs", 0, "latin1");
+  body.writeUInt32BE(perMetre, 4);
+  body.writeUInt32BE(perMetre, 8);
+  body.writeUInt8(1, 12);
+  const chunk = Buffer.alloc(21);
+  chunk.writeUInt32BE(9, 0);
+  body.copy(chunk, 4);
+  chunk.writeUInt32BE(crc32(body), 17);
+  return Buffer.concat([bytes.subarray(0, ihdrEnd), chunk, bytes.subarray(ihdrEnd)]);
 }
 
 export function posterPngHeaders(headers: Headers, filename: string, download: boolean) {

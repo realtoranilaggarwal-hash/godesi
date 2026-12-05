@@ -8,6 +8,7 @@ import {
   posterPixels,
   posterPngHeaders,
   posterSize,
+  withPrintDpi,
   printedHost,
   publicImageDataUrl,
   qrSvgDataUrl,
@@ -39,6 +40,7 @@ export async function GET(request: Request, { params }: { params: { slug: string
       dateLine={event.dateLine}
       venueLine={event.venueLine}
       placeLine={event.placeLine}
+      sellsElsewhere={event.sellsElsewhere}
       eventUrl={`${printedHost()}/events/${event.slug}`}
       qr={qr}
       godesiLogo={godesiLogo}
@@ -47,7 +49,7 @@ export async function GET(request: Request, { params }: { params: { slug: string
     { ...posterPixels(size), fonts: fonts.length ? fonts : undefined },
   );
 
-  return new Response(image.body, {
+  return new Response(await withPrintDpi(await image.arrayBuffer()), {
     status: 200,
     headers: posterPngHeaders(image.headers, `godesi-new-year-poster-${event.slug}-${size}.png`, search.get("download") === "1"),
   });
