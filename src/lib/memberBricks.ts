@@ -116,6 +116,10 @@ export async function syncFounderBrickLink(userId: string) {
     where: {
       advertiserId: userId,
       description: { in: [FOUNDING_BRICK_NOTE, FOUNDING_BRICK_PICKED_NOTE] },
+      y: { gte: VILLAGE_Y },
+      w: BRICK,
+      h: BRICK,
+      orders: { none: {} },
     },
     data: { linkUrl: memberBrickHref(user) },
   });
