@@ -11,7 +11,9 @@ export function FooterScrollTop() {
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("footer a[href^='/']");
-      if (link && !link.getAttribute("target")) pending.current = true;
+      if (link && !link.getAttribute("target") && !link.getAttribute("href")?.includes("#")) {
+        pending.current = true;
+      }
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
