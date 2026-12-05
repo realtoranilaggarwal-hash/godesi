@@ -10,6 +10,7 @@ import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 import { partnerPackages } from "@/lib/partnerPackage";
 import { trafficReportUrl } from "@/lib/traffic";
 import { cachedCurrentUser } from "@/lib/auth";
+import { FooterScrollTop } from "@/components/FooterScrollTop";
 
 const statsUrl = trafficReportUrl();
 
@@ -158,6 +159,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="mt-12 border-t border-slate-200 bg-white">
+      <FooterScrollTop />
       <div className="mx-auto w-full max-w-screen-2xl px-4 pt-6">
         <Link
           href="/journalists"

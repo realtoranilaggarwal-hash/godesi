@@ -224,6 +224,7 @@ html.consent-open {
 }
 
 .ticker-window:hover .ticker-track,
+.ticker-window:active .ticker-track,
 .ticker-window:focus-within .ticker-track {
   animation-play-state: paused;
 }
