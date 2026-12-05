@@ -119,7 +119,7 @@ export async function syncFounderBrickLink(userId: string) {
       y: { gte: VILLAGE_Y },
       w: BRICK,
       h: BRICK,
-      orders: { none: {} },
+      orders: { none: { provider: { not: "free" } } },
     },
     data: { linkUrl: memberBrickHref(user) },
   });
