@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { put } from "@vercel/blob";
+import { wallCreditMinor } from "../src/lib/adOrders";
 
 /**
  * Places paid Wall of Fame bricks for two sponsors in the top-most free spots:
@@ -59,20 +60,6 @@ async function freeSpot(w: number, h: number) {
   throw new Error(`No free ${w}x${h} spot left above the free zone`);
 }
 
-async function creditLeft(userId: string) {
-  const [spent, used] = await Promise.all([
-    prisma.adOrder.aggregate({
-      _sum: { amountMinor: true },
-      where: { userId, status: "PAID", wallBlockId: null, currency: "USD" },
-    }),
-    prisma.adOrder.aggregate({
-      _sum: { wallCreditMinor: true },
-      where: { userId, wallBlockId: { not: null }, currency: "USD" },
-    }),
-  ]);
-  return (spent._sum.amountMinor ?? 0) - (used._sum.wallCreditMinor ?? 0);
-}
-
 async function imageUrl(file: string, ownerId: string) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return `/${file.replace(/^public\//, "")}`;
   const blob = await put(`banners/${ownerId}/${path.basename(file)}`, await readFile(file), {
@@ -94,7 +81,7 @@ async function main() {
       continue;
     }
     if (b.wallCreditMinor > 0) {
-      const credit = await creditLeft(user.id);
+      const credit = await wallCreditMinor(user.id, "USD");
       if (credit < b.wallCreditMinor) {
         console.log(`Skipped ${b.title}: only ${credit / 100} USD wall credit left`);
         continue;
