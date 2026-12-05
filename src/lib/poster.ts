@@ -43,14 +43,22 @@ export async function qrSvg(target: string, dark = "#1e1b4b") {
 export async function imageDataUrl(src: string | null | undefined) {
   if (!src) return null;
   try {
-    const url = new URL(src, siteUrl());
+    let url = new URL(src, siteUrl());
     const own = url.origin === new URL(siteUrl()).origin;
-    if (!own && !isPublicHttpsUrl(url)) return null;
-    const response = await fetch(url, {
-      next: { revalidate: 86400 },
-      redirect: own ? "follow" : "error",
-    });
-    if (!response.ok) return null;
+    let response: Response | null = null;
+    // Off-site redirects are followed by hand so every hop is re-checked.
+    for (let hop = 0; hop < 4; hop++) {
+      if (!own && !isPublicHttpsUrl(url)) return null;
+      response = await fetch(url, {
+        next: { revalidate: 86400 },
+        redirect: own ? "follow" : "manual",
+      });
+      const location = response.headers.get("location");
+      if (own || response.status < 300 || response.status >= 400 || !location) break;
+      url = new URL(location, url);
+      response = null;
+    }
+    if (!response?.ok) return null;
     const type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
     if (!["image/png", "image/jpeg", "image/svg+xml"].includes(type)) return null;
     const bytes = Buffer.from(await response.arrayBuffer());
