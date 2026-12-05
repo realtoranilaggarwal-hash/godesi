@@ -265,3 +265,63 @@ html.consent-open {
 .godesi-gcse .gs-richsnippet-box {
   display: none !important;
 }
+
+/* Home grid tiles: mid-tone colors that drift across the grid like disco lights. */
+.disco-tile {
+  background-color: #e11d48;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+  animation: disco-colors 14s linear infinite;
+  animation-delay: var(--disco-delay, 0s);
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+.disco-tile:hover,
+.disco-tile:focus-visible {
+  transform: translateY(-2px) scale(1.08);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 4px 14px rgb(0 0 0 / 0.35);
+  animation-play-state: paused;
+  position: relative;
+  z-index: 1;
+}
+
+.disco-tile:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+@keyframes disco-colors {
+  0%,
+  100% {
+    background-color: #e11d48;
+  }
+  14% {
+    background-color: #ea580c;
+  }
+  28% {
+    background-color: #ca8a04;
+  }
+  42% {
+    background-color: #16a34a;
+  }
+  57% {
+    background-color: #0d9488;
+  }
+  71% {
+    background-color: #0284c7;
+  }
+  85% {
+    background-color: #7c3aed;
+  }
+  93% {
+    background-color: #c026d3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disco-tile {
+    animation-duration: 60s;
+  }
+}
