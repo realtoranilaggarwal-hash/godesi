@@ -55,7 +55,7 @@ export default async function AdminPostersPage() {
       where: { status: "APPROVED", startsAt: { gte: new Date(now.getTime() - 86_400_000) }, ...NEW_YEAR_EVENT_WHERE },
       orderBy: { startsAt: "asc" },
       take: 60,
-      select: { slug: true, title: true, startsAt: true, timeZone: true, city: true, categorySlug: true, categorySlugs: true },
+      select: { slug: true, title: true, startsAt: true, timeZone: true, city: true, categorySlug: true, categorySlugs: true, genres: true },
     }),
   ]);
   const newYearEvents = events.filter(isNewYearEvent);

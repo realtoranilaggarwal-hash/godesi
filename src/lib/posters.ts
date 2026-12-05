@@ -108,10 +108,16 @@ export type PosterEvent = {
 
 const NEW_YEAR = EVENT_CATEGORIES.find((option) => option.slug === "new-year-party");
 
-export function isNewYearEvent(event: { title: string; categorySlug: string | null; categorySlugs: string[] }) {
+export function isNewYearEvent(event: {
+  title: string;
+  categorySlug: string | null;
+  categorySlugs: string[];
+  genres: string[];
+}) {
   return (
     event.categorySlug === "new-year-party" ||
     event.categorySlugs.includes("new-year-party") ||
+    event.genres.includes("new-year-party") ||
     Boolean(NEW_YEAR?.match.test(event.title))
   );
 }
@@ -120,7 +126,8 @@ function placeLine(address: string | null, city: string | null, state: string | 
   const street = address?.trim() ?? "";
   const locality = [city, state].filter(Boolean).join(", ");
   if (!street) return locality;
-  if (!city || street.toLowerCase().includes(city.trim().toLowerCase())) return street;
+  // "123 Main St, Edison, NJ" is already a full address, possibly in another town than the listing's city.
+  if (!locality || street.includes(",")) return street;
   return `${street}, ${locality}`;
 }
 
@@ -141,6 +148,7 @@ export async function posterEvent(slug: string): Promise<PosterEvent | null> {
       state: true,
       categorySlug: true,
       categorySlugs: true,
+      genres: true,
       pushedFrom: true,
       sourceId: true,
       seatsTotal: true,
@@ -176,6 +184,7 @@ export const NEW_YEAR_EVENT_WHERE = {
   OR: [
     { categorySlug: "new-year-party" },
     { categorySlugs: { has: "new-year-party" } },
+    { genres: { has: "new-year-party" } },
     { title: { contains: "new year", mode: "insensitive" as const } },
     { title: { contains: "nye", mode: "insensitive" as const } },
     { title: { contains: "31st night", mode: "insensitive" as const } },
