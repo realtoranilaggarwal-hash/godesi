@@ -34,6 +34,7 @@ import { slugTaken, uniqueSlug } from "@/lib/uniqueSlug";
 import { slugify } from "@/lib/slug";
 import { normalizeWhatsApp } from "@/lib/format";
 import { awardPoints } from "@/lib/rewardsQueries";
+import { syncFounderBrickLink } from "@/lib/memberBricks";
 import { isSupportedVideoUrl } from "@/lib/video";
 import { isAlbumLink } from "@/lib/photoAlbum";
 import { isPlaylistLink, resolvePlaylistField } from "@/lib/youtubePlaylist";
@@ -630,6 +631,7 @@ export async function saveBusinessProfileAction(
       });
       slug = created.slug;
       businessId = created.id;
+      await syncFounderBrickLink(user.id).catch(() => null);
       await awardPoints({
         userId: user.id,
         reason: "PROFILE_CREATED",

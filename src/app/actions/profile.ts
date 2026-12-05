@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { syncFounderBrickLink } from "@/lib/memberBricks";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -182,6 +183,7 @@ export async function savePersonalProfileAction(
       }
       throw error;
     }
+    if (previous !== username) await syncFounderBrickLink(user.id).catch(() => null);
 
     await db.$transaction([
       db.alumniRecord.deleteMany({ where: { userId: user.id } }),
@@ -261,6 +263,7 @@ export async function claimHandleAction(
       }
       throw error;
     }
+    if (previous !== username) await syncFounderBrickLink(user.id).catch(() => null);
 
     revalidatePath("/", "layout");
     revalidatePath("/dashboard/me");

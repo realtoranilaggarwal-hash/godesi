@@ -1,3 +1,4 @@
+import { syncFounderBrickLink } from "@/lib/memberBricks";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
 import { GIG_SELECT } from "@/lib/gigs";
@@ -168,6 +169,7 @@ export async function ensureUsername(userId: string) {
         where: { id: userId, username: null },
         data: { username },
       });
+      await syncFounderBrickLink(userId).catch(() => null);
       return;
     } catch (error) {
       if (!uniqueViolation(error)) throw error;

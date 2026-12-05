@@ -13,6 +13,7 @@ import { escapeHtml, sendEmail, shell } from "@/lib/email";
 import { siteUrl } from "@/lib/format";
 import { canonicalEmail } from "@/lib/signupGuard";
 import { ensureUsername } from "@/lib/profiles";
+import { syncFounderBrickLink } from "@/lib/memberBricks";
 import { invalidateDirectory } from "@/lib/cache";
 
 const claimSchema = z.object({
@@ -104,6 +105,7 @@ export async function reviewClaimAction(formData: FormData) {
     ]);
     handedOver = true;
     await weddingVendorJoined(claim.userId);
+    await syncFounderBrickLink(claim.userId).catch(() => null);
   }
 
   revalidatePath("/admin");
