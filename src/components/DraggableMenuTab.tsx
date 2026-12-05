@@ -10,22 +10,35 @@ type Mood = "door" | "crying" | "relaxed";
  * up or down and he cries while being pulled, then relaxes once dropped.
  */
 export function DraggableMenuTab({ onOpen }: { onOpen: () => void }) {
-  const [top, setTop] = useState<number | null>(null);
+  const [wanted, setWanted] = useState<number | null>(null);
+  const [bounds, setBounds] = useState({ min: 120, max: 10_000 });
   const [mood, setMood] = useState<Mood>("door");
   const start = useRef<{ pointerY: number; top: number } | null>(null);
   const dragged = useRef(false);
   const relaxTimer = useRef<ReturnType<typeof setTimeout>>();
 
-  const clamp = (y: number) =>
-    Math.min(Math.max(y, 120), window.innerHeight - 70);
+  const clamp = (y: number) => Math.min(Math.max(y, bounds.min), bounds.max);
+  const top = wanted === null ? null : clamp(wanted);
 
   useEffect(() => {
     const saved = Number(localStorage.getItem(KEY));
-    if (saved) setTop(clamp(saved));
-    const onResize = () => setTop((y) => (y === null ? y : clamp(y)));
-    window.addEventListener("resize", onResize);
+    if (saved) setWanted(saved);
+    // Keep the tab below the sticky header, whose height changes as the page scrolls.
+    const measure = () => {
+      const header = document.querySelector("header")?.getBoundingClientRect();
+      const min = Math.max(120, (header?.bottom ?? 0) + 36);
+      setBounds((old) =>
+        old.min === min && old.max === window.innerHeight - 70
+          ? old
+          : { min, max: Math.max(min, window.innerHeight - 70) },
+      );
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
     return () => {
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
       clearTimeout(relaxTimer.current);
     };
   }, []);
@@ -44,7 +57,7 @@ export function DraggableMenuTab({ onOpen }: { onOpen: () => void }) {
     dragged.current = true;
     clearTimeout(relaxTimer.current);
     setMood("crying");
-    setTop(clamp(start.current.top + delta));
+    setWanted(clamp(start.current.top + delta));
   };
 
   const onPointerUp = () => {
