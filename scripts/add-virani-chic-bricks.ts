@@ -59,6 +59,20 @@ async function freeSpot(w: number, h: number) {
   throw new Error(`No free ${w}x${h} spot left above the free zone`);
 }
 
+async function creditLeft(userId: string) {
+  const [spent, used] = await Promise.all([
+    prisma.adOrder.aggregate({
+      _sum: { amountMinor: true },
+      where: { userId, status: "PAID", wallBlockId: null, currency: "USD" },
+    }),
+    prisma.adOrder.aggregate({
+      _sum: { wallCreditMinor: true },
+      where: { userId, wallBlockId: { not: null }, currency: "USD" },
+    }),
+  ]);
+  return (spent._sum.amountMinor ?? 0) - (used._sum.wallCreditMinor ?? 0);
+}
+
 async function imageUrl(file: string, ownerId: string) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return `/${file.replace(/^public\//, "")}`;
   const blob = await put(`banners/${ownerId}/${path.basename(file)}`, await readFile(file), {
@@ -78,6 +92,13 @@ async function main() {
       const w = existing.wallBlock;
       console.log(`Already booked: ${w.title} at ${w.x},${w.y} ${w.w}x${w.h}`);
       continue;
+    }
+    if (b.wallCreditMinor > 0) {
+      const credit = await creditLeft(user.id);
+      if (credit < b.wallCreditMinor) {
+        console.log(`Skipped ${b.title}: only ${credit / 100} USD wall credit left`);
+        continue;
+      }
     }
     const spot = await freeSpot(b.w, b.h);
     const url = await imageUrl(b.image, user.id);
