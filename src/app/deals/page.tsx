@@ -8,6 +8,7 @@ import { FeaturedOfferBar } from "@/components/FeaturedOfferBar";
 import { DealCard } from "@/components/DealCard";
 import { StoreOfferCard } from "@/components/StoreOfferCard";
 import { TemuPicks } from "@/components/TemuPicks";
+import { AmazonBusinessCardDeal } from "@/components/AmazonBusinessCardDeal";
 import { RakutenCashback } from "@/components/RakutenCashback";
 import { EmptyState, LinkButton } from "@/components/ui";
 
@@ -70,6 +71,8 @@ export default async function DealsPage({
         <h2 className="text-xl font-bold">🔥 This month&apos;s special</h2>
         <FeaturedOfferBar className="rounded-2xl py-3 shadow-sm" />
       </section>
+
+      {active ? null : <AmazonBusinessCardDeal />}
 
       {active ? null : <DealOfTheDay />}
 

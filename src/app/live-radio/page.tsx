@@ -7,6 +7,9 @@ import { radioEntries, LIVE_CHANNEL_MONTHLY_USD } from "@/lib/liveChannels";
 import { searchStations } from "@/lib/radioBrowser";
 import { RadioBrowserSearch } from "@/components/RadioBrowserSearch";
 import { SponsoredCard } from "@/components/SponsoredCard";
+import { SmallBanners } from "@/components/Banners";
+import { NewsRadioCard } from "@/components/NewsRadioCard";
+import { StartStationCard } from "@/components/StartStationCard";
 import { liveVoteCounts } from "@/lib/liveVotes";
 import { liveFavoriteKeys } from "@/lib/liveFavorites";
 import { getCurrentUser } from "@/lib/auth";
@@ -67,11 +70,12 @@ export default async function LiveRadioPage() {
         </p>
       </Card>
 
-      <HelpClipCard
-        categorySlug="section:live"
-        sitewide={false}
-        className="w-full max-w-[260px]"
-      />
+      <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-[260px_minmax(0,1fr)_minmax(0,1fr)_320px]">
+        <HelpClipCard categorySlug="section:live" sitewide={false} />
+        <NewsRadioCard />
+        <StartStationCard />
+        <SmallBanners show={2} embedded tree={false} />
+      </div>
 
       <div data-right-rail className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <ul className="grid gap-2 sm:grid-cols-2">
