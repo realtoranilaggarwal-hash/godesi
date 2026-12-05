@@ -43,7 +43,13 @@ export async function qrSvg(target: string, dark = "#1e1b4b") {
 export async function imageDataUrl(src: string | null | undefined) {
   if (!src) return null;
   try {
-    const response = await fetch(new URL(src, siteUrl()), { next: { revalidate: 86400 } });
+    const url = new URL(src, siteUrl());
+    const own = url.origin === new URL(siteUrl()).origin;
+    if (!own && !isPublicHttpsUrl(url)) return null;
+    const response = await fetch(url, {
+      next: { revalidate: 86400 },
+      redirect: own ? "follow" : "error",
+    });
     if (!response.ok) return null;
     const type = (response.headers.get("content-type") ?? "").split(";")[0].trim();
     if (!["image/png", "image/jpeg", "image/svg+xml"].includes(type)) return null;
@@ -52,6 +58,14 @@ export async function imageDataUrl(src: string | null | undefined) {
   } catch {
     return null;
   }
+}
+
+/** Off-site images only over https to a public host name, never to localhost, private or literal IPs. */
+function isPublicHttpsUrl(url: URL) {
+  if (url.protocol !== "https:" || url.port) return false;
+  const host = url.hostname.toLowerCase();
+  if (!host.includes(".") || host.startsWith("[") || /^[\d.]+$/.test(host)) return false;
+  return !/(^|\.)(localhost|local|internal|localdomain)$/.test(host);
 }
 
 /** Inter in three weights from /public/fonts, for the PNG renderer. */
