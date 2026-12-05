@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { deskFallback } from "@/lib/adminSections";
 import { effectivePlan } from "@/lib/plans";
 import { paidMemberPosterBusinesses } from "@/lib/poster";
+import { LEGACY_EVENT_ZONE } from "@/lib/time";
 import { Badge, Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function AdminPostersPage() {
     paidMemberPosterBusinesses(),
     db.event.findMany({
       where: { status: "APPROVED", startsAt: { gte: new Date() } },
-      select: { slug: true, title: true, startsAt: true, city: true },
+      select: { slug: true, title: true, startsAt: true, timeZone: true, city: true },
       orderBy: { startsAt: "asc" },
       take: 60,
     }),
@@ -84,7 +85,10 @@ export default async function AdminPostersPage() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{event.title}</p>
                   <p className="text-xs text-slate-500">
-                    {event.startsAt.toLocaleDateString("en-US", { dateStyle: "medium" })} · {event.city}
+                    {event.startsAt.toLocaleDateString("en-US", {
+                      dateStyle: "medium",
+                      timeZone: event.timeZone || LEGACY_EVENT_ZONE,
+                    })} · {event.city}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
