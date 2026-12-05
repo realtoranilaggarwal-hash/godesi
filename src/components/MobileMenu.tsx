@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { StripItem } from "@/components/CategoryStrip";
 import { CategoryPicker, type PickerGroup } from "@/components/CategoryPicker";
+import { DraggableMenuTab } from "@/components/DraggableMenuTab";
 
 export type MenuLink = { href: string; label: string; icon: string };
 
@@ -92,17 +93,7 @@ export function MobileMenu({
       {/* Mounted on body: the header backdrop blur would trap a fixed child; kept below the sticky header. */}
       {sideTab && mounted && !open
         ? createPortal(
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label="Open menu: all pages and categories"
-              className="fixed right-0 z-30 flex top-[max(50%,11rem)] -translate-y-1/2 flex-col items-center gap-0.5 rounded-l-2xl bg-gradient-to-b from-amber-400 to-orange-500 px-1.5 py-2 text-[10px] font-black uppercase leading-none text-white shadow-lg hover:brightness-110 print:hidden"
-            >
-              <span aria-hidden className="text-base">
-                👈
-              </span>
-              Menu
-            </button>,
+            <DraggableMenuTab onOpen={toggle} />,
             document.body,
           )
         : null}
