@@ -89,6 +89,38 @@ async function nextMemberBrickCell() {
   return pickMemberBrickCell(blocks);
 }
 
+/** Where a founding brick opens: the member's page, else their card, else the join page. */
+function memberBrickHref(user: {
+  username: string | null;
+  business: { slug: string } | null;
+}) {
+  return user.username
+    ? `/${user.username}`
+    : user.business
+      ? `/business/${user.business.slug}`
+      : "/start";
+}
+
+/**
+ * Re-points the member's founding brick after they get a username or a card.
+ * Bricks are handed out at signup, often before either exists, and would
+ * otherwise keep linking to /start for good.
+ */
+export async function syncFounderBrickLink(userId: string) {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { username: true, business: { select: { slug: true } } },
+  });
+  if (!user) return;
+  await db.wallBlock.updateMany({
+    where: {
+      advertiserId: userId,
+      description: { in: [FOUNDING_BRICK_NOTE, FOUNDING_BRICK_PICKED_NOTE] },
+    },
+    data: { linkUrl: memberBrickHref(user) },
+  });
+}
+
 /**
  * One free founding brick per member, auto-placed. Hover shows their name and
  * picture; clicking opens their profile (or card, or the join page). Safe to
@@ -116,11 +148,7 @@ export async function assignMemberBrick(userId: string) {
         h: BRICK,
         title: user.name,
         imageUrl: user.business?.logoUrl ?? user.avatarUrl ?? "",
-        linkUrl: user.username
-          ? `/${user.username}`
-          : user.business
-            ? `/business/${user.business.slug}`
-            : "/start",
+        linkUrl: memberBrickHref(user),
         description: FOUNDING_BRICK_NOTE,
         // Auto-approved: the only content is the member's own name and photo.
         status: "ACTIVE",

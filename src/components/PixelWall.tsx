@@ -23,6 +23,7 @@ const SIZE = 1000;
 const SNAP = 10; // selections snap to 10px — a 10x10 = 100px tile is the $10 brick
 const FREE_Y = 900; // bottom 10 brick rows = GoDesi Village, the free zone
 const VILLAGE_ART = "/wall/village.svg";
+const BRICK_TILES = ["#e11d48", "#ea580c", "#7c3aed", "#0284c7", "#c026d3", "#4f46e5", "#be123c", "#0f766e"];
 const FREE_CODE = "godesi.com";
 /** Giveaway codes — one free 10x10 brick anywhere (BRICK/TEMPLE for promos,
  *  FREE4 is the public code published on the site). */
@@ -125,20 +126,18 @@ export function PixelWall({
     }
 
     // free zone: GoDesi Village, a faint village picture across the bottom
-    ctx.fillStyle = "rgba(16, 185, 129, 0.18)";
-    ctx.fillRect(0, FREE_Y, SIZE, SIZE - FREE_Y);
     const village = images.current.get(VILLAGE_ART);
     if (village?.complete && village.naturalWidth) {
-      ctx.globalAlpha = 0.45;
+      ctx.globalAlpha = 0.2;
       ctx.drawImage(village, 0, FREE_Y, SIZE, SIZE - FREE_Y);
       ctx.globalAlpha = 1;
     }
-    ctx.strokeStyle = "#059669";
+    ctx.strokeStyle = "#c2410c";
     ctx.lineWidth = 2;
     ctx.setLineDash([8, 6]);
     ctx.strokeRect(1, FREE_Y + 1, SIZE - 2, SIZE - FREE_Y - 2);
     ctx.setLineDash([]);
-    ctx.fillStyle = "#047857";
+    ctx.fillStyle = "#9a3412";
     ctx.font = "bold 24px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("GoDesi Village — every member's free brick", SIZE / 2, FREE_Y + 32);
@@ -149,8 +148,18 @@ export function PixelWall({
         if (img?.complete && img.naturalWidth) {
           ctx.drawImage(img, block.x, block.y, block.w, block.h);
         } else {
-          ctx.fillStyle = "#fbbf24";
+          // No picture (often a member brick): a bold tile with their initial.
+          const letter = (block.title ?? "").trim().charAt(0).toUpperCase();
+          ctx.fillStyle = BRICK_TILES[(letter.charCodeAt(0) || 0) % BRICK_TILES.length];
           ctx.fillRect(block.x, block.y, block.w, block.h);
+          if (letter) {
+            ctx.fillStyle = "#fff";
+            ctx.font = `bold ${Math.round(Math.min(block.w, block.h) * 0.8)}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(letter, block.x + block.w / 2, block.y + block.h / 2 + 0.5);
+            ctx.textBaseline = "alphabetic";
+          }
         }
       } else {
         ctx.fillStyle = "rgba(99, 102, 241, 0.7)";
