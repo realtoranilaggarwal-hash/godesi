@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import type { SiteMenuLink } from "@/lib/siteMenu";
 
 /** C major pentatonic over three octaves, so any run of tiles sounds in tune. */
@@ -29,20 +29,21 @@ function pianoNote(ctx: AudioContext, freq: number) {
   });
 }
 
-export function DiscoMenuGrid({ links }: { links: SiteMenuLink[] }) {
-  const audio = useRef<AudioContext | null>(null);
+/** One context per page load, shared across remounts of the grid. */
+let audio: AudioContext | null = null;
 
-  function play(i: number) {
-    try {
-      audio.current ??= new AudioContext();
-      const ctx = audio.current;
-      if (ctx.state === "suspended") void ctx.resume();
-      if (ctx.state === "running") pianoNote(ctx, NOTES[i % NOTES.length]);
-    } catch {
-      // No Web Audio: the tiles still work as links.
-    }
+function play(i: number) {
+  try {
+    audio ??= new AudioContext();
+    const ctx = audio;
+    if (ctx.state === "suspended") void ctx.resume();
+    if (ctx.state === "running") pianoNote(ctx, NOTES[i % NOTES.length]);
+  } catch {
+    // No Web Audio: the tiles still work as links.
   }
+}
 
+export function DiscoMenuGrid({ links }: { links: SiteMenuLink[] }) {
   return (
     <nav
       aria-label="All GoDesi sections"
