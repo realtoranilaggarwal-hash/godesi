@@ -211,3 +211,35 @@ export function imgSize(u: Unit, width: number, height = width) {
 export function posterFont(u: Unit) {
   return typeof u(1) === "number" ? "Inter" : "inherit";
 }
+
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+
+function crc32(bytes: Uint8Array) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+/** Stamps a PNG with a pHYs chunk so print software places it at 70 × 100 cm (150 DPI). */
+export function withPrintDpi(png: ArrayBuffer, dpi = POSTER_PNG_W / (POSTER_W / 100)) {
+  const source = new Uint8Array(png);
+  const ihdrEnd = 8 + 8 + 13 + 4;
+  const pixelsPerMetre = Math.round(dpi / 0.0254);
+  const chunk = new Uint8Array(4 + 4 + 9 + 4);
+  const view = new DataView(chunk.buffer);
+  view.setUint32(0, 9);
+  chunk.set([0x70, 0x48, 0x59, 0x73], 4);
+  view.setUint32(8, pixelsPerMetre);
+  view.setUint32(12, pixelsPerMetre);
+  chunk[16] = 1;
+  view.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const out = new Uint8Array(source.length + chunk.length);
+  out.set(source.subarray(0, ihdrEnd), 0);
+  out.set(chunk, ihdrEnd);
+  out.set(source.subarray(ihdrEnd), ihdrEnd + chunk.length);
+  return out;
+}

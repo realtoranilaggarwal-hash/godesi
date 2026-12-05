@@ -10,6 +10,7 @@ import {
   POSTER_PNG_H,
   POSTER_PNG_W,
   qrSvg,
+  withPrintDpi,
 } from "@/lib/poster";
 
 export const maxDuration = 60;
@@ -46,5 +47,6 @@ export async function GET(request: Request, { params }: { params: { slug: string
   if (new URL(request.url).searchParams.get("download") === "1") {
     headers.set("Content-Disposition", `attachment; filename="godesi-event-poster-${event.slug}.png"`);
   }
-  return new Response(image.body, { status: 200, headers });
+  headers.delete("Content-Length");
+  return new Response(withPrintDpi(await image.arrayBuffer()), { status: 200, headers });
 }
