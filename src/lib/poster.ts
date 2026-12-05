@@ -140,6 +140,10 @@ export async function posterEvent(slug: string) {
       address: true,
       city: true,
       state: true,
+      sourceId: true,
+      pushedFrom: true,
+      seatsTotal: true,
+      tiers: { select: { kind: true } },
     },
   });
 }
@@ -175,8 +179,21 @@ export function eventPosterLines(event: PosterEvent) {
   const month = Number(parts.month);
   const day = Number(parts.day);
   const newYear = (month === 12 && day >= 30) || (month === 1 && day === 1);
+  // Same split as the event page: imported listings take free RSVPs, pushed-only
+  // ones sell on the organiser's site, everything else sells on GoDesi.
+  const imported = event.sourceId !== null;
+  const pushedOnly =
+    !imported &&
+    Boolean(event.pushedFrom) &&
+    event.seatsTotal === 0 &&
+    !event.tiers.some((tier) => tier.kind !== "SPONSOR");
   return {
     headline: newYear ? "New Year Party" : "You're Invited",
+    cta: imported
+      ? "Scan to RSVP free on Godesi.com"
+      : pushedOnly
+        ? "Scan for tickets & details on Godesi.com"
+        : "Scan to buy tickets on Godesi.com",
     date,
     times,
     place:
@@ -225,7 +242,7 @@ const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
 
 function crc32(bytes: Uint8Array) {
   let crc = 0xffffffff;
-  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
   return (crc ^ 0xffffffff) >>> 0;
 }
 

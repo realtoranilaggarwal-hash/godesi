@@ -30,7 +30,7 @@ export function EventPoster({
 }: {
   u: Unit;
   title: string;
-  lines: { headline: string; date: string; times: string; place: string };
+  lines: { headline: string; cta: string; date: string; times: string; place: string };
   venue: string;
   images: { godesiLogo: string | null; qrLogo: string | null; ticketsQr: string };
   printedUrl: string;
@@ -114,7 +114,7 @@ export function EventPoster({
           }}
         >
           <div style={{ ...center, fontSize: u(95), fontWeight: 900, color: "#0f172a", lineHeight: 1.15, maxWidth: u(qrSize + 2 * quiet) }}>
-            Scan to buy tickets on Godesi.com
+            {lines.cta}
           </div>
           <div style={{ ...flex, position: "relative", marginTop: u(30), padding: u(quiet) }}>
             <img src={images.ticketsQr} {...imgSize(u, qrSize)} style={{ width: u(qrSize), height: u(qrSize) }} />
