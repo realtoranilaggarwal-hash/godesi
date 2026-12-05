@@ -126,8 +126,10 @@ function placeLine(address: string | null, city: string | null, state: string | 
   const street = address?.trim() ?? "";
   const locality = [city, state].filter(Boolean).join(", ");
   if (!street) return locality;
-  // "123 Main St, Edison, NJ" is already a full address, possibly in another town than the listing's city.
-  if (!locality || street.includes(",")) return street;
+  if (!locality || (city && street.toLowerCase().includes(city.trim().toLowerCase()))) return street;
+  // "456 Oak Ave, Edison, NJ 08817" already ends in a town (maybe not the listing's city); "Suite 200" does not.
+  const tail = street.split(",").pop()?.trim() ?? "";
+  if (street.includes(",") && /(^|\s)[A-Z]{2}(\s+\d{5}(-\d{4})?)?$|\b\d{5,6}$/.test(tail)) return street;
   return `${street}, ${locality}`;
 }
 
