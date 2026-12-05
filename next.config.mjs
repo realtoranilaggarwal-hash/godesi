@@ -9,6 +9,8 @@ const nextConfig = {
     outputFileTracingIncludes: {
       "/course/[slug]/ebook": ["./public/images/courses/**", "./public/qr-logo.png"],
       "/ebooks/[slug]/pdf": ["./member-ebooks/**", "./public/images/member-ebooks/**", "./public/qr-logo.png"],
+      "/api/poster/member/[slug]": ["./public/logo-godesi.png", "./public/qr-logo.png"],
+      "/api/poster/event/[slug]": ["./public/logo-godesi.png", "./public/qr-logo.png"],
     },
   },
   images: {

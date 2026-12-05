@@ -33,6 +33,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
   { href: "/admin/claims", label: "Claims", icon: "✋", need: "admin" },
   { href: "/admin/events", label: "Events", icon: "🎟️", need: "admin" },
+  { href: "/admin/posters", label: "Wall posters", icon: "🖼️", need: "admin" },
   {
     href: "/admin/events/wire",
     label: "Event wire",
