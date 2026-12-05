@@ -62,7 +62,7 @@ export default async function AdminPostersPage() {
   const members = businesses.filter((business) => business.owner && effectivePlan(business.owner) !== "FREE");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24">
       <Card>
         <h1 className="text-xl font-bold">Wall posters</h1>
         <p className="mt-1 text-sm text-slate-600">
