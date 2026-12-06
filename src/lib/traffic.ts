@@ -24,6 +24,9 @@ export function trafficReportUrl(): string | undefined {
 
 /** Umami's read API lives on a regional gateway, not on the dashboard host. */
 const GATEWAY = process.env.UMAMI_GATEWAY ?? "https://gateway-us.umami.is";
+/** The footer counter renders on every page, so a stalled gateway must not hold the page. */
+const UMAMI_TIMEOUT_MS = 3000;
+const HOUR_MS = 3_600_000;
 
 function shareId() {
   const url = process.env.NEXT_PUBLIC_UMAMI_SHARE_URL ?? "";
@@ -63,6 +66,7 @@ async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
     try {
       const share = await fetch(`${GATEWAY}/api/share/${id}`, {
         next: { revalidate: 1800 },
+        signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
       });
       if (share.ok) {
         const { token, websiteId } = (await share.json()) as {
@@ -78,10 +82,16 @@ async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
             fetch(`${GATEWAY}/api/websites/${websiteId}/daterange`, {
               headers,
               next: { revalidate: 86400 },
+              signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
             }),
             fetch(
-              `${GATEWAY}/api/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`,
-              { headers, next: { revalidate: 1800 } },
+              // Hour-rounded so the URL repeats and the fetch cache can serve it.
+              `${GATEWAY}/api/websites/${websiteId}/stats?startAt=0&endAt=${Math.ceil(Date.now() / HOUR_MS) * HOUR_MS}`,
+              {
+                headers,
+                next: { revalidate: 1800 },
+                signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
+              },
             ),
           ]);
           if (stats.ok) {
