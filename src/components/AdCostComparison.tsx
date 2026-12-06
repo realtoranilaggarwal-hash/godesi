@@ -104,11 +104,11 @@ export function AdCostComparison() {
       </p>
 
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="w-full text-left text-sm">
           <thead className="text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="py-2 pr-3">Platform</th>
-              <th className="py-2 pr-3">How you pay</th>
+              <th className="hidden py-2 pr-3 sm:table-cell">How you pay</th>
               <th className="py-2 pr-3">Cost per 1,000 views</th>
               <th className="py-2">Views per $1</th>
             </tr>
@@ -129,6 +129,9 @@ export function AdCostComparison() {
                 >
                   <td className="py-3 pr-3 align-top">
                     <p className="text-slate-900">{row.name}</p>
+                    <p className="mt-0.5 text-xs text-slate-700 sm:hidden">
+                      {row.model}
+                    </p>
                     <p className="mt-0.5 text-xs font-normal text-slate-500">
                       {row.note}
                       {row.source ? (
@@ -146,13 +149,13 @@ export function AdCostComparison() {
                       ) : null}
                     </p>
                   </td>
-                  <td className="py-3 pr-3 align-top text-slate-700">
+                  <td className="hidden py-3 pr-3 align-top text-slate-700 sm:table-cell">
                     {row.model}
                   </td>
-                  <td className="py-3 pr-3 align-top text-slate-900">
-                    {row.cpm ? range(row.cpm, money) : "Not published"}
+                  <td className="whitespace-nowrap py-3 pr-3 align-top text-slate-900">
+                    {row.cpm ? range(row.cpm, money) : "N/A"}
                   </td>
-                  <td className="py-3 align-top">
+                  <td className="whitespace-nowrap py-3 align-top">
                     {perDollar ? (
                       <>
                         <p className="text-slate-900">
