@@ -21,6 +21,7 @@ import {
   RESOURCE_PACKS,
   formatResourcePrice,
 } from "@/lib/resources";
+import { AdCostComparison } from "@/components/AdCostComparison";
 import { AdPreview } from "@/components/AdPreview";
 import { AdBookingForm } from "@/components/forms/AdBookingForm";
 import { WallPromo } from "@/components/WallPromo";
@@ -167,6 +168,8 @@ export async function AdvertiseContent({
           , with impressions, clicks and CTR for each banner you run.
         </p>
       </Card>
+
+      <AdCostComparison />
 
       <section id="placements" className="grid gap-4 lg:grid-cols-3">
         {order.map((slot) => {
