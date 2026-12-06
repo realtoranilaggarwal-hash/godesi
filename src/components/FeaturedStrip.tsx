@@ -18,25 +18,49 @@ function SlotForSale({
   city?: string;
 }) {
   const pro = PLANS.PRO;
+  const card =
+    "flex flex-col justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600 p-3 text-white transition hover:brightness-110";
 
+  if (!city) {
+    return (
+      <Link href="/pricing" className={card}>
+        <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">
+          Slot {index} of {total} · open
+        </span>
+        <span className="mt-1 text-base font-black leading-tight">
+          Show your business here
+        </span>
+        <span className="mt-1 text-xs text-white/90">
+          ₹{pro.priceInr} / ${pro.priceUsd.toFixed(2)} a month — your photo at
+          the top of the home page.
+        </span>
+        <span className="mt-2 text-xs font-bold underline">Take this spot →</span>
+      </Link>
+    );
+  }
+
+  // The whole card opens /pricing; the media kit link sits above that layer.
   return (
-    <div className="flex flex-col justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600 p-3 text-white">
+    <div className={`relative ${card}`}>
       <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">
         Slot {index} of {total} · open
       </span>
-      <Link href="/pricing" className="mt-1 text-base font-black leading-tight hover:underline">
-        {city ? "This spot can be yours" : "Show your business here"}
+      <Link
+        href="/pricing"
+        className="mt-1 text-base font-black leading-tight after:absolute after:inset-0 after:rounded-2xl"
+      >
+        This spot can be yours
       </Link>
       <span className="mt-1 text-xs text-white/90">
-        {city
-          ? `Featured in ${city} from $${pro.priceUsd.toFixed(2)}/mo — your photo at the top of every ${city} page.`
-          : `₹${pro.priceInr} / $${pro.priceUsd.toFixed(2)} a month — your photo at the top of the home page.`}
+        Featured in {city} from ${pro.priceUsd.toFixed(2)}/mo — your photo at
+        the top of every {city} page.
       </span>
       <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold">
-        <Link href="/pricing" className="underline hover:text-white/80">
-          Take this spot →
-        </Link>
-        <Link href="/media-kit" className="text-white/85 underline hover:text-white">
+        <span className="underline">Take this spot →</span>
+        <Link
+          href="/media-kit"
+          className="relative z-10 text-white/85 underline hover:text-white"
+        >
           Media kit
         </Link>
       </span>
