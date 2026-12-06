@@ -459,3 +459,17 @@ export function ctr(impressions: number, clicks: number) {
 export function formatCtr(impressions: number, clicks: number) {
   return `${ctr(impressions, clicks).toFixed(2)}%`;
 }
+
+/** The lowest per-1,000-views rate among placements on sale, in USD. */
+export function lowestCpmUsd() {
+  return Math.min(...AD_SLOT_ORDER.map((slot) => AD_PLACEMENTS[slot].cpmUsd));
+}
+
+/**
+ * Banner views $100 buys at the lowest rate, capped at the round 100,000 we
+ * advertise so the "up to" claim stays true if rates change.
+ */
+export function bannerViewsPer100Usd() {
+  const views = Math.floor(100_000 / lowestCpmUsd() / 1000) * 1000;
+  return Math.min(views, 100_000);
+}

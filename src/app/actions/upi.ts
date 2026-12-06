@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { invalidateDirectory } from "@/lib/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -121,6 +122,7 @@ export async function reviewUpiPaymentAction(formData: FormData) {
       currency: request.currency,
       months: request.months,
     });
+    invalidateDirectory();
   }
 
   await db.upiRequest.update({

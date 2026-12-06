@@ -12,6 +12,7 @@ import { RecommendedLinks } from "@/components/RecommendedLinks";
 import { hotelResultsUrl } from "@/lib/travel";
 import { resultsAreThin, robotsFor } from "@/lib/thinContent";
 import { cityCover, CITY_DEFAULT_COVER } from "@/lib/cityCovers";
+import { FeaturedStrip } from "@/components/FeaturedStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -200,6 +201,8 @@ export default async function CityPage({
             </Link>
           </div>
         </Card>
+
+        <FeaturedStrip city={name} title={`Featured in ${name}`} />
 
         {empty ? (
           <EmptyState

@@ -388,8 +388,14 @@ export async function listCountries() {
 export async function featuredBusinesses(
   categorySlugs?: string[],
   take = 12,
+  { city }: { city?: string } = {},
 ): Promise<BusinessListItem[]> {
-  const rows = await searchBusinesses({ categorySlugs, promotedOnly: true, take: 60 });
+  const rows = await searchBusinesses({
+    categorySlugs,
+    city,
+    promotedOnly: true,
+    take: 60,
+  });
   return rows
     .filter((row) => row.featured || planRank(row.plan) > 0)
     .slice(0, take);

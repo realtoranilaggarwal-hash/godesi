@@ -8,26 +8,39 @@ const ROW = 4;
 const MAX_SLOTS = ROW * 3;
 
 /** An unsold slot sells itself rather than leaving a hole in the row. */
-function SlotForSale({ index, total }: { index: number; total: number }) {
+function SlotForSale({
+  index,
+  total,
+  city,
+}: {
+  index: number;
+  total: number;
+  city?: string;
+}) {
   const pro = PLANS.PRO;
 
   return (
-    <Link
-      href="/pricing"
-      className="flex flex-col justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600 p-3 text-white transition hover:brightness-110"
-    >
+    <div className="flex flex-col justify-center rounded-2xl bg-gradient-to-br from-orange-500 via-rose-500 to-fuchsia-600 p-3 text-white">
       <span className="text-[10px] font-bold uppercase tracking-widest text-white/80">
         Slot {index} of {total} · open
       </span>
-      <span className="mt-1 text-base font-black leading-tight">
-        Show your business here
-      </span>
+      <Link href="/pricing" className="mt-1 text-base font-black leading-tight hover:underline">
+        {city ? "This spot can be yours" : "Show your business here"}
+      </Link>
       <span className="mt-1 text-xs text-white/90">
-        ₹{pro.priceInr} / ${pro.priceUsd.toFixed(2)} a month — your photo at the
-        top of the home page.
+        {city
+          ? `Featured in ${city} from $${pro.priceUsd.toFixed(2)}/mo — your photo at the top of every ${city} page.`
+          : `₹${pro.priceInr} / $${pro.priceUsd.toFixed(2)} a month — your photo at the top of the home page.`}
       </span>
-      <span className="mt-2 text-xs font-bold underline">Take this spot →</span>
-    </Link>
+      <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold">
+        <Link href="/pricing" className="underline hover:text-white/80">
+          Take this spot →
+        </Link>
+        <Link href="/media-kit" className="text-white/85 underline hover:text-white">
+          Media kit
+        </Link>
+      </span>
+    </div>
   );
 }
 
@@ -39,20 +52,23 @@ function SlotForSale({ index, total }: { index: number; total: number }) {
  */
 export async function FeaturedStrip({
   categorySlugs,
+  city,
   title = "Featured businesses",
 }: {
   categorySlugs?: string[];
+  /** Limits the strip to one city; the strip then always shows at least one row. */
+  city?: string;
   title?: string;
 }) {
-  const businesses = (await featuredBusinesses(categorySlugs, MAX_SLOTS)).slice(
-    0,
-    MAX_SLOTS,
-  );
+  const businesses = (
+    await featuredBusinesses(categorySlugs, MAX_SLOTS, { city })
+  ).slice(0, MAX_SLOTS);
 
   // Members whose cards can hold the strip up while the slots are unsold.
   const claimed = (
     await searchBusinesses({
       categorySlugs,
+      city,
       claimedOnly: true,
       take: MAX_SLOTS * 2,
     })
@@ -61,7 +77,8 @@ export async function FeaturedStrip({
   /**
    * Three full rows whenever there are members to fill them, rounded to whole
    * rows so the grid never ends ragged — and one slot always left for sale.
-   * Short of members it shrinks, rather than showing a wall of empty ads.
+   * Short of members it shrinks, rather than showing a wall of empty ads, but
+   * never below one row: a city with no members still offers its spots.
    */
   const total = Math.min(
     Math.max(
@@ -108,7 +125,10 @@ export async function FeaturedStrip({
               className="mt-1 block text-center text-[10px] font-semibold text-slate-400 hover:text-rose-600"
             >
               Free spotlight · slot {businesses.length + index + 1} of {total} —
-              take it from ₹{pro.priceInr} / ${pro.priceUsd.toFixed(2)} a month
+              take it from{" "}
+              {city
+                ? `$${pro.priceUsd.toFixed(2)}/mo`
+                : `₹${pro.priceInr} / $${pro.priceUsd.toFixed(2)} a month`}{" "}
               →
             </Link>
           </div>
@@ -119,6 +139,7 @@ export async function FeaturedStrip({
             key={`for-sale-${index}`}
             index={businesses.length + fillers.length + index + 1}
             total={total}
+            city={city}
           />
         ))}
       </div>

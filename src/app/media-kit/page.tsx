@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GODESI_FLYERS } from "@/lib/flyers";
 import { ASTRO_MEDIA_KIT } from "@/lib/astrology";
+import { FeaturedPackagePitch } from "@/components/FeaturedPackagePitch";
 
 export const metadata: Metadata = {
   title: "GoDesi media kit — flyers to share and print",
@@ -110,6 +111,8 @@ export default function MediaKitPage() {
           </div>
         </div>
       </section>
+
+      <FeaturedPackagePitch onMediaKit />
 
       <section className="grid gap-5 md:grid-cols-3">
         {GODESI_FLYERS.map((flyer) => (

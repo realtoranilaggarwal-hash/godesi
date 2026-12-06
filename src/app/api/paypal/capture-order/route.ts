@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { invalidateDirectory } from "@/lib/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { capturePayPalOrder, paypalEnabled } from "@/lib/paypal";
 import { toMinor } from "@/lib/format";
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
       currency: capture.amount.currency_code,
       months: Number.isFinite(months) && months > 0 ? months : 1,
     });
+    invalidateDirectory();
 
     if (couponId) {
       await recordCouponUse({
