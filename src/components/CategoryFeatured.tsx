@@ -7,8 +7,8 @@ import { softFor } from "@/lib/categories";
 
 /** One full row per trade, so no single category can take over the page. */
 const PER_CATEGORY = 4;
-/** How many trades get a row before the page turns into a wall of ads. */
-const MAX_CATEGORIES = 6;
+/** Rows for trades nobody pays for, shown after every trade with a featured member. */
+const FREE_ROWS = 2;
 /** Everyone in a trade takes a turn; the set changes on this clock. */
 const ROTATE_MINUTES = 10;
 /** A trade nobody pays for needs this many claimed cards before it gets a row. */
@@ -31,13 +31,27 @@ type Group = {
  * on the home page in your category" is true for the tenth advertiser as well
  * as the first.
  */
-function rotate(members: BusinessListItem[], step: number) {
-  if (members.length <= PER_CATEGORY) return members;
-  const start = (step * PER_CATEGORY) % members.length;
+function rotate(members: BusinessListItem[], step: number, slots = PER_CATEGORY) {
+  if (members.length <= slots) return members;
+  const start = (step * slots) % members.length;
   return Array.from(
-    { length: PER_CATEGORY },
+    { length: slots },
     (_, index) => members[(start + index) % members.length],
   );
+}
+
+/** Featured members fill the row first; the rest only take slots they leave open. */
+function picksFor(members: BusinessListItem[], step: number) {
+  const featured = members.filter(spotlightable);
+  const shown = rotate(featured, step);
+  return [
+    ...shown,
+    ...rotate(
+      members.filter((row) => !spotlightable(row)),
+      step,
+      PER_CATEGORY - shown.length,
+    ),
+  ];
 }
 
 function spotlightable(row: BusinessListItem) {
@@ -59,7 +73,6 @@ export async function CategoryFeatured() {
   for (const row of rows) {
     const name = row.categoryName ?? row.category;
     if (!name) continue;
-    if (row.categorySlug && HIDDEN_ON_HOME.has(row.categorySlug)) continue;
     const key = row.categorySlug ?? name;
     const group = groups.get(key) ?? {
       slug: row.categorySlug,
@@ -74,18 +87,19 @@ export async function CategoryFeatured() {
     groups.set(key, group);
   }
 
-  // Trades that someone is paying for always get a row; the remaining rows
-  // rotate through every other trade so each category takes a turn.
+  // Every trade with a featured member gets a row, ahead of the rest; a few
+  // more rows rotate through the other trades so each category takes a turn.
   const sorted = Array.from(groups.values()).sort(
     (a, b) => b.paid - a.paid || b.members.length - a.members.length,
   );
-  const paidGroups = sorted
-    .filter((group) => group.paid > 0)
-    .slice(0, MAX_CATEGORIES);
+  const paidGroups = sorted.filter((group) => group.paid > 0);
   const rest = sorted.filter(
-    (group) => group.paid === 0 && group.members.length >= MIN_FREE_MEMBERS,
+    (group) =>
+      group.paid === 0 &&
+      group.members.length >= MIN_FREE_MEMBERS &&
+      !(group.slug && HIDDEN_ON_HOME.has(group.slug)),
   );
-  const openRows = MAX_CATEGORIES - paidGroups.length;
+  const openRows = FREE_ROWS;
   const restStart = rest.length ? (step * openRows) % rest.length : 0;
   const shown = [
     ...paidGroups,
@@ -123,13 +137,7 @@ export async function CategoryFeatured() {
       </div>
 
       {shown.map((group) => {
-        const picks = rotate(
-          [
-            ...group.members.filter(spotlightable),
-            ...group.members.filter((row) => !spotlightable(row)),
-          ],
-          step,
-        );
+        const picks = picksFor(group.members, step);
         const waiting = Math.max(group.paid - PER_CATEGORY, 0);
         // Empty slots get one tile each (category art, the last one the
         // "your spot here" promo) so a sparse row still reads as a full row.
@@ -189,6 +197,14 @@ export async function CategoryFeatured() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {picks.map((business) => (
+                <BusinessTile
+                  key={business.id}
+                  business={business}
+                  premium={spotlightable(business)}
+                />
+              ))}
+
               {fillers.map((filler) => (
                 <Link
                   key={filler.key}
@@ -212,14 +228,6 @@ export async function CategoryFeatured() {
                     {filler.label}
                   </span>
                 </Link>
-              ))}
-
-              {picks.map((business) => (
-                <BusinessTile
-                  key={business.id}
-                  business={business}
-                  premium={spotlightable(business)}
-                />
               ))}
             </div>
           </div>
