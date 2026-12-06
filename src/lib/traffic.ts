@@ -1,5 +1,6 @@
 import { visitTotals } from "@/lib/visits";
 import { gaConfigured, gaTotals } from "@/lib/ga";
+import { cachedQuery } from "@/lib/cache";
 
 export type Traffic = {
   views: number;
@@ -24,6 +25,9 @@ export function trafficReportUrl(): string | undefined {
 
 /** Umami's read API lives on a regional gateway, not on the dashboard host. */
 const GATEWAY = process.env.UMAMI_GATEWAY ?? "https://gateway-us.umami.is";
+/** The footer counter renders on every page, so a stalled gateway must not hold the page. */
+const UMAMI_TIMEOUT_MS = 3000;
+const HOUR_MS = 3_600_000;
 
 function shareId() {
   const url = process.env.NEXT_PUBLIC_UMAMI_SHARE_URL ?? "";
@@ -57,12 +61,32 @@ export async function siteTraffic(): Promise<Traffic> {
   }
 }
 
+type UmamiTotals = { views: number; visitors: number; since: string | null };
+
+/**
+ * Cached as a whole (misses included) so a down gateway costs one timed-out
+ * render per half hour instead of one per page view.
+ */
+const cachedUmami = cachedQuery("umami-traffic", 1800, readUmami);
+
 async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
+  const totals = await cachedUmami().catch(() => null);
+  if (!totals) return null;
+  const since = totals.since ? new Date(totals.since) : null;
+  return {
+    views: totals.views,
+    visitors: totals.visitors,
+    since: since && !Number.isNaN(since.getTime()) ? since : null,
+  };
+}
+
+async function readUmami(): Promise<UmamiTotals | null> {
   const id = shareId();
   if (id) {
     try {
       const share = await fetch(`${GATEWAY}/api/share/${id}`, {
         next: { revalidate: 1800 },
+        signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
       });
       if (share.ok) {
         const { token, websiteId } = (await share.json()) as {
@@ -78,10 +102,17 @@ async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
             fetch(`${GATEWAY}/api/websites/${websiteId}/daterange`, {
               headers,
               next: { revalidate: 86400 },
-            }),
+              signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
+              // The start date is optional: a slow /daterange must not cost the totals.
+            }).catch(() => null),
             fetch(
-              `${GATEWAY}/api/websites/${websiteId}/stats?startAt=0&endAt=${Date.now()}`,
-              { headers, next: { revalidate: 1800 } },
+              // Hour-rounded so the URL repeats and the fetch cache can serve it.
+              `${GATEWAY}/api/websites/${websiteId}/stats?startAt=0&endAt=${Math.ceil(Date.now() / HOUR_MS) * HOUR_MS}`,
+              {
+                headers,
+                next: { revalidate: 1800 },
+                signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
+              },
             ),
           ]);
           if (stats.ok) {
@@ -89,10 +120,9 @@ async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
               pageviews?: number;
               visitors?: number;
             };
-            const startDate = range.ok
+            const startDate = range?.ok
               ? ((await range.json()) as { startDate?: string }).startDate
               : null;
-            const since = startDate ? new Date(startDate) : null;
             if (
               typeof totals.pageviews === "number" &&
               typeof totals.visitors === "number"
@@ -100,7 +130,7 @@ async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
               return {
                 views: totals.pageviews,
                 visitors: totals.visitors,
-                since: since && !Number.isNaN(since.getTime()) ? since : null,
+                since: startDate ?? null,
               };
             }
           }
