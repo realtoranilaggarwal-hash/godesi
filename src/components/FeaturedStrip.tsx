@@ -53,15 +53,18 @@ function SlotForSale({
 export async function FeaturedStrip({
   categorySlugs,
   city,
+  cities,
   title = "Featured businesses",
 }: {
   categorySlugs?: string[];
-  /** Limits the strip to one city; the strip then always shows at least one row. */
+  /** City name shown in the for-sale copy. */
   city?: string;
+  /** Every spelling of that city, so cards match it exactly. */
+  cities?: string[];
   title?: string;
 }) {
   const businesses = (
-    await featuredBusinesses(categorySlugs, MAX_SLOTS, { city })
+    await featuredBusinesses(categorySlugs, MAX_SLOTS, { city, cities })
   ).slice(0, MAX_SLOTS);
 
   // Members whose cards can hold the strip up while the slots are unsold.
@@ -69,6 +72,7 @@ export async function FeaturedStrip({
     await searchBusinesses({
       categorySlugs,
       city,
+      cities,
       claimedOnly: true,
       take: MAX_SLOTS * 2,
     })

@@ -71,7 +71,7 @@ async function loadCity(slug: string) {
 
   // The shortest spelling reads best as a title: "Iselin", not "Iselin NJ, USA".
   const name = [...names].sort((a, b) => a.length - b.length)[0];
-  return { name, reports, businesses, events, listings, worship };
+  return { name, names, reports, businesses, events, listings, worship };
 }
 
 export async function generateMetadata({
@@ -155,7 +155,7 @@ export default async function CityPage({
   if (citySlug(params.slug) !== params.slug)
     redirect(`/city/${citySlug(params.slug)}`);
 
-  const { name, reports, businesses, events, listings, worship } = data;
+  const { name, names, reports, businesses, events, listings, worship } = data;
   const empty =
     !reports.length &&
     !businesses.length &&
@@ -202,7 +202,11 @@ export default async function CityPage({
           </div>
         </Card>
 
-        <FeaturedStrip city={name} title={`Featured in ${name}`} />
+        <FeaturedStrip
+          city={name}
+          cities={names}
+          title={`Featured in ${name}`}
+        />
 
         {empty ? (
           <EmptyState

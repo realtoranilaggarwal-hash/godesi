@@ -64,6 +64,8 @@ export type SearchFilters = {
   /** Matches the taxonomy: a top-level slug also matches its subcategories. */
   categorySlugs?: string[];
   city?: string;
+  /** Exact spellings of one city (see cityNames); overrides `city`. */
+  cities?: string[];
   state?: string;
   country?: string;
   minRating?: number;
@@ -124,6 +126,7 @@ async function runSearchBusinesses(
     category,
     categorySlugs,
     city,
+    cities,
     state,
     country,
     minRating = 0,
@@ -154,7 +157,11 @@ async function runSearchBusinesses(
       ...(category
         ? { category: { equals: category, mode: "insensitive" } }
         : {}),
-      ...(city ? { city: { contains: city, mode: "insensitive" } } : {}),
+      ...(cities?.length
+        ? { city: { in: cities } }
+        : city
+          ? { city: { contains: city, mode: "insensitive" } }
+          : {}),
       ...(state ? { state: { equals: state, mode: "insensitive" } } : {}),
       ...(country ? { country: { equals: country, mode: "insensitive" } } : {}),
       ...(premiumOnly ? { owner: { plan: { in: ["PRO", "PREMIUM"] } } } : {}),
@@ -388,11 +395,12 @@ export async function listCountries() {
 export async function featuredBusinesses(
   categorySlugs?: string[],
   take = 12,
-  { city }: { city?: string } = {},
+  { city, cities }: { city?: string; cities?: string[] } = {},
 ): Promise<BusinessListItem[]> {
   const rows = await searchBusinesses({
     categorySlugs,
     city,
+    cities,
     promotedOnly: true,
     take: 60,
   });
