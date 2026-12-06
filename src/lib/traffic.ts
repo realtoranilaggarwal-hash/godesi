@@ -1,5 +1,6 @@
 import { visitTotals } from "@/lib/visits";
 import { gaConfigured, gaTotals } from "@/lib/ga";
+import { cachedQuery } from "@/lib/cache";
 
 export type Traffic = {
   views: number;
@@ -60,7 +61,26 @@ export async function siteTraffic(): Promise<Traffic> {
   }
 }
 
+type UmamiTotals = { views: number; visitors: number; since: string | null };
+
+/**
+ * Cached as a whole (misses included) so a down gateway costs one timed-out
+ * render per half hour instead of one per page view.
+ */
+const cachedUmami = cachedQuery("umami-traffic", 1800, readUmami);
+
 async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
+  const totals = await cachedUmami().catch(() => null);
+  if (!totals) return null;
+  const since = totals.since ? new Date(totals.since) : null;
+  return {
+    views: totals.views,
+    visitors: totals.visitors,
+    since: since && !Number.isNaN(since.getTime()) ? since : null,
+  };
+}
+
+async function readUmami(): Promise<UmamiTotals | null> {
   const id = shareId();
   if (id) {
     try {
@@ -102,7 +122,6 @@ async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
             const startDate = range.ok
               ? ((await range.json()) as { startDate?: string }).startDate
               : null;
-            const since = startDate ? new Date(startDate) : null;
             if (
               typeof totals.pageviews === "number" &&
               typeof totals.visitors === "number"
@@ -110,7 +129,7 @@ async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
               return {
                 views: totals.pageviews,
                 visitors: totals.visitors,
-                since: since && !Number.isNaN(since.getTime()) ? since : null,
+                since: startDate ?? null,
               };
             }
           }
