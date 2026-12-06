@@ -58,7 +58,7 @@ export function FeaturedPackagePitch({
         )}
       </p>
       <p className="mt-1 text-xs text-slate-500">
-        Based on {lowest.name} bricks (${lowest.priceUsd} each, about $
+        Based on {lowest.name}s (${lowest.priceUsd} each, about $
         {lowest.cpmUsd.toFixed(2)} per 1,000 views). Banner view packs start at
         ${lowestPackCpmUsd().toFixed(2)} per 1,000 views; rates vary by
         placement —{" "}
