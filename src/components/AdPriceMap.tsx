@@ -30,7 +30,7 @@ function Spot({
         {placement.name}
       </span>
       <span className="text-xs font-extrabold sm:text-base">
-        {formatAdPrice(placement, currency)}
+        {formatAdPrice(placement, currency).replace(/\.00$/, "")}
         <span className="text-[10px] font-semibold opacity-80 sm:text-xs">
           {slot === "WALL" ? "/brick" : "/mo"}
         </span>
