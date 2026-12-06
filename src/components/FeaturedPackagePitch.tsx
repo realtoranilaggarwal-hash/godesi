@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { PLANS } from "@/lib/plans";
-import { AD_PLACEMENTS, bannerViewsPer100Usd, lowestCpmUsd } from "@/lib/ads";
+import {
+  AD_PLACEMENTS,
+  bannerViewsPer100Usd,
+  lowestCpmPlacement,
+  lowestPackCpmUsd,
+} from "@/lib/ads";
 
 /** What a featured membership buys, shown on /pricing and the media kit. */
 export function FeaturedPackagePitch({
@@ -13,6 +18,7 @@ export function FeaturedPackagePitch({
   const featured = PLANS.PREMIUM;
   const views = bannerViewsPer100Usd();
   const smallBanner = AD_PLACEMENTS.MOBILE;
+  const lowest = lowestCpmPlacement();
 
   return (
     <section className="rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 p-5">
@@ -52,8 +58,10 @@ export function FeaturedPackagePitch({
         )}
       </p>
       <p className="mt-1 text-xs text-slate-500">
-        At our lowest rate (${lowestCpmUsd().toFixed(2)} per 1,000 views); rates
-        vary by placement —{" "}
+        Based on {lowest.name} bricks (${lowest.priceUsd} each, about $
+        {lowest.cpmUsd.toFixed(2)} per 1,000 views). Banner view packs start at
+        ${lowestPackCpmUsd().toFixed(2)} per 1,000 views; rates vary by
+        placement —{" "}
         <Link href="/advertise" className="underline">
           see every placement and price
         </Link>

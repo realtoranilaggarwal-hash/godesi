@@ -460,9 +460,24 @@ export function formatCtr(impressions: number, clicks: number) {
   return `${ctr(impressions, clicks).toFixed(2)}%`;
 }
 
-/** The lowest per-1,000-views rate among placements on sale, in USD. */
+/** The placement on sale with the lowest per-1,000-views rate. */
+export function lowestCpmPlacement() {
+  return AD_SLOT_ORDER.map((slot) => AD_PLACEMENTS[slot]).reduce((low, next) =>
+    next.cpmUsd < low.cpmUsd ? next : low,
+  );
+}
+
 export function lowestCpmUsd() {
-  return Math.min(...AD_SLOT_ORDER.map((slot) => AD_PLACEMENTS[slot].cpmUsd));
+  return lowestCpmPlacement().cpmUsd;
+}
+
+/** Lowest rate sold as an impression pack; Wall bricks are sold per brick. */
+export function lowestPackCpmUsd() {
+  return Math.min(
+    ...AD_SLOT_ORDER.filter((slot) => slot !== "WALL").map(
+      (slot) => AD_PLACEMENTS[slot].cpmUsd,
+    ),
+  );
 }
 
 /**
