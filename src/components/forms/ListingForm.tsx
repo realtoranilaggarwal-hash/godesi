@@ -16,7 +16,12 @@ import {
   FairHousingNotice,
   RoomSharingNotice,
 } from "@/components/FairHousingNotice";
-import { FURNISHING_LABELS, GENDER_LABELS, KIND_LABELS } from "@/lib/listings";
+import {
+  FURNISHING_LABELS,
+  GENDER_LABELS,
+  KIND_LABELS,
+  isDigitalCategory,
+} from "@/lib/listings";
 import type { Listing, ListingKind, PropertyGroup } from "@prisma/client";
 import { FormError } from "@/components/forms/FormError";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
@@ -55,6 +60,7 @@ export function ListingForm({
 }) {
   const [state, formAction] = useFormState(saveListingAction, emptyState);
   const [kind, setKind] = useState<ListingKind>(defaultKind);
+  const [delivery, setDelivery] = useState(listing?.deliveryOption ?? "pickup");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -110,6 +116,9 @@ export function ListingForm({
             name="categorySlug"
             required
             defaultValue={listing?.categorySlug ?? ""}
+            onChange={(event) => {
+              if (isDigitalCategory(event.target.value)) setDelivery("online");
+            }}
             className={inputClass}
           >
             <option value="" disabled>
@@ -228,7 +237,8 @@ export function ListingForm({
           >
             <select
               name="deliveryOption"
-              defaultValue={listing?.deliveryOption ?? "pickup"}
+              value={delivery}
+              onChange={(event) => setDelivery(event.target.value)}
               className={inputClass}
             >
               <option value="pickup">📍 Pick up at my location</option>
