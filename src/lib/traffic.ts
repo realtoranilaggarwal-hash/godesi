@@ -103,7 +103,8 @@ async function readUmami(): Promise<UmamiTotals | null> {
               headers,
               next: { revalidate: 86400 },
               signal: AbortSignal.timeout(UMAMI_TIMEOUT_MS),
-            }),
+              // The start date is optional: a slow /daterange must not cost the totals.
+            }).catch(() => null),
             fetch(
               // Hour-rounded so the URL repeats and the fetch cache can serve it.
               `${GATEWAY}/api/websites/${websiteId}/stats?startAt=0&endAt=${Math.ceil(Date.now() / HOUR_MS) * HOUR_MS}`,
@@ -119,7 +120,7 @@ async function readUmami(): Promise<UmamiTotals | null> {
               pageviews?: number;
               visitors?: number;
             };
-            const startDate = range.ok
+            const startDate = range?.ok
               ? ((await range.json()) as { startDate?: string }).startDate
               : null;
             if (
