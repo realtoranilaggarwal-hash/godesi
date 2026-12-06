@@ -1,4 +1,4 @@
-import { AD_PLACEMENTS } from "@/lib/ads";
+import { AD_PLACEMENTS, AD_SLOT_ORDER } from "@/lib/ads";
 import { Card } from "@/components/ui";
 
 type Row = {
@@ -18,8 +18,8 @@ const BING_CTR = 0.0283;
 const GOOGLE_CPM = GOOGLE_CPC * GOOGLE_CTR * 1000;
 const FACEBOOK_CPM: [number, number] = [10, 15];
 
-const banners = Object.values(AD_PLACEMENTS).filter(
-  (placement) => placement.slot !== "WALL",
+const banners = AD_SLOT_ORDER.filter((slot) => slot !== "WALL").map(
+  (slot) => AD_PLACEMENTS[slot],
 );
 const godesiCpm: [number, number] = [
   Math.min(...banners.map((placement) => placement.cpmUsd)),
@@ -69,9 +69,9 @@ const ROWS: Row[] = [
   },
   {
     name: "GoDesi banners",
-    model: "Monthly, or a pack of views that stops when delivered",
+    model: "Prepaid pack of views — your banner stops when they're delivered",
     cpm: godesiCpm,
-    note: "Every view is a desi visitor on a desi site, counted live in your dashboard.",
+    note: "Pack rates per placement; monthly bookings are also available. Every view is a desi visitor on a desi site, counted live in your dashboard.",
   },
 ];
 
