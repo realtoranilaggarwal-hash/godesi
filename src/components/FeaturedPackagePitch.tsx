@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PLANS } from "@/lib/plans";
-import { bannerViewsPer100Usd, lowestCpmUsd } from "@/lib/ads";
+import { AD_PLACEMENTS, bannerViewsPer100Usd, lowestCpmUsd } from "@/lib/ads";
 
 /** What a featured membership buys, shown on /pricing and the media kit. */
 export function FeaturedPackagePitch({
@@ -12,6 +12,7 @@ export function FeaturedPackagePitch({
   const pro = PLANS.PRO;
   const featured = PLANS.PREMIUM;
   const views = bannerViewsPer100Usd();
+  const smallBanner = AD_PLACEMENTS.MOBILE;
 
   return (
     <section className="rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 p-5">
@@ -27,14 +28,15 @@ export function FeaturedPackagePitch({
         <li>🔎 The featured strip on search results</li>
         <li>📍 The &quot;Featured in&quot; box on every city page you list in</li>
         <li>
-          📱 Small banners also run free on 25+ of our other websites
-        </li>
-        <li>
           ⚡ Goes live as soon as you pay — from ${pro.priceUsd.toFixed(2)}/mo
           (Pro) or ${featured.priceUsd}/mo (Featured)
         </li>
       </ul>
-      <p className="mt-3 text-sm font-semibold text-slate-900">
+      <p className="mt-3 text-sm text-slate-700">
+        📱 Want more reach? Add a Small banner (${smallBanner.priceUsd}/mo,
+        booked separately) and it also runs free on 25+ of our other websites.
+      </p>
+      <p className="mt-1 text-sm font-semibold text-slate-900">
         Reach up to {views.toLocaleString("en-US")} banner views per $100
         across GoDesi and our partner sites
         {onMediaKit ? (
