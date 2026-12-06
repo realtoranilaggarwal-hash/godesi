@@ -64,55 +64,73 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
           </div>
           <Spot slot="SKIN" currency={currency} className="min-h-9" />
           <div className={`${FILLER} mt-1.5 h-5`} />
-          <Spot slot="HEADER" currency={currency} className="mx-auto mt-1.5 min-h-12 w-11/12" />
-          <Spot slot="BILLBOARD" currency={currency} className="mx-auto mt-1.5 min-h-20 w-11/12" />
 
           <div className="mt-1.5 flex gap-1.5">
             <div className="min-w-0 flex-[3] space-y-1.5">
-              <div className={`${FILLER} h-12`} />
-              <Spot slot="LEADERBOARD" currency={currency} className="min-h-12" />
+              <div className={`${FILLER} h-14`} />
               <div className={`${FILLER} h-10`} />
-              <div className="flex gap-1.5">
-                <Spot slot="INCONTENT" currency={currency} className="min-h-24 flex-1" />
-                <div className="flex flex-1 flex-col gap-1.5">
-                  <div className={`${FILLER} h-6`} />
-                  <div className={`${FILLER} h-6`} />
-                  <div className={`${FILLER} h-6`} />
+              <div className="rounded-md bg-slate-50 p-1">
+                <div className="flex gap-1.5">
+                  <Spot slot="LEADERBOARD" currency={currency} className="min-h-12 flex-[3]" />
+                  <Spot slot="FULLBANNER" currency={currency} className="min-h-12 flex-[2]" />
                 </div>
+                <p className="mt-0.5 text-center text-[10px] text-slate-500">
+                  These two take turns in the same spot
+                </p>
               </div>
-              <Spot slot="FULLBANNER" currency={currency} className="mx-auto min-h-10 w-3/4" />
-              <div className={`${FILLER} h-12`} />
+              <div className={`${FILLER} h-14`} />
+              <div className={`${FILLER} h-10`} />
+              <div className={`${FILLER} h-14`} />
             </div>
 
             <div className="min-w-0 flex-[1.3] space-y-1.5">
               <Spot slot="SIDEBAR" currency={currency} className="min-h-20" />
               <Spot slot="HALFPAGE" currency={currency} className="min-h-32" />
-              <Spot slot="ASTRO" currency={currency} className="min-h-12" />
               <Spot slot="SKYSCRAPER" currency={currency} className="mx-auto min-h-36 w-3/5" />
             </div>
           </div>
-          <div className={`${FILLER} mt-1.5 h-5`} />
+
+          <div className="mt-1.5 rounded-md bg-slate-100 p-1.5">
+            <p className="mb-1 text-center text-[10px] font-semibold text-slate-500">
+              Footer of every page
+            </p>
+            <Spot slot="HEADER" currency={currency} className="mx-auto min-h-12 w-11/12" />
+          </div>
         </div>
 
-        <div className="mx-auto w-44 shrink-0 rounded-3xl border-4 border-slate-300 bg-white p-2 shadow-sm">
-          <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-slate-300" />
-          <p className="mb-1 text-center text-[10px] text-slate-400">phone</p>
-          <div className="space-y-1.5">
-            <div className={`${FILLER} h-8`} />
-            <Spot slot="MOBILE" currency={currency} className="min-h-12" />
-            <div className={`${FILLER} h-10`} />
-            <div className={`${FILLER} h-10`} />
-            <p className="pt-1 text-center text-[10px] font-semibold text-slate-500">
-              Wall of Fame page
-            </p>
-            <div className="grid grid-cols-3 gap-1">
-              <div className={`${FILLER} h-6`} />
-              <Spot slot="WALL" currency={currency} className="col-span-2 min-h-12" />
-              <div className={`${FILLER} h-6`} />
-              <div className={`${FILLER} h-6`} />
-              <div className={`${FILLER} h-6`} />
+        <div className="flex shrink-0 flex-col gap-4 sm:flex-row md:w-44 md:flex-col">
+          <div className="mx-auto w-44 rounded-3xl border-4 border-slate-300 bg-white p-2 shadow-sm">
+            <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-slate-300" />
+            <p className="mb-1 text-center text-[10px] text-slate-400">phone</p>
+            <div className="space-y-1.5">
+              <div className={`${FILLER} h-8`} />
+              <Spot slot="MOBILE" currency={currency} className="min-h-12" />
+              <div className={`${FILLER} h-10`} />
+              <p className="pt-1 text-center text-[10px] font-semibold text-slate-500">
+                Wall of Fame page
+              </p>
+              <div className="grid grid-cols-3 gap-1">
+                <div className={`${FILLER} h-6`} />
+                <Spot slot="WALL" currency={currency} className="col-span-2 min-h-12" />
+                <div className={`${FILLER} h-6`} />
+                <div className={`${FILLER} h-6`} />
+                <div className={`${FILLER} h-6`} />
+              </div>
             </div>
-            <div className={`${FILLER} h-8`} />
+          </div>
+
+          <div className="mx-auto w-44 rounded-xl border border-slate-300 bg-white p-2 shadow-sm">
+            <p className="mb-1 text-center text-[10px] font-semibold text-slate-500">
+              Astrology pages
+            </p>
+            <div className="flex gap-1.5">
+              <Spot slot="ASTRO" currency={currency} className="min-h-28 w-1/2" />
+              <div className="flex-1 space-y-1.5">
+                <div className={`${FILLER} h-8`} />
+                <div className={`${FILLER} h-8`} />
+                <div className={`${FILLER} h-8`} />
+              </div>
+            </div>
           </div>
         </div>
       </div>
