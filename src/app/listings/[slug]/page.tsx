@@ -10,6 +10,7 @@ import {
   KIND_LABELS,
   LISTING_INCLUDE,
   priceLabel,
+  isDigitalCategory,
 } from "@/lib/listings";
 import { marketplaceCategories } from "@/lib/listingsQueries";
 import { Badge, Card } from "@/components/ui";
@@ -23,6 +24,7 @@ import {
 } from "@/components/FairHousingNotice";
 import { RecommendedLinks } from "@/components/RecommendedLinks";
 import { NeedHelpBox, TradingTips } from "@/components/NeedHelp";
+import { DigitalSafetyNote } from "@/components/DigitalSell";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
 import { effectivePlan } from "@/lib/plans";
@@ -42,6 +44,7 @@ const DELIVERY_LABELS: Record<string, string> = {
   pickup: "Pick up at the seller's location",
   ship: "Seller ships it to you",
   either: "Pick up or shipping — your choice",
+  online: "Sent online (digital transfer)",
 };
 
 async function getListing(slug: string) {
@@ -274,6 +277,9 @@ export default async function ListingPage({
           <FairHousingNotice />
         ) : null}
         {isRoom ? <RoomSharingNotice /> : null}
+        {isDigitalCategory(listing.categorySlug) ? (
+          <DigitalSafetyNote categorySlug={listing.categorySlug} />
+        ) : null}
 
         <TradingTips />
 

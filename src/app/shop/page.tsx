@@ -8,6 +8,10 @@ import { StoreOfferCard } from "@/components/StoreOfferCard";
 import { MarketingShopCard } from "@/components/MarketingShopCard";
 import { TemuPicks } from "@/components/TemuPicks";
 import { Card } from "@/components/ui";
+import { db } from "@/lib/db";
+import { LISTING_INCLUDE, listingWhere } from "@/lib/listings";
+import { ListingCard } from "@/components/ListingCard";
+import { SellOnGoDesi } from "@/components/DigitalSell";
 import { NYE_DRESSES_PATH } from "@/lib/nyeDresses";
 import {
   ALIEXPRESS_AFFILIATE_URL,
@@ -67,7 +71,15 @@ export default async function ShopPage() {
   const hasShelfStores = Boolean(
     amazonTag || ebayCampaignId || ALIEXPRESS_AFFILIATE_URL,
   );
-  const storeOffers = await cachedLiveStoreOffers(9, true);
+  const [storeOffers, memberListings] = await Promise.all([
+    cachedLiveStoreOffers(9, true),
+    db.listing.findMany({
+      where: listingWhere("marketplace", {}),
+      orderBy: { createdAt: "desc" },
+      include: LISTING_INCLUDE,
+      take: 3,
+    }),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -95,6 +107,27 @@ export default async function ShopPage() {
           links never earn GoDesi points.
         </p>
       </header>
+
+      <SellOnGoDesi />
+
+      {memberListings.length ? (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-bold">New from GoDesi members</h2>
+            <Link
+              href="/marketplace"
+              className="text-sm font-semibold text-indigo-600 hover:underline"
+            >
+              All of Buy &amp; sell →
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {memberListings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} cityBase="/marketplace" />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <Card className="flex flex-col gap-3 border-pink-300 bg-gradient-to-r from-pink-50 to-amber-50 sm:flex-row sm:items-center sm:justify-between">
         <div>

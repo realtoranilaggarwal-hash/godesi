@@ -169,7 +169,10 @@ export function ListingForm({
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="City">
+        <Field
+          label="City"
+          hint={isItem ? "Selling something digital? Type Online." : undefined}
+        >
           <input
             name="city"
             required
@@ -231,6 +234,7 @@ export function ListingForm({
               <option value="pickup">📍 Pick up at my location</option>
               <option value="ship">📦 I can ship it to them</option>
               <option value="either">🤝 Pick up or ship — buyer&apos;s choice</option>
+              <option value="online">💻 Sent online (domain, file, code, ticket)</option>
             </select>
           </Field>
         ) : null}
