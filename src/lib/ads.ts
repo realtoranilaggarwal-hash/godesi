@@ -342,14 +342,15 @@ export function placementSpec(placement: AdPlacement) {
     : `${placement.size.width} × ${placement.size.height} px · shows ${placement.slots} at a time`;
 }
 
-/** Placements on sale. HERO has no spot on any page, so it isn't offered. */
+/**
+ * Placements on sale. HERO, BILLBOARD and INCONTENT have no spot on any page,
+ * so they aren't offered.
+ */
 export const AD_SLOT_ORDER: BannerSlot[] = [
   "WALL",
-  "BILLBOARD",
   "HEADER",
   "SKIN",
   "LEADERBOARD",
-  "INCONTENT",
   "FULLBANNER",
   "SIDEBAR",
   "HALFPAGE",

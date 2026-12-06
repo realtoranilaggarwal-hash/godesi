@@ -410,34 +410,6 @@ export async function PhoneSmallBanners() {
   );
 }
 
-/** Full-width leaderboard above the footer, so long pages end on inventory. */
-export async function FooterBanner() {
-  const [banner] = await activeBanners("HEADER");
-
-  if (!banner) {
-    return (
-      <AdvertiseHere
-        label="970 × 90 leaderboard — rotates with other advertisers"
-        height={HEADER_SIZE.height}
-        width={HEADER_SIZE.width}
-        slot="HEADER"
-      />
-    );
-  }
-
-  return (
-    <div className="space-y-1">
-      <BannerLink
-        banner={banner}
-        width={HEADER_SIZE.width}
-        height={HEADER_SIZE.height}
-        className="mx-auto max-w-full"
-      />
-      <BookThisSpot slot="HEADER" label="970 × 90 leaderboard" />
-    </div>
-  );
-}
-
 /**
  * A standard-size unit dropped between the cards on a listing, news or event
  * page. Desktop gets the 728x90 leaderboard, phones the 320x100 — one booking
@@ -587,13 +559,13 @@ export async function HeaderBanner() {
         height={HEADER_SIZE.height}
         width={HEADER_SIZE.width}
         slot="HEADER"
-        className="mb-4 hidden sm:block"
+        className="mx-auto mt-4 hidden max-w-full sm:block"
       />
     );
   }
 
   return (
-    <div className="mb-4 space-y-1">
+    <div className="mx-auto mt-4 max-w-[970px] space-y-1">
       <BannerLink
         banner={banner}
         width={HEADER_SIZE.width}
