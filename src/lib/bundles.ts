@@ -99,7 +99,11 @@ export function cartItem(key: string): CartItem | undefined {
 }
 
 /** Lines no longer sold but still honoured for checkouts started before. */
-const RETIRED_ITEMS: CartItem[] = [bannerItem("banner-hero", "HERO", false)];
+const RETIRED_ITEMS: CartItem[] = [
+  bannerItem("banner-hero", "HERO", false),
+  bannerItem("banner-billboard", "BILLBOARD", false),
+  bannerItem("banner-incontent", "INCONTENT", false),
+];
 
 /** Resolves a paid line, including retired ones, when granting an order. */
 export function orderedItem(key: string): CartItem | undefined {
