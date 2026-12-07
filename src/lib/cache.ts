@@ -22,6 +22,8 @@ export const CONTENT_TTL = 60;
 export function invalidateDirectory() {
   revalidateTag("business-search");
   revalidateTag("category-counts");
+  // A saved card can bring a new spelling of its city.
+  revalidateTag("city-names");
 }
 
 /** Called when the category tree itself changes. */

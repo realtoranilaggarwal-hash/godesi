@@ -9,6 +9,7 @@ import { confirmEliteOrder } from "@/lib/eliteOrders";
 import { confirmLiveChannelOrder } from "@/lib/liveChannelOrders";
 import { confirmClubOrder } from "@/lib/clubOrders";
 import { recordCouponFromMetadata } from "@/lib/coupons";
+import { invalidateDirectory } from "@/lib/cache";
 import { confirmReviewDispute } from "@/lib/reviewDisputes";
 import { confirmGigOrder } from "@/lib/gigs";
 import { confirmBooking } from "@/lib/bookings";
@@ -207,6 +208,12 @@ export async function POST(request: Request) {
           months:
             Number.isFinite(planMonths) && planMonths > 0 ? planMonths : 1,
         });
+      }
+
+      // A new paid plan makes the owner's cards featured; show them in the
+      // featured boxes now rather than when the directory cache expires.
+      if (userId && (plan || session.metadata?.kind === "bundle")) {
+        invalidateDirectory();
       }
 
       /** Ticket coupons are held on the ticket row; plan/ad ones ride the session. */

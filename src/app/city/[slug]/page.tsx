@@ -12,6 +12,7 @@ import { RecommendedLinks } from "@/components/RecommendedLinks";
 import { hotelResultsUrl } from "@/lib/travel";
 import { resultsAreThin, robotsFor } from "@/lib/thinContent";
 import { cityCover, CITY_DEFAULT_COVER } from "@/lib/cityCovers";
+import { FeaturedStrip } from "@/components/FeaturedStrip";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,7 @@ async function loadCity(slug: string) {
 
   // The shortest spelling reads best as a title: "Iselin", not "Iselin NJ, USA".
   const name = [...names].sort((a, b) => a.length - b.length)[0];
-  return { name, reports, businesses, events, listings, worship };
+  return { name, names, reports, businesses, events, listings, worship };
 }
 
 export async function generateMetadata({
@@ -154,7 +155,7 @@ export default async function CityPage({
   if (citySlug(params.slug) !== params.slug)
     redirect(`/city/${citySlug(params.slug)}`);
 
-  const { name, reports, businesses, events, listings, worship } = data;
+  const { name, names, reports, businesses, events, listings, worship } = data;
   const empty =
     !reports.length &&
     !businesses.length &&
@@ -200,6 +201,12 @@ export default async function CityPage({
             </Link>
           </div>
         </Card>
+
+        <FeaturedStrip
+          city={name}
+          cities={names}
+          title={`Featured in ${name}`}
+        />
 
         {empty ? (
           <EmptyState

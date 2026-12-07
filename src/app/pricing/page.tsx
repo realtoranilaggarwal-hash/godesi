@@ -22,6 +22,7 @@ import { paypalEnabled } from "@/lib/paypal";
 import { upiEnabled, upiVpa } from "@/lib/upi";
 import { startUpiPaymentAction } from "@/app/actions/upi";
 import { PayPalCheckout } from "@/components/PayPalCheckout";
+import { FeaturedPackagePitch } from "@/components/FeaturedPackagePitch";
 import { Alert, Badge, Card } from "@/components/ui";
 import { headers } from "next/headers";
 import { formatMoney, requestCurrency, type Currency } from "@/lib/currency";
@@ -490,6 +491,8 @@ export default async function PricingPage({
           PREMIUM: `${wholeMoney(planTermPrice(PLANS.PREMIUM, "MONTH", currency, rates.INR) ?? 0, currency)}/mo`,
         }}
       />
+
+      <FeaturedPackagePitch />
 
       <Card className="bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50">
         <div className="flex flex-wrap items-center justify-between gap-4">

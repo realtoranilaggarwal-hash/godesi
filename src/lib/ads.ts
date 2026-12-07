@@ -452,3 +452,32 @@ export function ctr(impressions: number, clicks: number) {
 export function formatCtr(impressions: number, clicks: number) {
   return `${ctr(impressions, clicks).toFixed(2)}%`;
 }
+
+/** The placement on sale with the lowest per-1,000-views rate. */
+export function lowestCpmPlacement() {
+  return AD_SLOT_ORDER.map((slot) => AD_PLACEMENTS[slot]).reduce((low, next) =>
+    next.cpmUsd < low.cpmUsd ? next : low,
+  );
+}
+
+export function lowestCpmUsd() {
+  return lowestCpmPlacement().cpmUsd;
+}
+
+/** Lowest rate sold as an impression pack; Wall bricks are sold per brick. */
+export function lowestPackCpmUsd() {
+  return Math.min(
+    ...AD_SLOT_ORDER.filter((slot) => slot !== "WALL").map(
+      (slot) => AD_PLACEMENTS[slot].cpmUsd,
+    ),
+  );
+}
+
+/**
+ * Banner views $100 buys at the lowest rate, capped at the round 100,000 we
+ * advertise so the "up to" claim stays true if rates change.
+ */
+export function bannerViewsPer100Usd() {
+  const views = Math.floor(100_000 / lowestCpmUsd() / 1000) * 1000;
+  return Math.min(views, 100_000);
+}

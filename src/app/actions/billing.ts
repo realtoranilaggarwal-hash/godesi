@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { invalidateDirectory } from "@/lib/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import {
@@ -228,6 +229,7 @@ export async function mockSubscribeAction(formData: FormData) {
     currency: mockCurrency,
     months: PLAN_TERMS[term].months,
   });
+  invalidateDirectory();
 
   revalidatePath("/dashboard");
   revalidatePath("/pricing");
