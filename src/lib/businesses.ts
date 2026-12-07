@@ -110,6 +110,8 @@ const SPELLINGS: [RegExp, string][] = [
   [/jewell?e?ry/gi, "jewelry"],
   [/jewell?ers?/gi, "jeweller"],
   [/jewell?ers?/gi, "jeweler"],
+  [/jewell?er(s?)/gi, "jeweller$1"],
+  [/jewell?er(s?)/gi, "jeweler$1"],
 ];
 
 export function searchSpellings(q: string) {
