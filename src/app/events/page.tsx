@@ -10,6 +10,7 @@ import { CONTENT_TTL, cachedQuery } from "@/lib/cache";
 import { getCategoryTree } from "@/lib/directory";
 import { EventCard } from "@/components/EventCard";
 import { FeaturedEventStrip } from "@/components/FeaturedEvents";
+import { FestivalEvents } from "@/components/FestivalEvents";
 import { EventSuppliersStrip } from "@/components/EventSuppliersStrip";
 import { planRank } from "@/lib/plans";
 import {
@@ -472,6 +473,8 @@ export default async function EventsPage({
             ) : null}
           </div>
         </section>
+
+        {filtered ? null : <FestivalEvents />}
 
         <AcademyPromo />
 
