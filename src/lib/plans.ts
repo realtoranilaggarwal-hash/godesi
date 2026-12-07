@@ -321,3 +321,69 @@ export function servicePickLimit(
   if (user.foundingNumber !== null) return SERVICE_PICK_LIMITS.PREMIUM;
   return SERVICE_PICK_LIMITS[effectivePlan(user)];
 }
+
+/** A cell on the plan comparison: a tick or cross, or the plan's own allowance. */
+export type PlanCell = boolean | string;
+
+const count = (n: number) => (Number.isFinite(n) ? String(n) : "All");
+const perPlan = (pick: (plan: Plan) => PlanCell) =>
+  Object.fromEntries(PLAN_ORDER.map((id) => [id, pick(id)])) as Record<
+    Plan,
+    PlanCell
+  >;
+const onlyFrom = (from: Plan) =>
+  perPlan((id) => planRank(id) >= planRank(from));
+
+/** Rows of the side-by-side plan table, read from the same limits the site enforces. */
+export const PLAN_COMPARISON: { feature: string; cells: Record<Plan, PlanCell> }[] = [
+  { feature: "Digital business card", cells: onlyFrom("FREE") },
+  { feature: "Your own QR code + download", cells: onlyFrom("FREE") },
+  { feature: "WhatsApp click-to-chat button", cells: onlyFrom("FREE") },
+  {
+    feature: "Post events and sell tickets",
+    cells: { FREE: "2% fee", PRO: "No fee", PREMIUM: "No fee" },
+  },
+  {
+    feature: "Uploaded photos",
+    cells: perPlan((id) => count(PLANS[id].mediaLimit)),
+  },
+  {
+    feature: "YouTube videos",
+    cells: perPlan((id) => count(VIDEO_LIMITS[id])),
+  },
+  {
+    feature: "Google Photos album photos",
+    cells: perPlan((id) => count(ALBUM_PHOTO_LIMITS[id])),
+  },
+  {
+    feature: "YouTube playlist videos",
+    cells: perPlan((id) =>
+      id === "FREE" ? `${FREE_PLAYLIST_VIDEOS} newest` : "All",
+    ),
+  },
+  {
+    feature: "Categories",
+    cells: perPlan((id) => count(1 + EXTRA_CATEGORY_LIMITS[id])),
+  },
+  {
+    feature: "News stories a week",
+    cells: perPlan((id) => count(PLANS[id].newsPostsPerWeek)),
+  },
+  { feature: "Phone and email shown on your card", cells: onlyFrom("PRO") },
+  {
+    feature: "Place in your category",
+    cells: { FREE: "After paid", PRO: "Above free", PREMIUM: "Top" },
+  },
+  { feature: "Higher search ranking", cells: onlyFrom("PRO") },
+  { feature: "Gold ring and Featured ribbon", cells: onlyFrom("PREMIUM") },
+  { feature: "On the home page in your category", cells: onlyFrom("PRO") },
+  { feature: "Deals on your card and /deals", cells: onlyFrom("FREE") },
+  { feature: "Event coupon codes", cells: onlyFrom("FREE") },
+  {
+    feature: "Comp tickets and coupons for set ticket types",
+    cells: onlyFrom("PREMIUM"),
+  },
+  { feature: "Unlock lead contact details", cells: onlyFrom("PREMIUM") },
+  { feature: "Ticket money paid to your own Stripe", cells: onlyFrom("PREMIUM") },
+  { feature: "30-day page stats", cells: onlyFrom("FREE") },
+];
