@@ -24,12 +24,7 @@ export type AdPlacement = {
 
 /** The part of a page a placement occupies, drawn on the placement map. */
 export type AdRegion =
-  | "header"
-  | "hero"
-  | "top"
-  | "incontent"
-  | "rail"
-  | "phone";
+  "header" | "hero" | "top" | "incontent" | "rail" | "phone" | "footer";
 
 export const AD_PLACEMENTS: Record<BannerSlot, AdPlacement> = {
   HEADER: {
@@ -37,8 +32,7 @@ export const AD_PLACEMENTS: Record<BannerSlot, AdPlacement> = {
     name: "Header leaderboard",
     size: { width: 970, height: 90 },
     slots: 1,
-    blurb:
-      "Top of every page, above the fold — the highest-visibility slot on Godesi.",
+    blurb: "Full-width banner in the footer of every page on Godesi.",
     priceInr: 7999,
     priceUsd: 95,
     cpmInr: 320,
@@ -48,7 +42,7 @@ export const AD_PLACEMENTS: Record<BannerSlot, AdPlacement> = {
       "Only one advertiser at a time",
       "Best for brand launches and offers",
     ],
-    region: "header",
+    region: "footer",
     where: [
       { label: "Every page on Godesi", href: "/" },
       { label: "Business cards", href: "/categories" },
@@ -72,9 +66,7 @@ export const AD_PLACEMENTS: Record<BannerSlot, AdPlacement> = {
       "Rotates between three advertisers",
     ],
     region: "hero",
-    where: [
-      { label: "Homepage", href: "/" },
-    ],
+    where: [{ label: "Homepage", href: "/" }],
   },
   SIDEBAR: {
     slot: "SIDEBAR",
@@ -342,14 +334,15 @@ export function placementSpec(placement: AdPlacement) {
     : `${placement.size.width} × ${placement.size.height} px · shows ${placement.slots} at a time`;
 }
 
-/** Placements on sale. HERO has no spot on any page, so it isn't offered. */
+/**
+ * Placements on sale. HERO, BILLBOARD and INCONTENT have no spot on any page,
+ * so they aren't offered.
+ */
 export const AD_SLOT_ORDER: BannerSlot[] = [
   "WALL",
-  "BILLBOARD",
   "HEADER",
   "SKIN",
   "LEADERBOARD",
-  "INCONTENT",
   "FULLBANNER",
   "SIDEBAR",
   "HALFPAGE",

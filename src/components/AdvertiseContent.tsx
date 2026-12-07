@@ -22,6 +22,7 @@ import {
   formatResourcePrice,
 } from "@/lib/resources";
 import { AdCostComparison } from "@/components/AdCostComparison";
+import { AdPriceMap } from "@/components/AdPriceMap";
 import { AdPreview } from "@/components/AdPreview";
 import { AdBookingForm } from "@/components/forms/AdBookingForm";
 import { WallPromo } from "@/components/WallPromo";
@@ -128,6 +129,8 @@ export async function AdvertiseContent({
             : (ERRORS[searchParams.error] ?? "Something went wrong.")}
         </Alert>
       ) : null}
+
+      <AdPriceMap currency={currency} />
 
       <WallPromo />
 
