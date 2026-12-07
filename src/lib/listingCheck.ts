@@ -13,13 +13,14 @@ const BATCH = 50;
  * taps "Yes, still available" or edits it.
  */
 export async function sendListingAvailabilityChecks() {
+  const unanswered = {
+    kind: "MARKETPLACE" as const,
+    status: "APPROVED" as const,
+    availabilityAskedAt: null,
+    confirmedAt: { lt: new Date(Date.now() - LISTING_CHECK_DAYS * 86_400_000) },
+  };
   const due = await db.listing.findMany({
-    where: {
-      kind: "MARKETPLACE",
-      status: "APPROVED",
-      availabilityAskedAt: null,
-      confirmedAt: { lt: new Date(Date.now() - LISTING_CHECK_DAYS * 86_400_000) },
-    },
+    where: unanswered,
     orderBy: { confirmedAt: "asc" },
     take: BATCH,
     select: {
@@ -49,8 +50,9 @@ export async function sendListingAvailabilityChecks() {
       ),
     });
     if (sent) {
-      await db.listing.update({
-        where: { id: listing.id },
+      // Skip items the seller confirmed or edited while this batch ran.
+      await db.listing.updateMany({
+        where: { id: listing.id, ...unanswered },
         data: { availabilityAskedAt: new Date() },
       });
     }
