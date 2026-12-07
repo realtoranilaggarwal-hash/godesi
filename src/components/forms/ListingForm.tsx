@@ -135,6 +135,7 @@ export function ListingForm({
             defaultValue={listing?.categorySlug ?? defaultCategory}
             onPick={(slug) => {
               if (isDigitalCategory(slug)) setDelivery("online");
+              else if (delivery === "online") setDelivery("pickup");
             }}
           />
           <span className="mt-1 block text-xs text-slate-500">
