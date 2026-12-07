@@ -52,6 +52,12 @@ const STRIP_GROUPS: StripGroup[] = [
   { id: "jobs", label: "Jobs", icon: "💼", href: "/jobs" },
   { id: "lifestyle", label: "Lifestyle", icon: "💄" },
   {
+    id: "marketing-shop",
+    label: "Marketing Shop",
+    icon: "🎯",
+    href: "/marketing-shop",
+  },
+  {
     id: "marketplace",
     label: "Marketplace",
     icon: "🛒",
