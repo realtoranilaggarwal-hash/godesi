@@ -176,6 +176,7 @@ export function CouponForm({
             <option value="ADS">Advertising</option>
             <option value="TICKETS">Event tickets</option>
             <option value="WEBSITE">Websites (one-time setup fee)</option>
+            <option value="SHOP">Marketing Shop orders</option>
           </select>
         </Field>
         {scope === "TICKETS" ? <TicketCouponFields events={events} /> : null}
