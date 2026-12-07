@@ -95,7 +95,6 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
               </div>
               <div className={`${FILLER} mt-1.5 h-3`} />
               <div className={`${FILLER} mt-1 h-2`} />
-              <Spot slot="HEADER" currency={currency} className="mx-auto mt-1.5 w-[67%]" />
 
               <div className="mt-2 flex gap-2">
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -119,6 +118,13 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
                   <Spot slot="HALFPAGE" currency={currency} className="w-full" />
                   <Spot slot="SKYSCRAPER" currency={currency} className="w-[48%]" />
                 </div>
+              </div>
+
+              <div className="mt-2 rounded-md bg-slate-100 p-1.5">
+                <p className="mb-1 text-center text-[10px] font-semibold text-slate-500">
+                  Footer of every page
+                </p>
+                <Spot slot="HEADER" currency={currency} className="mx-auto w-[67%]" />
               </div>
             </Browser>
           </div>

@@ -38,7 +38,7 @@ export const AD_PLACEMENTS: Record<BannerSlot, AdPlacement> = {
     size: { width: 970, height: 90 },
     slots: 1,
     blurb:
-      "Top of every page, above the fold — the highest-visibility slot on Godesi.",
+      "Full-width banner in the footer of every page on Godesi.",
     priceInr: 7999,
     priceUsd: 95,
     cpmInr: 320,

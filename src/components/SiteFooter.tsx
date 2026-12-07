@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { TelegramJoin } from "@/components/TelegramJoin";
 import { QUORA_SPACE, socialLinks } from "@/lib/site";
+import { FooterBanner } from "@/components/Banners";
 import { TrafficCounter } from "@/components/TrafficCounter";
 import { LocalePicker } from "@/components/LocalePicker";
 import { displayCurrency } from "@/lib/displayCurrency";
@@ -171,6 +172,7 @@ export async function SiteFooter() {
           <span className="text-red-600">Flipboard</span> &amp; every RSS
           reader
         </Link>
+        <FooterBanner />
       </div>
       <div className="mx-auto grid max-w-screen-2xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-6">
         <div>
