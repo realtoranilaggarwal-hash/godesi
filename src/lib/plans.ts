@@ -376,7 +376,7 @@ export const PLAN_COMPARISON: { feature: string; cells: Record<Plan, PlanCell> }
   },
   { feature: "Higher search ranking", cells: onlyFrom("PRO") },
   { feature: "Gold ring and Featured ribbon", cells: onlyFrom("PREMIUM") },
-  { feature: "On the home page in your category", cells: onlyFrom("PREMIUM") },
+  { feature: "On the home page in your category", cells: onlyFrom("PRO") },
   { feature: "Deals on your card and /deals", cells: onlyFrom("FREE") },
   { feature: "Event coupon codes", cells: onlyFrom("FREE") },
   {
