@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { can, getCurrentUser, requireUser } from "@/lib/auth";
 import { normalizeWhatsApp } from "@/lib/format";
 import { requestCurrency } from "@/lib/currency";
-import { isMonthly } from "@/lib/listings";
+import { isDigitalCategory, isMonthly } from "@/lib/listings";
 import {
   marketplaceCategories,
   uniqueListingSlug,
@@ -58,7 +58,7 @@ const schema = z.object({
   furnishing: z.enum(["FURNISHED", "SEMI_FURNISHED", "UNFURNISHED"]).optional(),
   genderPref: z.enum(["ANY", "MALE", "FEMALE"]).optional(),
   categorySlug: z.string().trim().optional(),
-  deliveryOption: z.enum(["pickup", "ship", "either"]).optional(),
+  deliveryOption: z.enum(["pickup", "ship", "either", "online"]).optional(),
   whatsapp: z.string().min(10, "Add a WhatsApp number so people can reach you"),
   videoUrl: z
     .string()
@@ -377,7 +377,9 @@ export async function saveListingAction(
       furnishing: parsed.data.furnishing ?? null,
       genderPref: parsed.data.genderPref ?? null,
       categorySlug,
-      deliveryOption: parsed.data.deliveryOption ?? null,
+      deliveryOption:
+        parsed.data.deliveryOption ??
+        (isDigitalCategory(categorySlug) ? "online" : null),
       whatsapp: normalizeWhatsApp(parsed.data.whatsapp),
       videoUrl: parsed.data.videoUrl ?? null,
       albumUrl: parsed.data.albumUrl ?? null,

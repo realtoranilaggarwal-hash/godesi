@@ -170,7 +170,7 @@ export async function notifyPartnerPackagePaid(session: {
         <p>${escapeHtml(PARTNER_HOSTING_NOTE)}</p>
         <p>Our team will call you within 1–2 business days to collect your logo, photos and details. Questions? Call 732-877-8585 or reply to this email.</p>`,
       ),
-      replyTo: SITE.salesEmail,
+      replyTo: SITE.alertsEmail,
     });
   }
 }

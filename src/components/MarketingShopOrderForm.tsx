@@ -25,11 +25,13 @@ export function MarketingShopOrderForm({
   category: initialCategory,
   member,
   courseCount,
+  coupon = "",
 }: {
   orderFor: MarketingShopOrderFor;
   category?: MarketingCategory;
   member: MarketingShopMember | null;
   courseCount: number;
+  coupon?: string;
 }) {
   const [qty, setQty] = useState<Record<string, number>>({});
   const [designs, setDesigns] = useState<Record<string, string>>({});
@@ -54,7 +56,11 @@ export function MarketingShopOrderForm({
       opener?.focus();
     };
   }, [zoom]);
-  const loginNext = encodeURIComponent(`/marketing-shop${orderFor === "shop" ? "" : `?for=${orderFor}`}#order`);
+  const nextQuery = new URLSearchParams({
+    ...(orderFor === "shop" ? {} : { for: orderFor }),
+    ...(coupon ? { coupon } : {}),
+  }).toString();
+  const loginNext = encodeURIComponent(`/marketing-shop${nextQuery ? `?${nextQuery}` : ""}#order`);
   // Keep the cart across the log-in / join round trip.
   useEffect(() => {
     try {
@@ -219,6 +225,14 @@ export function MarketingShopOrderForm({
                   <option key={value} value={value}>Add to: {label}</option>
                 ))}
               </select>
+              <input
+                name="coupon"
+                defaultValue={coupon}
+                maxLength={40}
+                placeholder="Coupon code (optional)"
+                aria-label="Coupon code"
+                className={`${input} uppercase sm:col-span-2`}
+              />
               <textarea name="notes" rows={2} maxLength={450} placeholder="Anything else we should know? (optional)" className={`${input} sm:col-span-2`} />
             </div>
             <label className="mt-3 flex items-start gap-2 text-sm text-slate-700">

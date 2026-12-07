@@ -13,6 +13,7 @@ import { StartStationCard } from "@/components/StartStationCard";
 import { liveVoteCounts } from "@/lib/liveVotes";
 import { liveFavoriteKeys } from "@/lib/liveFavorites";
 import { getCurrentUser } from "@/lib/auth";
+import { DISCREET_EARBUDS_URL } from "@/lib/shop";
 
 export const metadata: Metadata = {
   title: "Live desi radio — Hindi, Punjabi and Bollywood stations | Godesi",
@@ -64,6 +65,21 @@ export default async function LiveRadioPage() {
             📺 Watch live TV instead →
           </Link>
         </div>
+        <p className="mt-2 text-sm text-slate-700">
+          🎧 Listening at work and want to keep it low-key?{" "}
+          <a
+            href={DISCREET_EARBUDS_URL}
+            target="_blank"
+            rel="nofollow sponsored noopener"
+            className="font-bold text-emerald-800 underline"
+          >
+            Discreet earbuds from the GoDesi Store on Amazon ↗
+          </a>{" "}
+          <span className="text-xs text-slate-500">
+            Paid link · as an Amazon Associate GoDesi earns from qualifying
+            purchases.
+          </span>
+        </p>
         <p className="mt-2 text-xs text-slate-600">
           Carriage is ${LIVE_CHANNEL_MONTHLY_USD}/month, free for charities and
           non-profits. Something not playing? Use 🚩 Not working on the station.

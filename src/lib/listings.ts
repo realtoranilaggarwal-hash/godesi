@@ -19,6 +19,29 @@ export const KIND_LABELS: Record<ListingKind, string> = {
 /** The Buy & sell tree lives under this directory category. */
 export const MARKETPLACE_ROOT = "buy-sell";
 
+/** Buy & sell categories for things that change hands online, not in person. */
+export const DIGITAL_CATEGORIES = [
+  { slug: "buy-sell-domains-and-websites", name: "Domains & websites", icon: "🌐" },
+  { slug: "buy-sell-digital-products-and-downloads", name: "Digital products & downloads", icon: "💾" },
+  { slug: "buy-sell-nfts-and-digital-collectibles", name: "NFTs & digital collectibles", icon: "🖼️" },
+  { slug: "buy-sell-event-tickets", name: "Event tickets", icon: "🎟️" },
+  { slug: "buy-sell-gift-cards-and-vouchers", name: "Gift cards & vouchers", icon: "🎁" },
+] as const;
+
+/** Resold tickets and gift cards are where most buy & sell scams happen. */
+const SCAM_PRONE = new Set<string>([
+  "buy-sell-event-tickets",
+  "buy-sell-gift-cards-and-vouchers",
+]);
+
+export function isDigitalCategory(slug?: string | null) {
+  return !!slug && DIGITAL_CATEGORIES.some((category) => category.slug === slug);
+}
+
+export function isScamProneCategory(slug?: string | null) {
+  return !!slug && SCAM_PRONE.has(slug);
+}
+
 export const FURNISHING_LABELS: Record<Furnishing, string> = {
   FURNISHED: "Furnished",
   SEMI_FURNISHED: "Semi-furnished",

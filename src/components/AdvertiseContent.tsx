@@ -21,6 +21,8 @@ import {
   RESOURCE_PACKS,
   formatResourcePrice,
 } from "@/lib/resources";
+import { AdCostComparison } from "@/components/AdCostComparison";
+import { AdPriceMap } from "@/components/AdPriceMap";
 import { AdPreview } from "@/components/AdPreview";
 import { AdBookingForm } from "@/components/forms/AdBookingForm";
 import { WallPromo } from "@/components/WallPromo";
@@ -128,6 +130,8 @@ export async function AdvertiseContent({
         </Alert>
       ) : null}
 
+      <AdPriceMap currency={currency} />
+
       <WallPromo />
 
       <Card id="book">
@@ -167,6 +171,8 @@ export async function AdvertiseContent({
           , with impressions, clicks and CTR for each banner you run.
         </p>
       </Card>
+
+      <AdCostComparison />
 
       <section id="placements" className="grid gap-4 lg:grid-cols-3">
         {order.map((slot) => {
@@ -331,6 +337,25 @@ export async function AdvertiseContent({
             className="font-semibold text-indigo-600"
           >
             Prompts for every banner size, and where to upload →
+          </Link>
+        </p>
+      </Card>
+
+      <Card>
+        <h2 className="text-lg font-bold">
+          Your logo on flags, stickers and more
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          The GoDesi Marketing Shop puts your logo and GoDesi QR code on flags,
+          car stickers, keychains, business cards and review stands. We design
+          each one and ship it to you.
+        </p>
+        <p className="mt-2 text-sm">
+          <Link
+            href="/marketing-shop"
+            className="font-semibold text-indigo-600"
+          >
+            Open the Marketing Shop →
           </Link>
         </p>
       </Card>

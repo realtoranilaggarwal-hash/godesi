@@ -37,6 +37,7 @@ import { checkCoupon, discountFor, planCouponScopes } from "@/lib/coupons";
 import { MarketingShopCard } from "@/components/MarketingShopCard";
 import { YearEndSpecial } from "@/components/YearEndSpecial";
 import { WhyGodesi } from "@/components/WhyGodesi";
+import { PlanComparison } from "@/components/PlanComparison";
 import { monthlyOffer } from "@/lib/monthlyOffer";
 import { FiveYearUpsell } from "@/components/FiveYearUpsell";
 import {
@@ -481,6 +482,15 @@ export default async function PricingPage({
           );
         })}
       </div>
+
+      <PlanComparison
+        current={current}
+        prices={{
+          FREE: "Free",
+          PRO: `${wholeMoney(planTermPrice(PLANS.PRO, "MONTH", currency, rates.INR) ?? 0, currency)}/mo`,
+          PREMIUM: `${wholeMoney(planTermPrice(PLANS.PREMIUM, "MONTH", currency, rates.INR) ?? 0, currency)}/mo`,
+        }}
+      />
 
       <FeaturedPackagePitch />
 

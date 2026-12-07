@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { gradientFor } from "@/lib/categories";
@@ -42,6 +43,7 @@ export async function ListingSectionPage({
   color,
   postHref,
   postLabel,
+  intro,
 }: {
   section: Section;
   filters: Filters;
@@ -50,6 +52,8 @@ export async function ListingSectionPage({
   color: string;
   postHref: string;
   postLabel: string;
+  /** Shown between the hero and the category chips. */
+  intro?: ReactNode;
 }) {
   // Rooms and rentals get mixed up constantly — a room posted as "property for
   // rent" is invisible on /rooms — so each page also shows the other one.
@@ -89,6 +93,8 @@ export async function ListingSectionPage({
             </LinkButton>
           </div>
         </section>
+
+        {intro}
 
         {categories.length ? (
           <div className="flex flex-wrap gap-2">

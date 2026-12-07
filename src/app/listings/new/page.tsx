@@ -33,7 +33,15 @@ export default async function NewListingPage({
   searchParams: { kind?: string; group?: string };
 }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/listings/new");
+  if (!user) {
+    const query = new URLSearchParams(
+      Object.entries(searchParams).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    ).toString();
+    const next = `/listings/new${query ? `?${query}` : ""}`;
+    redirect(`/login?next=${encodeURIComponent(next)}`);
+  }
 
   const [business, categories] = await Promise.all([
     db.business.findUnique({

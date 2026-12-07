@@ -79,7 +79,13 @@ export function PlacementMap({ region }: { region: AdRegion }) {
         </div>
       </div>
 
-      <div className={`${BLOCK} mt-1.5 h-4`} />
+      {region === "footer" ? (
+        <Spot on className="mt-1.5 h-5">
+          FOOTER
+        </Spot>
+      ) : (
+        <div className={`${BLOCK} mt-1.5 h-4`} />
+      )}
     </div>
   );
 }

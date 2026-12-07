@@ -177,7 +177,8 @@ export async function notifyMarketingShopOrder(session: ShopSession) {
   if (email && flags.shopBuyerNotified !== "1") {
     const codes = freeCourseCodesFor(
       session.id,
-      ebookBonusCount((session.amount_total ?? 0) / 100, COURSES.length),
+      // The bonus follows the cart price shown at checkout, before any coupon.
+      ebookBonusCount(((session.amount_total ?? 0) + Number(meta.couponDiscountMinor ?? 0)) / 100, COURSES.length),
     );
     const list = items.map(({ product, qty }) => `<li>${qty} × ${escapeHtml(product.name)}</li>`).join("");
     const buyerSent = await sendEmail({

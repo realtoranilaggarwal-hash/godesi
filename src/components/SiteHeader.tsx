@@ -27,14 +27,15 @@ import { thanksgivingLink, thanksgivingLive } from "@/lib/thanksgiving";
 /**
  * Header menu, one short word per section so most fit on one line. Sections
  * with pages open a list; ones without are plain links. Directory categories
- * not placed by `STRIP_SECTION_OF` land in "More".
+ * not placed by `STRIP_SECTION_OF` land in "More". Order: Home, Explore, Events,
+ * then A–Z, with the "More" catch-all last.
  */
 const STRIP_GROUPS: StripGroup[] = [
   { id: "home", label: "Home", icon: "🏠", href: "/" },
   { id: "explore", label: "Explore", icon: "✨" },
+  { id: "events", label: "Events", icon: "🎟️", href: "/events" },
   { id: "astrology", label: "Astrology", icon: "🔮", href: "/astrology" },
-  { id: "community", label: "Community", icon: "👥", href: "/people" },
-  { id: "wall", label: "Wall of Fame", icon: "🧱", href: "/walloffame" },
+  { id: "business", label: "Business", icon: "📈" },
   { id: "cards", label: "Cards", icon: "🪪", href: "/search" },
   {
     id: "classifieds",
@@ -42,37 +43,43 @@ const STRIP_GROUPS: StripGroup[] = [
     icon: "📣",
     href: "/classifieds",
   },
-  { id: "events", label: "Events", icon: "🎟️", href: "/events" },
-  { id: "it", label: "IT", icon: "💻", href: "/categories/it-training" },
   { id: "clubs", label: "Clubs", icon: "🎤", href: "/clubs" },
-  { id: "wedding", label: "Wedding", icon: "💐", href: "/wedding" },
-  { id: "deals", label: "Deals", icon: "🏷️", href: "/deals" },
+  { id: "community", label: "Community", icon: "👥", href: "/people" },
   { id: "coupons", label: "Coupons", icon: "🎟️", href: "/coupons" },
-  { id: "shop", label: "Shop", icon: "🛍️", href: "/shop" },
-  {
-    id: "property",
-    label: "Real Estate",
-    icon: "🏢",
-    href: "/real-estate",
-  },
+  { id: "deals", label: "Deals", icon: "🏷️", href: "/deals" },
+  { id: "household", label: "Household", icon: "🧰" },
+  { id: "it", label: "IT", icon: "💻", href: "/categories/it-training" },
   { id: "jobs", label: "Jobs", icon: "💼", href: "/jobs" },
-  { id: "travel", label: "Travel", icon: "✈️", href: "/travel" },
+  { id: "lifestyle", label: "Lifestyle", icon: "💄" },
+  {
+    id: "marketing-shop",
+    label: "Marketing Shop",
+    icon: "🎯",
+    href: "/marketing-shop",
+  },
   {
     id: "marketplace",
     label: "Marketplace",
     icon: "🛒",
     href: "/marketplace",
   },
+  { id: "news", label: "News", icon: "📰", href: "/news" },
   {
     id: "professionals",
     label: "Professionals",
     icon: "👔",
     href: "/professionals",
   },
-  { id: "news", label: "News", icon: "📰", href: "/news" },
-  { id: "business", label: "Business", icon: "📈" },
-  { id: "household", label: "Household", icon: "🧰" },
-  { id: "lifestyle", label: "Lifestyle", icon: "💄" },
+  {
+    id: "property",
+    label: "Real Estate",
+    icon: "🏢",
+    href: "/real-estate",
+  },
+  { id: "shop", label: "Shop", icon: "🛍️", href: "/shop" },
+  { id: "travel", label: "Travel", icon: "✈️", href: "/travel" },
+  { id: "wall", label: "Wall of Fame", icon: "🧱", href: "/walloffame" },
+  { id: "wedding", label: "Wedding", icon: "💐", href: "/wedding" },
   { id: "more", label: "More", icon: "➕" },
 ];
 
