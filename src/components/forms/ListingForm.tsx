@@ -71,6 +71,10 @@ export function ListingForm({
     listing?.deliveryOption ??
       (isDigitalCategory(defaultCategory) ? "online" : "pickup"),
   );
+  // "Online" we filled in for a digital category, not one the seller chose.
+  const [autoOnline, setAutoOnline] = useState(
+    !listing?.deliveryOption && isDigitalCategory(defaultCategory),
+  );
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -134,8 +138,13 @@ export function ListingForm({
             categories={categories}
             defaultValue={listing?.categorySlug ?? defaultCategory}
             onPick={(slug) => {
-              if (isDigitalCategory(slug)) setDelivery("online");
-              else if (delivery === "online") setDelivery("pickup");
+              if (isDigitalCategory(slug)) {
+                setDelivery("online");
+                setAutoOnline(true);
+              } else if (autoOnline) {
+                setDelivery("pickup");
+                setAutoOnline(false);
+              }
             }}
           />
           <span className="mt-1 block text-xs text-slate-500">
@@ -249,7 +258,10 @@ export function ListingForm({
             <select
               name="deliveryOption"
               value={delivery}
-              onChange={(event) => setDelivery(event.target.value)}
+              onChange={(event) => {
+                setDelivery(event.target.value);
+                setAutoOnline(false);
+              }}
               className={inputClass}
             >
               <option value="pickup">📍 Pick up at my location</option>
