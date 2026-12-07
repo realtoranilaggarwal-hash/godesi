@@ -90,7 +90,12 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
               <div className="mt-1.5 flex items-center gap-1.5">
                 <div className={`${FILLER} h-6 w-[9%]`} />
                 <div className={`${FILLER} h-5 w-[14%]`} />
-                <Spot slot="SKIN" currency={currency} scaled={false} className="h-6 flex-1" />
+                <Spot
+                  slot="SKIN"
+                  currency={currency}
+                  scaled={false}
+                  className="h-6 flex-1"
+                />
                 <div className={`${FILLER} h-6 w-[16%]`} />
               </div>
               <div className={`${FILLER} mt-1.5 h-3`} />
@@ -101,11 +106,19 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
                   <div className={`${FILLER} h-16`} />
                   <div className={`${FILLER} h-10`} />
                   <div className="rounded-md bg-slate-50 p-1">
-                    <Spot slot="LEADERBOARD" currency={currency} className="mx-auto w-[66%]" />
+                    <Spot
+                      slot="LEADERBOARD"
+                      currency={currency}
+                      className="mx-auto w-[66%]"
+                    />
                     <p className="my-0.5 text-center text-[10px] text-slate-500">
                       or, taking turns in the same spot
                     </p>
-                    <Spot slot="FULLBANNER" currency={currency} className="mx-auto w-[42%]" />
+                    <Spot
+                      slot="FULLBANNER"
+                      currency={currency}
+                      className="mx-auto w-[42%]"
+                    />
                   </div>
                   <div className={`${FILLER} h-16`} />
                   <div className={`${FILLER} h-10`} />
@@ -115,8 +128,16 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
                 <div className="w-[19%] shrink-0 space-y-1.5">
                   <Spot slot="MOBILE" currency={currency} className="w-full" />
                   <Spot slot="SIDEBAR" currency={currency} className="w-full" />
-                  <Spot slot="HALFPAGE" currency={currency} className="w-full" />
-                  <Spot slot="SKYSCRAPER" currency={currency} className="w-[48%]" />
+                  <Spot
+                    slot="HALFPAGE"
+                    currency={currency}
+                    className="w-full"
+                  />
+                  <Spot
+                    slot="SKYSCRAPER"
+                    currency={currency}
+                    className="w-[48%]"
+                  />
                 </div>
               </div>
 
@@ -124,7 +145,11 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
                 <p className="mb-1 text-center text-[10px] font-semibold text-slate-500">
                   Footer of every page
                 </p>
-                <Spot slot="HEADER" currency={currency} className="mx-auto w-[67%]" />
+                <Spot
+                  slot="HEADER"
+                  currency={currency}
+                  className="mx-auto w-[67%]"
+                />
               </div>
             </Browser>
           </div>
@@ -158,7 +183,11 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
             <div className="space-y-1.5">
               <div className={`${FILLER} h-8`} />
               <div className={`${FILLER} h-14`} />
-              <Spot slot="MOBILE" currency={currency} className="mx-auto w-[82%]" />
+              <Spot
+                slot="MOBILE"
+                currency={currency}
+                className="mx-auto w-[82%]"
+              />
               <div className={`${FILLER} h-14`} />
               <div className={`${FILLER} h-8`} />
             </div>
@@ -171,9 +200,18 @@ export function AdPriceMap({ currency }: { currency: Currency }) {
             <div className="grid grid-cols-3 gap-1">
               {Array.from({ length: 8 }, (_, i) =>
                 i === 4 ? (
-                  <Spot key={i} slot="WALL" currency={currency} className="w-full" />
+                  <Spot
+                    key={i}
+                    slot="WALL"
+                    currency={currency}
+                    className="w-full"
+                  />
                 ) : (
-                  <div key={i} className={FILLER} style={{ aspectRatio: "160 / 100" }} />
+                  <div
+                    key={i}
+                    className={FILLER}
+                    style={{ aspectRatio: "160 / 100" }}
+                  />
                 ),
               )}
             </div>
