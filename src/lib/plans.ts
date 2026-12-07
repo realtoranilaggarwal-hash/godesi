@@ -385,5 +385,5 @@ export const PLAN_COMPARISON: { feature: string; cells: Record<Plan, PlanCell> }
   },
   { feature: "Unlock lead contact details", cells: onlyFrom("PREMIUM") },
   { feature: "Ticket money paid to your own Stripe", cells: onlyFrom("PREMIUM") },
-  { feature: "Analytics dashboard", cells: onlyFrom("PREMIUM") },
+  { feature: "30-day page stats", cells: onlyFrom("FREE") },
 ];
