@@ -104,6 +104,18 @@ export type SearchFilters = {
  * this query joins reviews, media and both category tables, so the result is
  * held briefly instead of being rebuilt for every visitor.
  */
+/** US and British spellings of the same trade, so "jewelry" or "jewelers" also finds "Jewellery Stores". */
+const SPELLINGS: [RegExp, string][] = [
+  [/jewell?e?ry/gi, "jewellery"],
+  [/jewell?e?ry/gi, "jewelry"],
+  [/jewell?ers?/gi, "jeweller"],
+  [/jewell?ers?/gi, "jeweler"],
+];
+
+export function searchSpellings(q: string) {
+  return Array.from(new Set([q, ...SPELLINGS.map(([from, to]) => q.replace(from, to))]));
+}
+
 export async function searchBusinesses(
   filters: SearchFilters = {},
 ): Promise<BusinessListItem[]> {
@@ -237,31 +249,31 @@ async function runSearchBusinesses(
         ...(q
           ? [
               {
-                OR: [
-                  { name: { contains: q, mode: "insensitive" as const } },
-                  {
-                    description: { contains: q, mode: "insensitive" as const },
-                  },
-                  { category: { contains: q, mode: "insensitive" as const } },
-                  { city: { contains: q, mode: "insensitive" as const } },
-                  { address: { contains: q, mode: "insensitive" as const } },
-                  {
-                    categoryRef: {
-                      name: { contains: q, mode: "insensitive" as const },
+                OR: searchSpellings(q).flatMap((q) => [
+                    { name: { contains: q, mode: "insensitive" as const } },
+                    {
+                      description: { contains: q, mode: "insensitive" as const },
                     },
-                  },
-                  {
-                    subcategoryRef: {
-                      name: { contains: q, mode: "insensitive" as const },
+                    { category: { contains: q, mode: "insensitive" as const } },
+                    { city: { contains: q, mode: "insensitive" as const } },
+                    { address: { contains: q, mode: "insensitive" as const } },
+                    {
+                      categoryRef: {
+                        name: { contains: q, mode: "insensitive" as const },
+                      },
                     },
-                  },
-                  // People search for the person as often as the shop name.
-                  {
-                    owner: {
-                      name: { contains: q, mode: "insensitive" as const },
+                    {
+                      subcategoryRef: {
+                        name: { contains: q, mode: "insensitive" as const },
+                      },
                     },
-                  },
-                ],
+                    // People search for the person as often as the shop name.
+                    {
+                      owner: {
+                        name: { contains: q, mode: "insensitive" as const },
+                      },
+                    },
+                ]),
               },
             ]
           : []),
