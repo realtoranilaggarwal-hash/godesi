@@ -123,11 +123,18 @@ export async function ListingSectionPage({
         </Card>
 
         {listings.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div
+            className={
+              section === "marketplace"
+                ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5"
+                : "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+            }
+          >
             {listings.map((listing) => (
               <ListingCard
                 key={listing.id}
                 listing={listing}
+                compact={section === "marketplace"}
                 cityBase={`/${section}`}
                 categoryName={
                   listing.categorySlug

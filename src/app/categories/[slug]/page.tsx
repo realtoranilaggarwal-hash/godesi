@@ -282,7 +282,7 @@ export default async function CategoryPage({
               </Link>
               {memberListings?.section === "marketplace" ? (
                 <Link
-                  href="/listings/new?kind=MARKETPLACE"
+                  href={`/listings/new?kind=MARKETPLACE${listingCategory ? `&category=${listingCategory}` : ""}`}
                   className="rounded-xl border border-white/70 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
                 >
                   🛍️ Sell an item

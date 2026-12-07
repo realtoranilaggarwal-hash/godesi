@@ -26,6 +26,7 @@ import type { Listing, ListingKind, PropertyGroup } from "@prisma/client";
 import { FormError } from "@/components/forms/FormError";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 import { PhoneInput } from "@/components/forms/PhoneInput";
+import { CategoryPicker } from "@/components/forms/CategoryPicker";
 import { DIAL_CODE_HINT } from "@/lib/dialCodes";
 
 /** Grouped so nobody picks "for sale" expecting to sell a necklace. */
@@ -44,6 +45,8 @@ export function ListingForm({
   defaultCountry,
   paidImageLimit,
   listing,
+  sellOnly = false,
+  defaultCategory,
 }: {
   defaultKind: ListingKind;
   imageLimit: number;
@@ -57,10 +60,17 @@ export function ListingForm({
   defaultCountry?: string;
   /** The saved listing, when its poster is editing it. */
   listing?: Listing & { images: { url: string }[] };
+  /** Opened from Buy & sell: only item categories, no homes or rooms. */
+  sellOnly?: boolean;
+  /** Category the seller was browsing when they tapped "Sell". */
+  defaultCategory?: string;
 }) {
   const [state, formAction] = useFormState(saveListingAction, emptyState);
   const [kind, setKind] = useState<ListingKind>(defaultKind);
-  const [delivery, setDelivery] = useState(listing?.deliveryOption ?? "pickup");
+  const [delivery, setDelivery] = useState(
+    listing?.deliveryOption ??
+      (isDigitalCategory(defaultCategory) ? "online" : "pickup"),
+  );
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -87,50 +97,48 @@ export function ListingForm({
       <FormError>{state.error}</FormError>
       {listing ? <input type="hidden" name="listingId" value={listing.id} /> : null}
 
-      <Field label="What are you listing?">
-        <select
-          name="kind"
-          value={kind}
-          onChange={(event) => chooseKind(event.target.value as ListingKind)}
-          className={inputClass}
-        >
-          {KIND_GROUPS.map((group) => (
-            <optgroup key={group.label} label={group.label}>
-              {group.kinds.map((option) => (
-                <option key={option} value={option}>
-                  {KIND_LABELS[option]}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </Field>
-
-      {isItem ? (
-        <Field
-          label="Category"
-          hint="Buyers browse by category, so pick the closest one."
-          required
-        >
+      {sellOnly ? (
+        <input type="hidden" name="kind" value="MARKETPLACE" />
+      ) : (
+        <Field label="What are you listing?">
           <select
-            name="categorySlug"
-            required
-            defaultValue={listing?.categorySlug ?? ""}
-            onChange={(event) => {
-              if (isDigitalCategory(event.target.value)) setDelivery("online");
-            }}
+            name="kind"
+            value={kind}
+            onChange={(event) => chooseKind(event.target.value as ListingKind)}
             className={inputClass}
           >
-            <option value="" disabled>
-              Choose a category
-            </option>
-            {categories.map((category) => (
-              <option key={category.slug} value={category.slug}>
-                {category.name}
-              </option>
+            {KIND_GROUPS.map((group) => (
+              <optgroup key={group.label} label={group.label}>
+                {group.kinds.map((option) => (
+                  <option key={option} value={option}>
+                    {KIND_LABELS[option]}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </Field>
+      )}
+
+      {isItem ? (
+        <fieldset className="text-sm">
+          <legend className="mb-1 font-medium text-slate-700">
+            Category
+            <span className="ml-1 text-rose-600" title="Required">
+              *
+            </span>
+          </legend>
+          <CategoryPicker
+            categories={categories}
+            defaultValue={listing?.categorySlug ?? defaultCategory}
+            onPick={(slug) => {
+              if (isDigitalCategory(slug)) setDelivery("online");
+            }}
+          />
+          <span className="mt-1 block text-xs text-slate-500">
+            Buyers browse by category, so pick the closest one.
+          </span>
+        </fieldset>
       ) : null}
 
       <Field

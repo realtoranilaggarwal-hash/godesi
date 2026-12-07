@@ -18,7 +18,7 @@ export default async function DashboardPostItemPage({
   searchParams,
 }: {
   params: { item: string };
-  searchParams: { kind?: string };
+  searchParams: { kind?: string; category?: string };
 }) {
   switch (params.item) {
     case "property-sale":
@@ -30,7 +30,14 @@ export default async function DashboardPostItemPage({
     case "room-wanted":
       return <NewListingPage searchParams={{ kind: searchParams.kind ?? "ROOM_WANTED" }} />;
     case "marketplace":
-      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "MARKETPLACE" }} />;
+      return (
+        <NewListingPage
+          searchParams={{
+            kind: searchParams.kind ?? "MARKETPLACE",
+            category: searchParams.category,
+          }}
+        />
+      );
     case "requirement":
       return <NewLeadPage searchParams={{}} />;
     case "job":

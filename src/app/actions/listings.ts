@@ -392,6 +392,8 @@ export async function saveListingAction(
         where: { id: existing.id },
         data: {
           ...fields,
+          confirmedAt: new Date(),
+          availabilityAskedAt: null,
           images: { deleteMany: {}, create: imageRows },
         },
       });
@@ -486,6 +488,24 @@ export async function revealListingContactAction(listingId: string) {
     listing.contactPhone ? "phone" : "email",
   );
   return listing;
+}
+
+/** The seller says a Buy & sell item is still for sale. */
+export async function confirmListingAction(formData: FormData) {
+  const user = await requireUser();
+  const id = String(formData.get("id") ?? "");
+  const listing = await db.listing.findUnique({ where: { id } });
+  if (!listing) return;
+  if (listing.ownerId !== user.id && !can(user, "listings"))
+    throw new Error("FORBIDDEN");
+
+  await db.listing.update({
+    where: { id },
+    data: { confirmedAt: new Date(), availabilityAskedAt: null },
+  });
+  revalidatePath("/marketplace");
+  revalidatePath("/dashboard/listings");
+  revalidatePath(`/listings/${listing.slug}`);
 }
 
 export async function deleteListingAction(formData: FormData) {

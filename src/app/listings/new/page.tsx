@@ -30,7 +30,7 @@ const KINDS: ListingKind[] = [
 export default async function NewListingPage({
   searchParams,
 }: {
-  searchParams: { kind?: string; group?: string };
+  searchParams: { kind?: string; group?: string; category?: string };
 }) {
   const user = await getCurrentUser();
   if (!user) {
@@ -54,6 +54,13 @@ export default async function NewListingPage({
   const kind = KINDS.includes(searchParams.kind as ListingKind)
     ? (searchParams.kind as ListingKind)
     : "PROPERTY_SALE";
+  // Arriving from Buy & sell ("Sell something"): only the item form.
+  const sellOnly = searchParams.kind === "MARKETPLACE";
+  const defaultCategory = categories.some(
+    (category) => category.slug === searchParams.category,
+  )
+    ? searchParams.category
+    : undefined;
   const group =
     searchParams.group && isPropertyGroup(searchParams.group)
       ? searchParams.group
@@ -61,14 +68,27 @@ export default async function NewListingPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Post a listing</h1>
-        <p className="text-sm text-slate-600">
-          A home to sell or rent, a room to share, or anything you want to sell
-          — jewellery, clothes, furniture, electronics. A minute, and free.
-        </p>
-      </div>
-      <PostAnything title="Everything you can post on GoDesi" />
+      {sellOnly ? (
+        <div>
+          <h1 className="text-2xl font-bold">Sell something 🛍️</h1>
+          <p className="text-sm text-slate-600">
+            Pick a category, add a photo and a price. Free, and buyers message
+            you on WhatsApp.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div>
+            <h1 className="text-2xl font-bold">Post a listing</h1>
+            <p className="text-sm text-slate-600">
+              A home to sell or rent, a room to share, or anything you want to
+              sell — jewellery, clothes, furniture, electronics. A minute, and
+              free.
+            </p>
+          </div>
+          <PostAnything title="Everything you can post on GoDesi" />
+        </>
+      )}
       <Card>
         <ListingForm
           key={group ?? ""}
@@ -79,6 +99,8 @@ export default async function NewListingPage({
           defaultCurrency={requestCurrency()}
           categories={categories}
           defaultGroup={group}
+          sellOnly={sellOnly}
+          defaultCategory={defaultCategory}
           defaultCountry={
             requestCurrency() === "INR" ? "India" : "United States"
           }
