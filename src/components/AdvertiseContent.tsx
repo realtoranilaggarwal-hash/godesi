@@ -339,6 +339,25 @@ export async function AdvertiseContent({
       </Card>
 
       <Card>
+        <h2 className="text-lg font-bold">
+          Your logo on flags, stickers and more
+        </h2>
+        <p className="mt-1 text-sm text-slate-600">
+          The GoDesi Marketing Shop puts your logo and GoDesi QR code on flags,
+          car stickers, keychains, business cards and review stands. We design
+          each one and ship it to you.
+        </p>
+        <p className="mt-2 text-sm">
+          <Link
+            href="/marketing-shop"
+            className="font-semibold text-indigo-600"
+          >
+            Open the Marketing Shop →
+          </Link>
+        </p>
+      </Card>
+
+      <Card>
         <h2 className="text-lg font-bold">How it works</h2>
         <ol className="mt-2 space-y-2 text-sm text-slate-600">
           <li>

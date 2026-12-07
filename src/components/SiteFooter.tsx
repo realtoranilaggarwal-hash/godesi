@@ -58,6 +58,10 @@ const sections = (
       title: "For business",
       links: [
         { href: "/advertise", label: "Advertise on Godesi" },
+        {
+          href: "/marketing-shop",
+          label: "🎯 Marketing Shop — your logo on flags & stickers",
+        },
         username
           ? {
               href: `/${username}`,
