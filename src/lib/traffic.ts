@@ -1,6 +1,7 @@
 import { visitTotals } from "@/lib/visits";
 import { gaConfigured, gaTotals } from "@/lib/ga";
 import { cachedQuery } from "@/lib/cache";
+import { db } from "@/lib/db";
 
 export type Traffic = {
   views: number;
@@ -64,13 +65,65 @@ export async function siteTraffic(): Promise<Traffic> {
 type UmamiTotals = { views: number; visitors: number; since: string | null };
 
 /**
+ * Umami's lifetime totals are frozen by its plan cap, so the last good read
+ * stays correct. Kept in PageViewCount under non-path keys so a timed-out
+ * gateway (e.g. during the morning email cron) doesn't drop half the total.
+ */
+const SAVED = {
+  views: "umami:views",
+  visitors: "umami:visitors",
+  since: "umami:since",
+} as const;
+
+async function saveUmami(totals: UmamiTotals) {
+  const since = totals.since ? Date.parse(totals.since) : NaN;
+  const rows: [string, number][] = [
+    [SAVED.views, totals.views],
+    [SAVED.visitors, totals.visitors],
+  ];
+  if (!Number.isNaN(since)) rows.push([SAVED.since, Math.floor(since / 1000)]);
+  await Promise.all(
+    rows.map(([path, views]) =>
+      db.pageViewCount.upsert({
+        where: { path },
+        create: { path, views },
+        update: { views },
+      }),
+    ),
+  );
+}
+
+async function savedUmami(): Promise<UmamiTotals | null> {
+  const rows = await db.pageViewCount.findMany({
+    where: { path: { in: Object.values(SAVED) } },
+  });
+  const value = (path: string) => rows.find((r) => r.path === path)?.views;
+  const views = value(SAVED.views);
+  const visitors = value(SAVED.visitors);
+  if (views === undefined || visitors === undefined) return null;
+  const since = value(SAVED.since);
+  return {
+    views,
+    visitors,
+    since: since ? new Date(since * 1000).toISOString() : null,
+  };
+}
+
+/**
  * Cached as a whole (misses included) so a down gateway costs one timed-out
  * render per half hour instead of one per page view.
  */
-const cachedUmami = cachedQuery("umami-traffic", 1800, readUmami);
+const cachedUmami = cachedQuery("umami-traffic", 1800, async () => {
+  const totals = await readUmami();
+  if (totals) await saveUmami(totals).catch(() => {});
+  return totals;
+});
+const cachedSavedUmami = cachedQuery("umami-saved", 1800, savedUmami);
 
 async function umamiTraffic(): Promise<Omit<Traffic, "measured"> | null> {
-  const totals = await cachedUmami().catch(() => null);
+  const totals =
+    (await cachedUmami().catch(() => null)) ??
+    (await cachedSavedUmami().catch(() => null));
   if (!totals) return null;
   const since = totals.since ? new Date(totals.since) : null;
   return {
