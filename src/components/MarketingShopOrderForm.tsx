@@ -56,7 +56,11 @@ export function MarketingShopOrderForm({
       opener?.focus();
     };
   }, [zoom]);
-  const loginNext = encodeURIComponent(`/marketing-shop${orderFor === "shop" ? "" : `?for=${orderFor}`}#order`);
+  const nextQuery = new URLSearchParams({
+    ...(orderFor === "shop" ? {} : { for: orderFor }),
+    ...(coupon ? { coupon } : {}),
+  }).toString();
+  const loginNext = encodeURIComponent(`/marketing-shop${nextQuery ? `?${nextQuery}` : ""}#order`);
   // Keep the cart across the log-in / join round trip.
   useEffect(() => {
     try {
