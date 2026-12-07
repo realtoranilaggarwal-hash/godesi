@@ -7,6 +7,9 @@ const VENUE_NAME = "Royal Albert Palace";
 const VENUE_ADDRESS = "1050 King Georges Post Rd, Fords, NJ 08863";
 
 export const OUTFITS_URL = "https://www.amazon.com/s?k=indian+party+wear+outfit&tag=godesi03-20";
+/** GoDesi's Amazon Influencer storefront collage of NYE party supplies. Keep the full URL and tag intact. */
+export const NYE_AMAZON_STORE_URL =
+  "https://www.amazon.com/shop/influencer-bab9b509/photo/amzn1.shoppablemedia.v1.collage.417a5d93-abdf-48ab-adfb-b4776c8451ce?ref_=aip_sf_photo_spv_ofs_mixed_m_pspvrd&tag=anilaggarwal-20&originMarketplaceId=ATVPDKIKX0DER";
 export const UBER_URL = `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bformatted_address%5D=${encodeURIComponent(VENUE_ADDRESS)}&dropoff%5Bnickname%5D=${encodeURIComponent(VENUE_NAME)}`;
 
 export const UBER_INVITE_CODE = "1p4f8p2heffp";
@@ -32,6 +35,12 @@ export function NyeExtras() {
         <Link href={NYE_DRESSES_PATH} className="font-semibold underline">
           New Year&apos;s Eve dresses under $50
         </Link>
+      </p>
+      <p>
+        🎉{" "}
+        <a href={NYE_AMAZON_STORE_URL} target="_blank" rel="nofollow sponsored noopener" className="font-semibold underline">
+          GoDesi Store on Amazon — party kits, 2027 glasses, hats and decorations ↗
+        </a>
       </p>
       <p>
         🚗{" "}
