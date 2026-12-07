@@ -2117,6 +2117,7 @@ enum CouponScope {
   TICKETS
   BUNDLE
   WEBSITE
+  SHOP
 }
 
 enum DiscountKind {

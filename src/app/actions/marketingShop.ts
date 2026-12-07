@@ -11,6 +11,7 @@ import {
 import { designKey, encodeCart, requestMarketingShopOrder } from "@/lib/marketingShopOrders";
 import { marketingShopMember } from "@/lib/marketingShopMember";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
+import { checkCoupon, couponMetadata, normalizeCouponCode } from "@/lib/coupons";
 
 const MAX_QTY = 50;
 
@@ -57,9 +58,27 @@ export async function startMarketingShopCheckout(formData: FormData) {
     ...designs,
   };
   const cart = items.map(({ product, qty }) => ({ id: product.id, qty }));
+  const totalMinor = items.reduce((sum, { product, qty }) => sum + Math.round(product.priceUsd * 100) * qty, 0);
+
+  const code = normalizeCouponCode(field(formData, "coupon", 40));
+  let discountMinor = 0;
+  let coupon: Awaited<ReturnType<typeof checkCoupon>> | null = null;
+  if (code) {
+    coupon = await checkCoupon({ code, scope: "SHOP", userId: user.id, subtotalMinor: totalMinor, currency: "USD" });
+    if (!coupon.ok) redirect(`${back}?error=coupon&coupon=${encodeURIComponent(code)}#order`);
+    // Stripe needs a charge of at least $1, so a code can't make the order free.
+    discountMinor = Math.min(coupon.discountMinor, totalMinor - 100);
+    if (discountMinor <= 0) redirect(`${back}?error=couponMin&coupon=${encodeURIComponent(code)}#order`);
+  }
 
   if (!stripeEnabled() || !process.env.STRIPE_WEBHOOK_SECRET) {
-    const sent = await requestMarketingShopOrder({ ...metadata, items: cart, email, designs });
+    const sent = await requestMarketingShopOrder({
+      ...metadata,
+      notes: discountMinor ? `${metadata.notes} [Coupon ${code}: $${(discountMinor / 100).toFixed(2)} off]`.trim() : metadata.notes,
+      items: cart,
+      email,
+      designs,
+    });
     redirect(sent ? `${back}?requested=1` : `${back}?error=checkout#order`);
   }
 
@@ -70,19 +89,37 @@ export async function startMarketingShopCheckout(formData: FormData) {
     ...(items.every(({ product }) => product.digital)
       ? {}
       : { shipping_address_collection: { allowed_countries: ["US"] as const } }),
-    metadata,
+    metadata: {
+      ...metadata,
+      ...(coupon?.ok ? { ...couponMetadata(coupon.coupon, discountMinor), couponCode: coupon.coupon.code } : {}),
+    },
     payment_intent_data: { metadata: { kind: metadata.kind, items: metadata.items } },
-    line_items: items.map(({ product, qty }) => ({
-      quantity: qty,
-      price_data: {
-        currency: "usd",
-        unit_amount: Math.round(product.priceUsd * 100),
-        product_data: {
-          name: `${product.name} — designed with your logo + GoDesi QR`,
-          description: product.blurb,
-        },
-      },
-    })),
+    // A coupon prices the order as one line, the same way website checkout applies its codes.
+    line_items: discountMinor
+      ? [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "usd",
+              unit_amount: totalMinor - discountMinor,
+              product_data: {
+                name: "GoDesi Marketing Shop order — designed with your logo + GoDesi QR",
+                description: `${items.map(({ product, qty }) => `${qty} × ${product.name}`).join(", ")}. Includes your ${code} discount of $${(discountMinor / 100).toFixed(2)}.`.slice(0, 500),
+              },
+            },
+          },
+        ]
+      : items.map(({ product, qty }) => ({
+          quantity: qty,
+          price_data: {
+            currency: "usd",
+            unit_amount: Math.round(product.priceUsd * 100),
+            product_data: {
+              name: `${product.name} — designed with your logo + GoDesi QR`,
+              description: product.blurb,
+            },
+          },
+        })),
     success_url: `${back}?paid=1`,
     cancel_url: `${back}#order`,
   });

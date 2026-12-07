@@ -24,13 +24,15 @@ const ERRORS: Record<string, string> = {
   email: "Your GoDesi account needs a valid email so we can send your design preview.",
   artwork: "Tell us the design or details for each item: text to print, logo, photo or colours.",
   returns: "Please confirm you understand custom-made items can't be returned.",
+  coupon: "That coupon code can't be used: it may be mistyped, expired, already used on your account, or not for the Marketing Shop.",
+  couponMin: "That coupon is worth more than this order. Add another item to use it.",
   checkout: "Card checkout is not available right now. Call or WhatsApp Anil at (732) 983-7958 to order.",
 };
 
 export default async function MarketingShopPage({
   searchParams,
 }: {
-  searchParams: { for?: string; cat?: string; paid?: string; requested?: string; error?: string };
+  searchParams: { for?: string; cat?: string; paid?: string; requested?: string; error?: string; coupon?: string };
 }) {
   const orderFor: MarketingShopOrderFor =
     searchParams.for && searchParams.for in MARKETING_SHOP_ORDER_FOR
@@ -93,7 +95,13 @@ export default async function MarketingShopPage({
         </p>
       ) : null}
 
-      <MarketingShopOrderForm orderFor={orderFor} category={category} member={member} courseCount={COURSES.length} />
+      <MarketingShopOrderForm
+        orderFor={orderFor}
+        category={category}
+        member={member}
+        courseCount={COURSES.length}
+        coupon={(searchParams.coupon ?? "").slice(0, 40)}
+      />
     </div>
   );
 }

@@ -10,6 +10,9 @@ import { PLANS } from "@/lib/plans";
 import { SITE } from "@/lib/site";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 
+/** Marketing Shop code offered to partners; the Coupon row is created in /admin/coupons (scope SHOP, $50 off). */
+const SHOP_NYE_COUPON = "NYE50";
+
 export const revalidate = 3600;
 export function generateMetadata(): Metadata {
   const { starter, premium } = partnerPackages();
@@ -223,7 +226,7 @@ export default async function ProposalPage({
     { item: "GoDesi Elite interview & feature (1 year)", value: 500 },
     { item: "Featured business profile on GoDesi.com (1 year)", value: PLANS.PREMIUM.terms.YEAR?.usd ?? 100 },
     { item: "320 × 100 side banner, rotating on GoDesi, 12 months", value: bannerValue },
-    { item: "AI-enabled, SEO-friendly business website", value: WEBSITE_OFFER.priceUsd },
+    { item: "AI-enabled, SEO-friendly business website", value: WEBSITE_OFFER.customPriceUsd },
     { item: "DesiWho'sWho.com directory listing", value: null },
     { item: "10-second promotional video", value: PROMO_VIDEO_VALUE },
   ];
@@ -444,6 +447,28 @@ export default async function ProposalPage({
           separately by Venmo, Zelle or phone.
         </p>
         <SocialGrowthServices source="proposal" />
+      </section>
+
+      <section id="marketing-shop" className="scroll-mt-24 space-y-2 rounded-2xl border-2 border-orange-300 bg-orange-50 p-5 print:break-inside-avoid">
+        <h2 className="text-xl font-black text-slate-900">Add-ons: marketing items with your logo</h2>
+        <p className="text-sm text-slate-700">
+          Pick any items from the{" "}
+          <Link href={`/marketing-shop?coupon=${SHOP_NYE_COUPON}#order`} className="font-bold text-orange-700 underline">
+            GoDesi Marketing Shop
+          </Link>{" "}
+          (flags, car stickers, QR keychains, review stands and more) and use coupon code{" "}
+          <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-orange-700">{SHOP_NYE_COUPON}</strong> for
+          $50 off. We design each item with your logo and include it for New Year.
+        </p>
+        <p className="text-sm font-bold text-slate-900">
+          Only orders placed before Dec 15 are confirmed to get the banner and marketing flyers with your logo.
+        </p>
+        <Link
+          href={`/marketing-shop?coupon=${SHOP_NYE_COUPON}#order`}
+          className="inline-block rounded-xl bg-orange-500 px-4 py-2 text-sm font-black text-white hover:bg-orange-600 print:hidden"
+        >
+          Shop marketing items →
+        </Link>
       </section>
 
       <section className="break-inside-avoid rounded-2xl border-2 border-amber-400 bg-amber-50/60 p-5 print:rounded-xl print:p-4">
