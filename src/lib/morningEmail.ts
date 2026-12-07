@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { dealOfTheDay } from "@/lib/dealOfTheDay";
 import { emailEnabled, sendEmail, shell } from "@/lib/email";
 import { siteUrl } from "@/lib/format";
-import { amazonSearchUrl } from "@/lib/shop";
+import { DISCREET_EARBUDS_URL } from "@/lib/shop";
 import { dailySky } from "@/lib/horoscope";
 import { newsPath } from "@/lib/newsLinks";
 import { RASHIS } from "@/lib/kundliSigns";
@@ -133,7 +133,7 @@ export async function morningContent(now = new Date()) {
   const radioTvHtml = `<h2 style="margin:16px 0 6px;font-size:16px">📻 Desi radio &amp; TV, free on GoDesi</h2>
     <p style="margin:0;line-height:1.6">Start your day with live Bollywood, Hindi and Punjabi radio, or catch desi news and shows on TV.
     <a href="${base}/live-radio" style="color:#4f46e5">Listen to radio →</a> · <a href="${base}/live-tv" style="color:#4f46e5">Watch TV →</a></p>
-    <p style="margin:6px 0 0;font-size:13px;color:#64748b">🎧 At work and want to keep it low-key? <a href="${amazonSearchUrl("discreet wireless earbuds", "godesi03-20")}" style="color:#4f46e5">Discreet earbuds on Amazon</a> · paid link</p>`;
+    <p style="margin:6px 0 0;font-size:13px;color:#64748b">🎧 At work and want to keep it low-key? <a href="${DISCREET_EARBUDS_URL}" style="color:#4f46e5">Discreet earbuds from the GoDesi Store on Amazon</a> · paid link</p>`;
 
   const dealRows = [
     deal
