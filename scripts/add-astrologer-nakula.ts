@@ -97,7 +97,6 @@ async function main() {
       "Love & relationship reading",
       "Marriage matching / compatibility",
       "Career & job reading",
-      "Money & finance prediction",
     ],
     status: "APPROVED" as const,
     featured: true,
