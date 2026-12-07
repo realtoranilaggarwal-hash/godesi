@@ -81,6 +81,8 @@ export function ListingForm({
     setKind(next);
     const params = new URLSearchParams(searchParams.toString());
     params.set("kind", next);
+    // Picked from the all-listings dropdown: keep the dropdown on screen.
+    params.set("all", "1");
     router.replace(`${pathname}?${params}`, { scroll: false });
   }
   const [images, setImages] = useState<string[]>(

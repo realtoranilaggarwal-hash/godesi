@@ -30,7 +30,12 @@ const KINDS: ListingKind[] = [
 export default async function NewListingPage({
   searchParams,
 }: {
-  searchParams: { kind?: string; group?: string; category?: string };
+  searchParams: {
+    kind?: string;
+    group?: string;
+    category?: string;
+    all?: string;
+  };
 }) {
   const user = await getCurrentUser();
   if (!user) {
@@ -55,7 +60,7 @@ export default async function NewListingPage({
     ? (searchParams.kind as ListingKind)
     : "PROPERTY_SALE";
   // Arriving from Buy & sell ("Sell something"): only the item form.
-  const sellOnly = searchParams.kind === "MARKETPLACE";
+  const sellOnly = searchParams.kind === "MARKETPLACE" && !searchParams.all;
   const defaultCategory = categories.some(
     (category) => category.slug === searchParams.category,
   )
