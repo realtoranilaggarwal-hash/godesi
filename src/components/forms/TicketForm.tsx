@@ -1,8 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormState } from "react-dom";
-import { bookTicketAction } from "@/app/actions/events";
+import {
+  bookTicketAction,
+  previewTicketCouponAction,
+  type TicketCouponPreview,
+} from "@/app/actions/events";
 import { emptyState } from "@/lib/actions";
 import { formatMoney, toMinor } from "@/lib/format";
 import { CARD_FEE_LABEL, cardFeeMinor } from "@/lib/cardFee";
@@ -28,9 +32,12 @@ function TicketStub({
   hideSeatsLeft = false,
   selected,
   action,
+  was,
 }: {
   name: string;
   price: number;
+  /** Price before a coupon, shown struck through. */
+  was?: number;
   currency: string;
   seatsLeft: number;
   hideSeatsLeft?: boolean;
@@ -54,6 +61,11 @@ function TicketStub({
         <span className="text-xl" aria-hidden>
           🎟️
         </span>
+        {was ? (
+          <span className="text-[11px] font-semibold leading-tight line-through opacity-70">
+            {formatMoney(was, currency)}
+          </span>
+        ) : null}
         <span className="text-sm font-black leading-tight">
           {price ? formatMoney(price, currency) : "FREE"}
         </span>
@@ -112,7 +124,6 @@ export function TicketForm({
   ambassadorCode,
   initialCounts,
   initialCoupon,
-  initialCouponSummary,
   offlinePay,
 }: {
   eventId: string;
@@ -139,9 +150,8 @@ export function TicketForm({
   ambassadorCode?: string;
   /** Tickets to pre-pick, e.g. from a comp email link. */
   initialCounts?: Record<string, number>;
+  /** Coupon from a share or comp link: applied and priced as soon as the form opens. */
   initialCoupon?: string;
-  /** Human summary shown when a discount code was auto-applied from a share link. */
-  initialCouponSummary?: string;
   /** Zelle/Venmo details when the organiser takes payments outside card checkout. */
   offlinePay?: {
     zelleTo: string | null;
@@ -161,6 +171,12 @@ export function TicketForm({
   const [quantity, setQuantity] = useState(1);
   const [email, setEmail] = useState(defaultEmail ?? "");
   const [payMethod, setPayMethod] = useState<"card" | "zelle" | "venmo">("card");
+  const [couponInput, setCouponInput] = useState(initialCoupon ?? "");
+  const [couponCode, setCouponCode] = useState(normalizeCode(initialCoupon ?? ""));
+  const [couponNonce, setCouponNonce] = useState(0);
+  const [coupon, setCoupon] = useState<Extract<TicketCouponPreview, { ok: true }> | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
 
   const lines = bookable
     .map((tier) => ({ tier, count: counts[tier.id] ?? 0 }))
@@ -174,10 +190,52 @@ export function TicketForm({
     ? lines.reduce((sum, line) => sum + line.tier.price * line.count, 0)
     : price * single;
   const paid = tiered ? bookable.some((tier) => tier.price > 0) : price > 0;
+  const couponLinesKey = JSON.stringify(
+    tiered
+      ? lines.map((line) => ({ tierId: line.tier.id, quantity: line.count }))
+      : [{ tierId: null, quantity: single }],
+  );
+
+  useEffect(() => {
+    if (!couponCode || !paid || couponLinesKey === "[]") {
+      setCoupon(null);
+      setCouponError(null);
+      setCheckingCoupon(false);
+      return;
+    }
+    let cancelled = false;
+    setCheckingCoupon(true);
+    previewTicketCouponAction({ eventId, code: couponCode, lines: JSON.parse(couponLinesKey) })
+      .then((result) => {
+        if (cancelled) return;
+        setCoupon(result.ok ? result : null);
+        setCouponError(result.ok ? null : result.error);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setCoupon(null);
+        setCouponError("Could not check that coupon. Try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingCoupon(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [couponCode, couponLinesKey, couponNonce, eventId, paid]);
+
+  const discount = coupon ? coupon.discountMinor / 100 : 0;
+  const net = Math.max(0, Math.round((total - discount) * 100) / 100);
+  /** A percent code's price per ticket, for the struck-through stub. */
+  function couponPrice(tierId: string | null, unit: number) {
+    if (!coupon?.percent || !unit) return null;
+    if (coupon.tierIds && (!tierId || !coupon.tierIds.includes(tierId))) return null;
+    return Math.round(unit * (100 - coupon.percent)) / 100;
+  }
   const ticketWord = `ticket${count === 1 ? "" : "s"}`;
   const hasOffline = Boolean(offlinePay?.zelleTo || offlinePay?.venmoHandle);
   const cardFee =
-    payMethod === "card" ? cardFeeMinor(toMinor(total), currency) / 100 : 0;
+    payMethod === "card" ? cardFeeMinor(toMinor(net), currency) / 100 : 0;
 
   function setTierCount(tier: TicketTierOption, next: number) {
     const others = count - (counts[tier.id] ?? 0);
@@ -208,7 +266,8 @@ export function TicketForm({
                 <input type="hidden" name={`qty_${tier.id}`} value={value} />
                 <TicketStub
                   name={tier.name}
-                  price={tier.price}
+                  price={couponPrice(tier.id, tier.price) ?? tier.price}
+                  was={couponPrice(tier.id, tier.price) === null ? undefined : tier.price}
                   currency={currency}
                   seatsLeft={tier.seatsLeft}
                   hideSeatsLeft={hideSeatsLeft}
@@ -257,7 +316,8 @@ export function TicketForm({
             </legend>
             <TicketStub
               name="General admission"
-              price={price}
+              price={couponPrice(null, price) ?? price}
+              was={couponPrice(null, price) === null ? undefined : price}
               currency={currency}
               seatsLeft={seatsLeft}
               hideSeatsLeft={hideSeatsLeft}
@@ -382,16 +442,38 @@ export function TicketForm({
           ) : null}
           {paid ? (
             <Field label="Coupon code" hint="Optional — from the organiser">
-              <input
-                name="couponCode"
-                defaultValue={initialCoupon}
-                placeholder="e.g. EARLYBIRD"
-                className={`${inputClass} uppercase`}
-              />
-              {initialCoupon && initialCouponSummary ? (
+              <div className="flex gap-2">
+                <input
+                  name="couponCode"
+                  value={couponInput}
+                  onChange={(event) => {
+                    setCouponInput(event.target.value);
+                    if (normalizeCode(event.target.value) !== couponCode) setCouponCode("");
+                  }}
+                  placeholder="e.g. EARLYBIRD"
+                  className={`${inputClass} uppercase`}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCouponCode(normalizeCode(couponInput));
+                    setCouponNonce((nonce) => nonce + 1);
+                  }}
+                  disabled={!couponInput.trim() || checkingCoupon}
+                  className="shrink-0 rounded-lg border-2 border-indigo-600 px-3 text-sm font-bold text-indigo-700 disabled:opacity-40"
+                >
+                  {checkingCoupon ? "Checking…" : "Apply"}
+                </button>
+              </div>
+              {couponError ? (
+                <p className="mt-1 text-xs font-semibold text-rose-700">{couponError}</p>
+              ) : coupon ? (
                 <p className="mt-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                  ✓ {initialCoupon} applied from link ({initialCouponSummary})
+                  ✓ {coupon.code} applied ({coupon.label})
+                  {discount ? ` — you save ${formatMoney(discount, currency)}` : ""}
                 </p>
+              ) : couponInput.trim() && !checkingCoupon ? (
+                <p className="mt-1 text-xs text-slate-500">Tap Apply to see your discount.</p>
               ) : null}
               {promoCodesHref ? (
                 <a
@@ -413,7 +495,7 @@ export function TicketForm({
           <div className="flex flex-wrap gap-2">
             {(
               [
-                ["card", cardFeeMinor(toMinor(total), currency) ? `💳 Card (+${CARD_FEE_LABEL})` : "💳 Card"],
+                ["card", cardFeeMinor(toMinor(net), currency) ? `💳 Card (+${CARD_FEE_LABEL})` : "💳 Card"],
                 ...(offlinePay.zelleTo ? [["zelle", "Zelle"]] : []),
                 ...(offlinePay.venmoHandle ? [["venmo", "Venmo"]] : []),
               ] as [typeof payMethod, string][]
@@ -481,7 +563,7 @@ export function TicketForm({
                   name="paidAmount"
                   inputMode="decimal"
                   required
-                  placeholder={total ? String(total) : "0"}
+                  placeholder={net ? String(net) : "0"}
                   className={inputClass}
                 />
               </Field>
@@ -535,6 +617,12 @@ export function TicketForm({
             {price ? ` @ ${formatMoney(price, currency)}` : ""}
           </p>
         )}
+        {discount ? (
+          <div className="flex items-baseline justify-between gap-2 font-semibold text-emerald-700">
+            <span>Discount ({coupon?.code})</span>
+            <span>−{formatMoney(discount, currency)}</span>
+          </div>
+        ) : null}
         {cardFee ? (
           <div className="flex items-baseline justify-between gap-2 text-slate-600">
             <span>Card processing fee ({CARD_FEE_LABEL})</span>
@@ -544,7 +632,7 @@ export function TicketForm({
         <div className="flex items-baseline justify-between gap-2 border-t border-slate-200 pt-1">
           <span className="font-semibold text-slate-700">Total</span>
           <span className="text-lg font-black text-slate-900">
-            {total ? formatMoney(total + cardFee, currency) : "Free"}
+            {net ? formatMoney(net + cardFee, currency) : "Free"}
           </span>
         </div>
         {cardFee ? (
@@ -552,11 +640,6 @@ export function TicketForm({
             The card fee is charged by the payment gateway (Stripe), not by GoDesi.com or
             the organiser.
             {hasOffline ? " Pay by Zelle or Venmo to skip it." : ""}
-          </p>
-        ) : null}
-        {paid && payMethod === "card" ? (
-          <p className="text-xs text-slate-500">
-            Coupon discounts are taken off on the payment page.
           </p>
         ) : null}
       </div>
@@ -573,31 +656,31 @@ export function TicketForm({
       <SubmitButton
         disabled={count < 1}
         pendingLabel={
-          total && payMethod !== "card"
+          net && payMethod !== "card"
             ? "Sending to the organiser..."
-            : total
+            : net
               ? "Opening payment..."
               : "Getting your tickets..."
         }
       >
-        {total && payMethod !== "card"
+        {net && payMethod !== "card"
           ? `🎟️ I've paid — request ${count} ${ticketWord}`
-          : total
-          ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoney(total + cardFee, currency)}`
+          : net
+          ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoney(net + cardFee, currency)}`
           : `🎟️ Get ${count} free ${ticketWord}`}
       </SubmitButton>
 
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
         <p className="font-bold">What you get</p>
         <ol className="mt-1 list-decimal space-y-0.5 pl-5">
-          {total && payMethod !== "card" ? (
+          {net && payMethod !== "card" ? (
             <li>The organiser checks your {payMethod === "zelle" ? "Zelle" : "Venmo"} payment and ticks yes.</li>
-          ) : total ? (
+          ) : net ? (
             <li>Pay safely by card on the secure Stripe page.</li>
           ) : null}
           <li>
             Your ticket with a QR code opens{" "}
-            {total && payMethod !== "card" ? "the moment they confirm" : "right away"}.
+            {net && payMethod !== "card" ? "the moment they confirm" : "right away"}.
           </li>
           <li>
             We email it to{" "}
@@ -612,4 +695,8 @@ export function TicketForm({
       </div>
     </form>
   );
+}
+
+function normalizeCode(input: string) {
+  return input.trim().toUpperCase().replace(/\s+/g, "");
 }

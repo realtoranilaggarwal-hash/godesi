@@ -29,10 +29,12 @@ import { isSupportedVideoUrl } from "@/lib/video";
 import { isAlbumLink } from "@/lib/photoAlbum";
 import {
   checkCoupon,
+  couponTierLimits,
   couponEligibleMinor,
   MAX_COMP_TICKETS,
   maxTicketsPerBooking,
   normalizeCouponCode,
+  describeCoupon,
 } from "@/lib/coupons";
 import {
   EVENT_FEATURES,
@@ -1191,4 +1193,58 @@ export async function deleteEventAction(formData: FormData) {
   revalidatePath("/events");
   revalidatePath("/");
   redirect(paid ? "/dashboard/tickets?cancelled=1" : "/dashboard/tickets?deleted=1");
+}
+
+export type TicketCouponPreview =
+  | {
+      ok: true;
+      code: string;
+      label: string;
+      discountMinor: number;
+      /** Percent codes: the ticket types whose price drops (null = every type). */
+      percent: number | null;
+      tierIds: string[] | null;
+    }
+  | { ok: false; error: string };
+
+/** Prices a coupon against the tickets picked so far, so the form can show the discount before Stripe. */
+export async function previewTicketCouponAction(input: {
+  eventId: string;
+  code: string;
+  lines: { tierId: string | null; quantity: number }[];
+}): Promise<TicketCouponPreview> {
+  const user = await requireUser();
+  const event = await db.event.findUnique({
+    where: { id: input.eventId },
+    select: { id: true, price: true, currency: true, tiers: { select: { id: true, price: true } } },
+  });
+  if (!event) return { ok: false, error: "This event no longer exists." };
+  const ticketLines = input.lines.flatMap((line) => {
+    const quantity = Math.max(0, Math.min(MAX_COMP_TICKETS, Math.floor(Number(line.quantity) || 0)));
+    if (!quantity) return [];
+    const tier = line.tierId ? event.tiers.find((item) => item.id === line.tierId) : null;
+    if (line.tierId && !tier) return [];
+    return [{ tierId: tier?.id ?? null, quantity, unitMinor: toMinor(tier ? tier.price : event.price) }];
+  });
+  const subtotalMinor = ticketLines.reduce((sum, line) => sum + line.quantity * line.unitMinor, 0);
+  if (!subtotalMinor) return { ok: false, error: "Pick a paid ticket to use a coupon." };
+  const check = await checkCoupon({
+    code: input.code,
+    scope: "TICKETS",
+    userId: user.id,
+    eventId: event.id,
+    subtotalMinor,
+    currency: event.currency,
+    ticketLines,
+  });
+  if (!check.ok) return check;
+  const limits = couponTierLimits(check.coupon);
+  return {
+    ok: true,
+    code: check.coupon.code,
+    label: describeCoupon(check.coupon),
+    discountMinor: Math.min(check.discountMinor, subtotalMinor),
+    percent: check.coupon.discountKind === "PERCENT" ? check.coupon.amount : null,
+    tierIds: limits.length ? limits.map((limit) => limit.tierId) : null,
+  };
 }
