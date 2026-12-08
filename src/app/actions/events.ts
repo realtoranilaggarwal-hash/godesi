@@ -1201,9 +1201,9 @@ export type TicketCouponPreview =
       code: string;
       label: string;
       discountMinor: number;
-      /** Percent codes: the ticket types whose price drops (null = every type). */
       percent: number | null;
-      tierIds: string[] | null;
+      /** Ticket types the code covers, each for at most `maxQuantity` tickets (null = every type, no cap). */
+      tierLimits: { tierId: string; maxQuantity: number }[] | null;
     }
   | { ok: false; error: string };
 
@@ -1245,6 +1245,8 @@ export async function previewTicketCouponAction(input: {
     label: describeCoupon(check.coupon),
     discountMinor: Math.min(check.discountMinor, subtotalMinor),
     percent: check.coupon.discountKind === "PERCENT" ? check.coupon.amount : null,
-    tierIds: limits.length ? limits.map((limit) => limit.tierId) : null,
+    tierLimits: limits.length
+      ? limits.map(({ tierId, maxQuantity }) => ({ tierId, maxQuantity }))
+      : null,
   };
 }

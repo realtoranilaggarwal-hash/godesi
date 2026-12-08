@@ -18,7 +18,7 @@ import {
 import { venuePath } from "@/lib/venues";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { formatMoney, siteUrl } from "@/lib/format";
+import { formatMoney, formatMoneyExact, siteUrl } from "@/lib/format";
 import { Money } from "@/components/Money";
 import {
   formatEventDate,
@@ -480,6 +480,8 @@ export default async function EventPage({
       : null;
   /** A percent share-link code's price for a ticket type it covers, shown before checkout. */
   const linkCouponLimits = linkCoupon ? couponTierLimits(linkCoupon) : [];
+  const linkCouponCap = (tierId: string) =>
+    linkCouponLimits.find((limit) => limit.tierId === tierId)?.maxQuantity ?? null;
   const linkCouponPrice = (tier: { id: string; price: number }) =>
     linkCoupon &&
     linkCoupon.discountKind === "PERCENT" &&
@@ -955,7 +957,12 @@ export default async function EventPage({
                               <span className="mr-1 text-xs font-semibold text-slate-400 line-through">
                                 {formatMoney(tier.price, event.currency)}
                               </span>
-                              {formatMoney(linkCouponPrice(tier) ?? tier.price, event.currency)}
+                              {formatMoneyExact(linkCouponPrice(tier) ?? tier.price, event.currency)}
+                              {linkCouponCap(tier.id) ? (
+                                <span className="ml-1 text-xs font-semibold text-slate-500">
+                                  (first {linkCouponCap(tier.id)})
+                                </span>
+                              ) : null}
                             </>
                           ) : (
                             formatMoney(tier.price, event.currency)
