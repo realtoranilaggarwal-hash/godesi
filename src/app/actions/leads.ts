@@ -168,4 +168,5 @@ export async function closeLeadAction(formData: FormData) {
   await db.lead.update({ where: { id: leadId }, data: { status: "CLOSED" } });
   revalidatePath("/leads");
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/requirements");
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type NavItem = { href: string; label: string };
 type NavTier = { id: string; title: string; items: NavItem[] };
@@ -25,15 +25,6 @@ function Chevron({ open }: { open: boolean }) {
     </svg>
   );
 }
-
-const TIER_EVENT = "godesi:dashboard-tier";
-
-const OVERVIEW_TIERS = [
-  { id: "tier-1", label: "Profiles & digital card", short: "Profile" },
-  { id: "tier-2", label: "Page stats & referrals", short: "Stats" },
-  { id: "tier-3", label: "Events, requirements & ads", short: "Events" },
-  { id: "tier-4", label: "Perks & offers", short: "Perks" },
-];
 
 function itemActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard";
@@ -58,18 +49,7 @@ export function DashboardSidebar({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [chosenTier, setChosenTier] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fromHash = () => {
-      const hash = window.location.hash.slice(1);
-      setChosenTier(OVERVIEW_TIERS.some((tier) => tier.id === hash) ? hash : null);
-    };
-    fromHash();
-    window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
-  }, [pathname]);
-  const overviewActive = pathname === "/dashboard" && !chosenTier;
+  const overviewActive = pathname === "/dashboard";
 
   const tiers: NavTier[] = [
     {
@@ -82,6 +62,7 @@ export function DashboardSidebar({
         { href: "/dashboard/media", label: "Manage gallery" },
         { href: "/dashboard/packages", label: "Packages & pricing" },
         { href: "/dashboard/reviews", label: "Reviews on my card" },
+        { href: "/dashboard/stats", label: "📊 Page stats" },
         ...(businessSlug
           ? [{ href: "/dashboard/card", label: "🪪 View my digital card" }]
           : []),
@@ -110,6 +91,7 @@ export function DashboardSidebar({
         { href: "/dashboard/coupons", label: "Event coupons" },
         { href: "/dashboard/gigs", label: "🛠️ My gigs" },
         { href: "/dashboard/listings", label: "My events" },
+        { href: "/dashboard/requirements", label: "📋 My requirements" },
       ],
     },
     {
@@ -119,6 +101,7 @@ export function DashboardSidebar({
         { href: "/dashboard/plan", label: "My plan" },
         { href: "/dashboard/payouts", label: "Payouts" },
         { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
+        { href: "/dashboard/perks", label: "🎉 Member perks" },
         { href: "/dashboard/offers", label: "Member benefits" },
         { href: "/dashboard/notifications", label: "🔔 Notifications" },
         { href: "/dashboard/ads", label: "My ads" },
@@ -177,19 +160,10 @@ export function DashboardSidebar({
           .find((item) => itemActive(pathname, item.href))?.label ??
         "My account";
 
-  // The phone menu folds away so the tier it jumps to is on screen.
-  const jumpToTier = (id: string) => {
-    setMobileOpen(false);
-    setChosenTier(id);
-    if (pathname === "/dashboard")
-      window.dispatchEvent(new CustomEvent(TIER_EVENT, { detail: id }));
-  };
-
   const navContent = (
     <div className="space-y-2">
       <Link
         href={overviewHref}
-        onClick={() => setChosenTier(null)}
         aria-current={overviewActive ? "page" : undefined}
         className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
           overviewActive
@@ -199,28 +173,6 @@ export function DashboardSidebar({
       >
         <span>🏠 Overview</span>
       </Link>
-      <ul className="ml-4 space-y-0.5 border-l border-slate-200 pl-2">
-        {OVERVIEW_TIERS.map((tier, index) => (
-          <li key={tier.id}>
-            <Link
-              href={`${overviewHref}#${tier.id}`}
-              onClick={() => jumpToTier(tier.id)}
-              aria-current={
-                pathname === "/dashboard" && chosenTier === tier.id
-                  ? "location"
-                  : undefined
-              }
-              className={`block rounded-lg px-2 py-1 text-xs font-medium ${
-                pathname === "/dashboard" && chosenTier === tier.id
-                  ? "bg-indigo-600 font-semibold text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
-              }`}
-            >
-              Tier {index + 1} · {tier.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
 
       {tiers.map((tier) => {
         const isOpen = openTier === tier.id;
@@ -290,43 +242,6 @@ export function DashboardSidebar({
         </div>
       </div>
 
-      {/* Phones and tablets: tier jumps float on the side while scrolling */}
-      {pathname === "/dashboard" && !mobileOpen ? (
-        <nav
-          aria-label="Jump to a dashboard tier"
-          className="fixed left-0 top-1/2 z-30 -translate-y-1/2 rounded-r-2xl border border-l-0 border-slate-200 bg-white/95 py-1 shadow-lg backdrop-blur lg:hidden"
-        >
-          <ul>
-            {OVERVIEW_TIERS.map((tier, index) => (
-              <li key={tier.id}>
-                <Link
-                  href={`${overviewHref}#${tier.id}`}
-                  onClick={() => jumpToTier(tier.id)}
-                  aria-label={`Tier ${index + 1} · ${tier.label}`}
-                  aria-current={chosenTier === tier.id ? "location" : undefined}
-                  className={`flex flex-col items-center gap-0.5 px-1.5 py-1.5 text-[10px] font-semibold ${
-                    chosenTier === tier.id
-                      ? "text-indigo-700"
-                      : "text-slate-600 hover:text-indigo-700"
-                  }`}
-                >
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold ${
-                      chosenTier === tier.id
-                        ? "border-indigo-600 bg-indigo-600 text-white"
-                        : "border-indigo-300 bg-white text-indigo-700"
-                    }`}
-                  >
-                    {index + 1}
-                  </span>
-                  {tier.short}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
-
       {/* Desktop sticky left sidebar */}
       <div className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:block">
         <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-400">
@@ -335,74 +250,5 @@ export function DashboardSidebar({
         {navContent}
       </div>
     </aside>
-  );
-}
-
-/**
- * Collapsible tier card for /dashboard overview so new clients see essentials
- * first and expand extra sections only when needed.
- */
-export function DashboardTier({
-  id,
-  title,
-  subtitle,
-  defaultOpen = false,
-  children,
-}: {
-  id?: string;
-  title: string;
-  subtitle?: string;
-  defaultOpen?: boolean;
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!id) return;
-    const reveal = (target: string) => {
-      if (target !== id) return;
-      setOpen(true);
-      requestAnimationFrame(() => {
-        ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        ref.current?.querySelector("button")?.focus({ preventScroll: true });
-      });
-    };
-    const fromHash = () => reveal(window.location.hash.slice(1));
-    const fromEvent = (event: Event) =>
-      reveal((event as CustomEvent<string>).detail);
-    fromHash();
-    window.addEventListener("hashchange", fromHash);
-    window.addEventListener(TIER_EVENT, fromEvent);
-    return () => {
-      window.removeEventListener("hashchange", fromHash);
-      window.removeEventListener(TIER_EVENT, fromEvent);
-    };
-  }, [id]);
-
-  return (
-    <section
-      id={id}
-      ref={ref}
-      className="scroll-mt-32 rounded-2xl border border-slate-200 bg-white shadow-sm"
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left hover:bg-slate-50 transition"
-      >
-        <div className="min-w-0">
-          <h2 className="text-base font-bold text-slate-900">{title}</h2>
-          {subtitle ? (
-            <p className="text-xs text-slate-500">{subtitle}</p>
-          ) : null}
-        </div>
-        <Chevron open={open} />
-      </button>
-      <div hidden={!open} className="space-y-4 border-t border-slate-100 p-5">
-        {children}
-      </div>
-    </section>
   );
 }
