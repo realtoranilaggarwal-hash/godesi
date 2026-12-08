@@ -76,7 +76,7 @@ export default async function DashboardPage({
         ]
       : []),
     {
-      href: "/dashboard/tickets",
+      href: "/dashboard/tickets?tab=events",
       icon: "🎟️",
       label: "My events",
       note: countNote(eventCount, "event"),
