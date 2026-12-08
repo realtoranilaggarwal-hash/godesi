@@ -4,6 +4,7 @@ import { RESOURCE_KIND_LABELS, formatResourcePrice } from "@/lib/resources";
 import { recommendedLinks } from "@/lib/resourcesQueries";
 import { LinkImpressions } from "@/components/LinkImpressions";
 import { Card } from "@/components/ui";
+import { adFreeViewer } from "@/lib/profileCompletion";
 
 /**
  * Small curated box of outbound links, filtered to the page's category. Kept
@@ -16,6 +17,8 @@ export async function RecommendedLinks({
   categorySlug?: string | null;
   title?: string;
 }) {
+  // Affiliate links are paid placements: none while a member sets up.
+  if (await adFreeViewer()) return null;
   const [links, currency] = [
     await recommendedLinks(categorySlug),
     requestCurrency(),
