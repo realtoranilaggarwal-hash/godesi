@@ -9,6 +9,7 @@ import {
   LISTING_REPLY_DAYS,
   priceLabel,
 } from "@/lib/listings";
+import { formatEventDate } from "@/lib/events";
 import { Badge, Card, EmptyState, LinkButton } from "@/components/ui";
 import {
   confirmListingAction,
@@ -24,7 +25,7 @@ export default async function MyListingsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/listings");
 
-  const [listings, card] = await Promise.all([
+  const [listings, card, events] = await Promise.all([
     db.listing.findMany({
       where: { ownerId: user.id },
       orderBy: { createdAt: "desc" },
@@ -38,6 +39,19 @@ export default async function MyListingsPage() {
         category: true,
         profileType: true,
         logoUrl: true,
+      },
+    }),
+    db.event.findMany({
+      where: { organizerId: user.id },
+      orderBy: { startsAt: "desc" },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        startsAt: true,
+        timeZone: true,
+        status: true,
+        sourceId: true,
       },
     }),
   ]);
@@ -91,6 +105,64 @@ export default async function MyListingsPage() {
           edit="/dashboard/me"
         />
       </Card>
+
+      {events.length ? (
+        <Card className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">My events</h2>
+            <Link
+              href="/dashboard/tickets"
+              className="text-sm font-semibold text-indigo-600 hover:underline"
+            >
+              Bookings &amp; ticket types →
+            </Link>
+          </div>
+          {events.map((event) => (
+            <div
+              key={event.id}
+              className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 p-3"
+            >
+              <span aria-hidden className="text-2xl">
+                🎟️
+              </span>
+              <div className="min-w-0 flex-1">
+                <Link
+                  href={`/events/${event.slug}`}
+                  className="font-semibold hover:text-indigo-600"
+                >
+                  {event.title}
+                </Link>
+                <p className="text-xs text-slate-500">
+                  {formatEventDate(event.startsAt, event.timeZone)}
+                </p>
+              </div>
+              <Badge
+                tone={
+                  event.status === "APPROVED"
+                    ? "green"
+                    : event.status === "PENDING"
+                      ? "amber"
+                      : "red"
+                }
+              >
+                {event.status === "APPROVED"
+                  ? "Live"
+                  : event.status === "PENDING"
+                    ? "Waiting for review"
+                    : "Not approved"}
+              </Badge>
+              {event.sourceId ? null : (
+                <Link
+                  href={`/events/${event.slug}/edit`}
+                  className="text-xs font-semibold text-indigo-600 hover:underline"
+                >
+                  Edit
+                </Link>
+              )}
+            </div>
+          ))}
+        </Card>
+      ) : null}
 
       <PostAnything
         title="What would you like to list?"
