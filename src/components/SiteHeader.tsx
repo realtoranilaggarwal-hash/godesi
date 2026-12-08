@@ -394,17 +394,17 @@ export async function SiteHeader() {
                   <Link
                     href={staffHome(user)}
                     title="My profile and dashboard"
-                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-indigo-600 py-0.5 pl-0.5 pr-2 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:pr-3 sm:text-xs"
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-indigo-600 py-0.5 pl-0.5 pr-2 text-[11px] sm:gap-1.5 font-bold text-white shadow-sm hover:bg-indigo-700 sm:pr-3 sm:text-xs"
                   >
                     {user.avatarUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={user.avatarUrl}
                         alt=""
-                        className="h-7 w-7 rounded-full border border-white/60 object-cover"
+                        className="h-6 w-6 rounded-full border border-white/60 object-cover sm:h-7 sm:w-7"
                       />
                     ) : (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 via-rose-500 to-fuchsia-600 text-xs font-black text-white">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 via-rose-500 to-fuchsia-600 text-[11px] font-black text-white sm:h-7 sm:w-7 sm:text-xs">
                         {(user.name || user.email).slice(0, 1).toUpperCase()}
                       </span>
                     )}
