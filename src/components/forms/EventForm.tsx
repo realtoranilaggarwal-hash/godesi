@@ -236,6 +236,8 @@ export function EventForm({
         <CategorySelect
           categories={categories}
           required={false}
+          label="Business directory category (optional)"
+          subLabel="Business subcategory"
           defaultCategory={defaultCategory}
           defaultSubcategory={defaultSubcategory}
           businessHelpers={false}

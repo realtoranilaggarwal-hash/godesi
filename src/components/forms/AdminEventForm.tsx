@@ -276,6 +276,8 @@ export function AdminEventForm({
         <CategorySelect
           categories={categories}
           required={false}
+          label="Business directory category (optional)"
+          subLabel="Business subcategory"
           defaultCategory={event.categorySlug}
           defaultSubcategory={event.subcategorySlug}
         />

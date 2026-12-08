@@ -747,6 +747,8 @@ async function saveEventEdits(
     });
     if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+    const primaryCategory =
+      parsed.data.subcategorySlug || parsed.data.categorySlug || null;
     const genres = cleanEventCategories(
       formData.getAll("genres").map((value) => String(value)),
     );
@@ -785,6 +787,8 @@ async function saveEventEdits(
         featured: true,
         status: true,
         seatsBooked: true,
+        categorySlug: true,
+        categorySlugs: true,
         venue: true,
         city: true,
         address: true,
@@ -896,8 +900,18 @@ async function saveEventEdits(
         currency: parsed.data.currency,
         seatsTotal: parsed.data.seatsTotal,
         status: staff ? parsed.data.status : existing.status,
-        categorySlug:
-          parsed.data.subcategorySlug || parsed.data.categorySlug || null,
+        categorySlug: primaryCategory,
+        // The old primary category must not linger in the extra lists.
+        categorySlugs: Array.from(
+          new Set(
+            [
+              primaryCategory,
+              ...existing.categorySlugs.filter(
+                (slug) => slug !== existing.categorySlug,
+              ),
+            ].filter((slug): slug is string => Boolean(slug)),
+          ),
+        ),
       },
     });
 
