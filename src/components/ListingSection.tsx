@@ -12,6 +12,7 @@ import { marketplaceCategories } from "@/lib/listingsQueries";
 import { ListingCard } from "@/components/ListingCard";
 import { ListingFilters } from "@/components/ListingFilters";
 import { PartnerPicks } from "@/components/PartnerPicks";
+import { LatestNews } from "@/components/LatestNews";
 import {
   InlineBanner,
   SidebarBanners,
@@ -197,7 +198,7 @@ export async function ListingSectionPage({
 
         <TradingTips />
 
-        <InlineBanner />
+        {section === "marketplace" ? <LatestNews /> : <InlineBanner />}
       </div>
 
       <aside
