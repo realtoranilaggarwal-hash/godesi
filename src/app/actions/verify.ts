@@ -56,5 +56,6 @@ export async function verifyEmailOtpAction(
 
   revalidatePath("/dashboard");
   invalidateDirectory();
-  redirect("/?verified=1");
+  // New members land on the step-by-step guide, not the busy home page.
+  redirect("/start?verified=1");
 }

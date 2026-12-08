@@ -100,6 +100,10 @@ export async function signupAction(
       parseOfferContact(formData.get("offerContact"));
 
     const joinGoals = parseJoinGoals(formData.getAll("goals"));
+    // "Business owner" at signup means a card to build: /start and the
+    // profile bar follow the business track (professionals share the role).
+    if (parsed.data.role === "BUSINESS" && !joinGoals.includes("business-profile"))
+      joinGoals.unshift("business-profile");
 
     const role: Role = parsed.data.role === "CLIENT" ? "CLIENT" : "BUSINESS";
     const claimed = await claimedUsername(formData.get("username"));
@@ -153,7 +157,7 @@ export async function signupAction(
       await issueEmailOtp(email);
       target = "/verify-email";
     } else {
-      target = safeNext(formData.get("next")) ?? "/";
+      target = safeNext(formData.get("next")) ?? "/start";
     }
   } catch (error) {
     return fieldError(error);

@@ -6,6 +6,7 @@ import { TopSkinHouse } from "@/components/TopSkinHouse";
 import { gaMonthVisitors } from "@/lib/ga";
 import { AD_PLACEMENTS, formatAdPrice } from "@/lib/ads";
 import { requestCurrency } from "@/lib/currency";
+import { adFreeViewer } from "@/lib/profileCompletion";
 
 const SLOT: BannerSlot = "SKIN";
 /** Tailwind's `xl`: the header copy shows from here up, the row copy below it. */
@@ -20,6 +21,7 @@ export async function TopSkinBanner({
 }: {
   variant?: "row" | "header";
 }) {
+  if (await adFreeViewer()) return null;
   const [banner] = await activeBanners(SLOT, 1);
   const monthVisitors = banner ? null : await gaMonthVisitors();
   const stripPrice = formatAdPrice(

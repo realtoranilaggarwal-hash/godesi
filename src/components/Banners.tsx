@@ -27,6 +27,7 @@ import { ASTRO_MEDIA_KIT } from "@/lib/astrology";
 import { PORTRAIT_FLYERS } from "@/lib/flyers";
 import { currentSidePromo } from "@/lib/sidePromos";
 import { SmallBannerRail } from "@/components/SmallBannerRail";
+import { adFreeViewer } from "@/lib/profileCompletion";
 
 /** AdSense slot ids per placement, so unsold space still earns. */
 const ADSENSE_SLOTS: Partial<Record<BannerSlot, string | undefined>> = {
@@ -236,13 +237,17 @@ export async function SidebarBanners({
   // The rail is hidden below lg, and rendering it for a phone anyway shipped a
   // live map, a chat poll, banner impressions and ad units nobody could see.
   if (isPhoneRequest()) return null;
+  // Members still finishing their profile keep the rail's GoDesi widgets but
+  // see no sponsored units.
+  const adFree = await adFreeViewer();
+  if (adFree && slim) return null;
 
   const [rectangles, halfPages, skyscrapers, rectanglesSold, categories] =
     await Promise.all([
-      bookedFirst("SIDEBAR", 2),
-      activeBanners("HALFPAGE", 1),
-      activeBanners("SKYSCRAPER", 2),
-      slotSoldCount("SIDEBAR"),
+      adFree ? [] : bookedFirst("SIDEBAR", 2),
+      adFree ? [] : activeBanners("HALFPAGE", 1),
+      adFree ? [] : activeBanners("SKYSCRAPER", 2),
+      adFree ? 0 : slotSoldCount("SIDEBAR"),
       slim ? Promise.resolve([]) : categoryPickerGroups(),
     ]);
 
@@ -270,6 +275,8 @@ export async function SidebarBanners({
         </>
       )}
 
+      {adFree ? null : (
+      <>
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         Sponsored
       </p>
@@ -334,6 +341,8 @@ export async function SidebarBanners({
           />
         ))}
       </div>
+      </>
+      )}
     </aside>
   );
 }
@@ -359,7 +368,7 @@ export async function SmallBanners({
   start?: number;
   side?: "left" | "right";
 } = {}) {
-  if (isPhoneRequest()) return null;
+  if (isPhoneRequest() || (await adFreeViewer())) return null;
   // Paid bookings are pinned once per page, on the right-side rail.
   const pin = !embedded && side !== "left";
   const [booked, banners, categories] = await Promise.all([
@@ -389,7 +398,7 @@ export async function SmallBanners({
 
 /** Two small banners under the page content, for phones only. */
 export async function PhoneSmallBanners() {
-  if (!isPhoneRequest()) return null;
+  if (!isPhoneRequest() || (await adFreeViewer())) return null;
   const [booked, banners] = await Promise.all([
     bookedBanners("MOBILE"),
     activeBanners(["MOBILE", "WALL"], 20),
@@ -412,6 +421,7 @@ export async function PhoneSmallBanners() {
 
 /** Full-width leaderboard above the footer, so long pages end on inventory. */
 export async function FooterBanner() {
+  if (await adFreeViewer()) return null;
   const [banner] = await activeBanners("HEADER");
 
   if (!banner) {
@@ -454,6 +464,7 @@ export async function InContentBanner({
     rectangle: "INCONTENT",
     full: "FULLBANNER",
   };
+  if (await adFreeViewer()) return null;
   const desktopSlot = bySize[size];
   // 468x60 bookings take turns in the leaderboard spot, since affiliate
   // creatives mostly come in that size.
@@ -519,6 +530,7 @@ export async function InContentBanner({
 
 /** The 970x250 billboard at the top of the busiest listing pages. */
 export async function BillboardBanner() {
+  if (await adFreeViewer()) return null;
   const size = AD_PLACEMENTS.BILLBOARD.size;
   const [banner] = await activeBanners("BILLBOARD", 1);
 
@@ -549,6 +561,7 @@ export async function BillboardBanner() {
 
 /** A single in-content rectangle for narrow screens, where the rail is hidden. */
 export async function InlineBanner() {
+  if (await adFreeViewer()) return null;
   const [banner] = await activeBanners("SIDEBAR", 1);
 
   return (
@@ -577,6 +590,7 @@ export async function InlineBanner() {
 
 /** The single full-width banner under the header. */
 export async function HeaderBanner() {
+  if (await adFreeViewer()) return null;
   const [banner] = await activeBanners("HEADER");
 
   /** Unsold, a 970×90 leaderboard is dead space above the fold on a phone. */
@@ -609,6 +623,7 @@ export async function HeaderBanner() {
  * column still carries rotating sponsors (or Godesi promos when unsold).
  */
 export async function RailRectangles() {
+  if (await adFreeViewer()) return null;
   const banners = await bookedFirst("SIDEBAR", 2);
 
   return (
@@ -648,6 +663,7 @@ export async function RailRectangles() {
  * with open spots shown so an astrologer can book one.
  */
 export async function AstrologerBanners() {
+  if (await adFreeViewer()) return null;
   if (isPhoneRequest()) return null;
   const placement = AD_PLACEMENTS.ASTRO;
   const banners = await activeBanners("ASTRO", placement.slots);

@@ -4,6 +4,7 @@ import { RESOURCE_KIND_LABELS, formatResourcePrice } from "@/lib/resources";
 import { recommendedLinks } from "@/lib/resourcesQueries";
 import { LinkImpressions } from "@/components/LinkImpressions";
 import { Card } from "@/components/ui";
+import { adFreeViewer } from "@/lib/profileCompletion";
 
 /**
  * Small curated box of outbound links, filtered to the page's category. Kept
@@ -16,10 +17,16 @@ export async function RecommendedLinks({
   categorySlug?: string | null;
   title?: string;
 }) {
-  const [links, currency] = [
+  const [found, adFree, currency] = [
     await recommendedLinks(categorySlug),
+    await adFreeViewer(),
     requestCurrency(),
   ];
+  // Members still setting up see editorial picks only, no paid links.
+  const links = adFree
+    ? found.filter((link) => link.kind === "EDITORIAL")
+    : found;
+  if (adFree && !links.length) return null;
   const from = formatResourcePrice(currency, 1_000);
 
   return (
@@ -67,17 +74,19 @@ export async function RecommendedLinks({
         </p>
       )}
 
-      <div className="mt-3 rounded-xl bg-indigo-50/70 p-3">
-        <p className="text-xs font-semibold text-indigo-900">
-          Promote your link here — from {from} per 1,000 views
-        </p>
-        <Link
-          href="/resources/new"
-          className="mt-2 inline-block rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-        >
-          Advertise link
-        </Link>
-      </div>
+      {adFree ? null : (
+        <div className="mt-3 rounded-xl bg-indigo-50/70 p-3">
+          <p className="text-xs font-semibold text-indigo-900">
+            Promote your link here — from {from} per 1,000 views
+          </p>
+          <Link
+            href="/resources/new"
+            className="mt-2 inline-block rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            Advertise link
+          </Link>
+        </div>
+      )}
     </Card>
   );
 }

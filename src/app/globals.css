@@ -51,6 +51,43 @@ blockquote {
   }
 }
 
+/* Business page header card: the map floats beside the name row only once
+   the card itself is wide enough (it sits between two rails, so the viewport
+   says little). Narrower cards stack name, map, then the rest. */
+.biz-head {
+  container-type: inline-size;
+}
+
+.biz-head-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.biz-head-name {
+  order: 1;
+}
+
+.biz-head-map {
+  order: 2;
+}
+
+.biz-head-rest {
+  order: 3;
+}
+
+@container (min-width: 520px) {
+  .biz-head-body {
+    display: flow-root;
+  }
+
+  .biz-head-map {
+    float: right;
+    width: min(300px, 42%);
+    margin: 0 0 0.75rem 1.25rem;
+  }
+}
+
 /* Live #godesi wall: the column drifts upward on its own and stops on hover
    or for anyone who asked for less motion. A slim scrollbar stays visible so it
    reads as scrollable content rather than a cropped box. */

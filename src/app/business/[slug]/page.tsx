@@ -82,6 +82,7 @@ import { AUTHOR_PROFILE_HREF } from "@/lib/courses/types";
 import { sponsorCodesForBusiness } from "@/lib/sponsors";
 import { LOCAL_FEATURE_MIN_USD, localFeaturePath } from "@/lib/localFeature";
 import { businessCanShowFeed, businessFeedItems } from "@/lib/businessFeed";
+import { FitBeside } from "@/components/FitBeside";
 
 export const dynamic = "force-dynamic";
 
@@ -444,7 +445,7 @@ export default async function BusinessProfilePage({
    *  No street address? The town still gets a map pin. */
   const locationBlock =
     business.address || business.mapsUrl || business.city ? (
-      <div className="min-w-0">
+      <div className="biz-head-map min-w-0">
         <h2 className="mb-2 text-sm font-bold text-slate-700">📍 Location</h2>
         {business.address ? (
           <p className="mb-2 text-xs text-slate-600">{business.address}</p>
@@ -472,7 +473,7 @@ export default async function BusinessProfilePage({
     ) : null;
 
   return (
-    <div className="flex gap-6">
+    <div className="flex items-start gap-6">
       <div className="min-w-0 flex-1 space-y-5">
         <TrackVisit
           slug={business.slug}
@@ -501,19 +502,19 @@ export default async function BusinessProfilePage({
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 space-y-5">
-          <Card>
+          <Card className="biz-head">
             {/* eslint-disable-next-line @next/next/no-img-element -- member-supplied URL */}
             <img
               src={listingCover(business)}
               alt={`${business.name} cover photo`}
               className="-mx-5 -mt-5 mb-4 h-36 w-[calc(100%+2.5rem)] max-w-none rounded-t-2xl object-cover sm:h-52"
             />
-            <div
-              className={`grid items-start gap-5 ${
-                locationBlock ? "lg:grid-cols-[minmax(0,1fr)_320px]" : ""
-              }`}
-            >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            {/* The map floats beside the name row only when the card is wide
+                enough (globals.css .biz-head); the text below wraps around and
+                under it, so neither side leaves an empty strip. */}
+            <div className="biz-head-body">
+            {locationBlock}
+            <div className="biz-head-name flex flex-col gap-4 sm:flex-row sm:items-start">
               <LogoTile
               name={business.name}
               icon={business.categoryRef?.icon}
@@ -526,9 +527,9 @@ export default async function BusinessProfilePage({
               }`}
               emojiClassName="text-4xl"
             />
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold">{business.name}</h1>
+                <h1 className="min-w-0 break-words text-2xl font-bold">{business.name}</h1>
                 <StaffEditLink href={`/admin/business/${business.slug}`} />
                 {isOwner ? (
                   <Link
@@ -637,11 +638,7 @@ export default async function BusinessProfilePage({
               </div>
             </div>
             </div>
-            {locationBlock}
-            {/* Everything past the name row spans the full card width — the
-                two-column split is only for the header + map, otherwise the
-                map column leaves a tall empty strip beside the text. */}
-            <div className="min-w-0 lg:col-span-full">
+            <div className="biz-head-rest min-w-0">
               {description ? (
                 <p className="mt-3 whitespace-pre-line break-words text-slate-700">
                   <LinkedText
@@ -1387,8 +1384,10 @@ export default async function BusinessProfilePage({
           </div>
           </div>
 
-          {/* Desktop right rail — the digital card and all its tools */}
-          <div className="hidden space-y-4 lg:block">
+          {/* Desktop right rail — the digital card and all its tools. It
+              stretches to the main column's height and the banners below
+              fill exactly the space left, so neither column ends in a gap. */}
+          <div className="hidden min-w-0 flex-col gap-4 self-stretch lg:flex [&>*]:shrink-0">
             {cardColumn}
 
             {isOwner ? (
@@ -1417,8 +1416,13 @@ export default async function BusinessProfilePage({
             ) : null}
 
             {/* Rotating 320x100 sponsors fill the rail's empty stretch;
-                start=5 picks a different slice than the left rail's set. */}
-            <SmallBanners embedded tree={false} show={5} start={5} />
+                start=5 picks a different slice than the left rail's set.
+                Absolutely placed, so the banners never make the row taller. */}
+            <div className="relative min-h-0 flex-1 !shrink">
+              <div className="absolute inset-0">
+                <SmallBanners embedded fill tree={false} show={5} start={5} />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1446,10 +1450,15 @@ export default async function BusinessProfilePage({
         {thin ? null : <InlineBanner />}
       </div>
 
-      <aside className="hidden w-[260px] shrink-0 space-y-4 lg:order-first lg:block">
+      {/* Trimmed to the main column's height: a rail taller than the page
+          left a big empty gap under the content. */}
+      <FitBeside
+        keep={2}
+        className="hidden w-[260px] shrink-0 space-y-4 lg:order-first lg:block"
+      >
         <NeedHelpBox about={business.name} />
         <SidebarBanners network={!thin} />
-      </aside>
+      </FitBeside>
     </div>
   );
 }

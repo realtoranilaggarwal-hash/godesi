@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DESCRIPTION_MIN } from "@/lib/profileCompletion";
 
 type BusinessLike = {
   slug: string;
@@ -45,7 +46,7 @@ function categoryHint(categorySlug: string | null): string | null {
 export function CardCompleteness({ business }: { business: BusinessLike }) {
   const items: { label: string; href: string; hint?: string }[] = [];
 
-  if ((business.description?.trim().length ?? 0) < 160)
+  if ((business.description?.trim().length ?? 0) < DESCRIPTION_MIN)
     items.push({
       label: "Write 2–3 lines about what you offer",
       href: "/dashboard/profile",
