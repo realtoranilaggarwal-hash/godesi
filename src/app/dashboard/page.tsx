@@ -232,6 +232,7 @@ export default async function DashboardPage({
       ) : null}
 
       <DashboardTier
+        id="tier-1"
         title="Tier 1 · My profiles & digital card"
         subtitle="Your business card, personal profile, and shareable QR code — use the left menu to edit any section."
         defaultOpen
@@ -389,6 +390,7 @@ export default async function DashboardPage({
       </DashboardTier>
 
       <DashboardTier
+        id="tier-2"
         title="Tier 2 · Page stats & referrals"
         subtitle={`30-day traffic stats and your ${balance.balance} GoDesi reward points`}
       >
@@ -414,6 +416,7 @@ export default async function DashboardPage({
       </DashboardTier>
 
       <DashboardTier
+        id="tier-3"
         title="Tier 3 · Events, requirements & ads"
         subtitle={`${myEvents.length} events · ${myLeads.length} requirements${adStats._count._all ? ` · ${adStats._count._all} ads` : ""}`}
       >
@@ -546,6 +549,7 @@ export default async function DashboardPage({
       </DashboardTier>
 
       <DashboardTier
+        id="tier-4"
         title="Tier 4 · Member perks, offers & quick post"
         subtitle="Member benefits, free ebooks, morning briefing, and quick posting"
       >

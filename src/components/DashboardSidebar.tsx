@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type NavItem = { href: string; label: string };
 type NavTier = { id: string; title: string; items: NavItem[] };
@@ -25,6 +25,15 @@ function Chevron({ open }: { open: boolean }) {
     </svg>
   );
 }
+
+const TIER_EVENT = "godesi:dashboard-tier";
+
+const OVERVIEW_TIERS = [
+  { id: "tier-1", label: "Profiles & digital card" },
+  { id: "tier-2", label: "Page stats & referrals" },
+  { id: "tier-3", label: "Events, requirements & ads" },
+  { id: "tier-4", label: "Perks, offers & quick post" },
+];
 
 function itemActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard";
@@ -169,6 +178,24 @@ export function DashboardSidebar({
       >
         <span>🏠 Overview</span>
       </Link>
+      <ul className="ml-4 space-y-0.5 border-l border-slate-200 pl-2">
+        {OVERVIEW_TIERS.map((tier, index) => (
+          <li key={tier.id}>
+            <Link
+              href={`${overviewHref}#${tier.id}`}
+              onClick={() => {
+                if (pathname === "/dashboard")
+                  window.dispatchEvent(
+                    new CustomEvent(TIER_EVENT, { detail: tier.id }),
+                  );
+              }}
+              className="block rounded-lg px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
+            >
+              Tier {index + 1} · {tier.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
 
       {tiers.map((tier) => {
         const isOpen = openTier === tier.id;
@@ -271,20 +298,48 @@ export function DashboardSidebar({
  * first and expand extra sections only when needed.
  */
 export function DashboardTier({
+  id,
   title,
   subtitle,
   defaultOpen = false,
   children,
 }: {
+  id?: string;
   title: string;
   subtitle?: string;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    const reveal = (target: string) => {
+      if (target !== id) return;
+      setOpen(true);
+      requestAnimationFrame(() =>
+        ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+    };
+    const fromHash = () => reveal(window.location.hash.slice(1));
+    const fromEvent = (event: Event) =>
+      reveal((event as CustomEvent<string>).detail);
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    window.addEventListener(TIER_EVENT, fromEvent);
+    return () => {
+      window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener(TIER_EVENT, fromEvent);
+    };
+  }, [id]);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section
+      id={id}
+      ref={ref}
+      className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white shadow-sm"
+    >
       <button
         type="button"
         aria-expanded={open}
