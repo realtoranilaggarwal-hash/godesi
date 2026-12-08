@@ -408,10 +408,10 @@ export async function SiteHeader() {
                         {(user.name || user.email).slice(0, 1).toUpperCase()}
                       </span>
                     )}
-                    <span className="sm:hidden">
+                    <span className="lg:hidden">
                       {staffLabel(user, "Admin", "Dashboard")}
                     </span>
-                    <span className="hidden sm:inline">
+                    <span className="hidden lg:inline">
                       {staffLabel(user, "Admin", "My profile / Dashboard")}
                     </span>
                   </Link>
