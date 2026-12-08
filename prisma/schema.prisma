@@ -624,7 +624,8 @@ model Listing {
   ownerId String
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
-  images ListingImage[]
+  images  ListingImage[]
+  vehicle VehicleDetails?
   leads  ListingLead[]
 
   @@index([kind, city])
@@ -2617,11 +2618,14 @@ model ResourceOrder {
   @@index([userId])
 }
 
-/// Cars & Bikes listing details; one row per business card in that subcategory.
+/// Cars & Bikes details: one row per business card in that subcategory, or per
+/// Buy & sell listing when a member sells a single car or bike.
 model VehicleDetails {
-  id           String   @id @default(cuid())
-  businessId   String   @unique
-  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  id           String    @id @default(cuid())
+  businessId   String?   @unique
+  business     Business? @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  listingId    String?   @unique
+  listing      Listing?  @relation(fields: [listingId], references: [id], onDelete: Cascade)
   vehicleType  String
   make         String
   model        String

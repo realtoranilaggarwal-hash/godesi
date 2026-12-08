@@ -27,6 +27,11 @@ import { FormError } from "@/components/forms/FormError";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { CategoryPicker } from "@/components/forms/CategoryPicker";
+import {
+  EMPTY_VEHICLE,
+  VehicleFields,
+  type VehicleDefaults,
+} from "@/components/forms/VehicleFields";
 import { DIAL_CODE_HINT } from "@/lib/dialCodes";
 
 /** Grouped so nobody picks "for sale" expecting to sell a necklace. */
@@ -47,6 +52,7 @@ export function ListingForm({
   listing,
   sellOnly = false,
   defaultCategory,
+  vehicle,
 }: {
   defaultKind: ListingKind;
   imageLimit: number;
@@ -64,6 +70,8 @@ export function ListingForm({
   sellOnly?: boolean;
   /** Category the seller was browsing when they tapped "Sell". */
   defaultCategory?: string;
+  /** Saved Cars & Bikes details, when editing a vehicle listing. */
+  vehicle?: VehicleDefaults;
 }) {
   const [state, formAction] = useFormState(saveListingAction, emptyState);
   const [kind, setKind] = useState<ListingKind>(defaultKind);
@@ -74,6 +82,9 @@ export function ListingForm({
   // "Online" we filled in for a digital category, not one the seller chose.
   const [autoOnline, setAutoOnline] = useState(
     !listing?.deliveryOption && isDigitalCategory(defaultCategory),
+  );
+  const [categorySlug, setCategorySlug] = useState(
+    listing?.categorySlug ?? defaultCategory ?? "",
   );
   const router = useRouter();
   const pathname = usePathname();
@@ -138,6 +149,7 @@ export function ListingForm({
             categories={categories}
             defaultValue={listing?.categorySlug ?? defaultCategory}
             onPick={(slug) => {
+              setCategorySlug(slug);
               if (isDigitalCategory(slug)) {
                 setDelivery("online");
                 setAutoOnline(true);
@@ -151,6 +163,14 @@ export function ListingForm({
             Buyers browse by category, so pick the closest one.
           </span>
         </fieldset>
+      ) : null}
+
+      {isItem ? (
+        <VehicleFields
+          subcategorySlug={categorySlug}
+          defaults={vehicle ?? EMPTY_VEHICLE}
+          hidePrice
+        />
       ) : null}
 
       <Field

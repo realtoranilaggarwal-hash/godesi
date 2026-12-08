@@ -35,13 +35,34 @@ export type VehicleDefaults = {
   documents: string[];
 };
 
+export const EMPTY_VEHICLE: VehicleDefaults = {
+  vehicleType: "",
+  make: "",
+  model: "",
+  year: "",
+  mileage: "",
+  mileageUnit: "mi",
+  fuelType: "",
+  transmission: "",
+  ownership: "",
+  condition: "",
+  price: "",
+  currency: "USD",
+  negotiable: false,
+  features: [],
+  documents: [],
+};
+
 /** Vehicle details for Buy & Sell → Cars & Bikes; dropdowns everywhere so listings stay filterable. */
 export function VehicleFields({
   subcategorySlug,
   defaults,
+  hidePrice = false,
 }: {
   subcategorySlug: string;
   defaults: VehicleDefaults;
+  /** The surrounding form already asks for the price (Buy & sell listings). */
+  hidePrice?: boolean;
 }) {
   const [make, setMake] = useState(defaults.make);
   const models = VEHICLE_MAKES[make] ?? [];
@@ -195,6 +216,7 @@ export function VehicleFields({
           </select>
         </Field>
 
+        {hidePrice ? null : (
         <Field label="Asking price">
           <div className="flex gap-2">
             <input
@@ -214,6 +236,7 @@ export function VehicleFields({
             </select>
           </div>
         </Field>
+        )}
 
         <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold text-slate-700">
           <input

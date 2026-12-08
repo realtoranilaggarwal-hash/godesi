@@ -17,6 +17,7 @@ import type {
 import { POSTED_BY_LABELS, propertyTypeLabel, sizeLabel } from "@/lib/property";
 import { thumbImage } from "@/lib/proxyImage";
 import { categoryCover } from "@/lib/cityCovers";
+import { vehicleSummary } from "@/lib/vehicles";
 
 export type ListingCardItem = {
   slug: string;
@@ -48,6 +49,16 @@ export type ListingCardItem = {
   investmentDeal?: boolean;
   images: { url: string }[];
   owner: { name: string; username: string | null; avatarUrl: string | null };
+  /** Cars & Bikes spec, when the seller filled in the vehicle form. */
+  vehicle?: {
+    year: number;
+    make: string;
+    model: string;
+    mileage: number | null;
+    mileageUnit: string;
+    fuelType: string | null;
+    ownership: string | null;
+  } | null;
 };
 
 /** Section art used when a listing's own category slug has no cover. */
@@ -123,6 +134,11 @@ export function ListingCard({
           <p className="text-sm font-black text-emerald-700">
             {priceLabel(listing)}
           </p>
+          {listing.vehicle ? (
+            <p className="truncate text-[11px] font-semibold text-lime-800">
+              🚗 {vehicleSummary(listing.vehicle)}
+            </p>
+          ) : null}
           <p className="truncate text-[11px] text-slate-500">
             📍 {listing.city}
             {categoryName ? ` · ${categoryName}` : ""}

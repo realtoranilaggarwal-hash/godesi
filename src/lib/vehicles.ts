@@ -3,6 +3,8 @@
  * search filters and the tags on the card, so a value can never be listed that
  * nobody can filter by.
  */
+import type { Prisma } from "@prisma/client";
+
 export const VEHICLE_SUBCATEGORY = "buy-sell-cars-and-bikes";
 
 export const VEHICLE_TYPES = [
@@ -147,4 +149,102 @@ export function vehicleSummary(vehicle: {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+/** Cars & Bikes filters; all optional and combined with AND. */
+export type VehicleFilter = {
+  vehicleType?: string;
+  make?: string;
+  model?: string;
+  fuelType?: string;
+  transmission?: string;
+  ownership?: string;
+  condition?: string;
+  minYear?: number;
+  maxYear?: number;
+  maxMileage?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  features?: string[];
+};
+
+/** True when a visitor actually narrowed the search (an empty feature list doesn't count). */
+export function hasVehicleFilter(vehicle?: VehicleFilter) {
+  return Boolean(
+    vehicle &&
+      Object.values(vehicle).some((value) =>
+        Array.isArray(value) ? value.length > 0 : value !== undefined,
+      ),
+  );
+}
+
+export function vehicleWhere(vehicle: VehicleFilter): Prisma.VehicleDetailsWhereInput {
+  return {
+    ...(vehicle.vehicleType ? { vehicleType: vehicle.vehicleType } : {}),
+    ...(vehicle.make ? { make: vehicle.make } : {}),
+    ...(vehicle.model ? { model: vehicle.model } : {}),
+    ...(vehicle.fuelType ? { fuelType: vehicle.fuelType } : {}),
+    ...(vehicle.transmission ? { transmission: vehicle.transmission } : {}),
+    ...(vehicle.ownership ? { ownership: vehicle.ownership } : {}),
+    ...(vehicle.condition ? { condition: vehicle.condition } : {}),
+    ...(vehicle.minYear !== undefined || vehicle.maxYear !== undefined
+      ? {
+          year: {
+            ...(vehicle.minYear !== undefined ? { gte: vehicle.minYear } : {}),
+            ...(vehicle.maxYear !== undefined ? { lte: vehicle.maxYear } : {}),
+          },
+        }
+      : {}),
+    ...(vehicle.maxMileage !== undefined
+      ? { mileage: { lte: vehicle.maxMileage } }
+      : {}),
+    ...(vehicle.minPrice !== undefined || vehicle.maxPrice !== undefined
+      ? {
+          price: {
+            ...(vehicle.minPrice !== undefined ? { gte: vehicle.minPrice } : {}),
+            ...(vehicle.maxPrice !== undefined ? { lte: vehicle.maxPrice } : {}),
+          },
+        }
+      : {}),
+    ...(vehicle.features?.length
+      ? { features: { hasEvery: vehicle.features } }
+      : {}),
+  };
+}
+
+/** Saved details → the strings the vehicle form fields expect. */
+export function toVehicleDefaults(vehicle: {
+  vehicleType: string;
+  make: string;
+  model: string;
+  year: number;
+  mileage: number | null;
+  mileageUnit: string;
+  fuelType: string | null;
+  transmission: string | null;
+  ownership: string | null;
+  condition: string | null;
+  price: number | null;
+  currency: string;
+  negotiable: boolean;
+  features: string[];
+  documents: string[];
+}) {
+  return {
+    vehicleType: vehicle.vehicleType,
+    make: vehicle.make,
+    model: vehicle.model,
+    year: String(vehicle.year),
+    mileage: vehicle.mileage === null ? "" : String(vehicle.mileage),
+    mileageUnit: vehicle.mileageUnit,
+    fuelType: vehicle.fuelType ?? "",
+    transmission: vehicle.transmission ?? "",
+    ownership: vehicle.ownership ?? "",
+    condition: vehicle.condition ?? "",
+    price: vehicle.price === null ? "" : String(vehicle.price),
+    currency: vehicle.currency,
+    negotiable: vehicle.negotiable,
+    features: vehicle.features,
+    documents: vehicle.documents,
+  };
 }

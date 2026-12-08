@@ -162,6 +162,7 @@ export function listingWhere(
 
 export const LISTING_INCLUDE = {
   images: { orderBy: { sortOrder: "asc" } },
+  vehicle: true,
   owner: {
     select: {
       name: true,
