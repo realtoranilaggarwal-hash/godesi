@@ -8,7 +8,7 @@ import {
   type TicketCouponPreview,
 } from "@/app/actions/events";
 import { emptyState } from "@/lib/actions";
-import { formatMoney, toMinor } from "@/lib/format";
+import { formatMoney, formatMoneyExact, toMinor } from "@/lib/format";
 import { CARD_FEE_LABEL, cardFeeMinor } from "@/lib/cardFee";
 import { VENMO_INVITE } from "@/lib/venmo";
 import { FOOD_CHOICES } from "@/lib/academy";
@@ -67,7 +67,7 @@ function TicketStub({
           </span>
         ) : null}
         <span className="text-sm font-black leading-tight">
-          {price ? formatMoney(price, currency) : "FREE"}
+          {price ? formatMoneyExact(price, currency) : "FREE"}
         </span>
       </span>
       <span
@@ -226,10 +226,15 @@ export function TicketForm({
 
   const discount = coupon ? coupon.discountMinor / 100 : 0;
   const net = Math.max(0, Math.round((total - discount) * 100) / 100);
-  /** A percent code's price per ticket, for the struck-through stub. */
-  function couponPrice(tierId: string | null, unit: number) {
+  /** A percent code's price per ticket, for the struck-through stub; regular price once a capped code runs out. */
+  function couponPrice(tierId: string | null, unit: number, quantity: number) {
     if (!coupon?.percent || !unit) return null;
-    if (coupon.tierIds && (!tierId || !coupon.tierIds.includes(tierId))) return null;
+    if (coupon.tierLimits) {
+      const limit = tierId
+        ? coupon.tierLimits.find((item) => item.tierId === tierId)
+        : null;
+      if (!limit || quantity > limit.maxQuantity) return null;
+    }
     return Math.round(unit * (100 - coupon.percent)) / 100;
   }
   const ticketWord = `ticket${count === 1 ? "" : "s"}`;
@@ -266,8 +271,8 @@ export function TicketForm({
                 <input type="hidden" name={`qty_${tier.id}`} value={value} />
                 <TicketStub
                   name={tier.name}
-                  price={couponPrice(tier.id, tier.price) ?? tier.price}
-                  was={couponPrice(tier.id, tier.price) === null ? undefined : tier.price}
+                  price={couponPrice(tier.id, tier.price, value) ?? tier.price}
+                  was={couponPrice(tier.id, tier.price, value) === null ? undefined : tier.price}
                   currency={currency}
                   seatsLeft={tier.seatsLeft}
                   hideSeatsLeft={hideSeatsLeft}
@@ -316,8 +321,8 @@ export function TicketForm({
             </legend>
             <TicketStub
               name="General admission"
-              price={couponPrice(null, price) ?? price}
-              was={couponPrice(null, price) === null ? undefined : price}
+              price={couponPrice(null, price, single) ?? price}
+              was={couponPrice(null, price, single) === null ? undefined : price}
               currency={currency}
               seatsLeft={seatsLeft}
               hideSeatsLeft={hideSeatsLeft}
@@ -470,7 +475,7 @@ export function TicketForm({
               ) : coupon ? (
                 <p className="mt-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                   ✓ {coupon.code} applied ({coupon.label})
-                  {discount ? ` — you save ${formatMoney(discount, currency)}` : ""}
+                  {discount ? ` — you save ${formatMoneyExact(discount, currency)}` : ""}
                 </p>
               ) : couponInput.trim() && !checkingCoupon ? (
                 <p className="mt-1 text-xs text-slate-500">Tap Apply to see your discount.</p>
@@ -488,7 +493,7 @@ export function TicketForm({
         </div>
       </div>
 
-      {paid && hasOffline && offlinePay ? (
+      {paid && net > 0 && hasOffline && offlinePay ? (
         <fieldset className="space-y-2 rounded-xl border border-slate-200 p-3 text-sm">
           <legend className="px-1 font-bold text-slate-900">How are you paying?</legend>
           <input type="hidden" name="payMethod" value={payMethod} />
@@ -620,7 +625,7 @@ export function TicketForm({
         {discount ? (
           <div className="flex items-baseline justify-between gap-2 font-semibold text-emerald-700">
             <span>Discount ({coupon?.code})</span>
-            <span>−{formatMoney(discount, currency)}</span>
+            <span>−{formatMoneyExact(discount, currency)}</span>
           </div>
         ) : null}
         {cardFee ? (
@@ -632,7 +637,7 @@ export function TicketForm({
         <div className="flex items-baseline justify-between gap-2 border-t border-slate-200 pt-1">
           <span className="font-semibold text-slate-700">Total</span>
           <span className="text-lg font-black text-slate-900">
-            {net ? formatMoney(net + cardFee, currency) : "Free"}
+            {net ? formatMoneyExact(net + cardFee, currency) : "Free"}
           </span>
         </div>
         {cardFee ? (
@@ -666,7 +671,7 @@ export function TicketForm({
         {net && payMethod !== "card"
           ? `🎟️ I've paid — request ${count} ${ticketWord}`
           : net
-          ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoney(net + cardFee, currency)}`
+          ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoneyExact(net + cardFee, currency)}`
           : `🎟️ Get ${count} free ${ticketWord}`}
       </SubmitButton>
 

@@ -13,6 +13,18 @@ export function formatUsd(value: number) {
   }).format(value);
 }
 
+/** Like `formatMoney`, but keeps paise/cents so discounted totals match what Stripe charges. */
+export function formatMoneyExact(value: number, currency: string) {
+  if (currency.toUpperCase() !== "INR" || Number.isInteger(value)) {
+    return formatMoney(value, currency);
+  }
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+  }).format(value);
+}
+
 /** Whole-unit amount in the currency the poster priced it in. */
 export function formatMoney(value: number, currency: string) {
   return currency.toUpperCase() === "INR" ? formatInr(value) : formatUsd(value);
