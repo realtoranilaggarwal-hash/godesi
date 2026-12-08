@@ -1042,9 +1042,9 @@ export default async function BusinessProfilePage({
                 All events →
               </Link>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {[...upcomingEvents, ...pastEvents].map((event) => (
-                <EventCard key={event.id} event={event} variant="compact" />
+                <EventCard key={event.id} event={event} variant="tile" />
               ))}
             </div>
           </Card>
