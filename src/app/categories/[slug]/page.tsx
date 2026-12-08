@@ -202,6 +202,7 @@ export default async function CategoryPage({
     memberListings?.section === "marketplace" && category.parent
       ? category.slug
       : undefined;
+  const vehicleFiltered = hasVehicleFilter(vehicleFilters);
   const [businesses, events, listings] = await Promise.all([
     searchBusinesses({
       categorySlugs: scope,
@@ -233,13 +234,14 @@ export default async function CategoryPage({
               q: searchParams.q,
               category: listingCategory,
             }),
-            ...(vehicleFilters && hasVehicleFilter(vehicleFilters)
+            ...(vehicleFilters && vehicleFiltered
               ? { vehicle: { is: vehicleWhere(vehicleFilters) } }
               : {}),
           },
           orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
           include: LISTING_INCLUDE,
-          take: 6,
+          // Buy & sell's own page has no vehicle filters, so show every match here.
+          take: vehicleFiltered ? 60 : 6,
         })
       : Promise.resolve([]),
   ]);
@@ -296,7 +298,9 @@ export default async function CategoryPage({
                   href={`/listings/new?kind=MARKETPLACE${listingCategory ? `&category=${listingCategory}` : ""}`}
                   className="rounded-xl border border-white/70 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
                 >
-                  {vehicleCategory ? "🚗 Sell your car or bike" : "🛍️ Sell an item"}
+                  {vehicleCategory
+                    ? "🚗 Sell your car or bike"
+                    : "🛍️ Sell an item"}
                 </Link>
               ) : null}
               {memberListings && memberListings.section !== "marketplace" ? (
@@ -652,16 +656,18 @@ export default async function CategoryPage({
           <section>
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-bold">{memberListings.title}</h2>
-              <Link
-                href={
-                  listingCategory
-                    ? `${memberListings.href}?category=${listingCategory}`
-                    : memberListings.href
-                }
-                className="text-sm font-semibold text-indigo-600 hover:underline"
-              >
-                See all →
-              </Link>
+              {vehicleFiltered ? null : (
+                <Link
+                  href={
+                    listingCategory
+                      ? `${memberListings.href}?category=${listingCategory}`
+                      : memberListings.href
+                  }
+                  className="text-sm font-semibold text-indigo-600 hover:underline"
+                >
+                  See all →
+                </Link>
+              )}
             </div>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {listings.map((listing) => (
