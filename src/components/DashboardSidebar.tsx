@@ -109,7 +109,7 @@ export function DashboardSidebar({
         { href: "/dashboard/tickets", label: "🎟️ My tickets & events" },
         { href: "/dashboard/coupons", label: "Event coupons" },
         { href: "/dashboard/gigs", label: "🛠️ My gigs" },
-        { href: "/dashboard/listings", label: "My listings" },
+        { href: "/dashboard/listings", label: "My events" },
       ],
     },
     {
@@ -127,7 +127,7 @@ export function DashboardSidebar({
     },
     {
       id: "post",
-      title: "5. What would you like to Post on GoDesi?",
+      title: "5. Post on GoDesi",
       items: [
         { href: "/dashboard/post/property-sale", label: "🏠 Property for sale" },
         { href: "/dashboard/post/property-rent", label: "🔑 Property for rent" },
@@ -224,34 +224,21 @@ export function DashboardSidebar({
 
       {tiers.map((tier) => {
         const isOpen = openTier === tier.id;
-        const isPost = tier.id === "post";
         return (
-          <div
-            key={tier.id}
-            className={
-              isPost
-                ? "rounded-xl border border-rose-300 bg-gradient-to-br from-amber-50 via-rose-50 to-fuchsia-50 shadow-sm"
-                : "rounded-xl border border-slate-200 bg-slate-50/70"
-            }
-          >
+          <div key={tier.id}>
             <button
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpenTier(isOpen ? null : tier.id)}
-              className={
-                isPost
-                  ? "flex w-full items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-fuchsia-600 px-3 py-2 text-left text-xs font-extrabold tracking-wide text-white shadow-sm hover:opacity-95"
-                  : "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-slate-700 hover:bg-slate-100"
-              }
+              className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-slate-100"
             >
-              <span className={isPost ? "min-w-0 leading-snug" : "min-w-0 truncate"}>
-                {tier.title}
-              </span>
-              <span className={isPost ? "[&_svg]:text-white" : undefined}>
-                <Chevron open={isOpen} />
-              </span>
+              <span className="min-w-0 truncate">{tier.title}</span>
+              <Chevron open={isOpen} />
             </button>
-            <ul hidden={!isOpen} className="space-y-1 px-2 pb-2 pt-1.5">
+            <ul
+              hidden={!isOpen}
+              className="ml-4 space-y-0.5 border-l border-slate-200 pl-2"
+            >
               {tier.items.map((item) => {
                 const active = itemActive(pathname, item.href);
                 return (
@@ -259,14 +246,10 @@ export function DashboardSidebar({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`block rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+                      className={`block rounded-lg px-2 py-1 text-xs font-medium transition ${
                         active
-                          ? isPost
-                            ? "bg-rose-600 font-semibold text-white shadow-sm"
-                            : "bg-indigo-600 font-semibold text-white shadow-sm"
-                          : isPost
-                            ? "text-rose-950 hover:bg-white hover:text-rose-700"
-                            : "text-slate-700 hover:bg-white hover:text-indigo-700"
+                          ? "bg-indigo-600 font-semibold text-white shadow-sm"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
                       }`}
                     >
                       {item.label}

@@ -7,7 +7,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 const TABS = [
   { href: "/dashboard", label: "🏠 Dashboard" },
   { href: "/dashboard/plan", label: "My plan" },
-  { href: "/dashboard/listings", label: "My listings" },
+  { href: "/dashboard/listings", label: "My events" },
   { href: "/dashboard/rewards", label: "Refer & earn" },
   { href: "/dashboard/notifications", label: "Notifications" },
   { href: "/leads", label: "Browse leads" },
