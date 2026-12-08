@@ -478,6 +478,14 @@ export default async function EventPage({
         rawLinkCoupon.sentToEmail.toLowerCase() === user!.email!.toLowerCase()))
       ? rawLinkCoupon
       : null;
+  /** A percent share-link code's price for a ticket type it covers, shown before checkout. */
+  const linkCouponLimits = linkCoupon ? couponTierLimits(linkCoupon) : [];
+  const linkCouponPrice = (tier: { id: string; price: number }) =>
+    linkCoupon &&
+    linkCoupon.discountKind === "PERCENT" &&
+    (!linkCouponLimits.length || linkCouponLimits.some((limit) => limit.tierId === tier.id))
+      ? Math.round(tier.price * (100 - linkCoupon.amount)) / 100
+      : null;
   const loginReturnQuery = new URLSearchParams();
   if (compCounts && comp) loginReturnQuery.set("comp", comp.code);
   else if (linkCoupon) loginReturnQuery.set("coupon", linkCoupon.code);
@@ -940,9 +948,18 @@ export default async function EventPage({
                           </span>
                         </span>
                         <span className="shrink-0 font-black text-indigo-700">
-                          {tier.price
-                            ? formatMoney(tier.price, event.currency)
-                            : "Free"}
+                          {!tier.price ? (
+                            "Free"
+                          ) : linkCouponPrice(tier) !== null ? (
+                            <>
+                              <span className="mr-1 text-xs font-semibold text-slate-400 line-through">
+                                {formatMoney(tier.price, event.currency)}
+                              </span>
+                              {formatMoney(linkCouponPrice(tier) ?? tier.price, event.currency)}
+                            </>
+                          ) : (
+                            formatMoney(tier.price, event.currency)
+                          )}
                         </span>
                       </li>
                     ))}
@@ -1323,11 +1340,6 @@ export default async function EventPage({
                   maxPerBooking={maxPerBooking}
                   initialCounts={compCounts}
                   initialCoupon={compCounts ? comp?.code : linkCoupon?.code}
-                  initialCouponSummary={
-                    !compCounts && linkCoupon
-                      ? describeCoupon(linkCoupon)
-                      : undefined
-                  }
                   offlinePay={{
                     zelleTo: event.zelleTo,
                     venmoHandle: event.venmoHandle,
