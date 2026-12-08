@@ -103,7 +103,7 @@ async function searchFeed(
   const config = cjProductConfig();
   if (!config) return [];
   const query = `query($companyId: ID!, $pid: ID!, $partnerIds: [ID!], $keywords: [String!], $limit: Int) {
-    shoppingProducts(companyId: $companyId, partnerStatus: JOINED, partnerIds: $partnerIds, currency: "USD", keywords: $keywords, limit: $limit) {
+    shoppingProducts(companyId: $companyId, partnerStatus: JOINED, partnerIds: $partnerIds, currency: "USD", availability: IN_STOCK, keywords: $keywords, limit: $limit) {
       resultList { id title advertiserName imageLink price { amount currency } linkCode(pid: $pid) { clickUrl } }
     }
   }`;
