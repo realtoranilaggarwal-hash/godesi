@@ -129,7 +129,7 @@ export default async function DashboardPage({
     : 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pl-9 lg:pl-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Hi {user.name.split(" ")[0]}</h1>

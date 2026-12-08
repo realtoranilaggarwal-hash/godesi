@@ -285,7 +285,7 @@ export function DashboardSidebar({
       </div>
 
       {/* Phones and tablets: tier jumps float on the side while scrolling */}
-      {pathname === "/dashboard" ? (
+      {pathname === "/dashboard" && !mobileOpen ? (
         <nav
           aria-label="Jump to a dashboard tier"
           className="fixed left-0 top-1/2 z-30 -translate-y-1/2 rounded-r-2xl border border-l-0 border-slate-200 bg-white/95 py-1 shadow-lg backdrop-blur lg:hidden"
