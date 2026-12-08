@@ -32,7 +32,7 @@ const OVERVIEW_TIERS = [
   { id: "tier-1", label: "Profiles & digital card", short: "Profile" },
   { id: "tier-2", label: "Page stats & referrals", short: "Stats" },
   { id: "tier-3", label: "Events, requirements & ads", short: "Events" },
-  { id: "tier-4", label: "Perks, offers & quick post", short: "Perks" },
+  { id: "tier-4", label: "Perks & offers", short: "Perks" },
 ];
 
 function itemActive(pathname: string, href: string) {
@@ -58,6 +58,18 @@ export function DashboardSidebar({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [chosenTier, setChosenTier] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fromHash = () => {
+      const hash = window.location.hash.slice(1);
+      setChosenTier(OVERVIEW_TIERS.some((tier) => tier.id === hash) ? hash : null);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, [pathname]);
+  const overviewActive = pathname === "/dashboard" && !chosenTier;
 
   const tiers: NavTier[] = [
     {
@@ -168,6 +180,7 @@ export function DashboardSidebar({
   // The phone menu folds away so the tier it jumps to is on screen.
   const jumpToTier = (id: string) => {
     setMobileOpen(false);
+    setChosenTier(id);
     if (pathname === "/dashboard")
       window.dispatchEvent(new CustomEvent(TIER_EVENT, { detail: id }));
   };
@@ -176,9 +189,10 @@ export function DashboardSidebar({
     <div className="space-y-2">
       <Link
         href={overviewHref}
-        aria-current={pathname === "/dashboard" ? "page" : undefined}
+        onClick={() => setChosenTier(null)}
+        aria-current={overviewActive ? "page" : undefined}
         className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
-          pathname === "/dashboard"
+          overviewActive
             ? "bg-indigo-600 text-white shadow-sm"
             : "text-slate-800 hover:bg-slate-100"
         }`}
@@ -191,7 +205,16 @@ export function DashboardSidebar({
             <Link
               href={`${overviewHref}#${tier.id}`}
               onClick={() => jumpToTier(tier.id)}
-              className="block rounded-lg px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
+              aria-current={
+                pathname === "/dashboard" && chosenTier === tier.id
+                  ? "location"
+                  : undefined
+              }
+              className={`block rounded-lg px-2 py-1 text-xs font-medium ${
+                pathname === "/dashboard" && chosenTier === tier.id
+                  ? "bg-indigo-600 font-semibold text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
+              }`}
             >
               Tier {index + 1} · {tier.label}
             </Link>

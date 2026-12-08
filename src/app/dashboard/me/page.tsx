@@ -9,7 +9,6 @@ import { PersonalProfileForm } from "@/components/forms/PersonalProfileForm";
 import { PERSONAL_SOCIALS } from "@/lib/personalProfile";
 import { Card } from "@/components/ui";
 import { alumniFor } from "@/lib/alumniQueries";
-import { SignOutButton } from "@/components/SignOutButton";
 import { EarnStrip } from "@/components/EarnStrip";
 import { JoinGoalSteps } from "@/components/JoinGoalSteps";
 import { pointValues, wallet } from "@/lib/rewardsQueries";
@@ -60,7 +59,6 @@ export default async function PersonalProfilePage() {
               .
             </p>
           </div>
-          <SignOutButton />
         </div>
 
         <Card className="border-indigo-200 bg-indigo-50/70">

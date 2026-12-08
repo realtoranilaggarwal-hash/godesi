@@ -28,7 +28,6 @@ import { founderBrick } from "@/lib/memberBricks";
 import { pointValues, wallet } from "@/lib/rewardsQueries";
 import { offerInterest } from "@/lib/offerInterests";
 import { formatEventDate } from "@/lib/events";
-import { PostAnything } from "@/components/PostAnything";
 import { BusinessNextSteps } from "@/components/BusinessNextSteps";
 import { MorningEmailSignup } from "@/components/MorningEmailSignup";
 import { VdoEbookOffer } from "@/components/VdoEbookOffer";
@@ -550,8 +549,8 @@ export default async function DashboardPage({
 
       <DashboardTier
         id="tier-4"
-        title="Tier 4 · Member perks, offers & quick post"
-        subtitle="Member benefits, free ebooks, morning briefing, and quick posting"
+        title="Tier 4 · Member perks & offers"
+        subtitle="Member benefits, free ebooks and the morning briefing"
       >
         {user.foundingNumber !== null ? (
           <FoundingFeatureOffer
@@ -579,13 +578,6 @@ export default async function DashboardPage({
             notice={searchParams.wedding}
           />
         ) : null}
-
-        <PostAnything
-          title="What would you like to Post on GoDesi?"
-          hasCard={Boolean(business)}
-          goals={user.joinGoals}
-          inDashboard
-        />
 
         {user.morningEmailAt ? null : <MorningEmailSignup />}
 

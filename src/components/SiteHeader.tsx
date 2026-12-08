@@ -390,13 +390,39 @@ export async function SiteHeader() {
               </span>
               {user ? (
                 <>
-                  {/* Always-visible way back to your own listings and content. */}
+                  {/* One way into your own account, with Log out right beside it. */}
                   <Link
                     href={staffHome(user)}
-                    className="inline-flex items-center whitespace-nowrap rounded-xl bg-indigo-600 px-1.5 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:px-3 sm:py-1.5 sm:text-xs"
+                    title="My profile and dashboard"
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-indigo-600 py-0.5 pl-0.5 pr-2 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700 sm:pr-3 sm:text-xs"
                   >
-                    {staffLabel(user, "Admin", "Dashboard")}
+                    {user.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={user.avatarUrl}
+                        alt=""
+                        className="h-7 w-7 rounded-full border border-white/60 object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 via-rose-500 to-fuchsia-600 text-xs font-black text-white">
+                        {(user.name || user.email).slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="sm:hidden">
+                      {staffLabel(user, "Admin", "Dashboard")}
+                    </span>
+                    <span className="hidden sm:inline">
+                      {staffLabel(user, "Admin", "My profile / Dashboard")}
+                    </span>
                   </Link>
+                  <form action={logoutAction}>
+                    <button
+                      type="submit"
+                      className="whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 px-1.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 sm:px-3 sm:py-1.5 sm:text-xs"
+                    >
+                      Log out
+                    </button>
+                  </form>
                   {user.role === "ADMIN" ? (
                     <Link
                       href="/admin/content"
@@ -424,28 +450,6 @@ export async function SiteHeader() {
                       </span>
                     ) : null}
                   </Link>
-                  <Link
-                    href="/dashboard/me"
-                    aria-label="My profile"
-                    title="View and edit my profile"
-                    className="flex shrink-0 items-center gap-1.5 rounded-full hover:bg-slate-100 lg:border lg:border-slate-200 lg:py-0.5 lg:pl-0.5 lg:pr-2.5"
-                  >
-                    {user.avatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={user.avatarUrl}
-                        alt=""
-                        className="h-7 w-7 rounded-full border border-slate-200 object-cover sm:h-8 sm:w-8"
-                      />
-                    ) : (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 via-rose-500 to-fuchsia-600 text-xs font-black text-white sm:h-8 sm:w-8 sm:text-sm">
-                        {(user.name || user.email).slice(0, 1).toUpperCase()}
-                      </span>
-                    )}
-                    <span className="hidden whitespace-nowrap text-xs font-semibold text-slate-700 lg:inline">
-                      ✏️ My profile
-                    </span>
-                  </Link>
                   <div className="flex items-center gap-1.5 sm:gap-2">
                     <span className="hidden 2xl:inline-flex">
                       <Badge
@@ -456,14 +460,6 @@ export async function SiteHeader() {
                         {effectivePlan(user)}
                       </Badge>
                     </span>
-                    <form action={logoutAction}>
-                      <button
-                        type="submit"
-                        className="whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 px-1.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 sm:px-3 sm:py-1.5 sm:text-xs"
-                      >
-                        Log out
-                      </button>
-                    </form>
                   </div>
                 </>
               ) : (
