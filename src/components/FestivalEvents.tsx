@@ -75,11 +75,12 @@ export async function FestivalEvents() {
           <p className="mt-1 text-sm text-slate-600">
             Every {option.label} event listed on GoDesi, by date.
           </p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {list.map((event) => (
               <EventCard
                 key={event.id}
                 event={event}
+                variant="tile"
                 featured={event.featured || planRank(event.organizer.plan) > 0}
               />
             ))}
