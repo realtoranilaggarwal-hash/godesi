@@ -320,9 +320,20 @@ export function DashboardSidebar({
                   href={`${overviewHref}#${tier.id}`}
                   onClick={() => jumpToTier(tier.id)}
                   aria-label={`Tier ${index + 1} · ${tier.label}`}
-                  className="flex flex-col items-center gap-0.5 px-1.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:text-indigo-700"
+                  aria-current={chosenTier === tier.id ? "location" : undefined}
+                  className={`flex flex-col items-center gap-0.5 px-1.5 py-1.5 text-[10px] font-semibold ${
+                    chosenTier === tier.id
+                      ? "text-indigo-700"
+                      : "text-slate-600 hover:text-indigo-700"
+                  }`}
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                  <span
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold ${
+                      chosenTier === tier.id
+                        ? "border-indigo-600 bg-indigo-600 text-white"
+                        : "border-indigo-300 bg-white text-indigo-700"
+                    }`}
+                  >
                     {index + 1}
                   </span>
                   {tier.short}
