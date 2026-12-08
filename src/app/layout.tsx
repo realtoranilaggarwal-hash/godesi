@@ -60,7 +60,7 @@ export default async function RootLayout({
 }) {
   const signedInId = await currentUserId();
   // New members finishing their profile get a clean site: no banners,
-  // spin wheel or reward nudges until the profile is 100% (see /start).
+  // reward nudges or sponsored units until the profile is 100% (see /start).
   const adFree = await adFreeViewer();
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const umamiId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
@@ -249,7 +249,8 @@ export default async function RootLayout({
         <LiveActivity />
         <GoogleTranslate />
         <BackToTop />
-        {adFree ? null : <SpinWheel />}
+        {/* Only opens from a "Spin" button, so it stays for everyone. */}
+        <SpinWheel />
         {aiEnabled() ? <AiChat /> : <HelpButton />}
       </body>
     </html>
