@@ -624,11 +624,12 @@ export default async function EventsPage({
 
         {events.length ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {events.slice(0, 6).map((event) => (
                 <EventCard
                   key={event.id}
                   event={event}
+                  variant="tile"
                   featured={
                     event.featured || planRank(event.organizer.plan) > 0
                   }
@@ -638,11 +639,12 @@ export default async function EventsPage({
             {events.length > 6 ? (
               <>
                 <InContentBanner />
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                   {events.slice(6).map((event) => (
                     <EventCard
                       key={event.id}
                       event={event}
+                      variant="tile"
                       featured={
                         event.featured || planRank(event.organizer.plan) > 0
                       }

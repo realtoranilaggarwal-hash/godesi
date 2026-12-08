@@ -158,7 +158,7 @@ export function EventCard({
             tile ? "p-2.5" : compact ? "p-3" : "p-4"
           } ${featured && !tile && !event.imageUrl ? "pt-12" : ""}`}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {event.genres?.length && !tile ? (
               <Badge tone="indigo">
                 {eventCategoryIcon(event.genres[0])}{" "}
