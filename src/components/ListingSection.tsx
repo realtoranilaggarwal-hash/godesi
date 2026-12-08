@@ -11,7 +11,12 @@ import {
 import { marketplaceCategories } from "@/lib/listingsQueries";
 import { ListingCard } from "@/components/ListingCard";
 import { ListingFilters } from "@/components/ListingFilters";
-import { InlineBanner, SidebarBanners, SmallBanners } from "@/components/Banners";
+import { PartnerPicks } from "@/components/PartnerPicks";
+import {
+  InlineBanner,
+  SidebarBanners,
+  SmallBanners,
+} from "@/components/Banners";
 import {
   FairHousingNotice,
   RoomSharingNotice,
@@ -151,6 +156,10 @@ export async function ListingSectionPage({
           />
         )}
 
+        {section === "marketplace" && !filters.q && listings.length < 10 ? (
+          <PartnerPicks category={filters.category} />
+        ) : null}
+
         {also && crossListings.length ? (
           <section className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -191,7 +200,10 @@ export async function ListingSectionPage({
         <InlineBanner />
       </div>
 
-      <aside data-right-rail className="hidden w-[300px] shrink-0 space-y-4 lg:block">
+      <aside
+        data-right-rail
+        className="hidden w-[300px] shrink-0 space-y-4 lg:block"
+      >
         <TradingTips compact />
         <NeedHelpBox />
         <SidebarBanners />
