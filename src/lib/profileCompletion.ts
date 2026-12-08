@@ -89,7 +89,8 @@ export function cardItems(card: CardFields | null): CompletionItem[] {
   items.push({
     key: "photos",
     label: "your logo or photos",
-    href: "/dashboard/media",
+    // The logo is on the card form; the gallery may already be full of videos.
+    href,
     done: filled(card.logoUrl) || filled(card.albumUrl) || card.mediaCount > 0,
   });
   return items;
