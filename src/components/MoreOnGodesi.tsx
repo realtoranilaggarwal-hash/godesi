@@ -15,10 +15,12 @@ function Block({
   title,
   href,
   children,
+  grid = "sm:grid-cols-2",
 }: {
   title: string;
   href: string;
   children: ReactNode;
+  grid?: string;
 }) {
   return (
     <section className="space-y-2">
@@ -31,7 +33,7 @@ function Block({
           See all →
         </Link>
       </div>
-      <div className="grid items-start gap-3 sm:grid-cols-2">{children}</div>
+      <div className={`grid items-start gap-3 ${grid}`}>{children}</div>
     </section>
   );
 }
@@ -174,9 +176,13 @@ export async function MoreOnGodesi({
       ) : null}
 
       {events.length ? (
-        <Block title="Upcoming events 🎉" href="/events">
+        <Block
+          title="Upcoming events 🎉"
+          href="/events"
+          grid="grid-cols-2 sm:grid-cols-4"
+        >
           {events.map((event) => (
-            <EventCard key={event.id} event={event} variant="compact" />
+            <EventCard key={event.id} event={event} variant="tile" />
           ))}
         </Block>
       ) : null}
