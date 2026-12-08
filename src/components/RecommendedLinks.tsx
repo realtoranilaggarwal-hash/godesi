@@ -17,12 +17,16 @@ export async function RecommendedLinks({
   categorySlug?: string | null;
   title?: string;
 }) {
-  // Affiliate links are paid placements: none while a member sets up.
-  if (await adFreeViewer()) return null;
-  const [links, currency] = [
+  const [found, adFree, currency] = [
     await recommendedLinks(categorySlug),
+    await adFreeViewer(),
     requestCurrency(),
   ];
+  // Members still setting up see editorial picks only, no paid links.
+  const links = adFree
+    ? found.filter((link) => link.kind === "EDITORIAL")
+    : found;
+  if (adFree && !links.length) return null;
   const from = formatResourcePrice(currency, 1_000);
 
   return (
