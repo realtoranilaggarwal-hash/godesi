@@ -325,6 +325,7 @@ export default async function MyTicketsPage({
       ) : null}
 
       <TicketsDashboardTabs
+        key={searchParams.tab ?? ""}
         paymentsCount={claimGroups.length}
         ticketsCount={tickets.length}
         eventsCount={events.length}
