@@ -339,7 +339,7 @@ export function DashboardTier({
     <section
       id={id}
       ref={ref}
-      className="scroll-mt-28 rounded-2xl border border-slate-200 bg-white shadow-sm"
+      className="scroll-mt-32 rounded-2xl border border-slate-200 bg-white shadow-sm"
     >
       <button
         type="button"
