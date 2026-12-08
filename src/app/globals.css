@@ -76,14 +76,14 @@ blockquote {
   order: 3;
 }
 
-@container (min-width: 640px) {
+@container (min-width: 520px) {
   .biz-head-body {
     display: flow-root;
   }
 
   .biz-head-map {
     float: right;
-    width: 300px;
+    width: min(300px, 42%);
     margin: 0 0 0.75rem 1.25rem;
   }
 }
