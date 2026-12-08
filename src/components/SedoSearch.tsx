@@ -3,9 +3,28 @@
 import { useEffect, useState } from "react";
 import { SEDO_CAMPAIGN_ID } from "@/lib/domainPartners";
 
-/** Sedo's domain search box (their widget is this iframe), tagged with our campaign. */
+const CONSENT_KEY = "godesi_cookie_consent";
+
+/**
+ * Sedo's domain search box (their widget is this iframe), tagged with our
+ * campaign. It sets Sedo's affiliate cookie, so it loads only after "Accept all".
+ */
 export function SedoSearch() {
   const [height, setHeight] = useState(125);
+  const [accepted, setAccepted] = useState(false);
+
+  useEffect(() => {
+    const read = () => {
+      try {
+        setAccepted(window.localStorage.getItem(CONSENT_KEY) === "accepted");
+      } catch {
+        setAccepted(false);
+      }
+    };
+    read();
+    window.addEventListener("godesi:cookie-consent", read);
+    return () => window.removeEventListener("godesi:cookie-consent", read);
+  }, []);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -22,6 +41,19 @@ export function SedoSearch() {
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, []);
+
+  if (!accepted) {
+    return (
+      <a
+        href={`https://sedo.com/search/?campaignId=${SEDO_CAMPAIGN_ID}`}
+        target="_blank"
+        rel="noopener noreferrer sponsored nofollow"
+        className="mt-2 inline-block rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700"
+      >
+        Search domains for sale on Sedo →
+      </a>
+    );
+  }
 
   return (
     <iframe
