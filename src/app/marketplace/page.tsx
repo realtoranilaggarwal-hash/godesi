@@ -26,7 +26,11 @@ export default function MarketplacePage({
       title="Buy & sell 🛍️"
       blurb="Jewellery, ethnic wear, furniture, electronics, homemade food and more — sold by desi families near you. Free to post, message the seller on WhatsApp."
       color="rose"
-      postHref="/listings/new?kind=MARKETPLACE"
+      postHref={`/listings/new?kind=MARKETPLACE${
+        searchParams.category
+          ? `&category=${encodeURIComponent(searchParams.category)}`
+          : ""
+      }`}
       postLabel="Sell something"
       intro={<DigitalSellBanner category={searchParams.category} />}
     />

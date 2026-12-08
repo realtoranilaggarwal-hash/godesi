@@ -614,6 +614,10 @@ model Listing {
   albumUrl          String?
   status            ListingStatus  @default(APPROVED)
   featured          Boolean        @default(false)
+  /// Buy & sell: last time the seller posted, edited or said it is still for sale.
+  confirmedAt       DateTime       @default(now())
+  /// Buy & sell: when we emailed to ask if it is still for sale; cleared on reply.
+  availabilityAskedAt DateTime?
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 

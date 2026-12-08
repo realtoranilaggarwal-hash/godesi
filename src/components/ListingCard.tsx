@@ -63,8 +63,11 @@ export function ListingCard({
   listing,
   cityBase = "/real-estate",
   categoryName,
+  compact = false,
 }: {
   listing: ListingCardItem;
+  /** Small tile for the Buy & sell grid, four or five to a row. */
+  compact?: boolean;
   /** Section the city link should filter, e.g. "/rooms" or "/marketplace". */
   cityBase?: string;
   /** Buy & sell category label, when the section knows the taxonomy. */
@@ -85,6 +88,49 @@ export function ListingCard({
           hour: "numeric",
         })
       : null;
+
+  if (compact) {
+    const image =
+      listing.images[0]
+        ? thumbImage(listing.images[0].url, 384)
+        : categoryCover(listing.categorySlug) ??
+          categoryCover(KIND_ART[listing.kind]) ??
+          "/images/categories/default.jpg";
+    return (
+      <Link
+        href={`/listings/${listing.slug}`}
+        className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      >
+        <div className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={image}
+            alt={listing.images[0] ? listing.title : ""}
+            aria-hidden={listing.images[0] ? undefined : true}
+            loading="lazy"
+            className="h-28 w-full object-cover object-top"
+          />
+          {listing.featured ? (
+            <span className="absolute left-1.5 top-1.5 rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
+              Featured
+            </span>
+          ) : null}
+        </div>
+        <div className="flex flex-1 flex-col gap-0.5 p-2">
+          <p className="line-clamp-2 text-xs font-bold leading-snug group-hover:text-indigo-600">
+            {listing.title}
+          </p>
+          <p className="text-sm font-black text-emerald-700">
+            {priceLabel(listing)}
+          </p>
+          <p className="truncate text-[11px] text-slate-500">
+            📍 {listing.city}
+            {categoryName ? ` · ${categoryName}` : ""}
+          </p>
+        </div>
+      </Link>
+    );
+  }
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">

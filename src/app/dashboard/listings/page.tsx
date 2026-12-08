@@ -3,9 +3,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { KIND_LABELS, priceLabel } from "@/lib/listings";
+import {
+  KIND_LABELS,
+  LISTING_CHECK_DAYS,
+  LISTING_REPLY_DAYS,
+  priceLabel,
+} from "@/lib/listings";
 import { Badge, Card, EmptyState, LinkButton } from "@/components/ui";
-import { deleteListingAction } from "@/app/actions/listings";
+import {
+  confirmListingAction,
+  deleteListingAction,
+} from "@/app/actions/listings";
 import { PostAnything } from "@/components/PostAnything";
 import { DashboardTabs } from "@/components/DashboardTabs";
 
@@ -33,6 +41,16 @@ export default async function MyListingsPage() {
       },
     }),
   ]);
+
+  const now = Date.now();
+  const checkDue = (listing: (typeof listings)[number]) =>
+    listing.kind === "MARKETPLACE" &&
+    (listing.availabilityAskedAt !== null ||
+      now - listing.confirmedAt.getTime() > LISTING_CHECK_DAYS * 86_400_000);
+  const hiddenUnanswered = (listing: (typeof listings)[number]) =>
+    listing.availabilityAskedAt !== null &&
+    now - listing.availabilityAskedAt.getTime() >
+      LISTING_REPLY_DAYS * 86_400_000;
 
   return (
     <div className="space-y-4">
@@ -109,6 +127,25 @@ export default async function MyListingsPage() {
               <Badge tone={listing.status === "APPROVED" ? "green" : "amber"}>
                 {listing.status.toLowerCase()}
               </Badge>
+              {checkDue(listing) ? (
+                <form
+                  action={confirmListingAction}
+                  className="flex items-center gap-2"
+                >
+                  <input type="hidden" name="id" value={listing.id} />
+                  <span className="text-xs text-amber-700">
+                    {hiddenUnanswered(listing)
+                      ? "Hidden from Buy & sell —"
+                      : "Still for sale?"}
+                  </span>
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-emerald-600 px-2 py-1 text-xs font-bold text-white hover:bg-emerald-700"
+                  >
+                    Yes, still available
+                  </button>
+                </form>
+              ) : null}
               <Link
                 href={`/listings/${listing.slug}/edit`}
                 className="text-xs font-semibold text-indigo-600 hover:underline"
@@ -121,7 +158,7 @@ export default async function MyListingsPage() {
                   type="submit"
                   className="text-xs font-semibold text-rose-600 hover:underline"
                 >
-                  Delete
+                  {checkDue(listing) ? "Sold — remove" : "Delete"}
                 </button>
               </form>
             </div>

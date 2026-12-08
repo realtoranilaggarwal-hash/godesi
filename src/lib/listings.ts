@@ -79,6 +79,11 @@ export function priceLabel(listing: {
   return listing.perMonth ? `${amount}/month` : amount;
 }
 
+/** Buy & sell items are checked with the seller after this many days. */
+export const LISTING_CHECK_DAYS = 30;
+/** An item drops off the marketplace this long after an unanswered check. */
+export const LISTING_REPLY_DAYS = 14;
+
 export type ListingFilters = {
   kind?: string;
   city?: string;
@@ -112,9 +117,23 @@ export function listingWhere(
   const max = intOrNull(filters.max);
   const bedrooms = intOrNull(filters.bedrooms);
 
+  const replyCutoff = new Date(Date.now() - LISTING_REPLY_DAYS * 86_400_000);
+
   return {
     status: "APPROVED",
     kind: kind ? kind : { in: kinds },
+    ...(section === "marketplace"
+      ? {
+          AND: [
+            {
+              OR: [
+                { availabilityAskedAt: null },
+                { availabilityAskedAt: { gt: replyCutoff } },
+              ],
+            },
+          ],
+        }
+      : {}),
     ...(filters.city
       ? { city: { contains: filters.city, mode: "insensitive" } }
       : {}),
