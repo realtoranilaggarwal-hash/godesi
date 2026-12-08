@@ -58,7 +58,7 @@ export default async function StartPage({
       availability: true,
       logoUrl: true,
       albumUrl: true,
-      _count: { select: { media: true, deals: true } },
+      _count: { select: { media: { where: { type: "IMAGE" } }, deals: true } },
     },
   });
 

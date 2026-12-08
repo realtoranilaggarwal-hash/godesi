@@ -133,7 +133,7 @@ const CARD_SELECT = {
   availability: true,
   logoUrl: true,
   albumUrl: true,
-  _count: { select: { media: true } },
+  _count: { select: { media: { where: { type: "IMAGE" } } } },
 } as const;
 
 /** One member's profile completion, or null when the account is gone. */
