@@ -376,18 +376,22 @@ export default async function CategoryPage({
                   label: "🔧 Find a mechanic or service",
                   note: "Repairs, tyres, driving schools",
                 },
-              ].map((option) => (
-                <Link
-                  key={option.href}
-                  href={option.href}
-                  className="rounded-xl border border-sky-200 bg-white px-3 py-2 text-sky-950 hover:border-sky-400 hover:bg-sky-50"
-                >
-                  {option.label}
-                  <span className="block text-xs font-normal text-slate-500">
-                    {option.note}
-                  </span>
-                </Link>
-              ))}
+              ]
+                .filter(
+                  (option) => option.href !== `/categories/${category.slug}`,
+                )
+                .map((option) => (
+                  <Link
+                    key={option.href}
+                    href={option.href}
+                    className="rounded-xl border border-sky-200 bg-white px-3 py-2 text-sky-950 hover:border-sky-400 hover:bg-sky-50"
+                  >
+                    {option.label}
+                    <span className="block text-xs font-normal text-slate-500">
+                      {option.note}
+                    </span>
+                  </Link>
+                ))}
             </div>
           </Card>
         ) : null}
