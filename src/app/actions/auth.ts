@@ -153,7 +153,7 @@ export async function signupAction(
       await issueEmailOtp(email);
       target = "/verify-email";
     } else {
-      target = safeNext(formData.get("next")) ?? "/";
+      target = safeNext(formData.get("next")) ?? "/start";
     }
   } catch (error) {
     return fieldError(error);

@@ -22,6 +22,7 @@ import { QuoraSignupEvent } from "@/components/QuoraSignupEvent";
 import { MetaPixel } from "@/components/MetaPixel";
 import { aiEnabled } from "@/lib/ai";
 import { currentUserId } from "@/lib/auth";
+import { adFreeViewer } from "@/lib/profileCompletion";
 import { siteUrl } from "@/lib/format";
 import { TELEGRAM_GROUP } from "@/lib/site";
 
@@ -58,6 +59,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const signedInId = await currentUserId();
+  // New members finishing their profile get a clean site: no banners,
+  // spin wheel or reward nudges until the profile is 100% (see /start).
+  const adFree = await adFreeViewer();
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const umamiId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
   const umamiSrc =
@@ -226,26 +230,26 @@ export default async function RootLayout({
         />
         <UnregisterServiceWorkers />
         <SiteHeader />
-        <TopSkinBanner />
+        {adFree ? null : <TopSkinBanner />}
         <SiteTicker />
         <main className="mx-auto flex w-full max-w-screen-2xl gap-6 px-4 py-6">
-          <SmallBanners side="left" start={10} />
+          {adFree ? null : <SmallBanners side="left" start={10} />}
           <div className="min-w-0 flex-1">
             {children}
             <PageViewCount />
-            <PhoneSmallBanners />
+            {adFree ? null : <PhoneSmallBanners />}
           </div>
-          <SmallBanners />
+          {adFree ? null : <SmallBanners />}
         </main>
         <SiteFooter />
         <QuoraSignupEvent />
         <LiveMediaPlayer signedIn={Boolean(signedInId)} />
         <CookieConsent />
-        <RewardsNudge />
+        {adFree ? null : <RewardsNudge />}
         <LiveActivity />
         <GoogleTranslate />
         <BackToTop />
-        <SpinWheel />
+        {adFree ? null : <SpinWheel />}
         {aiEnabled() ? <AiChat /> : <HelpButton />}
       </body>
     </html>

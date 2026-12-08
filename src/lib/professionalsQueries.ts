@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
  * finished: a handle to link to, a line saying what they do, and something
  * substantial behind it. Nobody is approved by hand, so the list grows itself.
  */
-const COMPLETE_PROFILE = {
+export const COMPLETE_PROFILE = {
   emailVerifiedAt: { not: null },
   bannedAt: null,
   username: { not: null },

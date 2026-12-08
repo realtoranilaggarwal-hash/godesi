@@ -33,6 +33,8 @@ import { BusinessNextSteps } from "@/components/BusinessNextSteps";
 import { MorningEmailSignup } from "@/components/MorningEmailSignup";
 import { VdoEbookOffer } from "@/components/VdoEbookOffer";
 import { DashboardTier } from "@/components/DashboardSidebar";
+import { CompletionBar } from "@/components/CompletionBar";
+import { profileCompletion } from "@/lib/profileCompletion";
 import {
   BusinessProfileGuide,
   PersonalProfileChoice,
@@ -114,10 +116,11 @@ export default async function DashboardPage({
       }),
     ]);
 
-  const [pageStats, profileStats, brick] = await Promise.all([
+  const [pageStats, profileStats, brick, completion] = await Promise.all([
     business ? businessPageStats(business.id) : null,
     user.username ? profilePageStats(user.id) : null,
     founderBrick(user.id),
+    profileCompletion(user.id),
   ]);
 
   const reviewCount = business?.reviews.length ?? 0;
@@ -141,6 +144,15 @@ export default async function DashboardPage({
           </p>
         </div>
       </div>
+
+      {completion && completion.completion.percent < 100 ? (
+        <div className="space-y-2">
+          <CompletionBar completion={completion.completion} />
+          <Link href="/start" className="inline-block text-sm font-bold text-indigo-700 hover:underline">
+            Open the step-by-step guide →
+          </Link>
+        </div>
+      ) : null}
 
       {business ? null : (
         <BusinessProfileGuide

@@ -27,6 +27,7 @@ import { ASTRO_MEDIA_KIT } from "@/lib/astrology";
 import { PORTRAIT_FLYERS } from "@/lib/flyers";
 import { currentSidePromo } from "@/lib/sidePromos";
 import { SmallBannerRail } from "@/components/SmallBannerRail";
+import { adFreeViewer } from "@/lib/profileCompletion";
 
 /** AdSense slot ids per placement, so unsold space still earns. */
 const ADSENSE_SLOTS: Partial<Record<BannerSlot, string | undefined>> = {
@@ -359,7 +360,7 @@ export async function SmallBanners({
   start?: number;
   side?: "left" | "right";
 } = {}) {
-  if (isPhoneRequest()) return null;
+  if (isPhoneRequest() || (await adFreeViewer())) return null;
   // Paid bookings are pinned once per page, on the right-side rail.
   const pin = !embedded && side !== "left";
   const [booked, banners, categories] = await Promise.all([
@@ -389,7 +390,7 @@ export async function SmallBanners({
 
 /** Two small banners under the page content, for phones only. */
 export async function PhoneSmallBanners() {
-  if (!isPhoneRequest()) return null;
+  if (!isPhoneRequest() || (await adFreeViewer())) return null;
   const [booked, banners] = await Promise.all([
     bookedBanners("MOBILE"),
     activeBanners(["MOBILE", "WALL"], 20),
