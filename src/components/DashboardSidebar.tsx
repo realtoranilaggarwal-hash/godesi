@@ -29,10 +29,10 @@ function Chevron({ open }: { open: boolean }) {
 const TIER_EVENT = "godesi:dashboard-tier";
 
 const OVERVIEW_TIERS = [
-  { id: "tier-1", label: "Profiles & digital card" },
-  { id: "tier-2", label: "Page stats & referrals" },
-  { id: "tier-3", label: "Events, requirements & ads" },
-  { id: "tier-4", label: "Perks, offers & quick post" },
+  { id: "tier-1", label: "Profiles & digital card", short: "Profile" },
+  { id: "tier-2", label: "Page stats & referrals", short: "Stats" },
+  { id: "tier-3", label: "Events, requirements & ads", short: "Events" },
+  { id: "tier-4", label: "Perks, offers & quick post", short: "Perks" },
 ];
 
 function itemActive(pathname: string, href: string) {
@@ -165,6 +165,13 @@ export function DashboardSidebar({
           .find((item) => itemActive(pathname, item.href))?.label ??
         "My account";
 
+  // The phone menu folds away so the tier it jumps to is on screen.
+  const jumpToTier = (id: string) => {
+    setMobileOpen(false);
+    if (pathname === "/dashboard")
+      window.dispatchEvent(new CustomEvent(TIER_EVENT, { detail: id }));
+  };
+
   const navContent = (
     <div className="space-y-2">
       <Link
@@ -183,12 +190,7 @@ export function DashboardSidebar({
           <li key={tier.id}>
             <Link
               href={`${overviewHref}#${tier.id}`}
-              onClick={() => {
-                if (pathname === "/dashboard")
-                  window.dispatchEvent(
-                    new CustomEvent(TIER_EVENT, { detail: tier.id }),
-                  );
-              }}
+              onClick={() => jumpToTier(tier.id)}
               className="block rounded-lg px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
             >
               Tier {index + 1} · {tier.label}
@@ -281,6 +283,32 @@ export function DashboardSidebar({
           {navContent}
         </div>
       </div>
+
+      {/* Phones and tablets: tier jumps float on the side while scrolling */}
+      {pathname === "/dashboard" ? (
+        <nav
+          aria-label="Jump to a dashboard tier"
+          className="fixed left-0 top-1/2 z-30 -translate-y-1/2 rounded-r-2xl border border-l-0 border-slate-200 bg-white/95 py-1 shadow-lg backdrop-blur lg:hidden"
+        >
+          <ul>
+            {OVERVIEW_TIERS.map((tier, index) => (
+              <li key={tier.id}>
+                <Link
+                  href={`${overviewHref}#${tier.id}`}
+                  onClick={() => jumpToTier(tier.id)}
+                  aria-label={`Tier ${index + 1} · ${tier.label}`}
+                  className="flex flex-col items-center gap-0.5 px-1.5 py-1.5 text-[10px] font-semibold text-slate-600 hover:text-indigo-700"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white">
+                    {index + 1}
+                  </span>
+                  {tier.short}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
 
       {/* Desktop sticky left sidebar */}
       <div className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:block">
