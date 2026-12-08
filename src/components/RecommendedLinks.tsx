@@ -74,17 +74,19 @@ export async function RecommendedLinks({
         </p>
       )}
 
-      <div className="mt-3 rounded-xl bg-indigo-50/70 p-3">
-        <p className="text-xs font-semibold text-indigo-900">
-          Promote your link here — from {from} per 1,000 views
-        </p>
-        <Link
-          href="/resources/new"
-          className="mt-2 inline-block rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-        >
-          Advertise link
-        </Link>
-      </div>
+      {adFree ? null : (
+        <div className="mt-3 rounded-xl bg-indigo-50/70 p-3">
+          <p className="text-xs font-semibold text-indigo-900">
+            Promote your link here — from {from} per 1,000 views
+          </p>
+          <Link
+            href="/resources/new"
+            className="mt-2 inline-block rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            Advertise link
+          </Link>
+        </div>
+      )}
     </Card>
   );
 }
