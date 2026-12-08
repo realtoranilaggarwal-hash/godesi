@@ -32,6 +32,8 @@ import {
   VehicleFields,
   type VehicleDefaults,
 } from "@/components/forms/VehicleFields";
+import { DomainPartners } from "@/components/DomainPartners";
+import { DOMAIN_CATEGORY } from "@/lib/domainPartners";
 import { DIAL_CODE_HINT } from "@/lib/dialCodes";
 
 /** Grouped so nobody picks "for sale" expecting to sell a necklace. */
@@ -164,6 +166,8 @@ export function ListingForm({
           </span>
         </fieldset>
       ) : null}
+
+      {isItem && categorySlug === DOMAIN_CATEGORY ? <DomainPartners /> : null}
 
       {isItem ? (
         <VehicleFields

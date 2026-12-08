@@ -12,6 +12,9 @@ import { marketplaceCategories } from "@/lib/listingsQueries";
 import { ListingCard } from "@/components/ListingCard";
 import { ListingFilters } from "@/components/ListingFilters";
 import { PartnerPicks } from "@/components/PartnerPicks";
+import { DomainPartners } from "@/components/DomainPartners";
+import { SedoSearch } from "@/components/SedoSearch";
+import { DOMAIN_CATEGORY } from "@/lib/domainPartners";
 import {
   InlineBanner,
   SidebarBanners,
@@ -155,6 +158,18 @@ export async function ListingSectionPage({
             body="Try widening the filters, or be the first to post here — it is free."
           />
         )}
+
+        {section === "marketplace" && filters.category === DOMAIN_CATEGORY ? (
+          <section className="space-y-3">
+            <Card>
+              <h2 className="text-lg font-bold">
+                Looking for a domain? Search Sedo
+              </h2>
+              <SedoSearch />
+            </Card>
+            <DomainPartners />
+          </section>
+        ) : null}
 
         {section === "marketplace" && !filters.q && listings.length < 10 ? (
           <PartnerPicks category={filters.category} />
