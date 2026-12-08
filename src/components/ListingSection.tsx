@@ -15,6 +15,7 @@ import { PartnerPicks } from "@/components/PartnerPicks";
 import { DomainPartners } from "@/components/DomainPartners";
 import { SedoSearch } from "@/components/SedoSearch";
 import { DOMAIN_CATEGORY } from "@/lib/domainPartners";
+import { LatestNews } from "@/components/LatestNews";
 import {
   InlineBanner,
   SidebarBanners,
@@ -212,7 +213,7 @@ export async function ListingSectionPage({
 
         <TradingTips />
 
-        <InlineBanner />
+        {section === "marketplace" ? <LatestNews /> : <InlineBanner />}
       </div>
 
       <aside

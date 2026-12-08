@@ -74,7 +74,14 @@ function usedWidth(element: Element, depth = 0): number {
 }
 
 /** Sections where the page needs the full width and ads would be in the way. */
-const HIDDEN_ON = ["/admin", "/login", "/forgot-password", "/dashboard"];
+const HIDDEN_ON = [
+  "/admin",
+  "/login",
+  "/forgot-password",
+  "/dashboard",
+  // Sell / post forms: keep the seller on the form.
+  "/listings/new",
+];
 
 /**
  * A stack of 320x100 banners. The root layout stays mounted between pages, so
@@ -192,7 +199,9 @@ export function SmallBannerRail({
 
   if (
     (!embedded || phone) &&
-    HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))
+    HIDDEN_ON.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
   ) {
     return null;
   }
