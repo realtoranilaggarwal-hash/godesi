@@ -318,9 +318,10 @@ export function DashboardTier({
     const reveal = (target: string) => {
       if (target !== id) return;
       setOpen(true);
-      requestAnimationFrame(() =>
-        ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-      );
+      requestAnimationFrame(() => {
+        ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        ref.current?.querySelector("button")?.focus({ preventScroll: true });
+      });
     };
     const fromHash = () => reveal(window.location.hash.slice(1));
     const fromEvent = (event: Event) =>
