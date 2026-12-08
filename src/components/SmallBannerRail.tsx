@@ -199,7 +199,9 @@ export function SmallBannerRail({
 
   if (
     (!embedded || phone) &&
-    HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))
+    HIDDEN_ON.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
   ) {
     return null;
   }
