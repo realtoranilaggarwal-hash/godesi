@@ -8,6 +8,7 @@ import { ListingForm } from "@/components/forms/ListingForm";
 import { Card } from "@/components/ui";
 import { requestCurrency } from "@/lib/currency";
 import { marketplaceCategories } from "@/lib/listingsQueries";
+import { toVehicleDefaults } from "@/lib/vehicles";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default async function EditListingPage({
     where: { slug: params.slug },
     include: {
       images: { orderBy: { sortOrder: "asc" }, select: { url: true } },
+      vehicle: true,
     },
   });
   if (!listing) notFound();
@@ -59,6 +61,7 @@ export default async function EditListingPage({
           categories={categories}
           defaultGroup={listing.propertyGroup ?? undefined}
           listing={listing}
+          vehicle={listing.vehicle ? toVehicleDefaults(listing.vehicle) : undefined}
         />
       </Card>
     </div>

@@ -23,7 +23,13 @@ import { resultsAreThin, robotsFor } from "@/lib/thinContent";
 import { cleanSpecialties, specialtySet } from "@/lib/specialties";
 import { OptionSearchPicker } from "@/components/forms/OptionSearchPicker";
 import { VehicleFilters } from "@/components/VehicleFilters";
-import { VEHICLE_FEATURES, isVehicleCard, keepKnown } from "@/lib/vehicles";
+import {
+  VEHICLE_FEATURES,
+  hasVehicleFilter,
+  isVehicleCard,
+  keepKnown,
+  vehicleWhere,
+} from "@/lib/vehicles";
 import { ListingCard } from "@/components/ListingCard";
 import {
   LISTING_INCLUDE,
@@ -221,11 +227,16 @@ export default async function CategoryPage({
     }),
     memberListings
       ? db.listing.findMany({
-          where: listingWhere(memberListings.section, {
-            city: searchParams.city,
-            q: searchParams.q,
-            category: listingCategory,
-          }),
+          where: {
+            ...listingWhere(memberListings.section, {
+              city: searchParams.city,
+              q: searchParams.q,
+              category: listingCategory,
+            }),
+            ...(vehicleFilters && hasVehicleFilter(vehicleFilters)
+              ? { vehicle: { is: vehicleWhere(vehicleFilters) } }
+              : {}),
+          },
           orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
           include: LISTING_INCLUDE,
           take: 6,
@@ -285,7 +296,21 @@ export default async function CategoryPage({
                   href={`/listings/new?kind=MARKETPLACE${listingCategory ? `&category=${listingCategory}` : ""}`}
                   className="rounded-xl border border-white/70 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
                 >
-                  🛍️ Sell an item
+                  {vehicleCategory ? "🚗 Sell your car or bike" : "🛍️ Sell an item"}
+                </Link>
+              ) : null}
+              {memberListings && memberListings.section !== "marketplace" ? (
+                <Link
+                  href={
+                    memberListings.section === "rooms"
+                      ? "/listings/new?kind=ROOM_OFFERED"
+                      : "/listings/new?kind=PROPERTY_SALE"
+                  }
+                  className="rounded-xl border border-white/70 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+                >
+                  {memberListings.section === "rooms"
+                    ? "🛏️ Post a room"
+                    : "🏠 Post a home for sale or rent"}
                 </Link>
               ) : null}
             </div>

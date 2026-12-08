@@ -1,3 +1,4 @@
+import { type VehicleFilter, vehicleWhere } from "@/lib/vehicles";
 import type { Plan } from "@prisma/client";
 import { db } from "@/lib/db";
 import { CONTENT_TTL, cachedQuery } from "@/lib/cache";
@@ -81,21 +82,7 @@ export type SearchFilters = {
   /** One entry per option group; the card must match at least one value in each. */
   serviceOptionGroups?: string[][];
   /** Cars & Bikes filters; all optional and combined with AND. */
-  vehicle?: {
-    vehicleType?: string;
-    make?: string;
-    model?: string;
-    fuelType?: string;
-    transmission?: string;
-    ownership?: string;
-    condition?: string;
-    minYear?: number;
-    maxYear?: number;
-    maxMileage?: number;
-    minPrice?: number;
-    maxPrice?: number;
-    features?: string[];
-  };
+  vehicle?: VehicleFilter;
   take?: number;
   /** "recent" keeps newest-first; the default ranks paid and better-rated cards higher. */
   sort?: "ranked" | "recent";
@@ -185,41 +172,7 @@ async function runSearchBusinesses(
         ? { certifications: { hasEvery: certifications } }
         : {}),
       ...(vehicle && Object.values(vehicle).some((value) => value !== undefined)
-        ? {
-            vehicle: {
-              is: {
-                ...(vehicle.vehicleType ? { vehicleType: vehicle.vehicleType } : {}),
-                ...(vehicle.make ? { make: vehicle.make } : {}),
-                ...(vehicle.model ? { model: vehicle.model } : {}),
-                ...(vehicle.fuelType ? { fuelType: vehicle.fuelType } : {}),
-                ...(vehicle.transmission ? { transmission: vehicle.transmission } : {}),
-                ...(vehicle.ownership ? { ownership: vehicle.ownership } : {}),
-                ...(vehicle.condition ? { condition: vehicle.condition } : {}),
-                ...(vehicle.minYear !== undefined || vehicle.maxYear !== undefined
-                  ? {
-                      year: {
-                        ...(vehicle.minYear !== undefined ? { gte: vehicle.minYear } : {}),
-                        ...(vehicle.maxYear !== undefined ? { lte: vehicle.maxYear } : {}),
-                      },
-                    }
-                  : {}),
-                ...(vehicle.maxMileage !== undefined
-                  ? { mileage: { lte: vehicle.maxMileage } }
-                  : {}),
-                ...(vehicle.minPrice !== undefined || vehicle.maxPrice !== undefined
-                  ? {
-                      price: {
-                        ...(vehicle.minPrice !== undefined ? { gte: vehicle.minPrice } : {}),
-                        ...(vehicle.maxPrice !== undefined ? { lte: vehicle.maxPrice } : {}),
-                      },
-                    }
-                  : {}),
-                ...(vehicle.features?.length
-                  ? { features: { hasEvery: vehicle.features } }
-                  : {}),
-              },
-            },
-          }
+        ? { vehicle: { is: vehicleWhere(vehicle) } }
         : {}),
       AND: [
         ...(promotedOnly

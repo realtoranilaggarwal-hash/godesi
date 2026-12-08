@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { ListingKind } from "@prisma/client";
@@ -79,6 +80,16 @@ export default async function NewListingPage({
           <p className="text-sm text-slate-600">
             Pick a category, add a photo and a price. Free, and buyers message
             you on WhatsApp.
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Selling a car or bike? Pick Cars &amp; Bikes for the full vehicle
+            form. Selling or renting a home?{" "}
+            <Link
+              href="/listings/new?kind=PROPERTY_SALE"
+              className="font-semibold text-indigo-600 hover:underline"
+            >
+              Use the home form →
+            </Link>
           </p>
         </div>
       ) : (

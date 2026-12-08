@@ -4,11 +4,14 @@ import { revalidatePath } from "next/cache";
 import { pingIndexNowInBackground } from "@/lib/indexNow";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { can, getCurrentUser, requireUser } from "@/lib/auth";
 import { normalizeWhatsApp } from "@/lib/format";
 import { requestCurrency } from "@/lib/currency";
 import { isDigitalCategory, isMonthly } from "@/lib/listings";
+import { isVehicleCard } from "@/lib/vehicles";
+import { readVehicleForm } from "@/lib/vehicleForm";
 import {
   marketplaceCategories,
   uniqueListingSlug,
@@ -256,6 +259,11 @@ export async function saveListingAction(
         return { error: "Pick the category your item belongs to" };
       }
     }
+    const vehicle =
+      parsed.data.kind === "MARKETPLACE" && isVehicleCard(categorySlug)
+        ? readVehicleForm(formData)
+        : null;
+    if (vehicle && "error" in vehicle) return { error: vehicle.error };
 
     if (effectivePlan(user) === "FREE") {
       const kind = contactDetailKind(parsed.data.description);
@@ -386,6 +394,15 @@ export async function saveListingAction(
       ...property,
     };
     const imageRows = images.map((url, index) => ({ url, sortOrder: index }));
+    // The listing's own price box is the asking price; one number, not two.
+    const vehicleData =
+      vehicle && "data" in vehicle
+        ? {
+            ...vehicle.data,
+            price: fields.price || null,
+            currency: fields.currency === "INR" ? "INR" : "USD",
+          }
+        : null;
 
     if (existing) {
       await db.listing.update({
@@ -397,6 +414,7 @@ export async function saveListingAction(
           images: { deleteMany: {}, create: imageRows },
         },
       });
+      await syncListingVehicle(existing.id, vehicleData);
       revalidatePath("/real-estate");
       revalidatePath("/rooms");
       revalidatePath("/marketplace");
@@ -413,6 +431,8 @@ export async function saveListingAction(
           images: { create: imageRows },
         },
       });
+
+      await syncListingVehicle(listing.id, vehicleData);
 
       await awardPoints({
         userId: user.id,
@@ -488,6 +508,21 @@ export async function revealListingContactAction(listingId: string) {
     listing.contactPhone ? "phone" : "email",
   );
   return listing;
+}
+
+async function syncListingVehicle(
+  listingId: string,
+  data: Omit<Prisma.VehicleDetailsUncheckedCreateInput, "listingId"> | null,
+) {
+  if (data) {
+    await db.vehicleDetails.upsert({
+      where: { listingId },
+      create: { ...data, listingId },
+      update: data,
+    });
+  } else {
+    await db.vehicleDetails.deleteMany({ where: { listingId } });
+  }
 }
 
 /** The seller says a Buy & sell item is still for sale. */

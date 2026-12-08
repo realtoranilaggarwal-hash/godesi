@@ -136,6 +136,28 @@ export default async function ListingPage({
     isItem && listing.deliveryOption
       ? ["Handover", DELIVERY_LABELS[listing.deliveryOption]]
       : null,
+    ...(listing.vehicle
+      ? [
+          ["Vehicle", `${listing.vehicle.year} ${listing.vehicle.make} ${listing.vehicle.model}`],
+          ["Body type", listing.vehicle.vehicleType],
+          listing.vehicle.mileage !== null
+            ? ["Mileage", `${listing.vehicle.mileage.toLocaleString()} ${listing.vehicle.mileageUnit}`]
+            : null,
+          listing.vehicle.fuelType ? ["Fuel", listing.vehicle.fuelType] : null,
+          listing.vehicle.transmission
+            ? ["Transmission", listing.vehicle.transmission]
+            : null,
+          listing.vehicle.ownership ? ["Ownership", listing.vehicle.ownership] : null,
+          listing.vehicle.condition ? ["Condition", listing.vehicle.condition] : null,
+          listing.vehicle.negotiable ? ["Price", "Negotiable"] : null,
+          listing.vehicle.features.length
+            ? ["Features", listing.vehicle.features.join(", ")]
+            : null,
+          listing.vehicle.documents.length
+            ? ["Papers", listing.vehicle.documents.join(", ")]
+            : null,
+        ]
+      : []),
   ].filter((row): row is [string, string] => Boolean(row));
 
   const photoUrls = listing.images.map((image) => image.url);
