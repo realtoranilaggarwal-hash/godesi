@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { normalizeCouponCode } from "@/lib/coupons";
-import { awardPoints } from "@/lib/rewardsQueries";
+import { uniqueViolation } from "@/lib/actions";
+import { notify } from "@/lib/notifications";
 import { coins } from "@/lib/rewards";
 
 export const normalizePromoCode = normalizeCouponCode;
@@ -39,6 +40,24 @@ export async function redeemPromoCode(
   if (!promo)
     return { ok: false, error: "That code is not valid, used up or expired." };
 
+  // The ledger row's unique key is claimed first, so parallel requests from
+  // one member can take only one use of a limited code.
+  const entry = await db.pointsEntry
+    .create({
+      data: {
+        userId,
+        points: promo.points,
+        reason: "PROMO_CODE",
+        note: `Promo code ${promo.code}: ${coins(promo.points)}`,
+        uniqueKey: `${userId}:PROMO_CODE`,
+      },
+    })
+    .catch((error: unknown) => {
+      if (uniqueViolation(error)) return null;
+      throw error;
+    });
+  if (!entry) return { ok: false, error: "You have already used a promo code." };
+
   const claimed = await db.promoCode.updateMany({
     where: {
       id: promo.id,
@@ -47,16 +66,16 @@ export async function redeemPromoCode(
     },
     data: { uses: { increment: 1 } },
   });
-  if (!claimed.count)
+  if (!claimed.count) {
+    await db.pointsEntry.delete({ where: { id: entry.id } });
     return { ok: false, error: "That code has just run out." };
+  }
 
-  await awardPoints({
+  await notify({
     userId,
-    reason: "PROMO_CODE",
-    points: promo.points,
-    note: `Promo code ${promo.code}: ${coins(promo.points)}`,
-    once: true,
-    skipReferralBonus: true,
+    title: `+${coins(promo.points)}`,
+    body: `Promo code ${promo.code}`,
+    href: "/dashboard/rewards",
   });
   return { ok: true, points: promo.points };
 }
