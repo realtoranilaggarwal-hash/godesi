@@ -789,7 +789,9 @@ export default async function BusinessProfilePage({
                     ]
                       .filter((row): row is [string, string, boolean] => Boolean(row[1]))
                       .map(([label, value, isPrice]) => {
-                        const amount = isPrice ? plainAmount(value) : null;
+                        // Rates only carry a currency when a marketplace price set one.
+                        const amount =
+                          isPrice && business.priceCurrency ? plainAmount(value) : null;
                         return (
                           <div key={label}>
                             <dt className="text-xs font-semibold text-violet-900/70">
