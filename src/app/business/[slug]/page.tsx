@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { siteUrl, whatsappLink } from "@/lib/format";
 import { Money } from "@/components/Money";
+import { IconHeading } from "@/components/IconHeading";
 import {
   albumPhotoLimit,
   effectivePlan,
@@ -49,6 +50,7 @@ import { RecommendedLinks } from "@/components/RecommendedLinks";
 import { LogoTile } from "@/components/LogoTile";
 import {
   BUSINESS_SOCIALS,
+  SOCIAL_ICON_STYLES,
   isMusicSubcategory,
 } from "@/lib/businessSocials";
 import {
@@ -947,6 +949,8 @@ export default async function BusinessProfilePage({
                       business.whatsappNumber,
                       `Hi ${business.name}, I found you on Godesi.`,
                     )}
+                    label="Chat with me on WhatsApp"
+                    nudge="👋 Say hi!"
                   />
                 ) : null}
                 {contactVisible && business.phone ? (
@@ -968,22 +972,25 @@ export default async function BusinessProfilePage({
               </div>
               {BUSINESS_SOCIALS.some(({ key }) => business[key]) ? (
                 <div className="mt-4">
-                  <p className="mb-1.5 text-sm font-bold text-slate-800">See me on social media</p>
-                  <div className="flex flex-wrap gap-2">
-                    {BUSINESS_SOCIALS.map(({ key, label, icon }) =>
-                      business[key] ? (
+                  <IconHeading icon="👀">See me on social media</IconHeading>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {BUSINESS_SOCIALS.map(({ key, label, icon }) => {
+                      if (!business[key]) return null;
+                      const brand = SOCIAL_ICON_STYLES[key];
+                      return (
                         <a
                           key={key}
                           href={business[key] as string}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
+                          title={label}
+                          aria-label={label}
+                          className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold leading-none hover:brightness-110 ${brand?.style ?? "border border-slate-300 bg-white"}`}
                         >
-                          <span aria-hidden>{icon}</span>
-                          {label}
+                          <span aria-hidden>{brand?.glyph ?? icon}</span>
                         </a>
-                      ) : null,
-                    )}
+                      );
+                    })}
                   </div>
                 </div>
               ) : null}
