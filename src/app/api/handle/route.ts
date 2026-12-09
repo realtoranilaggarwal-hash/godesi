@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { normalizeUsername, usernameError } from "@/lib/profiles";
+import {
+  normalizeUsername,
+  usernameError,
+  usernameIsPromoCode,
+} from "@/lib/profiles";
 
 export const dynamic = "force-dynamic";
 
@@ -21,10 +25,12 @@ export async function GET(request: Request) {
     });
   }
 
-  const taken = await db.user.findUnique({
-    where: { username },
-    select: { id: true },
-  });
+  const taken =
+    (await usernameIsPromoCode(username)) ||
+    (await db.user.findUnique({
+      where: { username },
+      select: { id: true },
+    }));
 
   return NextResponse.json({
     username,

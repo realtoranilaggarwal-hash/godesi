@@ -20,7 +20,11 @@ import { findPromoCode, payPendingPromoCode } from "@/lib/promoCodes";
 import { welcomeFoundingMember } from "@/lib/founding";
 import { awardOfferPickPoints } from "@/lib/rewardsQueries";
 import { canonicalEmail, screenSignup } from "@/lib/signupGuard";
-import { normalizeUsername, usernameError } from "@/lib/profiles";
+import {
+  normalizeUsername,
+  usernameError,
+  usernameIsPromoCode,
+} from "@/lib/profiles";
 import { assignMemberBrick } from "@/lib/memberBricks";
 import {
   cleanOfferPhone,
@@ -36,6 +40,7 @@ import { parseJoinGoals } from "@/lib/joinGoals";
 async function claimedUsername(value: FormDataEntryValue | null) {
   const username = normalizeUsername(typeof value === "string" ? value : "");
   if (!username || usernameError(username)) return null;
+  if (await usernameIsPromoCode(username)) return null;
   const taken = await db.user.findUnique({
     where: { username },
     select: { id: true },

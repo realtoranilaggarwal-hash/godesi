@@ -6,7 +6,11 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { type ActionState, fieldError, uniqueViolation } from "@/lib/actions";
-import { normalizeUsername, usernameError } from "@/lib/profiles";
+import {
+  normalizeUsername,
+  usernameError,
+  usernameIsPromoCode,
+} from "@/lib/profiles";
 import {
   PERSONAL_SOCIALS,
   splitLines,
@@ -107,6 +111,8 @@ export async function savePersonalProfileAction(
     const username = normalizeUsername(parsed.data.username);
     const invalid = usernameError(username);
     if (invalid) return { error: invalid };
+    if (username !== user.username && (await usernameIsPromoCode(username)))
+      return { error: "That username is reserved." };
 
     const taken = await db.user.findUnique({
       where: { username },
@@ -240,6 +246,8 @@ export async function claimHandleAction(
     const username = normalizeUsername(String(formData.get("username") ?? ""));
     const invalid = usernameError(username);
     if (invalid) return { error: invalid };
+    if (username !== user.username && (await usernameIsPromoCode(username)))
+      return { error: "That username is reserved." };
 
     const taken = await db.user.findUnique({
       where: { username },
