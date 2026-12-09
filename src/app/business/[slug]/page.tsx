@@ -157,10 +157,10 @@ export async function generateMetadata({
   };
 }
 
-/** A free-text price that is just a number ("5000", "1,200.50"), so it can be shown with its currency. */
+/** A free-text price that is just a whole number ("5000", "1,200"), so it can be shown with its currency. */
 function plainAmount(text: string): number | null {
   const trimmed = text.trim();
-  if (!/^\d[\d,]*(\.\d+)?$/.test(trimmed)) return null;
+  if (!/^\d[\d,]*$/.test(trimmed)) return null;
   const amount = Number(trimmed.replace(/,/g, ""));
   return Number.isFinite(amount) ? amount : null;
 }
