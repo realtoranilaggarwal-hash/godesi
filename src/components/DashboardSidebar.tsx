@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 type NavItem = { href: string; label: string };
 type NavTier = { id: string; title: string; items: NavItem[] };
@@ -25,15 +25,6 @@ function Chevron({ open }: { open: boolean }) {
     </svg>
   );
 }
-
-const TIER_EVENT = "godesi:dashboard-tier";
-
-const OVERVIEW_TIERS = [
-  { id: "tier-1", label: "Profiles & digital card" },
-  { id: "tier-2", label: "Page stats & referrals" },
-  { id: "tier-3", label: "Events, requirements & ads" },
-  { id: "tier-4", label: "Perks, offers & quick post" },
-];
 
 function itemActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard";
@@ -58,6 +49,7 @@ export function DashboardSidebar({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const overviewActive = pathname === "/dashboard";
 
   const tiers: NavTier[] = [
     {
@@ -70,6 +62,7 @@ export function DashboardSidebar({
         { href: "/dashboard/media", label: "Manage gallery" },
         { href: "/dashboard/packages", label: "Packages & pricing" },
         { href: "/dashboard/reviews", label: "Reviews on my card" },
+        { href: "/dashboard/stats", label: "📊 Page stats" },
         ...(businessSlug
           ? [{ href: "/dashboard/card", label: "🪪 View my digital card" }]
           : []),
@@ -97,7 +90,8 @@ export function DashboardSidebar({
         { href: "/dashboard/tickets", label: "🎟️ My tickets & events" },
         { href: "/dashboard/coupons", label: "Event coupons" },
         { href: "/dashboard/gigs", label: "🛠️ My gigs" },
-        { href: "/dashboard/listings", label: "My listings" },
+        { href: "/dashboard/listings", label: "My events" },
+        { href: "/dashboard/requirements", label: "📋 My requirements" },
       ],
     },
     {
@@ -107,6 +101,7 @@ export function DashboardSidebar({
         { href: "/dashboard/plan", label: "My plan" },
         { href: "/dashboard/payouts", label: "Payouts" },
         { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
+        { href: "/dashboard/perks", label: "🎉 Member perks" },
         { href: "/dashboard/offers", label: "Member benefits" },
         { href: "/dashboard/notifications", label: "🔔 Notifications" },
         { href: "/dashboard/ads", label: "My ads" },
@@ -115,7 +110,7 @@ export function DashboardSidebar({
     },
     {
       id: "post",
-      title: "5. What would you like to Post on GoDesi?",
+      title: "5. Post on GoDesi",
       items: [
         { href: "/dashboard/post/property-sale", label: "🏠 Property for sale" },
         { href: "/dashboard/post/property-rent", label: "🔑 Property for rent" },
@@ -169,64 +164,33 @@ export function DashboardSidebar({
     <div className="space-y-2">
       <Link
         href={overviewHref}
-        aria-current={pathname === "/dashboard" ? "page" : undefined}
+        aria-current={overviewActive ? "page" : undefined}
         className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
-          pathname === "/dashboard"
+          overviewActive
             ? "bg-indigo-600 text-white shadow-sm"
             : "text-slate-800 hover:bg-slate-100"
         }`}
       >
         <span>🏠 Overview</span>
       </Link>
-      <ul className="ml-4 space-y-0.5 border-l border-slate-200 pl-2">
-        {OVERVIEW_TIERS.map((tier, index) => (
-          <li key={tier.id}>
-            <Link
-              href={`${overviewHref}#${tier.id}`}
-              onClick={() => {
-                if (pathname === "/dashboard")
-                  window.dispatchEvent(
-                    new CustomEvent(TIER_EVENT, { detail: tier.id }),
-                  );
-              }}
-              className="block rounded-lg px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
-            >
-              Tier {index + 1} · {tier.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
 
       {tiers.map((tier) => {
         const isOpen = openTier === tier.id;
-        const isPost = tier.id === "post";
         return (
-          <div
-            key={tier.id}
-            className={
-              isPost
-                ? "rounded-xl border border-rose-300 bg-gradient-to-br from-amber-50 via-rose-50 to-fuchsia-50 shadow-sm"
-                : "rounded-xl border border-slate-200 bg-slate-50/70"
-            }
-          >
+          <div key={tier.id}>
             <button
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpenTier(isOpen ? null : tier.id)}
-              className={
-                isPost
-                  ? "flex w-full items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-fuchsia-600 px-3 py-2 text-left text-xs font-extrabold tracking-wide text-white shadow-sm hover:opacity-95"
-                  : "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-slate-700 hover:bg-slate-100"
-              }
+              className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-slate-100"
             >
-              <span className={isPost ? "min-w-0 leading-snug" : "min-w-0 truncate"}>
-                {tier.title}
-              </span>
-              <span className={isPost ? "[&_svg]:text-white" : undefined}>
-                <Chevron open={isOpen} />
-              </span>
+              <span className="min-w-0 leading-snug">{tier.title}</span>
+              <Chevron open={isOpen} />
             </button>
-            <ul hidden={!isOpen} className="space-y-1 px-2 pb-2 pt-1.5">
+            <ul
+              hidden={!isOpen}
+              className="ml-4 space-y-0.5 border-l border-slate-200 pl-2"
+            >
               {tier.items.map((item) => {
                 const active = itemActive(pathname, item.href);
                 return (
@@ -234,14 +198,10 @@ export function DashboardSidebar({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`block rounded-lg px-2.5 py-1.5 text-sm font-medium transition ${
+                      className={`block rounded-lg px-2 py-1 text-xs font-medium transition ${
                         active
-                          ? isPost
-                            ? "bg-rose-600 font-semibold text-white shadow-sm"
-                            : "bg-indigo-600 font-semibold text-white shadow-sm"
-                          : isPost
-                            ? "text-rose-950 hover:bg-white hover:text-rose-700"
-                            : "text-slate-700 hover:bg-white hover:text-indigo-700"
+                          ? "bg-indigo-600 font-semibold text-white shadow-sm"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
                       }`}
                     >
                       {item.label}
@@ -290,74 +250,5 @@ export function DashboardSidebar({
         {navContent}
       </div>
     </aside>
-  );
-}
-
-/**
- * Collapsible tier card for /dashboard overview so new clients see essentials
- * first and expand extra sections only when needed.
- */
-export function DashboardTier({
-  id,
-  title,
-  subtitle,
-  defaultOpen = false,
-  children,
-}: {
-  id?: string;
-  title: string;
-  subtitle?: string;
-  defaultOpen?: boolean;
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    if (!id) return;
-    const reveal = (target: string) => {
-      if (target !== id) return;
-      setOpen(true);
-      requestAnimationFrame(() => {
-        ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-        ref.current?.querySelector("button")?.focus({ preventScroll: true });
-      });
-    };
-    const fromHash = () => reveal(window.location.hash.slice(1));
-    const fromEvent = (event: Event) =>
-      reveal((event as CustomEvent<string>).detail);
-    fromHash();
-    window.addEventListener("hashchange", fromHash);
-    window.addEventListener(TIER_EVENT, fromEvent);
-    return () => {
-      window.removeEventListener("hashchange", fromHash);
-      window.removeEventListener(TIER_EVENT, fromEvent);
-    };
-  }, [id]);
-
-  return (
-    <section
-      id={id}
-      ref={ref}
-      className="scroll-mt-32 rounded-2xl border border-slate-200 bg-white shadow-sm"
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl px-5 py-4 text-left hover:bg-slate-50 transition"
-      >
-        <div className="min-w-0">
-          <h2 className="text-base font-bold text-slate-900">{title}</h2>
-          {subtitle ? (
-            <p className="text-xs text-slate-500">{subtitle}</p>
-          ) : null}
-        </div>
-        <Chevron open={open} />
-      </button>
-      <div hidden={!open} className="space-y-4 border-t border-slate-100 p-5">
-        {children}
-      </div>
-    </section>
   );
 }

@@ -18,7 +18,6 @@ import {
   videoLimit,
 } from "@/lib/plans";
 import { requestCountry } from "@/lib/currency";
-import { SignOutButton } from "@/components/SignOutButton";
 import { DealsAndShopStrip } from "@/components/DealsAndShopStrip";
 import { OfferDemandBox } from "@/components/OfferDemandBox";
 
@@ -62,7 +61,6 @@ export default async function ProfileEditorPage({
           <h1 className="text-2xl font-bold">
             {business ? "Edit your digital card" : "Create your digital card"}
           </h1>
-          <SignOutButton />
         </div>
         <OfferDemandBox
           category={business?.categorySlug ?? searchParams.category ?? null}

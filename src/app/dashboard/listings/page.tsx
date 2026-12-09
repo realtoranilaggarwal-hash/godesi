@@ -19,7 +19,7 @@ import { PostAnything } from "@/components/PostAnything";
 import { DashboardTabs } from "@/components/DashboardTabs";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "My listings" };
+export const metadata: Metadata = { title: "My events & listings" };
 
 export default async function MyListingsPage() {
   const user = await getCurrentUser();
@@ -71,7 +71,7 @@ export default async function MyListingsPage() {
       <DashboardTabs />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">My listings</h1>
+          <h1 className="text-2xl font-bold">My events &amp; listings</h1>
           <p className="text-sm text-slate-600">
             Your profiles and everything you have posted.
           </p>

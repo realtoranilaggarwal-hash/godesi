@@ -10,5 +10,10 @@ export async function claimWeddingLaunchAction() {
   const user = await requireUser();
   const outcome = await claimWeddingLaunch(user.id);
   revalidatePath("/dashboard");
-  redirect(outcome.ok ? "/dashboard?wedding=premium" : `/dashboard?wedding=${outcome.reason}`);
+  revalidatePath("/dashboard/perks");
+  redirect(
+    outcome.ok
+      ? "/dashboard/perks?wedding=premium"
+      : `/dashboard/perks?wedding=${outcome.reason}`,
+  );
 }

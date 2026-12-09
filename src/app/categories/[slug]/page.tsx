@@ -28,6 +28,7 @@ import {
   hasVehicleFilter,
   isVehicleCard,
   keepKnown,
+  VEHICLE_SUBCATEGORY,
   vehicleWhere,
 } from "@/lib/vehicles";
 import { ListingCard } from "@/components/ListingCard";
@@ -156,6 +157,9 @@ export default async function CategoryPage({
   );
   const selectedOptions = selectedOptionGroups.flat();
   const vehicleCategory = isVehicleCard(category.slug);
+  const autoTopic =
+    vehicleCategory ||
+    (category.parent?.slug ?? category.slug) === "auto-services";
   const vehicleFeatures = keepKnown(
     VEHICLE_FEATURES,
     Array.isArray(searchParams.vfeature)
@@ -339,6 +343,58 @@ export default async function CategoryPage({
             );
           })()}
         </section>
+
+        {autoTopic ? (
+          <Card className="border-sky-200 bg-sky-50/70">
+            <h2 className="font-bold text-sky-950">
+              🚗 Cars &amp; bikes: what do you want to do?
+            </h2>
+            <div className="mt-3 grid gap-2 text-sm font-semibold sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  href: `/listings/new?kind=MARKETPLACE&category=${VEHICLE_SUBCATEGORY}`,
+                  label: "🏷️ Sell my car or bike",
+                  note: "Free listing with photos and price",
+                },
+                {
+                  href: `/categories/${VEHICLE_SUBCATEGORY}`,
+                  label: "🔍 Buy a car or bike",
+                  note: "Browse cars and bikes for sale",
+                },
+                {
+                  href: `/leads/new?category=${VEHICLE_SUBCATEGORY}`,
+                  label: "📋 Tell sellers what I want",
+                  note: "Post what you are looking for",
+                },
+                {
+                  href: "/dashboard/profile?category=auto-services&type=business",
+                  label: "🏪 List my auto business",
+                  note: "Dealer, mechanic, body shop, towing",
+                },
+                {
+                  href: "/categories/auto-services",
+                  label: "🔧 Find a mechanic or service",
+                  note: "Repairs, tyres, driving schools",
+                },
+              ]
+                .filter(
+                  (option) => option.href !== `/categories/${category.slug}`,
+                )
+                .map((option) => (
+                  <Link
+                    key={option.href}
+                    href={option.href}
+                    className="rounded-xl border border-sky-200 bg-white px-3 py-2 text-sky-950 hover:border-sky-400 hover:bg-sky-50"
+                  >
+                    {option.label}
+                    <span className="block text-xs font-normal text-slate-500">
+                      {option.note}
+                    </span>
+                  </Link>
+                ))}
+            </div>
+          </Card>
+        ) : null}
 
         {DJ_CATEGORY_SLUGS.includes(category.slug) ? <DjsWikiBanner /> : null}
 

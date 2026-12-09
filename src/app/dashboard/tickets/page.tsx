@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "My tickets & events" };
 export default async function MyTicketsPage({
   searchParams,
 }: {
-  searchParams: { booked?: string; pay?: string };
+  searchParams: { booked?: string; pay?: string; tab?: string };
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/tickets");
@@ -325,10 +325,17 @@ export default async function MyTicketsPage({
       ) : null}
 
       <TicketsDashboardTabs
+        key={searchParams.tab ?? ""}
         paymentsCount={claimGroups.length}
         ticketsCount={tickets.length}
         eventsCount={events.length}
-        defaultTab={searchParams.booked ? "tickets" : undefined}
+        defaultTab={
+          searchParams.booked
+            ? "tickets"
+            : searchParams.tab === "events"
+              ? "events"
+              : undefined
+        }
         paymentsPanel={paymentsPanel}
         ticketsPanel={ticketsPanel}
         eventsPanel={eventsPanel}

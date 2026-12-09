@@ -149,16 +149,16 @@ export default async function ShopPage() {
       <Card className="flex flex-col gap-3 border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-bold text-amber-950">
-            ⭐ Anil&apos;s Amazon picks
+            ⭐ GoDesi Amazon picks
           </h2>
           <p className="text-sm text-amber-900">
-            Browse Anil&apos;s curated products and shopping recommendations on
+            Browse GoDesi&apos;s curated products and shopping recommendations on
             Amazon.
           </p>
         </div>
         <StoreButton
           href={AMAZON_INFLUENCER_URL}
-          label="Shop Anil's picks (paid link)"
+          label="Shop GoDesi picks (paid link)"
         />
       </Card>
 
