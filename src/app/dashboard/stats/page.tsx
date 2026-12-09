@@ -34,7 +34,7 @@ export default async function DashboardStatsPage() {
         <h1 className="text-2xl font-bold">📊 Page stats</h1>
         <p className="text-sm text-slate-600">
           Last 30 days of visits to your pages, and your {balance.balance}{" "}
-          GoDesi reward points.
+          GoDesi GoDesi Coins.
         </p>
       </div>
 

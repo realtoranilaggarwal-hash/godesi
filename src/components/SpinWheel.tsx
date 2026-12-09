@@ -125,7 +125,7 @@ function ResultBox({
     <div className="space-y-2 text-center">
       {result.points > 0 ? (
         <p className="text-lg font-black text-emerald-700">
-          🎉 +{result.points} points added to your rewards
+          🎉 +{result.points} GoDesi Coins added to your rewards
         </p>
       ) : null}
       {result.deal ? (
@@ -153,7 +153,7 @@ function ResultBox({
           href="/dashboard/rewards"
           className="font-semibold text-indigo-700 underline"
         >
-          My points
+          My GoDesi Coins
         </Link>
       </p>
     </div>
@@ -236,7 +236,7 @@ export function SpinWheel() {
               <div>
                 <h2 className="text-xl font-black">🎡 Daily spin</h2>
                 <p className="text-sm text-slate-600">
-                  Win GoDesi points or a deal from a desi business.
+                  Win GoDesi Coins or a deal from a desi business.
                 </p>
               </div>
               <button
@@ -344,7 +344,7 @@ export function SpinWheel() {
                     (slice) =>
                       `${slice.label} ${Math.round((slice.weight / SPIN_TOTAL_WEIGHT) * 100)}%`,
                   ).join(" · ")}
-                  . If no business deal is running, that slice pays 2 points.
+                  . If no business deal is running, that slice pays 2 coins.
                 </li>
                 <li>
                   Points are GoDesi credit for promotion on GoDesi (see{" "}
@@ -355,7 +355,7 @@ export function SpinWheel() {
                 </li>
                 <li>
                   A deal is that business&apos;s own offer on their terms.
-                  Shopping and affiliate links never earn points.
+                  Shopping and affiliate links never earn coins.
                 </li>
               </ul>
             </details>

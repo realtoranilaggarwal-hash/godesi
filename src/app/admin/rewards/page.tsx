@@ -5,9 +5,11 @@ import { getCurrentUser } from "@/lib/auth";
 import {
   reviewRedemptionAction,
   reviewReferralAction,
+  togglePromoCodeAction,
 } from "@/app/actions/adminRewards";
 import {
   PointsAdjustForm,
+  PromoCodeForm,
   RewardPointsForm,
 } from "@/components/forms/RewardAdminForms";
 import { pointValues } from "@/lib/rewardsQueries";
@@ -23,7 +25,8 @@ export default async function Page() {
   if (user.role !== "ADMIN")
     redirect(deskFallback(user, "Rewards"));
 
-  const [rewardPoints, flaggedReferrals, openRedemptions] = await Promise.all([
+  const [rewardPoints, flaggedReferrals, openRedemptions, promoCodes] =
+    await Promise.all([
     pointValues(),
     db.referral.findMany({
       where: { status: "PENDING" },
@@ -40,19 +43,69 @@ export default async function Page() {
       take: 30,
       include: { user: { select: { email: true, name: true } } },
     }),
+    db.promoCode.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
   ]);
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Rewards</h1>
+      <Card id="promo-codes">
+        <h2 className="text-lg font-bold">Promo codes</h2>
+        <p className="mb-3 text-sm text-slate-600">
+          Say a code in a video; members type it at signup (or on their
+          rewards page) for bonus GoDesi Coins. One code per member, paid after
+          email verification, spendable once their profile is complete.
+        </p>
+        <PromoCodeForm />
+        {promoCodes.length ? (
+          <ul className="mt-4 divide-y divide-slate-100 text-sm">
+            {promoCodes.map((promo) => {
+              const expired = promo.expiresAt && promo.expiresAt < new Date();
+              return (
+                <li
+                  key={promo.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="font-mono font-bold">
+                      {promo.code}{" "}
+                      <span className="font-sans font-normal text-slate-500">
+                        · {promo.points} coins
+                      </span>
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      Used {promo.uses}
+                      {promo.maxUses != null ? ` of ${promo.maxUses}` : " · no limit"}
+                      {promo.expiresAt
+                        ? ` · ${expired ? "expired" : "expires"} ${promo.expiresAt.toLocaleDateString("en-US")}`
+                        : ""}
+                      {promo.note ? ` · ${promo.note}` : ""}
+                    </p>
+                  </div>
+                  <form action={togglePromoCodeAction}>
+                    <input type="hidden" name="id" value={promo.id} />
+                    <button
+                      type="submit"
+                      className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold hover:bg-slate-50"
+                    >
+                      {promo.active ? "turn off" : "turn on"}
+                    </button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+      </Card>
+
       <Card id="reward-point-values">
-        <h2 className="mb-3 text-lg font-bold">Reward point values</h2>
+        <h2 className="mb-3 text-lg font-bold">GoDesi Coin values</h2>
         <RewardPointsForm values={rewardPoints} />
       </Card>
 
       <Card id="adjust-a-members-points">
         <h2 className="mb-3 text-lg font-bold">
-          Adjust a member&apos;s points
+          Adjust a member&apos;s GoDesi Coins
         </h2>
         <PointsAdjustForm />
       </Card>
@@ -117,7 +170,7 @@ export default async function Page() {
                   <p className="font-medium">{redemption.reward}</p>
                   <p className="text-xs text-slate-400">
                     {redemption.user.name} ({redemption.user.email}) ·{" "}
-                    {redemption.points} pts
+                    {redemption.points} coins
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

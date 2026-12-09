@@ -16,6 +16,7 @@ import { type ActionState, fieldError, uniqueViolation } from "@/lib/actions";
 import { emailEnabled } from "@/lib/email";
 import { issueEmailOtp } from "@/lib/otp";
 import { creditReferral } from "@/lib/referrals";
+import { findPromoCode, payPendingPromoCode } from "@/lib/promoCodes";
 import { welcomeFoundingMember } from "@/lib/founding";
 import { awardOfferPickPoints } from "@/lib/rewardsQueries";
 import { canonicalEmail, screenSignup } from "@/lib/signupGuard";
@@ -62,6 +63,30 @@ const signupSchema = z.object({
   role: z.enum(["BUSINESS", "PROFESSIONAL", "CLIENT"]),
 });
 
+/**
+ * The optional "Referred by or promo code" box: a live promo code, or the
+ * username of the member who invited them.
+ */
+async function signupCode(
+  raw: FormDataEntryValue | null,
+): Promise<{ promo?: string; referrer?: string } | { error: string }> {
+  const typed = String(raw ?? "").trim();
+  if (!typed) return {};
+  const promo = await findPromoCode(typed);
+  if (promo) return { promo: promo.code };
+  const username = normalizeUsername(typed.replace(/^@/, ""));
+  const referrer = username
+    ? await db.user.findUnique({
+        where: { username },
+        select: { id: true },
+      })
+    : null;
+  if (referrer) return { referrer: username };
+  return {
+    error: `We couldn't find "${typed}". Check the code or username, or leave the box empty.`,
+  };
+}
+
 export async function signupAction(
   _prev: ActionState,
   formData: FormData,
@@ -105,6 +130,9 @@ export async function signupAction(
     if (parsed.data.role === "BUSINESS" && !joinGoals.includes("business-profile"))
       joinGoals.unshift("business-profile");
 
+    const code = await signupCode(formData.get("refCode"));
+    if ("error" in code) return { error: code.error };
+
     const role: Role = parsed.data.role === "CLIENT" ? "CLIENT" : "BUSINESS";
     const claimed = await claimedUsername(formData.get("username"));
     const account = {
@@ -121,6 +149,7 @@ export async function signupAction(
       offerContactAt: offerContactOk ? new Date() : null,
       joinGoals,
       joinGoalsAt: joinGoals.length ? new Date() : null,
+      pendingPromoCode: code.promo ?? null,
       morningEmailAt:
         formData.get("morningEmail") === "on" ? new Date() : null,
       // Everyone gets the morning email by default; unticking is an opt-out.
@@ -149,9 +178,11 @@ export async function signupAction(
       maxAge: 300,
       sameSite: "lax",
     });
-    await creditReferral(user.id);
+    await creditReferral(user.id, code.referrer);
     await welcomeFoundingMember(user.id);
     await awardOfferPickPoints(user.id, offerInterests);
+    // Promo coins wait for a verified email, so fake addresses earn nothing.
+    if (!emailEnabled()) await payPendingPromoCode(user.id);
 
     if (emailEnabled()) {
       await issueEmailOtp(email);

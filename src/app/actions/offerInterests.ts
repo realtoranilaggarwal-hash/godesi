@@ -52,7 +52,7 @@ export async function saveOfferInterestsAction(
         (offerContactOk
           ? "Saved — your benefits are personalised, and a trusted professional may contact you about your topics."
           : "Saved — your benefits are personalised. Nobody will contact you about them.") +
-        (points ? ` ⭐ +${points} points added to your wallet.` : "") +
+        (points ? ` ⭐ +${points} GoDesi Coins added to your wallet.` : "") +
         spins,
     };
   } catch (error) {

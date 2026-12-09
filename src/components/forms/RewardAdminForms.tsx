@@ -3,6 +3,7 @@
 import { useFormState } from "react-dom";
 import {
   adjustUserPointsAction,
+  createPromoCodeAction,
   setRewardPointsAction,
 } from "@/app/actions/adminRewards";
 import { emptyState } from "@/lib/actions";
@@ -35,7 +36,7 @@ export function RewardPointsForm({ values }: { values: Record<string, number> })
         ))}
       </div>
 
-      <SubmitButton pendingLabel="Saving…">Save point values</SubmitButton>
+      <SubmitButton pendingLabel="Saving…">Save coin values</SubmitButton>
     </form>
   );
 }
@@ -53,7 +54,7 @@ export function PointsAdjustForm() {
         <Field label="Member email">
           <input name="email" type="email" required className={inputClass} />
         </Field>
-        <Field label="Points" hint="Negative to deduct">
+        <Field label="GoDesi Coins" hint="Negative to deduct">
           <input name="points" type="number" required className={inputClass} />
         </Field>
         <Field label="Reason">
@@ -61,7 +62,51 @@ export function PointsAdjustForm() {
         </Field>
       </div>
 
-      <SubmitButton pendingLabel="Applying…">Adjust points</SubmitButton>
+      <SubmitButton pendingLabel="Applying…">Adjust coins</SubmitButton>
+    </form>
+  );
+}
+
+/** Admin: a new promo code, e.g. one read out in a GoDesi video. */
+export function PromoCodeForm() {
+  const [state, formAction] = useFormState(createPromoCodeAction, emptyState);
+
+  return (
+    <form action={formAction} className="space-y-3">
+      <FormError>{state.error}</FormError>
+      <FormSuccess>{state.success}</FormSuccess>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <Field label="Code">
+          <input
+            name="code"
+            required
+            placeholder="VIDEO200"
+            className={`${inputClass} uppercase`}
+          />
+        </Field>
+        <Field label="GoDesi Coins">
+          <input
+            name="points"
+            type="number"
+            min={1}
+            defaultValue={200}
+            required
+            className={inputClass}
+          />
+        </Field>
+        <Field label="Use limit" hint="Empty for no limit">
+          <input name="maxUses" type="number" min={1} className={inputClass} />
+        </Field>
+        <Field label="Expires" hint="Empty for never">
+          <input name="expiresAt" type="date" className={inputClass} />
+        </Field>
+        <Field label="Note">
+          <input name="note" placeholder="Instagram reel, Dec" className={inputClass} />
+        </Field>
+      </div>
+
+      <SubmitButton pendingLabel="Creating…">Create code</SubmitButton>
     </form>
   );
 }

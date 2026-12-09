@@ -8,19 +8,20 @@ import { JoinHighlights, JoinPerks, JoinRail } from "@/components/JoinBenefits";
 import { SocialSignIn } from "@/components/SocialSignIn";
 import { NewsMediaStrip } from "@/components/NewsMediaStrip";
 import { SmallBanners } from "@/components/Banners";
+import { CoinsExplainer } from "@/components/CoinsExplainer";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Create your free Godesi account",
   description:
-    "Join Godesi free: a digital business card with QR code and WhatsApp button, buyer requirements, event tickets, coupons and reward points for the desi community.",
+    "Join Godesi free: a digital business card with QR code and WhatsApp button, buyer requirements, event tickets, coupons and GoDesi Coins for the desi community.",
   alternates: { canonical: "/signup" },
 };
 
 export default async function SignupPage({
   searchParams,
 }: {
-  searchParams: { role?: string; next?: string };
+  searchParams: { role?: string; next?: string; ref?: string };
 }) {
   const user = await getCurrentUser();
   if (user) {
@@ -52,8 +53,10 @@ export default async function SignupPage({
                 : "BUSINESS"
             }
             next={searchParams.next}
+            defaultCode={searchParams.ref?.slice(0, 40)}
           />
         </Card>
+        <CoinsExplainer />
         <JoinHighlights />
         <Card className="space-y-2 border-indigo-200 bg-indigo-50/60">
           <h2 className="font-bold text-slate-900">

@@ -9,6 +9,7 @@ import { emailEnabled } from "@/lib/email";
 import { consumeEmailOtp, issueEmailOtp } from "@/lib/otp";
 import { publishAfterVerification } from "@/lib/autoApprove";
 import { ensureUsername } from "@/lib/profiles";
+import { payPendingPromoCode } from "@/lib/promoCodes";
 import { type ActionState, fieldError } from "@/lib/actions";
 
 export async function sendEmailOtpAction(): Promise<ActionState> {
@@ -49,6 +50,7 @@ export async function verifyEmailOtpAction(
       });
       await publishAfterVerification(user.id);
       await ensureUsername(user.id);
+      await payPendingPromoCode(user.id);
     } catch (error) {
       return fieldError(error);
     }

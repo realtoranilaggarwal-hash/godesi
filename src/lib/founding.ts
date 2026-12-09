@@ -13,8 +13,8 @@ export const FOUNDING_FEATURE_DAYS = 90;
 
 export const FOUNDING_PERKS = [
   "🏅 Permanent Founding member badge on your profile, card and listings",
-  "Double reward points on everything you post and every friend you invite",
-  `${FOUNDING_WELCOME_POINTS} welcome points the moment you join`,
+  "Double GoDesi Coins on everything you post and every friend you invite",
+  `${FOUNDING_WELCOME_POINTS} welcome GoDesi Coins the moment you join`,
   "Founding members are shown first when listings rank equally",
   "No weekly cap — post as many news reports and classifieds as you like",
   `${FOUNDING_FEATURE_DAYS} days of featured placement for your card, listings and ads — free`,

@@ -273,7 +273,7 @@ export async function startPixelWallCheckoutAction(
       uniqueKey: `wall-points:${user.id}:${x}:${y}`,
     });
     if (!spent) {
-      return { error: `Not enough points — a brick costs ${WALL_BRICK_POINTS} points.` };
+      return { error: `Not enough GoDesi Coins — a brick costs ${WALL_BRICK_POINTS} coins.` };
     }
     const block = await db.wallBlock.create({
       data: {

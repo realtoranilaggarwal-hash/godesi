@@ -96,7 +96,7 @@ export default async function Page({
           </Link>{" "}
           (events, business cards, news, reviews, blog, links, temples). Narrow
           it with the tick boxes below. They must have signed up on Godesi
-          first, and they never see members, payments, ads or reward points.
+          first, and they never see members, payments, ads or GoDesi Coins.
         </p>
         <p className="mb-3 text-sm text-slate-500">
           Then send her the{" "}

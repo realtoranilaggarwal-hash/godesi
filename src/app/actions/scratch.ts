@@ -66,7 +66,7 @@ export async function scratchAction(): Promise<ScratchResult> {
     note: "Scratch & win card",
     uniqueKey: `${user.id}:SCRATCH:${cardId}`,
   });
-  if (!paid) return { error: `You need ${cost} points for a card.` };
+  if (!paid) return { error: `You need ${cost} GoDesi Coins for a card.` };
 
   let row: { prize: "gift" | "points" | "none"; points: number } = oddsForRoll(
     randomInt(SCRATCH_TOTAL),
@@ -106,7 +106,7 @@ export async function scratchAction(): Promise<ScratchResult> {
       reason: "SCRATCH_WIN",
       points: row.points,
       key: `${user.id}:SCRATCH_WIN:${cardId}`,
-      note: `Scratch card: ${row.points} points`,
+      note: `Scratch card: ${row.points} GoDesi Coins`,
       skipReferralBonus: true,
     });
   }

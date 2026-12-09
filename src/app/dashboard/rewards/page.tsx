@@ -4,8 +4,15 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { siteUrl } from "@/lib/format";
-import { UNLOCK_LEAD_POINTS } from "@/lib/rewards";
-import { pointValues, referralStats, wallet } from "@/lib/rewardsQueries";
+import { coins, UNLOCK_LEAD_POINTS } from "@/lib/rewards";
+import {
+  lockedPromoCoins,
+  pointValues,
+  referralStats,
+  wallet,
+} from "@/lib/rewardsQueries";
+import { hasUsedPromoCode } from "@/lib/promoCodes";
+import { PromoCodeRedeemForm } from "@/components/forms/PromoCodeRedeemForm";
 import { ContributionScore } from "@/components/ContributionScore";
 import { effectivePlan } from "@/lib/plans";
 import { Badge, Card } from "@/components/ui";
@@ -22,8 +29,17 @@ export default async function RewardsPage() {
   if (!user) redirect("/login?next=/dashboard/rewards");
   if (!user.username) redirect("/dashboard/me?needsUsername=1");
 
-  const [balance, stats, points, entries, redemptions, invites, invitesJoined] =
-    await Promise.all([
+  const [
+    balance,
+    stats,
+    points,
+    entries,
+    redemptions,
+    invites,
+    invitesJoined,
+    locked,
+    usedPromo,
+  ] = await Promise.all([
     wallet(user.id),
     referralStats(user.id),
     pointValues(),
@@ -41,6 +57,8 @@ export default async function RewardsPage() {
     db.invite.count({
       where: { inviterId: user.id, joinedUserId: { not: null } },
     }),
+    lockedPromoCoins(user.id),
+    hasUsedPromoCode(user.id),
   ]);
 
   const link = `${siteUrl()}/ref/${user.username}`;
@@ -49,6 +67,10 @@ export default async function RewardsPage() {
     ["Your referral completes their profile", points.REFERRAL_PROFILE],
     ["Your referral upgrades to a paid plan", points.REFERRAL_UPGRADE],
     ["Your referral posts a listing or event", points.REFERRAL_LISTING],
+    [
+      "Tier 2: a friend of your friend joins or earns (half your friend's bonus)",
+      Math.floor(points.REFERRAL_SIGNUP / 2),
+    ],
     ["You complete your business profile", points.PROFILE_CREATED],
     ["You post a listing or an event", points.LISTING_POSTED],
     ["You review a business", points.REVIEW_POSTED],
@@ -61,14 +83,14 @@ export default async function RewardsPage() {
         <div>
           <h1 className="text-2xl font-bold">Referrals & rewards 🎁</h1>
           <p className="text-sm text-slate-600">
-            Invite desi businesses to Godesi and spend the points on ads,
+            Invite desi businesses to Godesi and spend your GoDesi Coins on ads,
             featured listings, membership or unlocking a requirement&apos;s
             contact details.{" "}
             <Link href="/leaderboard" className="font-semibold underline">
               See the top contributors →
             </Link>{" "}
             <Link href="/scratch" className="font-semibold underline">
-              🎟️ Scratch &amp; win with your points →
+              🎟️ Scratch &amp; win with your coins →
             </Link>
           </p>
           <div className="mt-3 max-w-sm">
@@ -88,8 +110,11 @@ export default async function RewardsPage() {
           </p>
           <ShareButtons url={link} title="Join me on Godesi" />
           <p className="text-xs text-slate-500">
-            Share it on WhatsApp — you earn points the moment someone signs up,
-            and again when they upgrade.
+            Share it on WhatsApp — you earn GoDesi Coins the moment someone
+            signs up, and again when they upgrade. Two-tier: when people they
+            invite join, you get half of what they earn.
+            Friends can also type your username, {user.username}, in the
+            &ldquo;Referred by&rdquo; box when they sign up.
           </p>
         </Card>
 
@@ -111,9 +136,9 @@ export default async function RewardsPage() {
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
           {[
-            ["Points earned", balance.earned, "bg-emerald-50 text-emerald-700"],
-            ["Points used", balance.used, "bg-amber-50 text-amber-800"],
-            ["Balance", balance.balance, "bg-indigo-50 text-indigo-700"],
+            ["Coins earned", balance.earned, "bg-emerald-50 text-emerald-700"],
+            ["Coins used", balance.used, "bg-amber-50 text-amber-800"],
+            ["Coin balance", balance.balance, "bg-indigo-50 text-indigo-700"],
             ["Referrals", stats.referrals, "bg-sky-50 text-sky-700"],
             [
               "Conversion",
@@ -130,6 +155,27 @@ export default async function RewardsPage() {
             </div>
           ))}
         </div>
+
+        {locked ? (
+          <Card className="border-amber-200 bg-amber-50 text-sm text-amber-900">
+            🔒 {coins(locked)} from your promo code unlock when your profile is
+            complete.{" "}
+            <Link href="/start" className="font-semibold underline">
+              Finish my profile →
+            </Link>
+          </Card>
+        ) : null}
+
+        {usedPromo ? null : (
+          <Card className="space-y-2">
+            <h2 className="font-bold">🎬 Have a promo code?</h2>
+            <p className="text-sm text-slate-600">
+              Heard a code in a GoDesi video? Enter it for bonus GoDesi Coins.
+              Each member can use one code.
+            </p>
+            <PromoCodeRedeemForm />
+          </Card>
+        )}
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
@@ -148,16 +194,17 @@ export default async function RewardsPage() {
           </Card>
 
           <Card>
-            <h2 className="mb-2 font-bold">Spend your points</h2>
-            <RedeemPanel balance={balance.balance} />
+            <h2 className="mb-2 font-bold">Spend your GoDesi Coins</h2>
+            <RedeemPanel balance={Math.max(0, balance.balance - locked)} />
             <p className="mt-3 text-xs text-slate-500">
-              You can also spend {UNLOCK_LEAD_POINTS} points on any requirement
+              You can also spend {UNLOCK_LEAD_POINTS} coins on any requirement
               to unlock the contact details, straight from the{" "}
               <Link href="/leads" className="font-semibold underline">
                 requirements board
               </Link>
-              . Every $1 you spend with Godesi earns 1 point back. Points are a
-              rewards programme only and have no cash value.
+              . Every $1 you spend with Godesi earns 1 coin back. GoDesi Coins
+              are promotional credit only: they have no cash value and
+              can&apos;t be withdrawn.
             </p>
           </Card>
         </div>
@@ -190,14 +237,14 @@ export default async function RewardsPage() {
               </ul>
             ) : (
               <p className="text-sm text-slate-500">
-                No points yet — share your link or{" "}
+                No coins yet — share your link or{" "}
                 <Link
                   href="/dashboard/profile"
                   className="font-semibold text-indigo-600"
                 >
                   finish your profile
                 </Link>{" "}
-                for {points.PROFILE_CREATED} points.
+                for {coins(points.PROFILE_CREATED)}.
               </p>
             )}
           </Card>

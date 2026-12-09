@@ -14,7 +14,7 @@ export function ListingHelp({ username }: { username?: string | null }) {
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
         <h2 className="text-base font-bold text-emerald-900">Invite a business</h2>
         <p className="mt-1 text-sm text-emerald-900/90">
-          Share your link — you earn reward points when they join, complete a profile
+          Share your link — you earn GoDesi Coins when they join, complete a profile
           or upgrade.
         </p>
         <p className="mt-2 break-all rounded-xl bg-white px-3 py-2 text-xs font-semibold text-emerald-800">

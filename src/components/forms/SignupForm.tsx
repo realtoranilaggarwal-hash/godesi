@@ -13,9 +13,12 @@ export function SignupForm({
   defaultRole = "BUSINESS",
   next,
   handle,
+  defaultCode,
 }: {
   defaultRole?: string;
   next?: string;
+  /** Prefills "Referred by" from a godesi.com/ref/<name> link. */
+  defaultCode?: string;
   /** A name claimed on the homepage; saved as the member's godesi.com/<name>. */
   handle?: string;
 }) {
@@ -58,6 +61,19 @@ export function SignupForm({
       </Field>
       <Field label="Password" hint="At least 8 characters">
         <input name="password" type="password" required minLength={8} className={inputClass} />
+      </Field>
+      <Field
+        label="Referred by or promo code (optional)"
+        hint="A friend's GoDesi username, or a code from a GoDesi video for bonus GoDesi Coins"
+      >
+        <input
+          name="refCode"
+          defaultValue={defaultCode}
+          maxLength={40}
+          autoCapitalize="characters"
+          placeholder="e.g. priya-sharma or a video code"
+          className={inputClass}
+        />
       </Field>
       <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">
         <input

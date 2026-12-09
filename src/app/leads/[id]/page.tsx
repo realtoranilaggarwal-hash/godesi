@@ -132,19 +132,19 @@ export default async function LeadDetailPage({
                       type="submit"
                       className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
                     >
-                      Unlock with {UNLOCK_LEAD_POINTS} points ({points}{" "}
+                      Unlock with {UNLOCK_LEAD_POINTS} coins ({points}{" "}
                       available)
                     </button>
                   </form>
                 ) : (
                   <p className="text-xs text-slate-500">
-                    Or spend {UNLOCK_LEAD_POINTS} Godesi points — you have{" "}
+                    Or spend {UNLOCK_LEAD_POINTS} GoDesi Coins — you have{" "}
                     {points}.{" "}
                     <Link
                       href="/dashboard/rewards"
                       className="font-semibold underline"
                     >
-                      Earn points →
+                      Earn GoDesi Coins →
                     </Link>
                   </p>
                 )}

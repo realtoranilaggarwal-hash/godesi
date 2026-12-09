@@ -50,7 +50,7 @@ export function LiveSignupNudge({ kind }: { kind: "radio" | "tv" }) {
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold text-slate-800">
             Enjoying it? Keep listening free — sign up to save your favourite{" "}
-            {kind === "tv" ? "channels" : "stations"} and earn reward points.
+            {kind === "tv" ? "channels" : "stations"} and earn GoDesi Coins.
           </p>
           <Link
             href={`/signup?next=${kind === "tv" ? "/live-tv" : "/live-radio"}`}

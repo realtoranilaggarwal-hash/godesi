@@ -117,7 +117,7 @@ export default function TermsPage() {
         we do not run background checks on members.
       </p>
 
-      <h2>10. Reward points and referrals</h2>
+      <h2>10. GoDesi Coins and referrals</h2>
       <p>
         Points are a promotional benefit, not money: they have no cash value, cannot be
         transferred or withdrawn, and may expire or be adjusted if a referral turns out to

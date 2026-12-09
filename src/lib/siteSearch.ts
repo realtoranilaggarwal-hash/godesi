@@ -38,7 +38,7 @@ const SITE_PAGES: {
   {
     href: "/leaderboard",
     title: "🏅 Top contributors",
-    subtitle: "The members earning the most Godesi points",
+    subtitle: "The members earning the most GoDesi Coins",
     keywords: [
       "leaderboard",
       "leader board",

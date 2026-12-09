@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Become a local journalist",
   description:
-    "Cover your desi neighbourhood on Godesi: post local news, earn stars and reward points. Free for the whole desi community on GoDesi.com.",
+    "Cover your desi neighbourhood on Godesi: post local news, earn stars and GoDesi Coins. Free for the whole desi community on GoDesi.com.",
 };
 
 export default async function JournalistsPage() {
@@ -46,7 +46,7 @@ export default async function JournalistsPage() {
           <p className="mt-2 max-w-2xl text-white/90">
             Know what is happening in your desi neighbourhood — a new temple
             event, a store opening, a community win, a scam warning? Cover it
-            for Godesi. Every approved story earns reward points and stars on
+            for Godesi. Every approved story earns GoDesi Coins and stars on
             your profile, and your photo and name run with the story.
           </p>
         </section>

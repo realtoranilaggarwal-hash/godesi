@@ -88,7 +88,7 @@ export default async function ContentDeskPage({
         </div>
         <p className="text-sm text-slate-600">
           Add and moderate events, listings, news and blog posts. Member
-          details, payments and reward points stay with admins. New here? Read
+          details, payments and GoDesi Coins stay with admins. New here? Read
           your section in the{" "}
           <Link
             href="/admin/handbook"

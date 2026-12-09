@@ -8,7 +8,9 @@ import { notify } from "@/lib/notifications";
 import { convert, getRates } from "@/lib/rates";
 import { effectivePlan } from "@/lib/plans";
 import { offerInterest } from "@/lib/offerInterests";
+import { profileCompletion } from "@/lib/profileCompletion";
 import {
+  coins,
   Contributor,
   EarnReason,
   POINTS,
@@ -22,6 +24,14 @@ const REFERRAL_BONUS: Partial<Record<PointsReason, EarnReason>> = {
   PAID_UPGRADE: "REFERRAL_UPGRADE",
   LISTING_POSTED: "REFERRAL_LISTING",
 };
+
+/** Inviter bonuses that also pay half to the inviter's own inviter (tier 2). */
+const TIER1_REASONS: PointsReason[] = [
+  "REFERRAL_SIGNUP",
+  "REFERRAL_PROFILE",
+  "REFERRAL_UPGRADE",
+  "REFERRAL_LISTING",
+];
 
 export async function awardSpendPoints({
   userId,
@@ -68,8 +78,7 @@ export async function spendPoints({
     const existing = await db.pointsEntry.findUnique({ where: { uniqueKey } });
     if (existing) return existing;
   }
-  const balance = (await wallet(userId)).balance;
-  if (balance < points) return null;
+  if ((await spendableBalance(userId)) < points) return null;
 
   const entry = await db.pointsEntry.create({
     data: {
@@ -82,7 +91,7 @@ export async function spendPoints({
   });
   await notify({
     userId,
-    title: `${points} points spent`,
+    title: `${coins(points)} spent`,
     body: note,
     href: "/dashboard/rewards",
   });
@@ -193,12 +202,14 @@ export async function awardPoints({
 
   await notify({
     userId,
-    title: `${value > 0 ? "+" : ""}${value} points`,
+    title: `${value > 0 ? "+" : ""}${coins(value)}`,
     body: note ?? REASON_LABELS[reason],
     href: "/dashboard/rewards",
   });
 
   if (!skipReferralBonus) await creditInviter(userId, reason);
+  if (TIER1_REASONS.includes(reason) && referralId && value > 0)
+    await creditSecondTier(userId, value, referralId);
   await creditFoundingBonus({ userId, reason, points: value, uniqueKey });
   return entry;
 }
@@ -219,6 +230,8 @@ async function creditFoundingBonus({
   if (reason === "REDEMPTION" || reason === "ADJUSTMENT") return;
   // The wheel publishes its odds; doubling them for some members would not match.
   if (reason === "DAILY_SPIN") return;
+  // A promo code is worth the same to everyone who hears it.
+  if (reason === "PROMO_CODE") return;
   // Losing a game must not double the loss.
   if (points <= 0) return;
 
@@ -236,6 +249,32 @@ async function creditFoundingBonus({
       note: `Founding member bonus: ${REASON_LABELS[reason].toLowerCase()}`,
       uniqueKey: uniqueKey ? `${uniqueKey}:founding` : null,
     },
+  });
+}
+
+/**
+ * Two-tier referrals: when a member earns an inviter bonus, whoever invited
+ * them gets half. Tagged with the same referral, so rejecting it reverses both.
+ */
+async function creditSecondTier(
+  inviterId: string,
+  points: number,
+  referralId: string,
+) {
+  const half = Math.floor(points / 2);
+  if (half < 1) return;
+  const upline = await db.referral.findUnique({
+    where: { userId: inviterId },
+    select: { referrerId: true, status: true, user: { select: { name: true } } },
+  });
+  if (!upline || upline.status !== "APPROVED") return;
+  await awardPoints({
+    userId: upline.referrerId,
+    reason: "REFERRAL_TIER2",
+    points: half,
+    note: `Tier 2 via ${upline.user.name}`,
+    skipReferralBonus: true,
+    referralId,
   });
 }
 
@@ -302,6 +341,30 @@ export async function wallet(userId: string): Promise<Wallet> {
   return { earned, used: Math.abs(used), balance: earned + used };
 }
 
+/**
+ * Promo-code coins stay locked until the member finishes their profile, so a
+ * throwaway account cannot cash a video code straight into free ads.
+ */
+export async function lockedPromoCoins(userId: string) {
+  const promo = await db.pointsEntry.aggregate({
+    where: { userId, reason: "PROMO_CODE" },
+    _sum: { points: true },
+  });
+  const amount = promo._sum.points ?? 0;
+  if (amount <= 0) return 0;
+  const profile = await profileCompletion(userId);
+  return profile && profile.completion.percent >= 100 ? 0 : amount;
+}
+
+/** Balance the member can spend right now: the wallet minus locked promo coins. */
+export async function spendableBalance(userId: string) {
+  const [{ balance }, locked] = await Promise.all([
+    wallet(userId),
+    lockedPromoCoins(userId),
+  ]);
+  return Math.max(0, balance - locked);
+}
+
 /** Referral funnel numbers for the rewards dashboard. */
 export async function referralStats(userId: string) {
   const [referrals, converted, pending] = await Promise.all([
@@ -337,7 +400,7 @@ export async function awardOfferPickPoints(
   if (count) {
     await notify({
       userId,
-      title: `+${count * value} points`,
+      title: `+${coins(count * value)}`,
       body: `For the ${count} benefit ${count === 1 ? "topic" : "topics"} you ticked`,
       href: "/dashboard/rewards",
     });

@@ -224,7 +224,7 @@ export default async function NewsPage({
             </h2>
             <p className="mt-1 text-sm text-amber-900">
               Post news and happenings from your own city, earn stars on your
-              profile and reward points for every approved story.
+              profile and GoDesi Coins for every approved story.
             </p>
             <div className="mt-3">
               <JournalistJoinForm />
@@ -365,7 +365,7 @@ export default async function NewsPage({
               <p className="mt-1 text-sm text-slate-600">
                 {isNewsStaff
                   ? "You publish instantly."
-                  : "Our team reviews member stories before they go live, and you earn reward points when yours is approved, gets upvotes or is picked as important news."}
+                  : "Our team reviews member stories before they go live, and you earn GoDesi Coins when yours is approved, gets upvotes or is picked as important news."}
               </p>
               <div className="mt-3">
                 <NewsForm isAdmin={isNewsStaff} />
@@ -391,7 +391,7 @@ export default async function NewsPage({
             <div className="mt-2 space-y-3">
               <p className="text-sm text-slate-600">
                 Any Godesi member can submit a story — sign in and share it. Our
-                team reviews submissions, and contributors earn reward points.
+                team reviews submissions, and contributors earn GoDesi Coins.
               </p>
               <LinkButton href="/login?next=/news">
                 Sign in to post news

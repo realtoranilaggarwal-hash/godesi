@@ -138,7 +138,7 @@ export default function PrivacyPage() {
       <p>
         For referrals we record the IP address and a device fingerprint of the signup so
         we can hold duplicate or self-referred accounts for review. This data is used only
-        to prevent abuse of reward points.
+        to prevent abuse of GoDesi Coins.
       </p>
 
       <h2>Retention and your rights</h2>

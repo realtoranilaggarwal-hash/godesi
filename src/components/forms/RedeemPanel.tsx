@@ -25,7 +25,7 @@ export function RedeemPanel({ balance }: { balance: number }) {
             <span className="text-sm text-slate-700">{reward.label}</span>
             <form action={formAction} className="flex items-center gap-2">
               <input type="hidden" name="reward" value={reward.key} />
-              <span className="text-xs font-bold text-slate-500">{reward.points} pts</span>
+              <span className="text-xs font-bold text-slate-500">{reward.points} coins</span>
               <SubmitButton
                 pendingLabel="Redeeming..."
                 disabled={balance < reward.points}

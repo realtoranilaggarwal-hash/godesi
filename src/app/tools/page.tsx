@@ -207,7 +207,7 @@ function GuestTeaser({ total }: { total: number }) {
         </p>
         <p className="mx-auto mt-1 max-w-md text-sm text-teal-800">
           Join free in under a minute — you also get a digital business card,
-          deals, events and reward points.
+          deals, events and GoDesi Coins.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <Link

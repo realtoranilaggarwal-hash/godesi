@@ -319,7 +319,7 @@ export const BENEFITS_POINTS = [
   "Browse available offers at any time.",
   "Decide separately whether you want a provider to contact you.",
   "No purchase required to join.",
-  `Each topic you tick earns ${POINTS.OFFER_PICK} GoDesi points (once per topic) and one bonus spin — use points to promote your business.`,
+  `Each topic you tick earns ${POINTS.OFFER_PICK} GoDesi Coins (once per topic) and one bonus spin — use points to promote your business.`,
 ];
 export const OFFER_PRIVACY =
   "🔒 Your details are never sold or shown publicly. Businesses only see how many members want each topic. We connect you with the right vendor only if you tick the contact box below.";

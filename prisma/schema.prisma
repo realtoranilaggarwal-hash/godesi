@@ -209,6 +209,10 @@ enum PointsReason {
   /// Daily prediction game: called a market's direction right / wrong.
   PREDICT_WIN
   PREDICT_LOSS
+  /// Bonus GoDesi Coins from a promo code, e.g. one read out in a GoDesi video.
+  PROMO_CODE
+  /// Second-tier referral bonus: half of what a member's own referral earned them.
+  REFERRAL_TIER2
   REDEMPTION
   ADJUSTMENT
 }
@@ -380,6 +384,8 @@ model User {
 
   referredById String?
   referredBy   User?   @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  /// Promo code typed at signup, paid out once the email is verified.
+  pendingPromoCode String?
   referrals    User[]  @relation("Referrals")
 
   referralMade     Referral?  @relation("ReferralInvitee")
@@ -491,6 +497,21 @@ model Referral {
 
   @@index([referrerId, status])
   @@index([status])
+}
+
+/// A bonus code (e.g. read out in a GoDesi video): each member can use one, once.
+model PromoCode {
+  id        String    @id @default(cuid())
+  /// Stored upper-case; members can type it in any case.
+  code      String    @unique
+  points    Int
+  note      String?
+  /// Null for unlimited uses.
+  maxUses   Int?
+  uses      Int       @default(0)
+  expiresAt DateTime?
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
 }
 
 /// Admin-tunable point values; missing keys fall back to the published defaults.
