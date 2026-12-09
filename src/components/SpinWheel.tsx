@@ -347,7 +347,7 @@ export function SpinWheel() {
                   . If no business deal is running, that slice pays 2 coins.
                 </li>
                 <li>
-                  Points are GoDesi credit for promotion on GoDesi (see{" "}
+                  GoDesi Coins are credit for promotion on GoDesi (see{" "}
                   <Link href="/rewards" className="underline">
                     rewards
                   </Link>
