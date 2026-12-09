@@ -960,20 +960,20 @@ export default async function BusinessProfilePage({
                 <div className="mt-4">
                   <p className="mb-1.5 text-sm font-bold text-slate-800">See me on social media</p>
                   <div className="flex flex-wrap gap-2">
-                      {BUSINESS_SOCIALS.map(({ key, label, icon }) =>
-                        business[key] ? (
-                          <a
-                            key={key}
-                            href={business[key] as string}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
-                          >
-                            <span aria-hidden>{icon}</span>
-                            {label}
-                          </a>
-                        ) : null,
-                      )}
+                    {BUSINESS_SOCIALS.map(({ key, label, icon }) =>
+                      business[key] ? (
+                        <a
+                          key={key}
+                          href={business[key] as string}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
+                        >
+                          <span aria-hidden>{icon}</span>
+                          {label}
+                        </a>
+                      ) : null,
+                    )}
                   </div>
                 </div>
               ) : null}
