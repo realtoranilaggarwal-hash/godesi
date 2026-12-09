@@ -368,12 +368,16 @@ export async function SmallBanners({
   start?: number;
   side?: "left" | "right";
 } = {}) {
-  if (isPhoneRequest() || (await adFreeViewer())) return null;
+  if (isPhoneRequest()) return null;
+  // Members finishing their profile see no sponsors; a page's own filled
+  // column shows GoDesi promos instead so it isn't left empty.
+  const adFree = await adFreeViewer();
+  if (adFree && !(embedded && fill)) return null;
   // Paid bookings are pinned once per page, on the right-side rail.
-  const pin = !embedded && side !== "left";
+  const pin = !embedded && side !== "left" && !adFree;
   const [booked, banners, categories] = await Promise.all([
     pin ? bookedBanners("MOBILE") : [],
-    activeBanners(["MOBILE", "WALL"], 20),
+    adFree ? [] : activeBanners(["MOBILE", "WALL"], 20),
     tree && side !== "left" ? categoryPickerGroups() : [],
   ]);
   const pinned = new Set(booked.map((banner) => banner.id));
@@ -388,6 +392,7 @@ export async function SmallBanners({
       show={show}
       embedded={embedded}
       fill={fill}
+      promosOnly={adFree}
       start={start}
       side={side}
       pinned={booked.map(small)}
