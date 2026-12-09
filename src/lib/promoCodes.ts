@@ -6,6 +6,8 @@ import { coins } from "@/lib/rewards";
 
 export const normalizePromoCode = normalizeCouponCode;
 
+const RAN_OUT = "promo-code-ran-out";
+
 /** The live promo code matching what a member typed, or null. */
 export async function findPromoCode(input: string) {
   const code = normalizePromoCode(input);
@@ -40,35 +42,35 @@ export async function redeemPromoCode(
   if (!promo)
     return { ok: false, error: "That code is not valid, used up or expired." };
 
-  // The ledger row's unique key is claimed first, so parallel requests from
-  // one member can take only one use of a limited code.
-  const entry = await db.pointsEntry
-    .create({
-      data: {
-        userId,
-        points: promo.points,
-        reason: "PROMO_CODE",
-        note: `Promo code ${promo.code}: ${coins(promo.points)}`,
-        uniqueKey: `${userId}:PROMO_CODE`,
-      },
-    })
-    .catch((error: unknown) => {
-      if (uniqueViolation(error)) return null;
-      throw error;
+  // One transaction: the unique ledger row stops parallel requests from one
+  // member, and the coins never land without a use being taken.
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.pointsEntry.create({
+        data: {
+          userId,
+          points: promo.points,
+          reason: "PROMO_CODE",
+          note: `Promo code ${promo.code}: ${coins(promo.points)}`,
+          uniqueKey: `${userId}:PROMO_CODE`,
+        },
+      });
+      const claimed = await tx.promoCode.updateMany({
+        where: {
+          id: promo.id,
+          active: true,
+          ...(promo.maxUses != null ? { uses: { lt: promo.maxUses } } : {}),
+        },
+        data: { uses: { increment: 1 } },
+      });
+      if (!claimed.count) throw new Error(RAN_OUT);
     });
-  if (!entry) return { ok: false, error: "You have already used a promo code." };
-
-  const claimed = await db.promoCode.updateMany({
-    where: {
-      id: promo.id,
-      active: true,
-      ...(promo.maxUses != null ? { uses: { lt: promo.maxUses } } : {}),
-    },
-    data: { uses: { increment: 1 } },
-  });
-  if (!claimed.count) {
-    await db.pointsEntry.delete({ where: { id: entry.id } });
-    return { ok: false, error: "That code has just run out." };
+  } catch (error) {
+    if (uniqueViolation(error))
+      return { ok: false, error: "You have already used a promo code." };
+    if (error instanceof Error && error.message === RAN_OUT)
+      return { ok: false, error: "That code has just run out." };
+    throw error;
   }
 
   await notify({
