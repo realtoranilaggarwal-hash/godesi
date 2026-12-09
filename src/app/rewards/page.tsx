@@ -40,6 +40,10 @@ const STEPS = [
 
 const QUESTIONS = [
   {
+    q: "What are GoDesi Coins, in short?",
+    a: "Free promotional credit on GoDesi. Earn them by joining with a video code, finishing your profile, posting, the daily wheel and inviting friends (you also get half of what your friends' invitees earn you). Spend them on banners, featured listings, a month of Pro or event promotion.",
+  },
+  {
     q: "Is it cash?",
     a: "No. GoDesi Coins are Godesi credit — you spend them on promotion instead of paying for it. That keeps the rewards free for everyone and there is nothing to withdraw or declare.",
   },
