@@ -778,6 +778,7 @@ export default async function BusinessProfilePage({
                       [
                         "Starting price",
                         business.priceFrom &&
+                        business.startingPrice !== null &&
                         plainAmount(business.priceFrom) === business.startingPrice
                           ? null
                           : business.priceFrom,
