@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { normalizeUsername, usernameError } from "@/lib/profiles";
+import {
+  normalizeUsername,
+  usernameError,
+  usernameIsPromoCode,
+} from "@/lib/profiles";
 import { ClaimHandleForm } from "@/components/forms/ClaimHandleForm";
 import { SignupForm } from "@/components/forms/SignupForm";
 import { SocialSignIn } from "@/components/SocialSignIn";
@@ -31,7 +35,10 @@ export default async function ClaimPage({
   searchParams: { u?: string; edit?: string };
 }) {
   const handle = normalizeUsername(searchParams.u ?? "");
-  const invalid = handle ? usernameError(handle) : null;
+  const invalid = handle
+    ? (usernameError(handle) ??
+      ((await usernameIsPromoCode(handle)) ? "That username is reserved." : null))
+    : null;
   const owner =
     handle && !invalid
       ? await db.user.findUnique({
