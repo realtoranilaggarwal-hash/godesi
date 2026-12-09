@@ -74,3 +74,25 @@ export function isMusicSubcategory(slug?: string | null) {
     ? (MUSIC_SUBCATEGORY_SLUGS as readonly string[]).includes(slug)
     : false;
 }
+
+/** Round brand-colored icons for social links, matching the share icons. */
+export const SOCIAL_ICON_STYLES: Record<string, { glyph: string; style: string }> = {
+  websiteUrl: { glyph: "🌐", style: "bg-indigo-600 text-white" },
+  instagramUrl: {
+    glyph: "📸",
+    style: "bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white",
+  },
+  facebookUrl: { glyph: "f", style: "bg-[#1877F2] text-white" },
+  youtubeUrl: { glyph: "▶", style: "bg-[#FF0000] text-white" },
+  linkedinUrl: { glyph: "in", style: "bg-[#0A66C2] text-white" },
+  xUrl: { glyph: "𝕏", style: "bg-black text-white" },
+  tiktokUrl: { glyph: "♪", style: "bg-black text-white" },
+  threadsUrl: { glyph: "@", style: "bg-black text-white" },
+  telegramUrl: { glyph: "✈", style: "bg-[#26A5E4] text-white" },
+  whatsappChannelUrl: { glyph: "💬", style: "bg-[#25D366] text-white" },
+  pinterestUrl: { glyph: "P", style: "bg-[#E60023] text-white" },
+  snapchatUrl: { glyph: "👻", style: "bg-[#FFFC00] text-black" },
+  yelpUrl: { glyph: "★", style: "bg-[#D32323] text-white" },
+  mapsUrl: { glyph: "📍", style: "bg-[#34A853] text-white" },
+  googleReviewUrl: { glyph: "G", style: "bg-[#4285F4] text-white" },
+};
