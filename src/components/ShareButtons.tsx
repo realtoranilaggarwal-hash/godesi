@@ -82,10 +82,12 @@ const NETWORKS: Network[] = [
 export function ShareButtons({
   url,
   title,
+  heading,
   className = "",
 }: {
   url: string;
   title: string;
+  heading?: string;
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -121,6 +123,7 @@ export function ShareButtons({
 
   return (
     <div className={`space-y-2 ${className}`}>
+      {heading ? <p className="text-sm font-bold text-slate-800">{heading}</p> : null}
       <div className="flex flex-wrap gap-2">
         <a
           href={`https://wa.me/?text=${encoded.message}`}

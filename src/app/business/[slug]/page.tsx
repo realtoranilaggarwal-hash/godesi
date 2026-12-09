@@ -157,6 +157,14 @@ export async function generateMetadata({
   };
 }
 
+/** A free-text price that is just a number ("5000", "1,200.50"), so it can be shown with its currency. */
+function plainAmount(text: string): number | null {
+  const trimmed = text.trim();
+  if (!/^\d[\d,]*(\.\d+)?$/.test(trimmed)) return null;
+  const amount = Number(trimmed.replace(/,/g, ""));
+  return Number.isFinite(amount) ? amount : null;
+}
+
 export default async function BusinessProfilePage({
   params,
   searchParams,
@@ -766,20 +774,30 @@ export default async function BusinessProfilePage({
                   </div>
                   <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm text-slate-700 sm:grid-cols-2">
                     {[
-                      ["Starting price", business.priceFrom],
-                      ["Per hour", business.priceHourly],
-                      ["Home visit extra", business.priceExtra],
-                      ["Availability", business.availability],
+                      // "Packages from" below already shows the starting price.
+                      ["Starting price", business.startingPrice === null ? business.priceFrom : null, true],
+                      ["Per hour", business.priceHourly, true],
+                      ["Home visit extra", business.priceExtra, true],
+                      ["Availability", business.availability, false],
                     ]
-                      .filter((row): row is [string, string] => Boolean(row[1]))
-                      .map(([label, value]) => (
-                        <div key={label}>
-                          <dt className="text-xs font-semibold text-violet-900/70">
-                            {label}
-                          </dt>
-                          <dd>{value}</dd>
-                        </div>
-                      ))}
+                      .filter((row): row is [string, string, boolean] => Boolean(row[1]))
+                      .map(([label, value, isPrice]) => {
+                        const amount = isPrice ? plainAmount(value) : null;
+                        return (
+                          <div key={label}>
+                            <dt className="text-xs font-semibold text-violet-900/70">
+                              {label}
+                            </dt>
+                            <dd>
+                              {amount !== null ? (
+                                <Money value={amount} currency={business.priceCurrency ?? "USD"} />
+                              ) : (
+                                value
+                              )}
+                            </dd>
+                          </div>
+                        );
+                      })}
                   </dl>
                 </div>
               ) : null}
@@ -907,6 +925,7 @@ export default async function BusinessProfilePage({
                 <ShareButtons
                   url={`${siteUrl()}/business/${business.slug}`}
                   title={business.name}
+                  heading="Share me"
                 />
               </div>
 
@@ -936,21 +955,28 @@ export default async function BusinessProfilePage({
                     Email
                   </a>
                 ) : null}
-                {BUSINESS_SOCIALS.map(({ key, label, icon }) =>
-                  business[key] ? (
-                    <a
-                      key={key}
-                      href={business[key] as string}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
-                    >
-                      <span aria-hidden>{icon}</span>
-                      {label}
-                    </a>
-                  ) : null,
-                )}
               </div>
+              {BUSINESS_SOCIALS.some(({ key }) => business[key]) ? (
+                <div className="mt-4">
+                  <p className="mb-1.5 text-sm font-bold text-slate-800">See me on social media</p>
+                  <div className="flex flex-wrap gap-2">
+                      {BUSINESS_SOCIALS.map(({ key, label, icon }) =>
+                        business[key] ? (
+                          <a
+                            key={key}
+                            href={business[key] as string}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold hover:bg-slate-50"
+                          >
+                            <span aria-hidden>{icon}</span>
+                            {label}
+                          </a>
+                        ) : null,
+                      )}
+                  </div>
+                </div>
+              ) : null}
             </div>
             </div>
           </Card>
