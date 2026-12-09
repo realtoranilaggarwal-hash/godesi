@@ -774,8 +774,15 @@ export default async function BusinessProfilePage({
                   </div>
                   <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm text-slate-700 sm:grid-cols-2">
                     {[
-                      // "Packages from" below already shows the starting price.
-                      ["Starting price", business.startingPrice === null ? business.priceFrom : null, true],
+                      // Skip when "Packages from" below already shows this same price.
+                      [
+                        "Starting price",
+                        business.priceFrom &&
+                        plainAmount(business.priceFrom) === business.startingPrice
+                          ? null
+                          : business.priceFrom,
+                        true,
+                      ],
                       ["Per hour", business.priceHourly, true],
                       ["Home visit extra", business.priceExtra, true],
                       ["Availability", business.availability, false],
