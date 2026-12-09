@@ -237,7 +237,12 @@ export function SmallBannerRail({
   );
 
   const stack = (
-    <div className="space-y-3" aria-label="Sponsored">
+    <div
+      className="space-y-3"
+      aria-label={
+        visiblePinned.length || visible.length ? "Sponsored" : "Explore GoDesi"
+      }
+    >
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         {visiblePinned.length || visible.length ? "Sponsored" : "Explore GoDesi"}
       </p>
