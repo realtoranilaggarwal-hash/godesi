@@ -38,12 +38,14 @@ async function suspicionReason(referrerId: string, ip: string | null) {
  * cleared so one invite can only ever pay out once. Suspicious signups are
  * recorded as PENDING and pay nothing until an admin approves them.
  */
-export async function creditReferral(newUserId: string) {
+export async function creditReferral(newUserId: string, typedUsername?: string) {
   const invite = await markInviteJoined(newUserId);
 
   const jar = cookies();
-  const username = jar.get(REFERRAL_COOKIE)?.value;
-  if (username) jar.delete(REFERRAL_COOKIE);
+  const cookieUsername = jar.get(REFERRAL_COOKIE)?.value;
+  if (cookieUsername) jar.delete(REFERRAL_COOKIE);
+  // A name typed in the signup "Referred by" box beats an older link click.
+  const username = typedUsername || cookieUsername;
 
   // The link is the usual path in; an invitation sent to this exact address
   // counts too, so a friend who typed the site name still credits the inviter.

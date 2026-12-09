@@ -133,6 +133,15 @@ export function usernameError(username: string) {
   return null;
 }
 
+/** Usernames double as referral codes, so one may not match a promo code. */
+export async function usernameIsPromoCode(username: string) {
+  const promo = await db.promoCode.findUnique({
+    where: { code: username.toUpperCase() },
+    select: { id: true },
+  });
+  return Boolean(promo);
+}
+
 /** Suggests a free handle from the member's name, e.g. "anil-biz-2". */
 export async function suggestUsername(name: string, email: string) {
   const base =
@@ -142,7 +151,8 @@ export async function suggestUsername(name: string, email: string) {
   // eslint-disable-next-line no-await-in-loop
   while (
     RESERVED_USERNAMES.has(candidate) ||
-    (await db.user.findUnique({ where: { username: candidate }, select: { id: true } }))
+    (await db.user.findUnique({ where: { username: candidate }, select: { id: true } })) ||
+    (await usernameIsPromoCode(candidate))
   ) {
     counter += 1;
     candidate = `${base}-${counter}`;

@@ -10,6 +10,7 @@ import { consumeEmailOtp, issueEmailOtp } from "@/lib/otp";
 import { canonicalEmail } from "@/lib/signupGuard";
 import { publishAfterVerification } from "@/lib/autoApprove";
 import { ensureUsername } from "@/lib/profiles";
+import { payPendingPromoCode } from "@/lib/promoCodes";
 
 async function findAccount(email: string) {
   return db.user.findFirst({
@@ -93,6 +94,7 @@ export async function resetPasswordAction(
     });
     if (!account.emailVerifiedAt) await publishAfterVerification(account.id);
     await ensureUsername(account.id);
+    await payPendingPromoCode(account.id);
     await createSession(account.id);
   } catch (error) {
     return fieldError(error);

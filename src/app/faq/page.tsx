@@ -732,7 +732,7 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
     ),
   },
   {
-    q: "🏆 How do Godesi points work?",
+    q: "🏆 How do GoDesi Coins work?",
     a: (
       <>
         <p>

@@ -10,7 +10,17 @@ export type EarnReason = Exclude<
   | "SCRATCH_WIN"
   | "PREDICT_WIN"
   | "PREDICT_LOSS"
+  | "PROMO_CODE"
+  | "REFERRAL_TIER2"
 >;
+
+/** What members see points called everywhere on the site. */
+export const COIN_NAME = "GoDesi Coins";
+
+/** "1 GoDesi Coin" / "200 GoDesi Coins". */
+export function coins(amount: number) {
+  return `${amount.toLocaleString("en-US")} GoDesi Coin${Math.abs(amount) === 1 ? "" : "s"}`;
+}
 
 /** Published reward table — admins can override any value in `RewardSetting`. */
 export const POINTS: Record<EarnReason, number> = {
@@ -57,7 +67,9 @@ export const REASON_LABELS: Record<PointsReason, string> = {
   DAILY_POLL: "You voted in today's question 🗳️",
   PREDICT_WIN: "You called the market right 🎯",
   PREDICT_LOSS: "Wrong call in the daily prediction",
-  REDEMPTION: "Points redeemed",
+  PROMO_CODE: "Bonus from a promo code 🎬",
+  REFERRAL_TIER2: "A friend of your friend joined or earned (tier 2)",
+  REDEMPTION: "Coins redeemed",
   ADJUSTMENT: "Adjusted by the Godesi team",
 };
 

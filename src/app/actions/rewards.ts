@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { publishPointsBanner } from "@/lib/pointsBanner";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { rewardFor } from "@/lib/rewards";
-import { wallet } from "@/lib/rewardsQueries";
+import { emailEnabled } from "@/lib/email";
+import { redeemPromoCode } from "@/lib/promoCodes";
+import { coins, rewardFor } from "@/lib/rewards";
+import { lockedPromoCoins, wallet } from "@/lib/rewardsQueries";
 import { notify } from "@/lib/notifications";
 import { type ActionState, fieldError } from "@/lib/actions";
 
@@ -61,10 +63,17 @@ export async function redeemPointsAction(
     const reward = rewardFor(String(formData.get("reward") ?? ""));
     if (!reward) return { error: "Pick a reward to redeem." };
 
-    const balance = (await wallet(user.id)).balance;
+    const [{ balance: total }, locked] = await Promise.all([
+      wallet(user.id),
+      lockedPromoCoins(user.id),
+    ]);
+    const balance = Math.max(0, total - locked);
     if (balance < reward.points) {
       return {
-        error: `You need ${reward.points - balance} more points for this reward.`,
+        error:
+          locked && total >= reward.points
+            ? `Finish your profile to unlock your ${coins(locked)} promo bonus.`
+            : `You need ${coins(reward.points - balance)} more for this reward.`,
       };
     }
 
@@ -114,7 +123,7 @@ export async function redeemPointsAction(
 
     await notify({
       userId: user.id,
-      title: `${reward.points} points redeemed`,
+      title: `${coins(reward.points)} redeemed`,
       body: applied
         ? `${reward.label} is active now.`
         : `${reward.label} — our team will set this up within 24 hours.`,
@@ -128,7 +137,7 @@ export async function redeemPointsAction(
         ? reward.key === "banner"
           ? "Done — your banner is live in the GoDesi sidebar for a month. We've emailed you a copy."
           : `Done — "${reward.label}" is active on your account.`
-        : `Redeemed ${reward.points} points — our team will set up "${reward.label}" within 24 hours.`,
+        : `Redeemed ${coins(reward.points)} — our team will set up "${reward.label}" within 24 hours.`,
     };
   } catch (error) {
     return fieldError(error);
@@ -169,4 +178,24 @@ export async function setMorningEmailAction(formData: FormData) {
   });
   revalidatePath("/dashboard/notifications");
   revalidatePath("/astrology/panchang");
+}
+
+/** A member enters a promo code after joining, e.g. from a GoDesi video. */
+export async function redeemPromoCodeAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const user = await requireUser();
+    if (emailEnabled() && !user.emailVerifiedAt)
+      return { error: "Verify your email first, then enter the code." };
+    const result = await redeemPromoCode(user.id, String(formData.get("code") ?? ""));
+    if (!result.ok) return { error: result.error };
+    revalidatePath("/dashboard/rewards");
+    return {
+      success: `+${coins(result.points)}! You can spend them once your profile is complete.`,
+    };
+  } catch (error) {
+    return fieldError(error);
+  }
 }

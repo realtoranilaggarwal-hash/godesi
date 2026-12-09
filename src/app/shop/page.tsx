@@ -104,7 +104,7 @@ export default async function ShopPage() {
             ? " As an Amazon Associate I earn from qualifying purchases."
             : ""}{" "}
           Prices, stock, delivery and returns are set by each store. Shopping
-          links never earn GoDesi points.
+          links never earn GoDesi Coins.
         </p>
       </header>
 

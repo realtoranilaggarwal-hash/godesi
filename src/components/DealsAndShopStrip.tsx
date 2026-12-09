@@ -107,7 +107,7 @@ export async function DealsAndShopStrip() {
       {storeOffers.length ? (
         <p className="text-xs text-slate-500">
           Store deals and the shop are paid links: GoDesi may earn a commission
-          at no extra cost to you. They never earn GoDesi points.
+          at no extra cost to you. They never earn GoDesi Coins.
         </p>
       ) : null}
     </section>

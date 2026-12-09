@@ -51,7 +51,7 @@ export async function inviteFriendsAction(
     if (!emailEnabled()) {
       return {
         error:
-          "Invites are switched off right now. Share your referral link instead — it earns the same points.",
+          "Invites are switched off right now. Share your referral link instead — it earns the same GoDesi Coins.",
       };
     }
 
@@ -86,7 +86,7 @@ export async function inviteFriendsAction(
     }
 
     return {
-      success: `Sent ${result.sent} ${result.sent === 1 ? "invite" : "invites"}${tail}. You earn points when they join.`,
+      success: `Sent ${result.sent} ${result.sent === 1 ? "invite" : "invites"}${tail}. You earn GoDesi Coins when they join.`,
     };
   } catch (error) {
     return fieldError(error);

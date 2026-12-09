@@ -49,8 +49,9 @@ export function InviteFriends({ signupPoints }: { signupPoints: number }) {
         Send invites
       </SubmitButton>
       <p className="text-xs text-slate-500">
-        You get {signupPoints} points when a friend actually joins — not for
-        sending. Points spend on promotion, ads, membership, Connect and Elite.
+        You get {signupPoints} GoDesi Coins when a friend actually joins — not
+        for sending. Coins spend on promotion, ads, membership, Connect and
+        Elite.
       </p>
     </form>
   );

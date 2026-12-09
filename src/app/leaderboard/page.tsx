@@ -25,7 +25,7 @@ export default async function LeaderboardPage() {
       <Card className="border-indigo-200 bg-gradient-to-br from-amber-50 via-white to-indigo-50">
         <h1 className="text-2xl font-black sm:text-3xl">🏅 Top contributors</h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-700">
-          Godesi points recognise the people who build the community — inviting
+          GoDesi Coins recognise the people who build the community — inviting
           members, listing businesses, reviewing honestly and reporting local
           news. Points are a recognition and rewards programme only; they are
           not money and carry no cash value.
@@ -104,7 +104,7 @@ export default async function LeaderboardPage() {
         <p className="text-sm text-slate-700">
           Want to climb the board?{" "}
           <Link href="/dashboard/rewards" className="font-bold underline">
-            Your points wallet →
+            Your GoDesi Coins wallet →
           </Link>{" "}
           shows what you have earned, what you spent, and what you can spend it
           on: featuring a listing, unlocking a requirement&apos;s contact

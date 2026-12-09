@@ -796,7 +796,7 @@ export default function EventFeesPage() {
             </li>
             <li>
               <span className="font-semibold text-slate-900">
-                Coupons and reward points
+                Coupons and GoDesi Coins
               </span>{" "}
               — issue a discount code with its own percentage and a limit on how
               many times it can be used, and advertise a bonus for buyers (free

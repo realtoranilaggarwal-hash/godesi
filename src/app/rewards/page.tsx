@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Refer & earn — get rewarded for promoting Godesi",
   description:
-    "Share Godesi, complete your profile and post listings to collect points, then spend them on featured placement, banner ads or a free month of Pro.",
+    "Share Godesi, complete your profile and post listings to collect coins, then spend them on featured placement, banner ads or a free month of Pro.",
   alternates: { canonical: `${siteUrl()}/rewards` },
 };
 
@@ -28,32 +28,36 @@ const STEPS = [
   },
   {
     icon: "⭐",
-    title: "Collect points",
+    title: "Collect coins",
     body: "You earn the moment someone joins with your link, and again when they finish their profile, post a listing or upgrade. Your own activity earns too.",
   },
   {
     icon: "🎁",
     title: "Spend them",
-    body: "Turn points into featured placement, a sidebar banner, homepage event promotion or a free month of Pro — no cash needed.",
+    body: "Turn coins into featured placement, a sidebar banner, homepage event promotion or a free month of Pro — no cash needed.",
   },
 ];
 
 const QUESTIONS = [
   {
     q: "Is it cash?",
-    a: "No. Points are Godesi credit — you spend them on promotion instead of paying for it. That keeps the rewards free for everyone and there is nothing to withdraw or declare.",
+    a: "No. GoDesi Coins are Godesi credit — you spend them on promotion instead of paying for it. That keeps the rewards free for everyone and there is nothing to withdraw or declare.",
   },
   {
-    q: "When do the points land?",
-    a: "Straight away for your own actions. Referral points appear when your invitee completes the step (signs up, finishes their profile, posts, upgrades) and are held for review if the signup looks automated.",
+    q: "When do the coins land?",
+    a: "Straight away for your own actions. Referral coins appear when your invitee completes the step (signs up, finishes their profile, posts, upgrades) and are held for review if the signup looks automated.",
   },
   {
-    q: "Do points expire?",
+    q: "I have a code from a GoDesi video. Where do I type it?",
+    a: "In the \u201cReferred by or promo code\u201d box when you sign up, or under Referrals & rewards on your dashboard if you already have an account. The coins arrive once your email is verified, and you can spend them once your profile is complete. Each member can use one code.",
+  },
+  {
+    q: "Do coins expire?",
     a: "No. Your balance stays until you spend it.",
   },
   {
     q: "Can I invite the same person twice?",
-    a: "Each person counts once. Duplicate or fake accounts are removed along with the points they generated.",
+    a: "Each person counts once. Duplicate or fake accounts are removed along with the coins they generated.",
   },
   {
     q: "Who can join?",
@@ -70,6 +74,10 @@ export default async function RewardsExplainerPage() {
     ["Your referral completes their profile", points.REFERRAL_PROFILE],
     ["Your referral posts a listing or event", points.REFERRAL_LISTING],
     ["Your referral upgrades to a paid plan", points.REFERRAL_UPGRADE],
+    [
+      "Tier 2: a friend of your friend joins or earns (half your friend's bonus)",
+      Math.floor(points.REFERRAL_SIGNUP / 2),
+    ],
     ["You complete your own business profile", points.PROFILE_CREATED],
     ["You post a listing or an event", points.LISTING_POSTED],
     ["You upgrade to a paid plan", points.PAID_UPGRADE],
@@ -87,8 +95,9 @@ export default async function RewardsExplainerPage() {
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-white/90">
             Invite desi businesses, share your own profile and post listings.
-            Every action earns points, and points buy the promotion other people
-            pay for.
+            Every action earns GoDesi Coins, and coins buy the promotion other
+            people pay for. Two-tier referrals pay you again, at half, when the
+            people you invite bring in their friends.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
             <Link
@@ -102,7 +111,7 @@ export default async function RewardsExplainerPage() {
               href="/pricing"
               className="rounded-xl border border-white/70 px-4 py-2"
             >
-              See what points replace
+              See what coins replace
             </Link>
           </div>
         </Card>
@@ -162,7 +171,7 @@ export default async function RewardsExplainerPage() {
           </Card>
 
           <Card>
-            <h2 className="mb-2 font-bold">What points buy</h2>
+            <h2 className="mb-2 font-bold">What GoDesi Coins buy</h2>
             <ul className="space-y-2 text-sm">
               {REWARDS.map((reward) => (
                 <li
@@ -170,7 +179,7 @@ export default async function RewardsExplainerPage() {
                   className="flex items-center justify-between gap-3"
                 >
                   <span className="text-slate-700">{reward.label}</span>
-                  <Badge tone="indigo">{reward.points} pts</Badge>
+                  <Badge tone="indigo">{reward.points} coins</Badge>
                 </li>
               ))}
             </ul>
@@ -193,7 +202,7 @@ export default async function RewardsExplainerPage() {
             ))}
           </dl>
           <p className="mt-3 text-xs text-slate-500">
-            Godesi may adjust point values or reverse points earned through fake
+            Godesi may adjust coin values or reverse coins earned through fake
             accounts, spam or misleading promotion. See our{" "}
             <Link href="/terms" className="underline">
               terms

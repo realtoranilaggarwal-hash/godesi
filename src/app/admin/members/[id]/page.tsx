@@ -172,7 +172,7 @@ export default async function MemberPage({
           <Row label="Property, rooms & items" value={listings} />
           <Row label="Events" value={events} />
           <Row label="Requirements" value={leads} />
-          <Row label="Reward points" value={points._sum.points ?? 0} />
+          <Row label="GoDesi Coins" value={points._sum.points ?? 0} />
           <Row label="Members referred" value={referrals} />
           <Row
             label="Paid so far"

@@ -10,7 +10,7 @@ const HIDDEN_ON = ["/rewards", "/dashboard/rewards", "/login", "/signup"];
 const MESSAGES = [
   "Did you know? Share Godesi and earn points for every business that joins.",
   "Promote your profile and get rewarded — points buy featured placement.",
-  "Share your listing on WhatsApp and collect reward points.",
+  "Share your listing on WhatsApp and collect GoDesi Coins.",
   "Invite a business, earn points, spend them on ads instead of cash.",
 ];
 

@@ -2,7 +2,7 @@
 export const SPIN_SLICES = [
   {
     key: "p2",
-    label: "2 points",
+    label: "2 coins",
     short: "2",
     points: 2,
     weight: 32,
@@ -18,7 +18,7 @@ export const SPIN_SLICES = [
   },
   {
     key: "p5",
-    label: "5 points",
+    label: "5 coins",
     short: "5",
     points: 5,
     weight: 25,
@@ -26,7 +26,7 @@ export const SPIN_SLICES = [
   },
   {
     key: "p25",
-    label: "25 points",
+    label: "25 coins",
     short: "25",
     points: 25,
     weight: 6,
@@ -34,7 +34,7 @@ export const SPIN_SLICES = [
   },
   {
     key: "p10",
-    label: "10 points",
+    label: "10 coins",
     short: "10",
     points: 10,
     weight: 15,
@@ -42,7 +42,7 @@ export const SPIN_SLICES = [
   },
   {
     key: "p50",
-    label: "50 points",
+    label: "50 coins",
     short: "50",
     points: 50,
     weight: 2,

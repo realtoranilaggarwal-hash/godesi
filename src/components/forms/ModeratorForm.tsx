@@ -24,7 +24,7 @@ export function ModeratorForm() {
       <fieldset>
         <legend className="text-sm font-bold">What can they do?</legend>
         <p className="text-xs text-slate-500">
-          Payments, plans, members, coupons and reward points always stay
+          Payments, plans, members, coupons and GoDesi Coins always stay
           admin-only.
         </p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">

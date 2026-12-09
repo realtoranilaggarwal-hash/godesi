@@ -278,7 +278,7 @@ function RadioLoginGate({ onClose }: { onClose: () => void }) {
         </h2>
         <p className="mt-1 text-sm text-slate-600">
           Your first station was on us. Members listen to every station free,
-          save favourites and earn reward points.
+          save favourites and earn GoDesi Coins.
         </p>
         <div className="mt-4 flex flex-col gap-2">
           <Link

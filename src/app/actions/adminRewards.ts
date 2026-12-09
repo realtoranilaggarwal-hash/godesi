@@ -4,9 +4,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth";
-import { type ActionState, fieldError } from "@/lib/actions";
+import { type ActionState, fieldError, uniqueViolation } from "@/lib/actions";
+import { normalizePromoCode } from "@/lib/promoCodes";
 import { notify } from "@/lib/notifications";
-import { POINTS, rewardFor, type EarnReason } from "@/lib/rewards";
+import { coins, POINTS, rewardFor, type EarnReason } from "@/lib/rewards";
 import { publishPointsBanner } from "@/lib/pointsBanner";
 import {
   awardPoints,
@@ -14,6 +15,76 @@ import {
 } from "@/lib/rewardsQueries";
 
 const EARN_REASONS = Object.keys(POINTS) as EarnReason[];
+
+const promoSchema = z.object({
+  code: z
+    .string()
+    .transform(normalizePromoCode)
+    .pipe(
+      z
+        .string()
+        .regex(/^[A-Z0-9_-]{3,30}$/, "Codes are 3–30 letters, numbers, - or _"),
+    ),
+  points: z.coerce
+    .number()
+    .int("Coins must be a whole number")
+    .min(1, "Give at least 1 coin")
+    .max(10_000, "Keep it under 10,000 coins"),
+  maxUses: z.coerce.number().int().min(1).optional(),
+  expiresAt: z.coerce.date().optional(),
+  note: z.string().trim().max(120).optional(),
+});
+
+/** New promo code, e.g. one read out in a GoDesi video. */
+export async function createPromoCodeAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    await requireRole("ADMIN");
+    const optional = (name: string) => {
+      const raw = String(formData.get(name) ?? "").trim();
+      return raw ? raw : undefined;
+    };
+    const parsed = promoSchema.safeParse({
+      code: formData.get("code") ?? "",
+      points: formData.get("points"),
+      maxUses: optional("maxUses"),
+      expiresAt: optional("expiresAt"),
+      note: optional("note"),
+    });
+    if (!parsed.success) return { error: parsed.error.issues[0].message };
+    const taken = await db.user.findUnique({
+      where: { username: parsed.data.code.toLowerCase() },
+      select: { id: true },
+    });
+    if (taken)
+      return {
+        error: "A member already has that username — pick another code.",
+      };
+    await db.promoCode.create({ data: parsed.data });
+    revalidatePath("/admin/rewards");
+    return {
+      success: `${parsed.data.code} is live: ${coins(parsed.data.points)} each.`,
+    };
+  } catch (error) {
+    if (uniqueViolation(error)) return { error: "That code already exists." };
+    return fieldError(error);
+  }
+}
+
+/** Switches a promo code off, or back on. */
+export async function togglePromoCodeAction(formData: FormData) {
+  await requireRole("ADMIN");
+  const id = String(formData.get("id") ?? "");
+  const promo = await db.promoCode.findUnique({ where: { id } });
+  if (!promo) throw new Error("Code not found");
+  await db.promoCode.update({
+    where: { id },
+    data: { active: !promo.active },
+  });
+  revalidatePath("/admin/rewards");
+}
 
 /** Admin override of any published point value. */
 export async function setRewardPointsAction(
@@ -28,7 +99,7 @@ export async function setRewardPointsAction(
       if (typeof raw !== "string" || raw.trim() === "") continue;
       const points = Number(raw);
       if (!Number.isInteger(points) || points < 0 || points > 100_000) {
-        return { error: `Enter a whole number of points for ${reason}.` };
+        return { error: `Enter a whole number of coins for ${reason}.` };
       }
       await db.rewardSetting.upsert({
         where: { key: reason },
@@ -86,7 +157,7 @@ export async function adjustUserPointsAction(
     });
     await notify({
       userId: user.id,
-      title: `${parsed.data.points > 0 ? "+" : ""}${parsed.data.points} points`,
+      title: `${parsed.data.points > 0 ? "+" : ""}${coins(parsed.data.points)}`,
       body: parsed.data.note,
       href: "/dashboard/rewards",
     });
@@ -132,11 +203,13 @@ export async function reviewReferralAction(formData: FormData) {
       );
     }
   } else if (referral.status !== "REJECTED") {
-    const credited = await db.pointsEntry.aggregate({
+    // Tier-1 and tier-2 bonuses share the referral id; reverse each payee.
+    const credited = await db.pointsEntry.groupBy({
+      by: ["userId"],
       where: { referralId: referral.id },
       _sum: { points: true },
     });
-    const reversal = credited._sum.points ?? 0;
+    const reversals = credited.filter((row) => (row._sum.points ?? 0) > 0);
 
     await db.$transaction([
       db.referral.update({ where: { id }, data: { status: "REJECTED" } }),
@@ -144,23 +217,21 @@ export async function reviewReferralAction(formData: FormData) {
         where: { id: referral.userId },
         data: { referredById: null },
       }),
-      ...(reversal > 0
-        ? [
-            db.pointsEntry.create({
-              data: {
-                userId: referral.referrerId,
-                points: -reversal,
-                reason: "ADJUSTMENT",
-                note: "Referral rejected after review",
-              },
-            }),
-          ]
-        : []),
+      ...reversals.map((row) =>
+        db.pointsEntry.create({
+          data: {
+            userId: row.userId,
+            points: -(row._sum.points ?? 0),
+            reason: "ADJUSTMENT",
+            note: "Referral rejected after review",
+          },
+        }),
+      ),
     ]);
     await notify({
       userId: referral.referrerId,
       title: "A referral was rejected",
-      body: "It looked like a duplicate or self-referral, so the points were reversed.",
+      body: "It looked like a duplicate or self-referral, so its GoDesi Coins were reversed.",
       href: "/dashboard/rewards",
     });
   }
@@ -215,7 +286,7 @@ export async function reviewRedemptionAction(formData: FormData) {
     await notify({
       userId: redemption.userId,
       title: "Reward refunded",
-      body: `${redemption.points} points are back in your wallet.`,
+      body: `${coins(redemption.points)} are back in your wallet.`,
       href: "/dashboard/rewards",
     });
   }
