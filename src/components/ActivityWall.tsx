@@ -110,7 +110,7 @@ export async function ActivityWall({
       </div>
 
       <div
-        className={`wall-scroller mt-2 h-[420px] ${stretch ? "lg:h-auto lg:min-h-[420px] lg:flex-1" : ""}`}
+        className={`wall-scroller mt-2 h-[420px] ${stretch ? "lg:h-auto lg:min-h-[420px] lg:flex-[1_1_0px]" : ""}`}
       >
         <div className="wall-track space-y-2">
           {items.map((item) => (
