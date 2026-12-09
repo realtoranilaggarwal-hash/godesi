@@ -444,7 +444,8 @@ export default async function HomePage() {
             ) : null}
 
             <ActivityWall
-              limit={16}
+              limit={30}
+              stretch={hasNews}
               className={hasNews ? "" : "lg:col-span-3"}
             />
           </div>

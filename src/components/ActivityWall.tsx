@@ -78,17 +78,20 @@ export async function ActivityWall({
   limit = 12,
   heading = `#${WALL_TAG} live wall`,
   className = "",
+  stretch = false,
 }: {
   limit?: number;
   heading?: string;
   className?: string;
+  /** Grow to the height of the column it sits in (from lg up). */
+  stretch?: boolean;
 }) {
   const items = await wallItems(limit);
   if (items.length < 3) return null;
 
   return (
     <section
-      className={`min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-3 ${className}`}
+      className={`min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-3 ${stretch ? "lg:flex lg:flex-col" : ""} ${className}`}
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-1.5 text-sm font-black text-slate-900">
@@ -106,7 +109,9 @@ export async function ActivityWall({
         </Link>
       </div>
 
-      <div className="wall-scroller mt-2 h-[420px]">
+      <div
+        className={`wall-scroller mt-2 h-[420px] ${stretch ? "lg:h-auto lg:min-h-[420px] lg:flex-[1_1_0px]" : ""}`}
+      >
         <div className="wall-track space-y-2">
           {items.map((item) => (
             <WallCard key={item.id} item={item} />

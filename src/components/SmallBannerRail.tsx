@@ -96,6 +96,7 @@ export function SmallBannerRail({
   categories = [],
   fill = false,
   phone = false,
+  promosOnly = false,
   pinned = [],
 }: {
   banners: SmallBanner[];
@@ -114,6 +115,8 @@ export function SmallBannerRail({
   fill?: boolean;
   /** Under the page content on phones, where there is no side rail. */
   phone?: boolean;
+  /** GoDesi promos only: no "advertise" tiles, for ad-free viewers. */
+  promosOnly?: boolean;
 }) {
   const pathname = usePathname();
   const [offset, setOffset] = useState(start);
@@ -216,7 +219,8 @@ export function SmallBannerRail({
   const visiblePinned = fills ? pinned.slice(0, slots) : pinned;
   const remaining = Math.max(0, slots - visiblePinned.length);
   const showBookSpot =
-    !fills || remaining >= 2 || (remaining === 1 && banners.length === 0);
+    !promosOnly &&
+    (!fills || remaining >= 2 || (remaining === 1 && banners.length === 0));
   const count = phone
     ? slots
     : fills
@@ -226,14 +230,19 @@ export function SmallBannerRail({
     { length: Math.min(count, banners.length) },
     (_, index) => banners[(offset + index) % banners.length],
   );
-  const showAdStats = count > visible.length;
+  const showAdStats = !promosOnly && count > visible.length;
   const house = Array.from(
-    { length: Math.max(0, count - visible.length - 1) },
+    { length: Math.max(0, count - visible.length - (showAdStats ? 1 : 0)) },
     (_, index) => HOUSE_BANNERS[(offset + index) % HOUSE_BANNERS.length],
   );
 
   const stack = (
-    <div className="space-y-3" aria-label="Sponsored">
+    <div
+      className="space-y-3"
+      aria-label={
+        visiblePinned.length || visible.length ? "Sponsored" : "Explore GoDesi"
+      }
+    >
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         {visiblePinned.length || visible.length ? "Sponsored" : "Explore GoDesi"}
       </p>
