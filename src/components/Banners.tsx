@@ -333,7 +333,7 @@ export async function SidebarBanners({
         }).map((_, index) => (
           <AdvertiseHere
             key={`sky-open-${index}`}
-            label="160 × 600"
+            label={`160 × 600 · slot ${index + 1}`}
             height={SKYSCRAPER_SIZE.height}
             width={SKYSCRAPER_SIZE.width}
             slot="SKYSCRAPER"
