@@ -127,6 +127,8 @@ const AD_STATS_PROMO = {
 const AD_STATS_IMAGES = [
   { src: "/banners/advertise-stats-970x90.png", width: 970, height: 90 },
   { src: "/banners/advertise-stats-320x100.png", width: 320, height: 100 },
+  { src: "/banners/advertise-here-160x600.jpg", width: 160, height: 600 },
+  { src: "/banners/advertise-here-300x600.jpg", width: 300, height: 600 },
 ];
 
 /** Sells GoDesi's live radio, which keeps playing while visitors browse. */
