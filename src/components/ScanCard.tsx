@@ -232,10 +232,11 @@ export function ScanCard({
   /** Owner preview: links are inert and the button doesn't stick. */
   preview?: boolean;
 }) {
+  const whatsapp = rows.find((row) => row.key === "whatsapp");
   return (
     <section
       aria-label={`${name} contact card`}
-      className="overflow-hidden rounded-3xl bg-white shadow-lg ring-1 ring-slate-200"
+      className="overflow-clip rounded-3xl bg-white shadow-lg ring-1 ring-slate-200"
     >
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element -- member-supplied URL
@@ -284,16 +285,29 @@ export function ScanCard({
             </li>
           ))}
         </ul>
-        {saveHref ? (
+        {saveHref || whatsapp ? (
           <div
-            className={`${preview ? "" : "sticky bottom-4"} mt-6 flex justify-center`}
+            className={`${preview ? "" : "sticky bottom-4"} mt-6 flex justify-center gap-3`}
           >
-            <a
-              href={preview ? undefined : saveHref}
-              className="rounded-full bg-[#e5675f] px-10 py-3.5 text-xl font-bold text-white shadow-lg ring-8 ring-[#e5675f]/15 hover:brightness-95"
-            >
-              Save contact
-            </a>
+            {whatsapp ? (
+              <a
+                href={preview ? undefined : whatsapp.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#25D366] px-3 py-3.5 text-base font-bold text-white shadow-lg ring-8 ring-[#25D366]/15 hover:brightness-95"
+              >
+                <RowIcon icon="chat" />
+                WhatsApp
+              </a>
+            ) : null}
+            {saveHref ? (
+              <a
+                href={preview ? undefined : saveHref}
+                className={`${whatsapp ? "flex-1 px-3 text-base" : "px-10 text-xl"} whitespace-nowrap rounded-full bg-[#e5675f] py-3.5 text-center font-bold text-white shadow-lg ring-8 ring-[#e5675f]/15 hover:brightness-95`}
+              >
+                Save contact
+              </a>
+            ) : null}
           </div>
         ) : null}
         {preview ? null : (
