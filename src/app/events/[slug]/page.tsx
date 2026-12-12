@@ -576,8 +576,10 @@ export default async function EventPage({
       <ScrollTop />
       {past ? null : imported ? (
         <StickyTicketButton label="RSVP free" />
-      ) : pushedOnly || ticketTiers.length || event.price ? (
+      ) : pushedOnly || (left > 0 && (ticketTiers.length || event.price)) ? (
         <StickyTicketButton label="Buy tickets" />
+      ) : left > 0 ? (
+        <StickyTicketButton label="Book free" />
       ) : null}
       <div className="min-w-0 flex-1 space-y-6">
         <script
