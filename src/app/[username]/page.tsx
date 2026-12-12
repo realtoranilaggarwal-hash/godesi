@@ -196,7 +196,7 @@ export default async function PublicProfilePage({
       {isOwner || !user.username ? null : (
         <TrackVisit username={user.username} fromQr={fromQr} />
       )}
-      {fromQr && user.username ? (
+      {fromQr && user.username && !user.personalProfileHidden ? (
         <div className="mx-auto max-w-md">
           {isOwner ? (
             <p className="mb-3 rounded-2xl bg-indigo-50 px-4 py-2 text-center text-sm text-indigo-900">
