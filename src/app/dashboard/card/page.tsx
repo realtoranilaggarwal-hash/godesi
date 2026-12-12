@@ -186,7 +186,9 @@ export default async function DashboardCardPage() {
             business,
             ownerPlan !== "FREE" && !business.hideContact,
           )}
-          saveHref={`/card/${business.slug}/vcf`}
+          saveHref={
+            business.status === "APPROVED" ? `/card/${business.slug}/vcf` : null
+          }
         />
       </ScanPreview>
     </div>
