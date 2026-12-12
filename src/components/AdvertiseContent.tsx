@@ -166,8 +166,9 @@ export async function AdvertiseContent({
       ) : null}
 
       <nav
+        id="placements"
         aria-label="Banner sizes"
-        className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+        className="scroll-mt-24 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
       >
         {order.map((slot) => {
           const placement = AD_PLACEMENTS[slot];
