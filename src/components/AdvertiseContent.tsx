@@ -104,7 +104,7 @@ export async function AdvertiseContent({
           </ul>
           <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
             <Link
-              href="#placements"
+              href="#book"
               className="rounded-xl bg-yellow-300 px-5 py-2.5 text-sm font-bold text-slate-900 hover:bg-yellow-200"
             >
               See sizes &amp; rates
@@ -203,7 +203,7 @@ export async function AdvertiseContent({
       </nav>
 
       <section
-        id="placements"
+        id="book"
         className="grid scroll-mt-24 gap-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         {order.map((slot) => {
@@ -323,7 +323,7 @@ export async function AdvertiseContent({
 
       <WallPromo />
 
-      <Card id="book">
+      <Card id="how-booking-works">
         <h2 className="text-lg font-bold">
           Two ways to book — and how rotation works
         </h2>
