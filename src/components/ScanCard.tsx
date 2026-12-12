@@ -162,7 +162,9 @@ export function businessScanRows(business: ScanBusiness, paidContact: boolean) {
       text: place,
       sub: "Directions",
       href:
-        business.mapsUrl ??
+        (business.mapsUrl && /^https?:\/\//i.test(business.mapsUrl)
+          ? business.mapsUrl
+          : null) ??
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${business.name} ${place}`)}`,
     });
   }
