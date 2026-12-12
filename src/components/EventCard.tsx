@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatEventDate, hidesSeatsLeft, isPast, seatsLeft } from "@/lib/events";
+import { formatEventDate, hasEnded, hidesSeatsLeft, seatsLeft } from "@/lib/events";
 import { Money } from "@/components/Money";
 import { Badge } from "@/components/ui";
 import { eventFeatureIcon } from "@/lib/eventOptions";
@@ -15,6 +15,7 @@ export type EventListItem = {
   slug: string;
   title: string;
   startsAt: Date;
+  endsAt?: Date | null;
   timeZone?: string | null;
   venue: string;
   hallName?: string | null;
@@ -57,7 +58,7 @@ export function EventCard({
   posterTop?: boolean;
 }) {
   const left = seatsLeft(event);
-  const past = isPast(event);
+  const past = hasEnded(event);
   const imported = Boolean(event.sourceId);
   const tile = variant === "tile";
   const compact = variant === "compact" || tile;

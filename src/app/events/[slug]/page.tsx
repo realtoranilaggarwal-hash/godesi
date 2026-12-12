@@ -23,6 +23,7 @@ import { Money } from "@/components/Money";
 import {
   formatEventDate,
   formatEventEnd,
+  hasEnded,
   isPast,
   pooledSeatsLeft,
   seatsLeft,
@@ -425,6 +426,7 @@ export default async function EventPage({
     event.category?.color,
   );
   const past = isPast(event);
+  const ended = hasEnded(event);
   /**
    * A comp email links here with ?comp=CODE: pre-pick its tickets and allow more than 10.
    * Without the link (e.g. lost while signing up), use an unused code sent to the viewer's verified email.
@@ -603,7 +605,7 @@ export default async function EventPage({
           <Alert>{searchParams.error}</Alert>
         ) : null}
 
-        {past ? (
+        {ended ? (
           <div
             role="status"
             className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-800 px-4 py-3 text-white shadow"
@@ -731,7 +733,7 @@ export default async function EventPage({
               {event.partnerStatus === "APPROVED" ? (
                 <Badge tone="amber">🔥 Godesi Partner Event</Badge>
               ) : null}
-              {past ? <Badge tone="slate">Past event</Badge> : null}
+              {ended ? <Badge tone="slate">Past event</Badge> : null}
               {left === 0 && !past && !imported && !pushedOnly ? (
                 <Badge tone="red">Sold out</Badge>
               ) : null}

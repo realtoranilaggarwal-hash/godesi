@@ -67,6 +67,11 @@ export function isPast(event: { startsAt: Date }) {
   return event.startsAt.getTime() < Date.now();
 }
 
+/** Over for good: past its end time, or its start when no end is set. */
+export function hasEnded(event: { startsAt: Date; endsAt?: Date | null }) {
+  return (event.endsAt ?? event.startsAt).getTime() < Date.now();
+}
+
 /**
  * "EST", "IST" — the zone's own abbreviation. No single locale knows them all:
  * en-US names the American zones and calls Kolkata "GMT+5:30", en-IN the other
