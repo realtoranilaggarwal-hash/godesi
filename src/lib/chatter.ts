@@ -232,13 +232,35 @@ export function eventCommentsReturnPath(slug: string) {
   return `/events/${slug}?at=comments`;
 }
 
+/** Where a post made on a member profile sends the visitor back to, e.g. "/harsan-singh". */
+export function profileReturnPath(value: unknown) {
+  return typeof value === "string" && /^\/[A-Za-z0-9._-]{1,60}$/.test(value)
+    ? value
+    : null;
+}
+
 /** Comments under an event page, newest first, each with its replies oldest first. */
 export async function eventComments(eventId: string) {
+  return chatterThreads({ eventId, parentId: null }, 50);
+}
+
+/** A member's own Chatter posts plus posts others left on their profile, for their profile page. */
+export async function memberChatter(userId: string) {
+  return chatterThreads(
+    {
+      parentId: null,
+      OR: [{ authorId: userId, eventId: null }, { profileUserId: userId }],
+    },
+    10,
+  );
+}
+
+async function chatterThreads(where: Prisma.ChatterPostWhereInput, take: number) {
   const visible = { hiddenAt: null, author: { bannedAt: null } };
   const comments = await db.chatterPost.findMany({
-    where: { eventId, parentId: null, ...visible },
+    where: { ...where, ...visible },
     orderBy: { createdAt: "desc" },
-    take: 50,
+    take,
     select: postSelect,
   });
   const replies = comments.length
