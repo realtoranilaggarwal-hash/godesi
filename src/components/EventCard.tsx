@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatEventDate, hidesSeatsLeft, seatsLeft } from "@/lib/events";
+import { formatEventDate, hidesSeatsLeft, isPast, seatsLeft } from "@/lib/events";
 import { Money } from "@/components/Money";
 import { Badge } from "@/components/ui";
 import { eventFeatureIcon } from "@/lib/eventOptions";
@@ -57,6 +57,7 @@ export function EventCard({
   posterTop?: boolean;
 }) {
   const left = seatsLeft(event);
+  const past = isPast(event);
   const imported = Boolean(event.sourceId);
   const tile = variant === "tile";
   const compact = variant === "compact" || tile;
@@ -91,7 +92,13 @@ export function EventCard({
           featured ? "rounded-[17px]" : "rounded-2xl border border-slate-200"
         }`}
       >
-        {event.price ||
+        {past ? (
+          <span className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-slate-800/90 py-1 text-center text-xs font-black uppercase tracking-widest text-white">
+            Past event
+          </span>
+        ) : null}
+        {past ||
+        event.price ||
         imported ||
         event.tiers?.some((tier) => tier.price > 0) ? null : (
           <FreeRibbon />
@@ -172,7 +179,7 @@ export function EventCard({
             {event.partnerStatus === "APPROVED" ? (
               <Badge tone="amber">🔥 Partner event</Badge>
             ) : null}
-            {left === 0 && event.seatsTotal > 0 && !imported ? (
+            {left === 0 && event.seatsTotal > 0 && !imported && !past ? (
               <Badge tone="red">Sold out</Badge>
             ) : null}
           </div>
@@ -241,11 +248,13 @@ export function EventCard({
               )}
             </span>
             <span className="text-xs text-slate-500">
-              {imported
-                ? "Community calendar"
-                : hidesSeatsLeft(event)
-                  ? "Limited seats"
-                  : `${left} seat${left === 1 ? "" : "s"} left`}
+              {past
+                ? "Event over"
+                : imported
+                  ? "Community calendar"
+                  : hidesSeatsLeft(event)
+                    ? "Limited seats"
+                    : `${left} seat${left === 1 ? "" : "s"} left`}
             </span>
           </div>
         </div>

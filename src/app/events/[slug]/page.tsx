@@ -603,6 +603,27 @@ export default async function EventPage({
           <Alert>{searchParams.error}</Alert>
         ) : null}
 
+        {past ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-800 px-4 py-3 text-white shadow"
+          >
+            <p className="text-sm">
+              <span className="mr-2 rounded bg-white px-2 py-0.5 text-xs font-black uppercase tracking-widest text-slate-900">
+                Past event
+              </span>
+              This event already took place on{" "}
+              {formatEventDate(event.startsAt, event.timeZone)}.
+            </p>
+            <Link
+              href="/events"
+              className="text-sm font-bold text-amber-300 hover:underline"
+            >
+              See upcoming events →
+            </Link>
+          </div>
+        ) : null}
+
         {/* Where the visitor is, and the way back to the list they came from. */}
         <nav
           aria-label="Breadcrumb"
@@ -710,7 +731,7 @@ export default async function EventPage({
               {event.partnerStatus === "APPROVED" ? (
                 <Badge tone="amber">🔥 Godesi Partner Event</Badge>
               ) : null}
-              {past ? <Badge tone="slate">Finished</Badge> : null}
+              {past ? <Badge tone="slate">Past event</Badge> : null}
               {left === 0 && !past && !imported && !pushedOnly ? (
                 <Badge tone="red">Sold out</Badge>
               ) : null}
