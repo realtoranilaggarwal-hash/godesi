@@ -34,6 +34,8 @@ export function StickyTicketButton({ label }: { label: string }) {
         if (!tickets) return;
         event.preventDefault();
         tickets.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (!tickets.hasAttribute("tabindex")) tickets.tabIndex = -1;
+        tickets.focus({ preventScroll: true });
         history.replaceState(null, "", "#tickets");
       }}
       className="fab-anchor fixed bottom-20 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-rose-600 to-indigo-600 px-6 py-3 text-sm font-black text-white shadow-xl ring-2 ring-white hover:brightness-110 sm:bottom-6"
