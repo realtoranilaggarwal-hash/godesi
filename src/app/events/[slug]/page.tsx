@@ -72,6 +72,7 @@ import { EventAttendees } from "@/components/EventAttendees";
 import { MapEmbed } from "@/components/MapEmbed";
 import { GodesiMark } from "@/components/GodesiMark";
 import { ScrollTop } from "@/components/ScrollTop";
+import { StickyTicketButton } from "@/components/StickyTicketButton";
 import { DeleteEventButton } from "@/components/forms/DeleteEventButton";
 import { EventSponsors } from "@/components/EventSponsors";
 import { SponsorRequestsPanel } from "@/components/SponsorRequestsPanel";
@@ -567,9 +568,19 @@ export default async function EventPage({
         }),
   };
 
+  const foldBox = "group rounded-2xl border border-slate-200 bg-slate-50/60 p-3";
+  const foldSummary = "cursor-pointer text-sm font-bold text-slate-800";
+
   return (
     <div className="flex gap-6">
       <ScrollTop />
+      {past ? null : imported ? (
+        <StickyTicketButton label="RSVP free" />
+      ) : pushedOnly || (left > 0 && (ticketTiers.length || event.price)) ? (
+        <StickyTicketButton label="Buy tickets" />
+      ) : left > 0 ? (
+        <StickyTicketButton label="Book free" />
+      ) : null}
       <div className="min-w-0 flex-1 space-y-6">
         <script
           type="application/ld+json"
@@ -1047,12 +1058,30 @@ export default async function EventPage({
                 ))}
               </div>
             ) : null}
-            <VideoEmbed url={event.videoUrl} title={event.title} />
-            <PhotoAlbumGallery url={event.albumUrl} heading="Event photos" />
-            <EventSponsors
-              sponsors={sponsors}
-              rewardOpen={event.startsAt > new Date()}
-            />
+            {event.videoUrl || event.albumUrl ? (
+              <details className={foldBox}>
+                <summary className={foldSummary}>
+                  🎬 {event.videoUrl && event.albumUrl ? "Event video & photos" : event.videoUrl ? "Event video" : "Event photos"}
+                </summary>
+                <div className="mt-3 space-y-4">
+                  <VideoEmbed url={event.videoUrl} title={event.title} />
+                  <PhotoAlbumGallery url={event.albumUrl} heading="Event photos" />
+                </div>
+              </details>
+            ) : null}
+            {sponsors.length ? (
+              <details className={foldBox}>
+                <summary className={foldSummary}>
+                  🤝 Our sponsors &amp; ticket discounts ({sponsors.length})
+                </summary>
+                <div className="mt-3">
+                  <EventSponsors
+                    sponsors={sponsors}
+                    rewardOpen={event.startsAt > new Date()}
+                  />
+                </div>
+              </details>
+            ) : null}
             {isOwnerOrDesk ? (
               <SponsorRequestsPanel eventId={event.id} sponsors={allSponsors} />
             ) : null}
@@ -1092,18 +1121,23 @@ export default async function EventPage({
             ) : null}
             {!past && isNye2027(event.slug) ? <NyeWhatsAppGroup /> : null}
             {isNye2027(event.slug) && nyeVideosLive() ? (
-              <PlaylistGallery
-                url={GODESI_PLAYLISTS.events}
-                owner="GoDesi"
-                heading="Watch: GoDesi New Year's Eve party"
-              />
-            ) : null}
-            {isNye2027(event.slug) && nyeVideosLive() ? (
-              <PlaylistGallery
-                url={GODESI_PLAYLISTS.nyeDance}
-                owner="NewYearEvesParty.com"
-                heading="💃 Learn the dance moves for New Year's Eve"
-              />
+              <details className={foldBox}>
+                <summary className={foldSummary}>
+                  🎬 Watch videos: last year&apos;s party &amp; dance moves
+                </summary>
+                <div className="mt-3 space-y-4">
+                  <PlaylistGallery
+                    url={GODESI_PLAYLISTS.events}
+                    owner="GoDesi"
+                    heading="Watch: GoDesi New Year's Eve party"
+                  />
+                  <PlaylistGallery
+                    url={GODESI_PLAYLISTS.nyeDance}
+                    owner="NewYearEvesParty.com"
+                    heading="💃 Learn the dance moves for New Year's Eve"
+                  />
+                </div>
+              </details>
             ) : null}
             {ACADEMY_ORGANIZER_IDS.includes(event.organizerId) && event.tags.includes(ACADEMY.tag) ? (
               <AcademyEventNote />
