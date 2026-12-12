@@ -78,6 +78,8 @@ export function ChatterPostCard({
   following,
   uploads,
   onEventPage = false,
+  stayOn,
+  canRemove = false,
 }: {
   post: ChatterPostRow;
   viewerId: string | null;
@@ -86,6 +88,10 @@ export function ChatterPostCard({
   uploads: boolean;
   /** Deleting here re-renders the event page in place instead of redirecting. */
   onEventPage?: boolean;
+  /** On a member profile: deleting re-renders that page (e.g. "/harsan-singh"). */
+  stayOn?: string;
+  /** The viewer owns the profile wall this post sits on. */
+  canRemove?: boolean;
 }) {
   const author = post.author;
   const name = properName(author.name);
@@ -235,8 +241,8 @@ export function ChatterPostCard({
               />
               <form action={deleteChatterPostAction}>
                 <input type="hidden" name="id" value={post.id} />
-                {onEventPage ? (
-                  <input type="hidden" name="stay" value="1" />
+                {onEventPage || stayOn ? (
+                  <input type="hidden" name="stay" value={stayOn ?? "1"} />
                 ) : null}
                 <button
                   type="submit"
@@ -248,6 +254,20 @@ export function ChatterPostCard({
             </>
           ) : viewerId ? (
             <>
+              {canRemove ? (
+                <form action={deleteChatterPostAction}>
+                  <input type="hidden" name="id" value={post.id} />
+                  {stayOn ? (
+                    <input type="hidden" name="stay" value={stayOn} />
+                  ) : null}
+                  <button
+                    type="submit"
+                    className="text-xs font-semibold text-slate-500 hover:text-rose-600"
+                  >
+                    🗑 Remove
+                  </button>
+                </form>
+              ) : null}
               <ChatterReportForm postId={post.id} />
               <form action={blockChatterMemberAction}>
                 <input type="hidden" name="userId" value={author.id} />

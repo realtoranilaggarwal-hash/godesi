@@ -32,6 +32,7 @@ import { alumniFor } from "@/lib/alumniQueries";
 import { wallet } from "@/lib/rewardsQueries";
 import { ContributionScore } from "@/components/ContributionScore";
 import { PostIdeasBanner } from "@/components/PostIdeasBanner";
+import { ProfileChatter } from "@/components/chatter/ProfileChatter";
 import { RailRectangles } from "@/components/Banners";
 import { categoryPickerGroups } from "@/components/CategoryNav";
 import { CategoryTree } from "@/components/CategoryTree";
@@ -341,6 +342,14 @@ export default async function PublicProfilePage({
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {user.username ? (
+            <ProfileChatter
+              authorId={user.id}
+              firstName={properName(user.name).split(" ")[0]}
+              profilePath={`/${user.username}`}
+              viewerId={viewer?.id ?? null}
+            />
+          ) : null}
           {facts.length ? (
             <Card>
               <h2 className="text-lg font-bold">

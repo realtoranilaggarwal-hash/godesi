@@ -22,17 +22,25 @@ export function ChatterComposer({
   defaultCity,
   defaultTopic,
   uploads,
+  stayOn,
+  profileUserId,
+  placeholder,
 }: {
   parentId?: string;
   eventId?: string;
   defaultCity?: string | null;
   defaultTopic?: string;
   uploads: boolean;
+  /** Posting from a member profile: stay on that page (e.g. "/harsan-singh"). */
+  stayOn?: string;
+  /** Posting on someone else's profile wall. */
+  profileUserId?: string;
+  placeholder?: string;
 }) {
   const [state, formAction] = useFormState(createChatterPostAction, emptyState);
   const [length, setLength] = useState(0);
   const form = useRef<HTMLFormElement>(null);
-  const short = Boolean(parentId || eventId);
+  const short = Boolean(parentId || eventId || stayOn);
 
   useEffect(() => {
     if (state.success) {
@@ -47,6 +55,10 @@ export function ChatterComposer({
         <input type="hidden" name="parentId" value={parentId} />
       ) : null}
       {eventId ? <input type="hidden" name="eventId" value={eventId} /> : null}
+      {stayOn ? <input type="hidden" name="stay" value={stayOn} /> : null}
+      {profileUserId ? (
+        <input type="hidden" name="profileUserId" value={profileUserId} />
+      ) : null}
       <textarea
         name="body"
         required
@@ -54,11 +66,12 @@ export function ChatterComposer({
         maxLength={CHATTER_MAX}
         onChange={(event) => setLength(event.target.value.length)}
         placeholder={
-          parentId
+          placeholder ??
+          (parentId
             ? "Write a reply…"
             : eventId
               ? "Ask a question, or tell people you're going…"
-              : "What's on your mind? Add #words so others can find it."
+              : "What's on your mind? Add #words so others can find it.")
         }
         aria-label={
           parentId ? "Your reply" : eventId ? "Your comment" : "Your post"

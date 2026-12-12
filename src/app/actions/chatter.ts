@@ -19,6 +19,7 @@ import {
   eventCommentsPath,
   eventCommentsReturnPath,
   extractHashtags,
+  profileReturnPath,
   isChatterLanguage,
   isChatterTopic,
 } from "@/lib/chatter";
@@ -86,6 +87,7 @@ export async function createChatterPostAction(
   let createdId: string;
   let parentId: string | null = null;
   let eventSlug: string | null = null;
+  const stayOn = profileReturnPath(formData.get("stay"));
   try {
     const user = await requireUser();
     if (!user.emailVerifiedAt) {
@@ -119,6 +121,7 @@ export async function createChatterPostAction(
       city: string;
       organizerId: string;
     } | null = null;
+    let profileUser: { id: string; username: string | null } | null = null;
     if (rawParent) {
       parent = await db.chatterPost.findFirst({
         where: { id: rawParent, hiddenAt: null },
@@ -160,6 +163,24 @@ export async function createChatterPostAction(
         if (!event) return { error: "That event is no longer available." };
         eventSlug = event.slug;
       }
+      const rawProfile = String(formData.get("profileUserId") ?? "").trim();
+      if (!event && rawProfile && rawProfile !== user.id) {
+        profileUser = await db.user.findFirst({
+          where: { id: rawProfile, bannedAt: null },
+          select: { id: true, username: true },
+        });
+        if (!profileUser) return { error: "That member is no longer available." };
+        const blockedByOwner = await db.chatterBlock.findUnique({
+          where: {
+            blockerId_blockedId: {
+              blockerId: profileUser.id,
+              blockedId: user.id,
+            },
+          },
+          select: { blockerId: true },
+        });
+        if (blockedByOwner) return { error: "You can't post on this profile." };
+      }
     }
 
     const photo = await readPhoto(formData, user.id);
@@ -181,6 +202,7 @@ export async function createChatterPostAction(
           language: parsed.data.language,
           tags: extractHashtags(parsed.data.body),
           parentId,
+          profileUserId: profileUser?.id ?? null,
         },
         select: { id: true },
       });
@@ -206,6 +228,16 @@ export async function createChatterPostAction(
             : chatterPath(parent.id),
       });
     }
+    if (profileUser) {
+      await notify({
+        userId: profileUser.id,
+        title: `${properName(user.name)} posted on your GoDesi profile`,
+        body: chatterExcerpt(parsed.data.body, 120),
+        href: profileUser.username
+          ? `/${profileUser.username}#chatter`
+          : chatterPath(createdId),
+      });
+    }
     if (event && event.organizerId !== user.id) {
       await notify({
         userId: event.organizerId,
@@ -216,11 +248,13 @@ export async function createChatterPostAction(
     }
     refreshChatter(createdId, parentId);
     if (eventSlug) revalidatePath(`/events/${eventSlug}`);
+    if (stayOn) revalidatePath(stayOn);
   } catch (error) {
     return fieldError(error);
   }
   if (parentId) return { success: "Reply posted." };
   if (eventSlug) return { success: "Comment posted." };
+  if (stayOn) return { success: "Posted." };
   redirect(chatterPath(createdId));
 }
 
@@ -296,10 +330,15 @@ export async function deleteChatterPostAction(formData: FormData) {
     select: {
       authorId: true,
       parentId: true,
+      profileUserId: true,
+      parent: { select: { profileUserId: true } },
       event: { select: { slug: true } },
     },
   });
-  if (!post || post.authorId !== user.id) return;
+  // Members can also remove what others leave on their own profile wall.
+  const onOwnWall =
+    post?.profileUserId === user.id || post?.parent?.profileUserId === user.id;
+  if (!post || (post.authorId !== user.id && !onOwnWall)) return;
   await db.$transaction(async (tx) => {
     await tx.chatterPost.delete({ where: { id } });
     if (post.parentId) {
@@ -315,6 +354,11 @@ export async function deleteChatterPostAction(formData: FormData) {
     revalidatePath(`/events/${post.event.slug}`);
     if (formData.get("stay")) return;
     redirect(eventCommentsReturnPath(post.event.slug));
+  }
+  const stayOn = profileReturnPath(formData.get("stay"));
+  if (stayOn) {
+    revalidatePath(stayOn);
+    return;
   }
   redirect(post.parentId ? chatterPath(post.parentId) : "/chatter");
 }

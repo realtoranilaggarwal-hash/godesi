@@ -382,11 +382,11 @@ model User {
   points       PointsEntry[]
   redemptions  Redemption[]
 
-  referredById String?
-  referredBy   User?   @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referredById     String?
+  referredBy       User?   @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
   /// Promo code typed at signup, paid out once the email is verified.
   pendingPromoCode String?
-  referrals    User[]  @relation("Referrals")
+  referrals        User[]  @relation("Referrals")
 
   referralMade     Referral?  @relation("ReferralInvitee")
   referralsTracked Referral[] @relation("ReferralInviter")
@@ -553,101 +553,101 @@ model Listing {
   genderPref  GenderPreference?
 
   /// Property fields below are set only on PROPERTY_SALE / PROPERTY_RENT.
-  propertyGroup     PropertyGroup?
+  propertyGroup       PropertyGroup?
   /// Slug from PROPERTY_TYPES, e.g. "apartment", "office-space", "agricultural-land".
-  propertyType      String?
-  postedByRole      PostedByRole?
-  bathrooms         Int?
-  balconies         Int?
-  builtUpArea       Int?
-  carpetArea        Int?
+  propertyType        String?
+  postedByRole        PostedByRole?
+  bathrooms           Int?
+  balconies           Int?
+  builtUpArea         Int?
+  carpetArea          Int?
   /// Unit both areas are given in: "sqft", "sqm", "sqyd", "acre", "guntha".
-  areaUnit          String?
+  areaUnit            String?
   /// Bracket slug from PROPERTY_AGES, e.g. "under-construction", "0-5".
-  propertyAge       String?
-  floor             Int?
-  totalFloors       Int?
+  propertyAge         String?
+  floor               Int?
+  totalFloors         Int?
   /// Compass slug from FACINGS, e.g. "north-east".
-  facing            String?
+  facing              String?
   /// Slug from OWNERSHIPS, e.g. "freehold", "leasehold".
-  ownership         String?
-  negotiable        Boolean        @default(false)
-  underLoan         Boolean        @default(false)
+  ownership           String?
+  negotiable          Boolean        @default(false)
+  underLoan           Boolean        @default(false)
   /// Refundable deposit and monthly maintenance, in the same currency as price.
-  deposit           Int?
-  maintenance       Int?
+  deposit             Int?
+  maintenance         Int?
   /// US market fields. Lot size is the plot; `builtUpArea` is finished space.
-  lotSize           Int?
+  lotSize             Int?
   /// Unit of `lotSize` alone: "sqft" or "acre".
-  lotUnit           String?
+  lotUnit             String?
   /// Baths counted the American way: full (bath + shower), three-quarter
   /// (shower, no tub) and half (no bathing). `bathrooms` stays the full count.
-  threeQuarterBaths Int?
-  halfBaths         Int?
-  yearBuilt         Int?
+  threeQuarterBaths   Int?
+  halfBaths           Int?
+  yearBuilt           Int?
   /// Slug from SALE_TYPES, e.g. "resale", "new-construction", "foreclosure".
-  saleType          String?
+  saleType            String?
   /// Slugs from CONSTRUCTION_TYPES, FLOORING_TYPES, PARKING_TYPES and
   /// PROPERTY_HIGHLIGHTS; unknown values are dropped on save.
-  construction      String[]       @default([])
-  flooring          String[]       @default([])
-  parkingTypes      String[]       @default([])
-  highlights        String[]       @default([])
+  construction        String[]       @default([])
+  flooring            String[]       @default([])
+  parkingTypes        String[]       @default([])
+  highlights          String[]       @default([])
   /// Monthly HOA or condo fee and the yearly property tax, in `currency`.
-  hoaFee            Int?
-  propertyTax       Int?
+  hoaFee              Int?
+  propertyTax         Int?
   /// Next open house, and when it ends the same day.
-  openHouseAt       DateTime?
-  openHouseEndsAt   DateTime?
+  openHouseAt         DateTime?
+  openHouseEndsAt     DateTime?
   /// Local school district, which US buyers search on as hard as price.
-  schoolDistrict    String?
+  schoolDistrict      String?
   /// MLS number so a listing can be matched against the public record.
-  mlsNumber         String?
-  parkingCar        Int?
-  parkingBike       Int?
+  mlsNumber           String?
+  parkingCar          Int?
+  parkingBike         Int?
   /// Slugs from AMENITIES and UTILITIES; unknown values are dropped on save.
-  amenities         String[]       @default([])
-  utilities         String[]       @default([])
+  amenities           String[]       @default([])
+  utilities           String[]       @default([])
   /// Matterport/YouTube-style walkthrough, and a Google Maps pin.
-  tourUrl           String?
-  mapUrl            String?
-  state             String?
-  country           String?
-  availableFrom     DateTime?
+  tourUrl             String?
+  mapUrl              String?
+  state               String?
+  country             String?
+  availableFrom       DateTime?
   /// Slug from TENANT_PREFS, e.g. "family", "bachelors", "company".
-  tenantPref        String?
+  tenantPref          String?
   /// Cross-border buyers and investors browse these as their own sections.
-  nriFriendly       Boolean        @default(false)
-  investmentDeal    Boolean        @default(false)
+  nriFriendly         Boolean        @default(false)
+  investmentDeal      Boolean        @default(false)
   /// Direct contact, revealed to signed-in members only; guests get WhatsApp.
-  contactName       String?
-  contactPhone      String?
-  contactEmail      String?
+  contactName         String?
+  contactPhone        String?
+  contactEmail        String?
   /// Buy & sell items pick a subcategory of "buy-sell" (jewellery, furniture…).
-  categorySlug      String?
+  categorySlug        String?
   /// Marketplace items: how the buyer gets the item — "pickup" (collect at the
   /// seller's location), "ship" (seller ships it) or "either".
-  deliveryOption    String?
-  whatsapp          String
+  deliveryOption      String?
+  whatsapp            String
   /// Walkthrough video pasted from YouTube or Vimeo.
-  videoUrl          String?
+  videoUrl            String?
   /// Public Google Photos album shown as a gallery; Google hosts the photos.
-  albumUrl          String?
-  status            ListingStatus  @default(APPROVED)
-  featured          Boolean        @default(false)
+  albumUrl            String?
+  status              ListingStatus  @default(APPROVED)
+  featured            Boolean        @default(false)
   /// Buy & sell: last time the seller posted, edited or said it is still for sale.
-  confirmedAt       DateTime       @default(now())
+  confirmedAt         DateTime       @default(now())
   /// Buy & sell: when we emailed to ask if it is still for sale; cleared on reply.
   availabilityAskedAt DateTime?
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
 
   ownerId String
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   images  ListingImage[]
   vehicle VehicleDetails?
-  leads  ListingLead[]
+  leads   ListingLead[]
 
   @@index([kind, city])
   @@index([kind, status, featured])
@@ -2653,19 +2653,19 @@ model VehicleDetails {
   year         Int
   /// Distance driven, in `mileageUnit`.
   mileage      Int?
-  mileageUnit  String   @default("mi")
+  mileageUnit  String    @default("mi")
   fuelType     String?
   transmission String?
   ownership    String?
   condition    String?
   /// Asking price in whole currency units.
   price        Int?
-  currency     String   @default("USD")
-  negotiable   Boolean  @default(false)
-  features     String[] @default([])
-  documents    String[] @default([])
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  currency     String    @default("USD")
+  negotiable   Boolean   @default(false)
+  features     String[]  @default([])
+  documents    String[]  @default([])
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   @@index([make, model])
   @@index([vehicleType, year])
@@ -3422,36 +3422,39 @@ model AmbassadorClick {
 
 /// Short public post on GoDesi Chatter; a reply when `parentId` is set.
 model ChatterPost {
-  id           String        @id @default(cuid())
-  authorId     String
-  author       User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  body         String
-  imageUrl     String?
+  id            String        @id @default(cuid())
+  authorId      String
+  author        User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body          String
+  imageUrl      String?
   /// lib/chatter CHATTER_TOPICS id.
-  topic        String        @default("general")
-  city         String?
+  topic         String        @default("general")
+  city          String?
   /// lib/chatter CHATTER_LANGUAGES code.
-  language     String        @default("en")
+  language      String        @default("en")
   /// #words from the body, lower-case and without the #.
-  tags         String[]      @default([])
-  parentId     String?
-  parent       ChatterPost?  @relation("ChatterReplies", fields: [parentId], references: [id], onDelete: Cascade)
-  replies      ChatterPost[] @relation("ChatterReplies")
+  tags          String[]      @default([])
+  parentId      String?
+  parent        ChatterPost?  @relation("ChatterReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       ChatterPost[] @relation("ChatterReplies")
   /// Set on comments under an event page, and on their replies.
-  eventId      String?
-  event        Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  likeCount    Int           @default(0)
-  replyCount   Int           @default(0)
+  eventId       String?
+  event         Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  /// Set on posts left on a member's profile page by someone else (User id).
+  profileUserId String?
+  likeCount     Int           @default(0)
+  replyCount    Int           @default(0)
   /// Set by staff, or automatically once enough members report it.
-  hiddenAt     DateTime?
-  hiddenReason String?
-  editedAt     DateTime?
-  createdAt    DateTime      @default(now())
+  hiddenAt      DateTime?
+  hiddenReason  String?
+  editedAt      DateTime?
+  createdAt     DateTime      @default(now())
 
   likes   ChatterLike[]
   reports ChatterReport[]
 
   @@index([parentId, hiddenAt, createdAt])
+  @@index([profileUserId, createdAt])
   @@index([authorId, createdAt])
   @@index([topic, createdAt])
   @@index([city, createdAt])
