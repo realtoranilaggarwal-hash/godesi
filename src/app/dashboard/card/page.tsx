@@ -182,7 +182,10 @@ export default async function DashboardCardPage() {
             business.categoryRef?.name ??
             business.category
           }
-          rows={businessScanRows(business, paidContact)}
+          rows={businessScanRows(
+            business,
+            ownerPlan !== "FREE" && !business.hideContact,
+          )}
           saveHref={`/card/${business.slug}/vcf`}
         />
       </ScanPreview>
