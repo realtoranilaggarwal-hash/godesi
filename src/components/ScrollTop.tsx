@@ -20,7 +20,9 @@ export function ScrollTop() {
       const target = hash ? document.getElementById(hash) : null;
       if (target) {
         /** A collapsed section linked by #id (e.g. #sponsor) opens on arrival. */
-        if (target instanceof HTMLDetailsElement) target.open = true;
+        for (let el: Element | null = target; el; el = el.parentElement) {
+          if (el instanceof HTMLDetailsElement) el.open = true;
+        }
         target.scrollIntoView({ block: "start", behavior: "auto" });
         return;
       }
@@ -36,7 +38,21 @@ export function ScrollTop() {
       setTimeout(top, 200),
       setTimeout(top, 500),
     ];
-    return () => timers.forEach(clearTimeout);
+    /** In-page #links to a section inside a collapsed <details> open it too. */
+    const onHash = () => {
+      const target = document.getElementById(
+        decodeURIComponent(window.location.hash.slice(1)),
+      );
+      for (let el = target?.parentElement ?? null; el; el = el.parentElement) {
+        if (el instanceof HTMLDetailsElement) el.open = true;
+      }
+      target?.scrollIntoView({ block: "start" });
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      timers.forEach(clearTimeout);
+      window.removeEventListener("hashchange", onHash);
+    };
   }, []);
   return null;
 }
