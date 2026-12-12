@@ -510,7 +510,9 @@ export default async function BusinessProfilePage({
               name={business.name}
               title={business.subcategoryRef?.name ?? business.categoryRef?.name ?? business.category}
               rows={businessScanRows(business, contactVisible)}
-              saveHref={`/card/${business.slug}/vcf`}
+              saveHref={
+                business.status === "APPROVED" ? `/card/${business.slug}/vcf` : null
+              }
             />
           </div>
         ) : null}

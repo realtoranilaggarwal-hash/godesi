@@ -225,7 +225,8 @@ export function ScanCard({
   name: string;
   title?: string | null;
   rows: ScanRow[];
-  saveHref: string;
+  /** Null hides the button (e.g. a listing not approved yet). */
+  saveHref: string | null;
   /** Owner preview: links are inert and the button doesn't stick. */
   preview?: boolean;
 }) {
@@ -281,16 +282,18 @@ export function ScanCard({
             </li>
           ))}
         </ul>
-        <div
-          className={`${preview ? "" : "sticky bottom-4"} mt-6 flex justify-center`}
-        >
-          <a
-            href={preview ? undefined : saveHref}
-            className="rounded-full bg-[#e5675f] px-10 py-3.5 text-xl font-bold text-white shadow-lg ring-8 ring-[#e5675f]/15 hover:brightness-95"
+        {saveHref ? (
+          <div
+            className={`${preview ? "" : "sticky bottom-4"} mt-6 flex justify-center`}
           >
-            Save contact
-          </a>
-        </div>
+            <a
+              href={preview ? undefined : saveHref}
+              className="rounded-full bg-[#e5675f] px-10 py-3.5 text-xl font-bold text-white shadow-lg ring-8 ring-[#e5675f]/15 hover:brightness-95"
+            >
+              Save contact
+            </a>
+          </div>
+        ) : null}
         {preview ? null : (
           <p className="mt-4 text-center text-xs text-slate-500">
             Full GoDesi profile below ↓
