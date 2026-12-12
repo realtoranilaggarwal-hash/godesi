@@ -28,6 +28,7 @@ import { AdBookingForm } from "@/components/forms/AdBookingForm";
 import { WallPromo } from "@/components/WallPromo";
 import { DesignHelp } from "@/components/DesignHelp";
 import { Alert, Card, LinkButton } from "@/components/ui";
+import { BUY_THIS_SPOT_SIZES } from "@/lib/adCreatives";
 
 const ERRORS: Record<string, string> = {
   cancelled: "Checkout was cancelled — you have not been charged.",
@@ -41,9 +42,14 @@ function couponSlotError(slot?: string, months?: string) {
   const placement = AD_SLOT_ORDER.includes(slot as BannerSlot)
     ? AD_PLACEMENTS[slot as BannerSlot]
     : null;
-  const term = Number(months) > 0 ? `paid monthly for up to ${Number(months)} month${Number(months) > 1 ? "s" : ""}` : null;
+  const term =
+    Number(months) > 0
+      ? `paid monthly for up to ${Number(months)} month${Number(months) > 1 ? "s" : ""}`
+      : null;
   const what = [
-    placement ? `the ${placement.name} (${placement.size.width} x ${placement.size.height})` : null,
+    placement
+      ? `the ${placement.name} (${placement.size.width} x ${placement.size.height})`
+      : null,
     term,
   ].filter(Boolean);
   return what.length
@@ -72,44 +78,73 @@ export async function AdvertiseContent({
 
   return (
     <div className="space-y-8">
-      <section className="rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-8 text-white">
-        <p className="text-xs font-semibold uppercase tracking-widest text-white/80">
-          Advertising
-        </p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
-          Advertise on Godesi
-        </h1>
-        <p className="mt-3 max-w-2xl text-white/90">
-          Put your brand in front of people actively looking for desi
-          businesses, services, events and news. Choose a placement, upload your
-          banner, and track impressions, clicks and CTR from your dashboard.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link
-            href="#placements"
-            className="rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
-          >
-            See rates
-          </Link>
-          <Link
-            href="/dashboard/ads"
-            className="rounded-xl border border-white/70 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-          >
-            Advertiser dashboard
-          </Link>
-          <Link
-            href="/advertise/proposal"
-            className="rounded-xl border border-white/70 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-          >
-            New Year&rsquo;s Eve Partnership — $500 / $2,000
-          </Link>
-          <Link
-            href="/media-kit"
-            className="rounded-xl border border-white/70 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-          >
-            GoDesi flyers (media kit)
-          </Link>
+      <section className="grid items-center gap-6 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white sm:p-8 md:grid-cols-[minmax(0,1fr)_220px]">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-white/80">
+            Advertising
+          </p>
+          <h1 className="mt-2 text-2xl font-bold sm:text-4xl">
+            Buy this spot on GoDesi
+          </h1>
+          <p className="mt-3 max-w-2xl text-white/90">
+            Put your brand in front of people actively looking for desi
+            businesses, services, events and news. Pick a size below, upload
+            your banner, and track every view and click from your dashboard.
+          </p>
+          <ul className="mt-4 hidden flex-wrap gap-2 text-xs font-semibold sm:flex">
+            <li className="rounded-full bg-white/15 px-3 py-1">
+              ✓ Targeted desi audience
+            </li>
+            <li className="rounded-full bg-white/15 px-3 py-1">
+              ✓ Pay monthly or per view
+            </li>
+            <li className="rounded-full bg-white/15 px-3 py-1">
+              ✓ Live views &amp; clicks
+            </li>
+          </ul>
+          <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
+            <Link
+              href="#placements"
+              className="rounded-xl bg-yellow-300 px-5 py-2.5 text-sm font-bold text-slate-900 hover:bg-yellow-200"
+            >
+              See sizes &amp; rates
+            </Link>
+            <Link
+              href="/dashboard/ads"
+              className="rounded-xl border border-white/70 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-sm"
+            >
+              Advertiser dashboard
+            </Link>
+            <Link
+              href="/advertise/proposal"
+              className="rounded-xl border border-white/70 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-sm"
+            >
+              New Year&rsquo;s Eve Partnership — $500 / $2,000
+            </Link>
+            <Link
+              href="/media-kit"
+              className="rounded-xl border border-white/70 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-sm"
+            >
+              GoDesi flyers (media kit)
+            </Link>
+          </div>
         </div>
+        <a
+          href={BUY_THIS_SPOT_SIZES}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mx-auto hidden w-full max-w-[220px] overflow-hidden rounded-2xl bg-white shadow-lg ring-4 ring-white/30 md:block"
+          title="Every banner size on one page"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={BUY_THIS_SPOT_SIZES}
+            alt="GoDesi banner sizes: small banner, rectangles, half page, skyscraper and leaderboards"
+            width={760}
+            height={808}
+            className="h-auto w-full"
+          />
+        </a>
       </section>
 
       {user?.role === "ADMIN" ? (
@@ -130,51 +165,47 @@ export async function AdvertiseContent({
         </Alert>
       ) : null}
 
-      <AdPriceMap currency={currency} />
+      <nav
+        aria-label="Banner sizes"
+        className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+      >
+        {order.map((slot) => {
+          const placement = AD_PLACEMENTS[slot];
+          return (
+            <a
+              key={slot}
+              href={`#slot-${slot}`}
+              className="flex flex-col items-center justify-between gap-1 rounded-xl border border-slate-200 bg-white p-2 text-center shadow-sm transition hover:border-indigo-400 hover:shadow-md"
+            >
+              {slot === "SKIN" ? (
+                <TopStripPreview className="w-full" />
+              ) : (
+                <AdPreview
+                  width={placement.size.width}
+                  height={placement.size.height}
+                  maxHeight={56}
+                  showSize={false}
+                />
+              )}
+              <span className="text-xs font-bold leading-tight text-slate-800">
+                {placement.name}
+              </span>
+              <span className="text-[11px] text-slate-500">
+                {placement.size.width}×{placement.size.height} ·{" "}
+                <strong className="text-slate-800">
+                  {formatAdPrice(placement, currency).replace(/\.00$/, "")}
+                </strong>
+                {slot === "WALL" ? "/brick" : "/mo"}
+              </span>
+            </a>
+          );
+        })}
+      </nav>
 
-      <WallPromo />
-
-      <Card id="book">
-        <h2 className="text-lg font-bold">
-          Two ways to book — and how rotation works
-        </h2>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl bg-slate-50 p-3">
-            <p className="text-sm font-bold">Monthly</p>
-            <p className="mt-1 text-sm text-slate-600">
-              Your banner runs for the months you book, from the day we approve
-              it. Book now to hold next month, and longer bookings are
-              discounted.
-            </p>
-          </div>
-          <div className="rounded-xl bg-slate-50 p-3">
-            <p className="text-sm font-bold">Pay per views</p>
-            <p className="mt-1 text-sm text-slate-600">
-              Buy a pack of views instead of a date range. Your banner retires
-              itself the moment the last purchased view is delivered — you never
-              pay for more.
-            </p>
-          </div>
-        </div>
-        <p className="mt-3 text-sm text-slate-600">
-          Every spot is shared. When several advertisers book the same placement
-          their banners <strong>rotate</strong>: each page view shows one of
-          them, weighted so everyone gets a fair share of the views they paid
-          for. That means a spot that already shows an ad is still bookable —
-          you simply join the rotation.
-        </p>
-        <p className="mt-2 text-sm text-slate-600">
-          Every view and click is counted. Watch them live in{" "}
-          <Link href="/dashboard/ads" className="font-semibold text-indigo-600">
-            your dashboard → my ads
-          </Link>
-          , with impressions, clicks and CTR for each banner you run.
-        </p>
-      </Card>
-
-      <AdCostComparison />
-
-      <section id="placements" className="grid gap-4 lg:grid-cols-3">
+      <section
+        id="placements"
+        className="grid scroll-mt-24 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      >
         {order.map((slot) => {
           const placement = AD_PLACEMENTS[slot];
           const running = usedBySlot.get(slot) ?? 0;
@@ -205,6 +236,7 @@ export async function AdvertiseContent({
                 <AdPreview
                   width={placement.size.width}
                   height={placement.size.height}
+                  maxHeight={150}
                   className="mt-4"
                 />
               )}
@@ -218,7 +250,7 @@ export async function AdvertiseContent({
 
               <p className="mt-4 text-sm text-slate-600">{placement.blurb}</p>
 
-              <ul className="mt-3 space-y-1 text-sm text-slate-600">
+              <ul className="mt-3 hidden space-y-1 text-sm text-slate-600 sm:block">
                 {placement.highlights.map((item) => (
                   <li key={item}>• {item}</li>
                 ))}
@@ -286,6 +318,50 @@ export async function AdvertiseContent({
           );
         })}
       </section>
+
+      <AdPriceMap currency={currency} />
+
+      <WallPromo />
+
+      <Card id="book">
+        <h2 className="text-lg font-bold">
+          Two ways to book — and how rotation works
+        </h2>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl bg-slate-50 p-3">
+            <p className="text-sm font-bold">Monthly</p>
+            <p className="mt-1 text-sm text-slate-600">
+              Your banner runs for the months you book, from the day we approve
+              it. Book now to hold next month, and longer bookings are
+              discounted.
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-50 p-3">
+            <p className="text-sm font-bold">Pay per views</p>
+            <p className="mt-1 text-sm text-slate-600">
+              Buy a pack of views instead of a date range. Your banner retires
+              itself the moment the last purchased view is delivered — you never
+              pay for more.
+            </p>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-slate-600">
+          Every spot is shared. When several advertisers book the same placement
+          their banners <strong>rotate</strong>: each page view shows one of
+          them, weighted so everyone gets a fair share of the views they paid
+          for. That means a spot that already shows an ad is still bookable —
+          you simply join the rotation.
+        </p>
+        <p className="mt-2 text-sm text-slate-600">
+          Every view and click is counted. Watch them live in{" "}
+          <Link href="/dashboard/ads" className="font-semibold text-indigo-600">
+            your dashboard → my ads
+          </Link>
+          , with impressions, clicks and CTR for each banner you run.
+        </p>
+      </Card>
+
+      <AdCostComparison />
 
       <Card id="text-links">
         <div className="flex flex-wrap items-start justify-between gap-3">

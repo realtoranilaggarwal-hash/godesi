@@ -10,7 +10,7 @@ import type { PickerGroup } from "@/components/CategoryPicker";
 
 /** Leads every rail's GoDesi promos: sells the slot with its live stats. */
 const AD_STATS_BANNER = {
-  src: "/banners/advertise-stats-320x100.png",
+  src: "/banners/buy-this-spot-320x100.jpg",
   title: "Advertise here — see every view & click on your own live dashboard",
 };
 

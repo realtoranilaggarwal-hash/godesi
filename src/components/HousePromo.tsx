@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buyThisSpotFor } from "@/lib/adCreatives";
 
 /**
  * Fills a placement nobody has bought and Google has not filled. An empty band
@@ -123,14 +124,6 @@ const AD_STATS_PROMO = {
   tone: "from-orange-500 via-pink-600 to-purple-700",
 };
 
-/** Ready-made creatives for the shapes they fit. */
-const AD_STATS_IMAGES = [
-  { src: "/banners/advertise-stats-970x90.png", width: 970, height: 90 },
-  { src: "/banners/advertise-stats-320x100.png", width: 320, height: 100 },
-  { src: "/banners/advertise-here-160x600.jpg", width: 160, height: 600 },
-  { src: "/banners/advertise-here-300x600.jpg", width: 300, height: 600 },
-];
-
 /** Sells GoDesi's live radio, which keeps playing while visitors browse. */
 const RADIO_PROMO = {
   emoji: "📻",
@@ -183,9 +176,7 @@ export function HousePromo({
         ? RADIO_IMAGES[1]
         : RADIO_IMAGES[0]
       : fitting(RADIO_IMAGES, ratio)
-    : ratio >= 7
-      ? AD_STATS_IMAGES[0]
-      : fitting(AD_STATS_IMAGES, ratio);
+    : buyThisSpotFor(width, height);
 
   if (image) {
     return (
