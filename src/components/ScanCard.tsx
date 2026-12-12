@@ -93,7 +93,9 @@ function linkRows(
 ): ScanRow[] {
   return socials.flatMap(({ key, label }) => {
     const url = source[key];
-    if (typeof url !== "string" || !url || skip.includes(key)) return [];
+    if (typeof url !== "string" || !/^https?:\/\//i.test(url) || skip.includes(key)) {
+      return [];
+    }
     return [
       {
         key,
