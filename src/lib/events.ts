@@ -69,7 +69,8 @@ export function isPast(event: { startsAt: Date }) {
 
 /** Over for good: past its end time, or its start when no end is set. */
 export function hasEnded(event: { startsAt: Date; endsAt?: Date | null }) {
-  return (event.endsAt ?? event.startsAt).getTime() < Date.now();
+  // Cached rows can carry endsAt as an ISO string, so normalise it.
+  return new Date(event.endsAt ?? event.startsAt).getTime() < Date.now();
 }
 
 /**
