@@ -35,6 +35,7 @@ import { CardShareButton } from "@/components/CardShareButton";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { FoundingBadge } from "@/components/FoundingBadge";
 import { TrackVisit } from "@/components/TrackVisit";
+import { businessScanRows, ScanCard } from "@/components/ScanCard";
 import { PostedBy } from "@/components/PostedBy";
 import { PlaceLink } from "@/components/PlaceLink";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -496,6 +497,23 @@ export default async function BusinessProfilePage({
             __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
           }}
         />
+
+        {searchParams.src === "qr" ? (
+          <div className="mx-auto max-w-md">
+            {isOwner ? (
+              <p className="mb-3 rounded-2xl bg-indigo-50 px-4 py-2 text-center text-sm text-indigo-900">
+                👀 This is what people see when they scan your QR code.
+              </p>
+            ) : null}
+            <ScanCard
+              photo={business.coverUrl ?? business.logoUrl ?? listingCover(business)}
+              name={business.name}
+              title={business.subcategoryRef?.name ?? business.categoryRef?.name ?? business.category}
+              rows={businessScanRows(business, contactVisible)}
+              saveHref={`/card/${business.slug}/vcf`}
+            />
+          </div>
+        ) : null}
 
         <CardSearchStrip categories={categories} />
 
