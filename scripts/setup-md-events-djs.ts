@@ -54,6 +54,22 @@ async function upsertSpeaker(
   }
 }
 
+async function upsertOwnedBusiness(
+  ownerId: string,
+  slug: string,
+  data: Parameters<typeof db.business.update>[0]["data"],
+) {
+  const existing =
+    (await db.business.findUnique({ where: { ownerId }, select: { id: true } })) ??
+    (await db.business.findUnique({ where: { slug }, select: { id: true } }));
+  if (existing) {
+    return db.business.update({ where: { id: existing.id }, data });
+  }
+  return db.business.create({
+    data: { ...(data as Parameters<typeof db.business.create>[0]["data"]), slug, source: "manual" },
+  });
+}
+
 async function main() {
   // 1. Update shubh-mistry user email & avatar/headline
   const shubhUser = await db.user.findUnique({
@@ -134,11 +150,7 @@ async function main() {
       "M&D Events provides Indian & Bollywood DJs, sound, and lighting across NJ & NY, featuring DJ Shubh, NYC DJ Dev, and DJ Sandy.",
   };
 
-  const mdBusiness = await db.business.upsert({
-    where: { slug: "md-events" },
-    update: mdBusinessData,
-    create: { ...mdBusinessData, slug: "md-events", source: "manual" },
-  });
+  const mdBusiness = await upsertOwnedBusiness(mdUser.id, "md-events", mdBusinessData);
 
   const shubhBusinessData = {
     name: "DJ Shubh",
@@ -170,11 +182,7 @@ async function main() {
       "Book DJ Shubh of M&D Events for Bollywood, Punjabi, and Top 40 DJ sets at weddings, sangeets, and parties in NJ & NY.",
   };
 
-  const shubhBusiness = await db.business.upsert({
-    where: { slug: "dj-shubh" },
-    update: shubhBusinessData,
-    create: { ...shubhBusinessData, slug: "dj-shubh", source: "manual" },
-  });
+  const shubhBusiness = await upsertOwnedBusiness(shubhUser.id, "dj-shubh", shubhBusinessData);
 
   const devBusinessData = {
     name: "NYC DJ Dev",
