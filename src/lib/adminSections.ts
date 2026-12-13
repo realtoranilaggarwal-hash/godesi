@@ -42,6 +42,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { href: "/admin/banners", label: "Banners", icon: "🖼️", need: "admin" },
   { href: "/admin/ads", label: "Ad orders", icon: "📢", need: "admin" },
   { href: "/admin/members", label: "Members", icon: "👥", need: "admin" },
+  { href: "/admin/posters", label: "Wall posters", icon: "🖨️", need: "admin" },
   {
     href: "/admin/offer-leads",
     label: "Offer leads",
