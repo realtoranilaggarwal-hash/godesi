@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { joinGoal } from "@/lib/joinGoals";
+import { PostSidebarNav } from "@/components/PostSidebarNav";
 
 type PostOption = { href: string; icon: string; label: string };
 
@@ -154,42 +155,13 @@ export function PostAnything({
 
   if (layout === "sidebar") {
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-        <h2 className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-500">
-          {title}
-        </h2>
-        <div className="space-y-3">
-          {sections.map((section) => (
-            <div key={section.title} className="space-y-1">
-              <p className="px-1 text-xs font-bold text-slate-800">
-                {section.title}
-              </p>
-              <ul className="space-y-0.5 border-l border-slate-200 pl-2 text-xs">
-                {section.options.map((option) => {
-                  const active = activeHref === option.href;
-                  return (
-                    <li key={option.href}>
-                      <Link
-                        href={option.href}
-                        aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 transition ${
-                          active ? ACTIVE_TAB_CLASS : INACTIVE_TAB_CLASS
-                        }`}
-                      >
-                        <span aria-hidden>{option.icon}</span>
-                        <span className="min-w-0 leading-snug">
-                          {option.label}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-        {children ? <div className="mt-4 border-t pt-3">{children}</div> : null}
-      </section>
+      <PostSidebarNav
+        title={title}
+        sections={sections}
+        activeHref={activeHref}
+      >
+        {children}
+      </PostSidebarNav>
     );
   }
 

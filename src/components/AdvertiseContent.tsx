@@ -29,6 +29,8 @@ import { WallPromo } from "@/components/WallPromo";
 import { DesignHelp } from "@/components/DesignHelp";
 import { Alert, Card, LinkButton } from "@/components/ui";
 import { BUY_THIS_SPOT_SIZES } from "@/lib/adCreatives";
+import { PlaylistGallery } from "@/components/PlaylistGallery";
+import { GODESI_PLAYLISTS } from "@/lib/youtubePlaylist";
 
 const ERRORS: Record<string, string> = {
   cancelled: "Checkout was cancelled — you have not been charged.",
@@ -202,6 +204,12 @@ export async function AdvertiseContent({
           );
         })}
       </nav>
+
+      <PlaylistGallery
+        url={GODESI_PLAYLISTS.advertise}
+        owner="GoDesi"
+        heading="Advertising on GoDesi — videos"
+      />
 
       <section
         id="book"

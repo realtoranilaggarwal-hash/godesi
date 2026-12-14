@@ -8,6 +8,7 @@ import { EventForm } from "@/components/forms/EventForm";
 import { Card } from "@/components/ui";
 import { FeaturedEventRail } from "@/components/FeaturedEvents";
 import { EventPostGuide } from "@/components/EventPostGuide";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { requestCountry, requestCurrency } from "@/lib/currency";
 import { venueSuggestions } from "@/lib/venues";
 import { organiserPaysFee, platformFeePercent } from "@/lib/connect";
@@ -35,7 +36,16 @@ export default async function NewEventPage({
   ]);
 
   return (
-    <div className="flex justify-center gap-6">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="w-full shrink-0 space-y-4 lg:w-64">
+        <PostingLeftRail activeHref="/dashboard/post/event" />
+        <div className="hidden space-y-4 lg:block">
+          <EventPostGuide />
+          <HelpClipCard categorySlug="section:event-organizers" sitewide={false} />
+          <FeaturedEventRail />
+        </div>
+      </div>
+
       <div className="min-w-0 max-w-2xl flex-1 space-y-4">
         <div>
           <h1 className="text-2xl font-bold">Post your event 🎟️</h1>
@@ -79,12 +89,6 @@ export default async function NewEventPage({
             defaultClub={searchParams.club}
           />
         </Card>
-      </div>
-
-      <div className="hidden w-[300px] shrink-0 space-y-6 lg:block">
-        <EventPostGuide />
-        <HelpClipCard categorySlug="section:event-organizers" sitewide={false} />
-        <FeaturedEventRail />
       </div>
     </div>
   );
