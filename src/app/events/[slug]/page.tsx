@@ -15,7 +15,7 @@ import {
   isSinglesOnly,
   singlesBlocker,
 } from "@/lib/singles";
-import { venuePath } from "@/lib/venues";
+import { findVenueHall, venueHallPath, venuePath } from "@/lib/venues";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { formatMoney, formatMoneyExact, siteUrl } from "@/lib/format";
@@ -226,7 +226,7 @@ async function loadEvent(slug: string) {
         select: { slug: true, name: true, logoUrl: true, city: true },
       },
       source: { select: { name: true, websiteUrl: true } },
-      venueRef: { select: { id: true, slug: true } },
+      venueRef: { select: { id: true, slug: true, halls: true } },
       club: { select: { id: true, slug: true, name: true, visibility: true } },
       rsvps: {
         orderBy: { createdAt: "asc" },
@@ -846,7 +846,24 @@ export default async function EventPage({
               {event.hallName || event.hallCapacity || event.venueUrl ? (
                 <p>
                   🏛️{" "}
-                  {event.hallName ? <strong>{event.hallName}</strong> : "Hall"}
+                  {event.hallName ? (
+                    event.venueRef &&
+                    findVenueHall(event.venueRef, event.hallName) ? (
+                      <Link
+                        href={venueHallPath(
+                          event.venueRef,
+                          findVenueHall(event.venueRef, event.hallName)!,
+                        )}
+                        className="font-bold text-indigo-600 hover:underline"
+                      >
+                        {event.hallName}
+                      </Link>
+                    ) : (
+                      <strong>{event.hallName}</strong>
+                    )
+                  ) : (
+                    "Hall"
+                  )}
                   {event.hallCapacity
                     ? ` · holds about ${event.hallCapacity.toLocaleString("en-IN")} people`
                     : ""}

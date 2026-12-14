@@ -30,22 +30,41 @@ export function EventVenueFields({
   venues,
   online,
   initialVenue = "",
+  initialHall = "",
 }: {
   venues: VenueOption[];
   /** Online-only events do not need an address or a map link. */
   online: boolean;
-  /** Venue name already on the event, when editing. */
+  /** Venue name, slug or id already on the event or URL query. */
   initialVenue?: string;
+  /** Hall name pre-selected from a venue/hall page. */
+  initialHall?: string;
 }) {
-  const initialMatch = venues.find(
-    (item) => item.name.toLowerCase() === initialVenue.trim().toLowerCase(),
-  );
+  const trimmedVenue = initialVenue.trim();
+  const lowerVenue = trimmedVenue.toLowerCase();
+  const initialMatch = trimmedVenue
+    ? venues.find(
+        (item) =>
+          item.id === trimmedVenue ||
+          item.slug?.toLowerCase() === lowerVenue ||
+          item.name.toLowerCase() === lowerVenue,
+      )
+    : undefined;
   const [choice, setChoice] = useState(
-    initialMatch ? initialMatch.id : initialVenue ? NEW_VENUE : "",
+    initialMatch ? initialMatch.id : trimmedVenue ? NEW_VENUE : "",
   );
-  const [typed, setTyped] = useState(initialMatch ? "" : initialVenue);
+  const [typed, setTyped] = useState(initialMatch ? "" : trimmedVenue);
 
-  const [hallChoice, setHallChoice] = useState("");
+  const trimmedHall = initialHall.trim();
+  const matchedHall =
+    trimmedHall && initialMatch?.halls.length
+      ? initialMatch.halls.find(
+          (hall) => hall.toLowerCase() === trimmedHall.toLowerCase(),
+        )
+      : undefined;
+  const [hallChoice, setHallChoice] = useState(
+    matchedHall ?? (trimmedHall && initialMatch?.halls.length ? OTHER_HALL : ""),
+  );
 
   const picked = venues.find((item) => item.id === choice);
   const lookalikes =
@@ -186,6 +205,7 @@ export function EventVenueFields({
               {hallChoice === OTHER_HALL ? (
                 <input
                   name="hallName"
+                  defaultValue={matchedHall ? "" : trimmedHall}
                   placeholder="Hall name"
                   aria-label="Other hall name"
                   className={`${inputClass} mt-2`}
@@ -199,7 +219,11 @@ export function EventVenueFields({
               label="Hall / room"
               hint="Optional — for venues with several halls, e.g. Crystal Hall"
             >
-              <input name="hallName" className={inputClass} />
+              <input
+                name="hallName"
+                defaultValue={trimmedHall}
+                className={inputClass}
+              />
             </Field>
           )}
 
@@ -239,7 +263,11 @@ export function EventVenueFields({
             label="Street address"
             hint="Shown on the event page so people find it"
           >
-            <input name="address" className={inputClass} />
+            <input
+              name="address"
+              defaultValue={initialMatch?.address ?? ""}
+              className={inputClass}
+            />
           </Field>
           <Field
             label="Map link"
@@ -247,6 +275,7 @@ export function EventVenueFields({
           >
             <input
               name="mapsUrl"
+              defaultValue={initialMatch?.mapsUrl ?? ""}
               placeholder="https://maps.google.com/…"
               className={inputClass}
             />

@@ -61,6 +61,8 @@ export function EventForm({
   feeWaived,
   clubs = [],
   defaultClub,
+  defaultVenue,
+  defaultHall,
 }: {
   categories: CategoryOption[];
   defaultCurrency: string;
@@ -76,6 +78,8 @@ export function EventForm({
   /** Clubs this organiser runs, offered as the event's home. */
   clubs?: ClubOption[];
   defaultClub?: string;
+  defaultVenue?: string;
+  defaultHall?: string;
 }) {
   const [state, formAction] = useFormState(createEventAction, emptyState);
   const [mode, setMode] = useState<string>("OFFLINE");
@@ -87,6 +91,15 @@ export function EventForm({
   const [price, setPrice] = useState(0);
   // Online-only events skip everything about a physical room and seats.
   const online = mode === "ONLINE";
+  const initialVenueKey = (defaultVenue ?? "").trim().toLowerCase();
+  const initialVenueMatch = initialVenueKey
+    ? venues.find(
+        (item) =>
+          item.id === defaultVenue ||
+          item.slug?.toLowerCase() === initialVenueKey ||
+          item.name.toLowerCase() === initialVenueKey,
+      )
+    : undefined;
 
   const toggleCategory = (slug: string) =>
     setExtraCategories((current) =>
@@ -163,20 +176,35 @@ export function EventForm({
             ))}
           </select>
         </Field>
-        <EventVenueFields venues={venues} online={online} />
+        <EventVenueFields
+          venues={venues}
+          online={online}
+          initialVenue={defaultVenue}
+          initialHall={defaultHall}
+        />
         {online ? null : (
           <>
             <Field label="City">
-              <input name="city" required className={inputClass} />
+              <input
+                name="city"
+                required
+                defaultValue={initialVenueMatch?.city ?? ""}
+                className={inputClass}
+              />
             </Field>
             <Field label="State / province">
-              <input name="state" required className={inputClass} />
+              <input
+                name="state"
+                required
+                defaultValue={initialVenueMatch?.state ?? ""}
+                className={inputClass}
+              />
             </Field>
             <Field label="Country">
               <input
                 name="country"
                 required
-                defaultValue={defaultCountry}
+                defaultValue={initialVenueMatch?.country || defaultCountry}
                 className={inputClass}
               />
             </Field>

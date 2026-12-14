@@ -25,10 +25,25 @@ export const metadata: Metadata = {
 export default async function NewEventPage({
   searchParams,
 }: {
-  searchParams: { category?: string; subcategory?: string; club?: string };
+  searchParams: {
+    category?: string;
+    subcategory?: string;
+    club?: string;
+    venue?: string;
+    hall?: string;
+  };
 }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login?next=/events/new");
+  if (!user) {
+    const query = new URLSearchParams(
+      Object.entries(searchParams).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    ).toString();
+    redirect(
+      `/login?next=${encodeURIComponent(`/events/new${query ? `?${query}` : ""}`)}`,
+    );
+  }
   const [categories, venues, clubs] = await Promise.all([
     getCategoryTree(),
     venueSuggestions(),
@@ -87,6 +102,8 @@ export default async function NewEventPage({
             feeWaived={!organiserPaysFee(user)}
             clubs={clubs}
             defaultClub={searchParams.club}
+            defaultVenue={searchParams.venue}
+            defaultHall={searchParams.hall}
           />
         </Card>
       </div>
