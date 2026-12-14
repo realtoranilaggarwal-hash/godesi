@@ -28,7 +28,7 @@ export default async function GigPayoutsPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/gig-payouts");
 
-  const [sales, gigCount] = await Promise.all([
+  const [sales, gigCount, earnedAgg, owedAgg, pendingAgg] = await Promise.all([
     db.gigOrder.findMany({
       where: { sellerId: user.id, status: { not: "PENDING" } },
       orderBy: { createdAt: "desc" },
@@ -41,18 +41,27 @@ export default async function GigPayoutsPage({
     db.gig.count({
       where: { sellerId: user.id, status: { not: "REMOVED" } },
     }),
+    db.gigOrder.aggregate({
+      where: { sellerId: user.id, status: "RELEASED" },
+      _sum: { sellerMinor: true },
+    }),
+    db.gigOrder.aggregate({
+      where: { sellerId: user.id, status: "RELEASED", stripeTransferId: null },
+      _sum: { sellerMinor: true },
+    }),
+    db.gigOrder.aggregate({
+      where: {
+        sellerId: user.id,
+        status: { in: ["PAID", "DELIVERED", "DISPUTED"] },
+      },
+      _sum: { sellerMinor: true },
+    }),
   ]);
   const canConnect = canReceiveDirectPayouts(user) || gigCount > 0;
 
-  const earnedMinor = sales
-    .filter((order) => order.status === "RELEASED")
-    .reduce((sum, order) => sum + order.sellerMinor, 0);
-  const owedMinor = sales
-    .filter((order) => order.status === "RELEASED" && !order.stripeTransferId)
-    .reduce((sum, order) => sum + order.sellerMinor, 0);
-  const pendingMinor = sales
-    .filter((order) => ["PAID", "DELIVERED", "DISPUTED"].includes(order.status))
-    .reduce((sum, order) => sum + order.sellerMinor, 0);
+  const earnedMinor = earnedAgg._sum.sellerMinor ?? 0;
+  const owedMinor = owedAgg._sum.sellerMinor ?? 0;
+  const pendingMinor = pendingAgg._sum.sellerMinor ?? 0;
 
   return (
     <div className="space-y-4">
