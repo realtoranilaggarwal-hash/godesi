@@ -79,6 +79,17 @@ const SECTIONS: { title: string; options: PostOption[] }[] = [
       },
     ],
   },
+  {
+    title: "🔥 Trending & tools",
+    options: [
+      {
+        href: "/trending?tag=%23godesi",
+        icon: "🔥",
+        label: "#godesi live trending",
+      },
+      { href: "/visa-bulletin", icon: "🛂", label: "Visa Bulletin" },
+    ],
+  },
 ];
 
 const DASHBOARD_HREF: Record<string, string> = {

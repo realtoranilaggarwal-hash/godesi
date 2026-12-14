@@ -643,3 +643,32 @@ export async function deleteMediaAction(formData: FormData) {
   revalidatePath("/dashboard/media");
   revalidatePath(`/business/${media.business.slug}`);
 }
+
+/** Awards 10 GoDesi Coins once when a member shares their business card on social media. */
+export async function claimBusinessSharePointsAction(): Promise<{
+  ok: boolean;
+  alreadyClaimed: boolean;
+}> {
+  const user = await requireUser();
+  const business = await db.business.findUnique({
+    where: { ownerId: user.id },
+    select: { id: true, name: true },
+  });
+  if (!business) return { ok: false, alreadyClaimed: false };
+
+  const key = `business-share:${business.id}`;
+  const uniqueKey = `${user.id}:ADJUSTMENT:${key}`;
+  const existing = await db.pointsEntry.findUnique({ where: { uniqueKey } });
+  if (existing) return { ok: true, alreadyClaimed: true };
+
+  await awardPoints({
+    userId: user.id,
+    reason: "ADJUSTMENT",
+    points: 10,
+    key,
+    note: `Shared ${business.name} on social media (#godesi)`,
+    skipReferralBonus: true,
+  });
+  revalidatePath("/dashboard/rewards");
+  return { ok: true, alreadyClaimed: false };
+}

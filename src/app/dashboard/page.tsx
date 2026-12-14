@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { siteUrl } from "@/lib/format";
 import { effectivePlan, PLANS } from "@/lib/plans";
 import { Alert, Badge, Card } from "@/components/ui";
 import { founderBrick } from "@/lib/memberBricks";
@@ -244,7 +245,19 @@ export default async function DashboardPage({
         <Alert tone="success">Profile saved.</Alert>
       ) : null}
       {business && (searchParams.business || searchParams.saved) ? (
-        <BusinessNextSteps showOffer={Boolean(searchParams.business)} />
+        <BusinessNextSteps
+          showOffer={Boolean(searchParams.business)}
+          businessName={business.name}
+          businessUrl={`${siteUrl()}/business/${business.slug}`}
+          shareClaimed={Boolean(
+            await db.pointsEntry.findUnique({
+              where: {
+                uniqueKey: `${user.id}:ADJUSTMENT:business-share:${business.id}`,
+              },
+              select: { id: true },
+            }),
+          )}
+        />
       ) : null}
       {searchParams.posted ? (
         <Alert tone="success">Requirement posted.</Alert>

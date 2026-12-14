@@ -228,6 +228,7 @@ export function DashboardSidebar({
         { href: "/pooja", label: "🙏 Video pooja" },
         { href: "/alumni", label: "🎓 Find batchmates" },
         { href: "/buzz", label: "🌍 #godesi social wall" },
+        { href: "/trending?tag=%23godesi", label: "🔥 #godesi live trending" },
         { href: "/games", label: "🎮 Free games" },
       ],
     },
