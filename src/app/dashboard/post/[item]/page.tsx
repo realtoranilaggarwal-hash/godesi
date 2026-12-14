@@ -18,44 +18,51 @@ export default async function DashboardPostItemPage({
   searchParams,
 }: {
   params: { item: string };
-  searchParams: { kind?: string; category?: string };
+  searchParams: {
+    kind?: string;
+    category?: string;
+    all?: string;
+    group?: string;
+  };
 }) {
+  const shared = {
+    all: searchParams.all,
+    group: searchParams.group,
+    category: searchParams.category,
+  };
   switch (params.item) {
     case "property-sale":
       return (
         <NewListingView
-          searchParams={{ kind: searchParams.kind ?? "PROPERTY_SALE" }}
+          searchParams={{ ...shared, kind: searchParams.kind ?? "PROPERTY_SALE" }}
           showSidebar={false}
         />
       );
     case "property-rent":
       return (
         <NewListingView
-          searchParams={{ kind: searchParams.kind ?? "PROPERTY_RENT" }}
+          searchParams={{ ...shared, kind: searchParams.kind ?? "PROPERTY_RENT" }}
           showSidebar={false}
         />
       );
     case "room-offered":
       return (
         <NewListingView
-          searchParams={{ kind: searchParams.kind ?? "ROOM_OFFERED" }}
+          searchParams={{ ...shared, kind: searchParams.kind ?? "ROOM_OFFERED" }}
           showSidebar={false}
         />
       );
     case "room-wanted":
       return (
         <NewListingView
-          searchParams={{ kind: searchParams.kind ?? "ROOM_WANTED" }}
+          searchParams={{ ...shared, kind: searchParams.kind ?? "ROOM_WANTED" }}
           showSidebar={false}
         />
       );
     case "marketplace":
       return (
         <NewListingView
-          searchParams={{
-            kind: searchParams.kind ?? "MARKETPLACE",
-            category: searchParams.category,
-          }}
+          searchParams={{ ...shared, kind: searchParams.kind ?? "MARKETPLACE" }}
           showSidebar={false}
         />
       );
