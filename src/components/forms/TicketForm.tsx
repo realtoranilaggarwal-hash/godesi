@@ -24,13 +24,16 @@ export type TicketTierOption = {
 };
 
 const SELECT_TIER_EVENT = "godesi:select-tier";
+const tierStorageKey = (eventId: string) => `godesi:tier:${eventId}`;
 
 /** Anchor link to #tickets that also pre-selects the clicked tier in TicketForm. */
 export function TicketTierLink({
+  eventId,
   tierId,
   className,
   children,
 }: {
+  eventId: string;
   tierId: string;
   className?: string;
   children: React.ReactNode;
@@ -39,6 +42,11 @@ export function TicketTierLink({
     <a
       href="#tickets"
       onClick={() => {
+        try {
+          window.sessionStorage.setItem(tierStorageKey(eventId), tierId);
+        } catch {
+          // Ignore storage errors in private browsing.
+        }
         window.dispatchEvent(
           new CustomEvent(SELECT_TIER_EVENT, { detail: tierId }),
         );
@@ -213,14 +221,22 @@ export function TicketForm({
       if (tierId && ids.has(tierId)) setCounts({ [tierId]: 1 });
     };
     if (!hasInitialCounts) {
-      pick(new URLSearchParams(window.location.search).get("tier"));
+      const fromQuery = new URLSearchParams(window.location.search).get("tier");
+      let fromStorage: string | null = null;
+      try {
+        fromStorage = window.sessionStorage.getItem(tierStorageKey(eventId));
+        if (fromStorage) window.sessionStorage.removeItem(tierStorageKey(eventId));
+      } catch {
+        // Ignore storage errors in private browsing.
+      }
+      pick(fromQuery ?? fromStorage);
     }
     const onSelect = (event: Event) => {
       pick((event as CustomEvent<string>).detail ?? null);
     };
     window.addEventListener(SELECT_TIER_EVENT, onSelect);
     return () => window.removeEventListener(SELECT_TIER_EVENT, onSelect);
-  }, [bookableKey, hasInitialCounts]);
+  }, [bookableKey, eventId, hasInitialCounts]);
 
   const lines = bookable
     .map((tier) => ({ tier, count: counts[tier.id] ?? 0 }))
