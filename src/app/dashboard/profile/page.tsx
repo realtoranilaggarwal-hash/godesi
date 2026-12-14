@@ -163,7 +163,7 @@ export default async function ProfileEditorPage({
       <aside className="hidden w-[260px] shrink-0 space-y-4 lg:order-first lg:block">
         <ListingHelp username={user.username} />
         <RailRectangles />
-        <PostingSidebar showCategories={false} />
+        <PostingSidebar showCategories={false} showRectangles={false} />
       </aside>
     </div>
   );

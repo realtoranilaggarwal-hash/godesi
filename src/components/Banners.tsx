@@ -226,6 +226,7 @@ export async function SidebarBanners({
   network = true,
   slim = false,
   showCategories = true,
+  showRectangles = true,
 }: {
   /** False for pages kept out of the ad network (see thinContent.ts). */
   network?: boolean;
@@ -236,6 +237,8 @@ export async function SidebarBanners({
   slim?: boolean;
   /** Hide the category tree when a page wants a slimmer sidebar. */
   showCategories?: boolean;
+  /** Hide the 300x250 rectangles when the page already renders RailRectangles above. */
+  showRectangles?: boolean;
 } = {}) {
   // The rail is hidden below lg, and rendering it for a phone anyway shipped a
   // live map, a chat poll, banner impressions and ad units nobody could see.
@@ -247,10 +250,10 @@ export async function SidebarBanners({
 
   const [rectangles, halfPages, skyscrapers, rectanglesSold, categories] =
     await Promise.all([
-      adFree ? [] : bookedFirst("SIDEBAR", 2),
+      adFree || !showRectangles ? [] : bookedFirst("SIDEBAR", 2),
       adFree ? [] : activeBanners("HALFPAGE", 1),
       adFree ? [] : activeBanners("SKYSCRAPER", 2),
-      adFree ? 0 : slotSoldCount("SIDEBAR"),
+      adFree || !showRectangles ? 0 : slotSoldCount("SIDEBAR"),
       slim || !showCategories ? Promise.resolve([]) : categoryPickerGroups(),
     ]);
 
@@ -283,29 +286,33 @@ export async function SidebarBanners({
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
         Sponsored
       </p>
-      {rectangles.map((banner) => (
-        <BannerLink
-          key={banner.id}
-          banner={banner}
-          width={SIDEBAR_SIZE.width}
-          height={SIDEBAR_SIZE.height}
-          sellSlot="SIDEBAR"
-          sellLabel="post your banner here — 300 × 250"
-        />
-      ))}
-      {/* Show the first few unsold rectangles so the rail is visibly for sale. */}
-      {Array.from({
-        length: Math.min(2, Math.max(SIDEBAR_SLOTS - rectanglesSold, 0)),
-      }).map((_, index) => (
-        <AdvertiseHere
-          key={`sidebar-open-${index}`}
-          label={`300 × 250 sidebar banner · slot ${rectanglesSold + index + 1}`}
-          height={SIDEBAR_SIZE.height}
-          width={SIDEBAR_SIZE.width}
-          slot="SIDEBAR"
-          network={network}
-        />
-      ))}
+      {showRectangles ? (
+        <>
+          {rectangles.map((banner) => (
+            <BannerLink
+              key={banner.id}
+              banner={banner}
+              width={SIDEBAR_SIZE.width}
+              height={SIDEBAR_SIZE.height}
+              sellSlot="SIDEBAR"
+              sellLabel="post your banner here — 300 × 250"
+            />
+          ))}
+          {/* Show the first few unsold rectangles so the rail is visibly for sale. */}
+          {Array.from({
+            length: Math.min(2, Math.max(SIDEBAR_SLOTS - rectanglesSold, 0)),
+          }).map((_, index) => (
+            <AdvertiseHere
+              key={`sidebar-open-${index}`}
+              label={`300 × 250 sidebar banner · slot ${rectanglesSold + index + 1}`}
+              height={SIDEBAR_SIZE.height}
+              width={SIDEBAR_SIZE.width}
+              slot="SIDEBAR"
+              network={network}
+            />
+          ))}
+        </>
+      ) : null}
       {/* One 300x600 half page under the rectangles, if anyone has booked it. */}
       {halfPages.map((banner) => (
         <BannerLink
