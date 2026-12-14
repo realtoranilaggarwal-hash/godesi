@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import NewListingPage from "@/app/listings/new/page";
+import { NewListingView } from "@/components/NewListingView";
 import NewLeadPage from "@/app/leads/new/page";
 import NewJobPage from "@/app/jobs/new/page";
 import NewEventPage from "@/app/events/new/page";
@@ -18,24 +18,52 @@ export default async function DashboardPostItemPage({
   searchParams,
 }: {
   params: { item: string };
-  searchParams: { kind?: string; category?: string };
+  searchParams: {
+    kind?: string;
+    category?: string;
+    all?: string;
+    group?: string;
+  };
 }) {
+  const shared = {
+    all: searchParams.all,
+    group: searchParams.group,
+    category: searchParams.category,
+  };
   switch (params.item) {
     case "property-sale":
-      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "PROPERTY_SALE" }} />;
+      return (
+        <NewListingView
+          searchParams={{ ...shared, kind: searchParams.kind ?? "PROPERTY_SALE" }}
+          showSidebar={false}
+        />
+      );
     case "property-rent":
-      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "PROPERTY_RENT" }} />;
+      return (
+        <NewListingView
+          searchParams={{ ...shared, kind: searchParams.kind ?? "PROPERTY_RENT" }}
+          showSidebar={false}
+        />
+      );
     case "room-offered":
-      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "ROOM_OFFERED" }} />;
+      return (
+        <NewListingView
+          searchParams={{ ...shared, kind: searchParams.kind ?? "ROOM_OFFERED" }}
+          showSidebar={false}
+        />
+      );
     case "room-wanted":
-      return <NewListingPage searchParams={{ kind: searchParams.kind ?? "ROOM_WANTED" }} />;
+      return (
+        <NewListingView
+          searchParams={{ ...shared, kind: searchParams.kind ?? "ROOM_WANTED" }}
+          showSidebar={false}
+        />
+      );
     case "marketplace":
       return (
-        <NewListingPage
-          searchParams={{
-            kind: searchParams.kind ?? "MARKETPLACE",
-            category: searchParams.category,
-          }}
+        <NewListingView
+          searchParams={{ ...shared, kind: searchParams.kind ?? "MARKETPLACE" }}
+          showSidebar={false}
         />
       );
     case "requirement":

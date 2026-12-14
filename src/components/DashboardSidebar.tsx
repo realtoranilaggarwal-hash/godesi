@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 type NavItem = { href: string; label: string };
@@ -26,15 +26,41 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-function itemActive(pathname: string, href: string) {
+const KIND_TO_POST_PATH: Record<string, string> = {
+  PROPERTY_SALE: "/dashboard/post/property-sale",
+  PROPERTY_RENT: "/dashboard/post/property-rent",
+  ROOM_OFFERED: "/dashboard/post/room-offered",
+  ROOM_WANTED: "/dashboard/post/room-wanted",
+  MARKETPLACE: "/dashboard/post/marketplace",
+};
+
+function itemActive(
+  pathname: string,
+  href: string,
+  kindParam: string | null,
+) {
+  if (href.includes("#")) return false;
   if (href === "/dashboard") return pathname === "/dashboard";
+  if (
+    kindParam &&
+    KIND_TO_POST_PATH[kindParam] &&
+    Object.values(KIND_TO_POST_PATH).includes(pathname)
+  ) {
+    return href === KIND_TO_POST_PATH[kindParam];
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+const ACTIVE_TAB_CLASS =
+  "ml-2 border-l-4 border-indigo-700 bg-indigo-100 font-extrabold text-indigo-950 shadow-[inset_0_3px_6px_rgba(30,27,75,0.28),inset_2px_0_4px_rgba(30,27,75,0.18)] ring-1 ring-inset ring-indigo-300";
+
+const INACTIVE_TAB_CLASS =
+  "font-medium text-slate-700 hover:bg-slate-100 hover:text-indigo-700";
+
 /**
- * Left-side tiered navigation for the client dashboard (/dashboard/*).
- * Clicking any tab opens its section in the right-hand panel; tiers collapse
- * so newly joined clients are not overwhelmed by too many links at once.
+ * Left-side navigation for the client dashboard (/dashboard/*).
+ * All sections and tabs stay visible on the left; Events, Gigs, and Listings
+ * are separate tabs, and the active tab renders bold and pressed inward.
  */
 export function DashboardSidebar({
   businessSlug,
@@ -50,6 +76,8 @@ export function DashboardSidebar({
   profileHelp?: ReactNode;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const kindParam = searchParams.get("kind");
   const [mobileOpen, setMobileOpen] = useState(false);
   const overviewActive = pathname === "/dashboard";
 
@@ -74,45 +102,8 @@ export function DashboardSidebar({
       ],
     },
     {
-      id: "leads",
-      title: "2. Leads, Bookings & Deals",
-      items: [
-        { href: "/dashboard/bookings", label: "📅 Bookings" },
-        { href: "/dashboard/deals", label: "🏷️ Deals & offers" },
-        { href: "/dashboard/card-leads", label: "Card leads" },
-        { href: "/dashboard/scan-card", label: "📷 Scan card" },
-        { href: "/dashboard/leads", label: "Unlocked leads" },
-        { href: "/dashboard/browse-leads", label: "Browse leads" },
-      ],
-    },
-    {
-      id: "events",
-      title: "3. Events, Gigs & Listings",
-      items: [
-        { href: "/dashboard/tickets", label: "🎟️ My tickets & events" },
-        { href: "/dashboard/coupons", label: "Event coupons" },
-        { href: "/dashboard/gigs", label: "🛠️ My gigs" },
-        { href: "/dashboard/listings", label: "My events" },
-        { href: "/dashboard/requirements", label: "📋 My requirements" },
-      ],
-    },
-    {
-      id: "account",
-      title: "4. Plan, Rewards & Account",
-      items: [
-        { href: "/dashboard/plan", label: "My plan" },
-        { href: "/dashboard/payouts", label: "Payouts" },
-        { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
-        { href: "/dashboard/perks", label: "🎉 Member perks" },
-        { href: "/dashboard/offers", label: "Member benefits" },
-        { href: "/dashboard/notifications", label: "🔔 Notifications" },
-        { href: "/dashboard/ads", label: "My ads" },
-        { href: "/dashboard/advertise", label: "Advertise" },
-      ],
-    },
-    {
       id: "post",
-      title: "5. Post on GoDesi",
+      title: "2. Post on GoDesi",
       items: [
         { href: "/dashboard/post/property-sale", label: "🏠 Property for sale" },
         { href: "/dashboard/post/property-rent", label: "🔑 Property for rent" },
@@ -124,9 +115,8 @@ export function DashboardSidebar({
           href: "/dashboard/post/requirement",
           label: "📋 A requirement — get quotes",
         },
-        { href: "/dashboard/gigs", label: "🛠️ A gig (fixed-price service)" },
-        { href: "/dashboard/post/job", label: "💼 A job or mini job" },
-        { href: "/dashboard/post/event", label: "🎟️ Event" },
+        { href: "/dashboard/post/job", label: "💼 Post a job" },
+        { href: "/chatter", label: "💬 GoDesi Chatter (wall post)" },
         { href: "/dashboard/post/club", label: "🎤 Club" },
         { href: "/dashboard/post/connect", label: "🤝 Connect profile" },
         {
@@ -140,81 +130,166 @@ export function DashboardSidebar({
         },
       ],
     },
+    {
+      id: "events",
+      title: "3. Events",
+      items: [
+        { href: "/dashboard/post/event", label: "➕ Post an event" },
+        { href: "/dashboard/tickets", label: "🎟️ My tickets & events" },
+        { href: "/dashboard/coupons", label: "🏷️ Event coupons" },
+        { href: "/dashboard/payouts", label: "💸 Event payouts" },
+      ],
+    },
+    {
+      id: "gigs",
+      title: "4. Gigs",
+      items: [
+        { href: "/dashboard/gigs", label: "🛠️ My gigs" },
+        { href: "/dashboard/requirements", label: "📋 My requirements" },
+        { href: "/dashboard/gig-payouts", label: "💸 Gig payouts" },
+      ],
+    },
+    {
+      id: "listings",
+      title: "5. Listings",
+      items: [
+        { href: "/dashboard/listings", label: "🗂️ My posts & listings" },
+        { href: "/dashboard/jobs", label: "💼 My jobs" },
+      ],
+    },
+    {
+      id: "leads",
+      title: "6. Leads, Bookings & Deals",
+      items: [
+        { href: "/dashboard/bookings", label: "📅 Bookings" },
+        { href: "/dashboard/deals", label: "🏷️ Deals & offers" },
+        { href: "/dashboard/card-leads", label: "Card leads" },
+        { href: "/dashboard/scan-card", label: "📷 Scan card" },
+        { href: "/dashboard/leads", label: "Unlocked leads" },
+        { href: "/dashboard/browse-leads", label: "Browse leads" },
+      ],
+    },
+    {
+      id: "package",
+      title: "7. My Package",
+      items: [{ href: "/dashboard/plan", label: "⭐ My package" }],
+    },
+    {
+      id: "advertise",
+      title: "8. Advertise",
+      items: [
+        { href: "/dashboard/advertise", label: "📢 Advertise" },
+        { href: "/dashboard/ads", label: "📊 My ads & stats" },
+        { href: "/media-kit", label: "📄 GoDesi flyers (media kit)" },
+        { href: "/dashboard/advertise#book", label: "📐 See sizes & rates" },
+        {
+          href: "/advertise/proposal",
+          label: "🎆 New Year’s Eve Partnership — $500 / $2,000",
+        },
+        { href: "/marketing-shop", label: "🛍️ GoDesi Marketing Shop" },
+        { href: "/resources", label: "🔗 Links & resources" },
+        { href: "/pricing", label: "💳 Membership plans & pricing" },
+      ],
+    },
+    {
+      id: "walloffame",
+      title: "9. Wall of Fame",
+      items: [
+        { href: "/walloffame", label: "🧱 Wall of Fame" },
+        { href: "/walloffame#free-bricks", label: "🎁 Get free bricks" },
+        { href: "/walloffame#book-brick", label: "🏗️ Book a brick" },
+        { href: "/walloffame#who-booked", label: "🏆 See who booked it" },
+      ],
+    },
+    {
+      id: "tools",
+      title: "10. Tools & Money",
+      items: [
+        { href: "/earn", label: "💸 Money & side hustles" },
+        { href: "/tools", label: "🧰 Free business tools" },
+        { href: "/website", label: "🌐 Custom websites" },
+        { href: "/marketing", label: "📈 Free SEO & marketing" },
+        { href: "/usd-to-inr", label: "💱 USD to INR today" },
+        { href: "/visa-bulletin", label: "🛂 Visa Bulletin" },
+        { href: "/crypto-fear-greed", label: "😱 Crypto mood" },
+        { href: "/guide", label: "🗺️ City guides" },
+      ],
+    },
+    {
+      id: "community",
+      title: "11. Community & Live",
+      items: [
+        { href: "/live-radio", label: "🎧 Live Desi Radio" },
+        { href: "/live-tv", label: "📺 Live Desi TV" },
+        { href: "/daily", label: "☀️ GoDesi Daily" },
+        { href: "/festivals", label: "🪔 Festival calendar" },
+        { href: "/pooja", label: "🙏 Video pooja" },
+        { href: "/alumni", label: "🎓 Find batchmates" },
+        { href: "/buzz", label: "🌍 #godesi social wall" },
+        { href: "/games", label: "🎮 Free games" },
+      ],
+    },
+    {
+      id: "account",
+      title: "12. Rewards & Account",
+      items: [
+        { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
+        { href: "/dashboard/perks", label: "🎉 Member perks" },
+        { href: "/dashboard/offers", label: "Member benefits" },
+        { href: "/dashboard/notifications", label: "🔔 Notifications" },
+      ],
+    },
   ];
 
-  const activeTierId =
-    tiers.find((tier) =>
-      tier.items.some((item) => itemActive(pathname, item.href)),
-    )?.id ?? "profile";
-
-  const [openTier, setOpenTier] = useState<string | null>(activeTierId);
-
   useEffect(() => {
-    setOpenTier(activeTierId);
     setMobileOpen(false);
-  }, [activeTierId, pathname]);
+  }, [pathname]);
 
   const activeLabel =
     pathname === "/dashboard"
       ? "Overview"
       : tiers
           .flatMap((tier) => tier.items)
-          .find((item) => itemActive(pathname, item.href))?.label ??
+          .find((item) => itemActive(pathname, item.href, kindParam))?.label ??
         "My account";
 
   const navContent = (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <Link
         href={overviewHref}
         aria-current={overviewActive ? "page" : undefined}
-        className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold transition ${
-          overviewActive
-            ? "bg-indigo-600 text-white shadow-sm"
-            : "text-slate-800 hover:bg-slate-100"
+        className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition ${
+          overviewActive ? ACTIVE_TAB_CLASS : `font-bold text-slate-800 hover:bg-slate-100`
         }`}
       >
         <span>🏠 Overview</span>
       </Link>
 
-      {tiers.map((tier) => {
-        const isOpen = openTier === tier.id;
-        return (
-          <div key={tier.id}>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              onClick={() => setOpenTier(isOpen ? null : tier.id)}
-              className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm font-bold text-slate-800 hover:bg-slate-100"
-            >
-              <span className="min-w-0 leading-snug">{tier.title}</span>
-              <Chevron open={isOpen} />
-            </button>
-            <ul
-              hidden={!isOpen}
-              className="ml-4 space-y-0.5 border-l border-slate-200 pl-2"
-            >
-              {tier.items.map((item) => {
-                const active = itemActive(pathname, item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={`block rounded-lg px-2 py-1 text-xs font-medium transition ${
-                        active
-                          ? "bg-indigo-600 font-semibold text-white shadow-sm"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-indigo-700"
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        );
-      })}
+      {tiers.map((tier) => (
+        <div key={tier.id} className="space-y-1">
+          <p className="px-2 pt-1 text-xs font-bold uppercase tracking-wide text-slate-500">
+            {tier.title}
+          </p>
+          <ul className="space-y-0.5 border-l border-slate-200 pl-2">
+            {tier.items.map((item) => {
+              const active = itemActive(pathname, item.href, kindParam);
+              return (
+                <li key={`${tier.id}-${item.href}`}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`block rounded-lg px-2.5 py-1.5 text-xs transition ${
+                      active ? ACTIVE_TAB_CLASS : INACTIVE_TAB_CLASS
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
 
       <div className="border-t border-slate-200 pt-2">{signOut}</div>
     </div>
@@ -223,7 +298,7 @@ export function DashboardSidebar({
   return (
     <aside
       aria-label="Client dashboard navigation"
-      className="w-full shrink-0 lg:w-64"
+      className="w-full shrink-0 lg:sticky lg:top-32 lg:w-64"
     >
       {/* Mobile collapsible drawer trigger */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:hidden">
@@ -244,9 +319,9 @@ export function DashboardSidebar({
         </div>
       </div>
 
-      {/* Desktop left sidebar */}
+      {/* Desktop left sidebar — always visible */}
       <div className="hidden space-y-4 lg:block">
-        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="max-h-[calc(100vh-9rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
           <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-400">
             My Account
           </p>

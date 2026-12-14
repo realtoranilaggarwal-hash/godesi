@@ -32,45 +32,59 @@ export default async function DashboardGigsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/gigs");
 
-  const [gigs, sales, purchases] = await Promise.all([
-    db.gig.findMany({
-      where: { sellerId: user.id, status: { not: "REMOVED" } },
-      orderBy: { createdAt: "desc" },
-      include: {
-        packages: true,
-        _count: { select: { orders: { where: { status: "RELEASED" } } } },
-      },
-    }),
-    db.gigOrder.findMany({
-      where: { sellerId: user.id, status: { not: "PENDING" } },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-      include: {
-        gig: { select: { title: true } },
-        buyer: { select: { name: true } },
-      },
-    }),
-    db.gigOrder.findMany({
-      where: { buyerId: user.id, status: { not: "PENDING" } },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-      include: {
-        gig: { select: { title: true } },
-        seller: { select: { name: true } },
-      },
-    }),
-  ]);
+  const [gigs, sales, purchases, earnedAgg, owedAgg, pendingAgg] =
+    await Promise.all([
+      db.gig.findMany({
+        where: { sellerId: user.id, status: { not: "REMOVED" } },
+        orderBy: { createdAt: "desc" },
+        include: {
+          packages: true,
+          _count: { select: { orders: { where: { status: "RELEASED" } } } },
+        },
+      }),
+      db.gigOrder.findMany({
+        where: { sellerId: user.id, status: { not: "PENDING" } },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        include: {
+          gig: { select: { title: true } },
+          buyer: { select: { name: true } },
+        },
+      }),
+      db.gigOrder.findMany({
+        where: { buyerId: user.id, status: { not: "PENDING" } },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        include: {
+          gig: { select: { title: true } },
+          seller: { select: { name: true } },
+        },
+      }),
+      db.gigOrder.aggregate({
+        where: { sellerId: user.id, status: "RELEASED" },
+        _sum: { sellerMinor: true },
+      }),
+      db.gigOrder.aggregate({
+        where: {
+          sellerId: user.id,
+          status: "RELEASED",
+          stripeTransferId: null,
+        },
+        _sum: { sellerMinor: true },
+      }),
+      db.gigOrder.aggregate({
+        where: {
+          sellerId: user.id,
+          status: { in: ["PAID", "DELIVERED", "DISPUTED"] },
+        },
+        _sum: { sellerMinor: true },
+      }),
+    ]);
 
-  const earned = sales
-    .filter((order) => order.status === "RELEASED")
-    .reduce((sum, order) => sum + order.sellerMinor, 0);
-  const owed = sales
-    .filter((order) => order.status === "RELEASED" && !order.stripeTransferId)
-    .reduce((sum, order) => sum + order.sellerMinor, 0);
+  const earned = earnedAgg._sum.sellerMinor ?? 0;
+  const owed = owedAgg._sum.sellerMinor ?? 0;
   const needsAction = sales.filter((order) => order.status === "PAID").length;
-  const pendingMinor = sales
-    .filter((order) => ["PAID", "DELIVERED", "DISPUTED"].includes(order.status))
-    .reduce((sum, order) => sum + order.sellerMinor, 0);
+  const pendingMinor = pendingAgg._sum.sellerMinor ?? 0;
   const askForStripe =
     !user.stripePayoutsEnabled && (owed > 0 || pendingMinor > 0);
 
@@ -112,7 +126,10 @@ export default async function DashboardGigsPage() {
       {askForStripe ? (
         <Alert tone="info">
           You have sales.{" "}
-          <Link href="/dashboard/payouts" className="font-semibold underline">
+          <Link
+            href="/dashboard/gig-payouts"
+            className="font-semibold underline"
+          >
             Connect your Stripe account
           </Link>{" "}
           (five minutes, any plan) so your money lands there automatically.

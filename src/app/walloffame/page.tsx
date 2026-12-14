@@ -182,7 +182,10 @@ export default async function WallOfFamePage({
         </Alert>
       ) : null}
 
-      <section className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5">
+      <section
+        id="free-bricks"
+        className="scroll-mt-24 rounded-3xl border border-emerald-200 bg-emerald-50/70 p-4 sm:p-5"
+      >
         <h2 className="text-base font-black text-slate-900">
           🎁 Three ways to get a free brick
         </h2>
@@ -229,26 +232,30 @@ export default async function WallOfFamePage({
         </Link>
       </p>
 
-      <PixelWall
-        blocks={blocks}
-        priceUsd={PRICE}
-        hasFreeBlock={hasFreeBlock}
-        creditUsd={creditUsd}
-        pointsBalance={pointsBalance}
-        signedIn={!!user}
-        myBrick={myBrick}
-        picking={!!myBrick && (!myBrick.picked || !!searchParams.pick)}
-      />
+      <div id="book-brick" className="scroll-mt-24">
+        <PixelWall
+          blocks={blocks}
+          priceUsd={PRICE}
+          hasFreeBlock={hasFreeBlock}
+          creditUsd={creditUsd}
+          pointsBalance={pointsBalance}
+          signedIn={!!user}
+          myBrick={myBrick}
+          picking={!!myBrick && (!myBrick.picked || !!searchParams.pick)}
+        />
+      </div>
 
-      {board.length ? (
-        <WallVendorList vendors={board} />
-      ) : (
-        <section className="rounded-3xl border border-dashed border-amber-300 bg-amber-50/50 p-5 text-center">
-          <p className="text-sm font-semibold text-amber-800">
-            🥇 No vendors yet — be the first name on the Wall of Fame list.
-          </p>
-        </section>
-      )}
+      <div id="who-booked" className="scroll-mt-24">
+        {board.length ? (
+          <WallVendorList vendors={board} />
+        ) : (
+          <section className="rounded-3xl border border-dashed border-amber-300 bg-amber-50/50 p-5 text-center">
+            <p className="text-sm font-semibold text-amber-800">
+              🥇 No vendors yet — be the first name on the Wall of Fame list.
+            </p>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

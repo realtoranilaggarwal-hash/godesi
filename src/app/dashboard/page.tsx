@@ -132,12 +132,22 @@ export default async function DashboardPage({
   ];
 
   const post: Box[] = [
-    { href: "/events/new", icon: "🎟️", label: "Event" },
-    { href: "/listings/new", icon: "🛍️", label: "Classified", note: "Sale, rent, rooms" },
+    { href: "/dashboard/post/event", icon: "🎟️", label: "Event" },
+    {
+      href: "/dashboard/post/property-sale",
+      icon: "🛍️",
+      label: "Classified",
+      note: "Sale, rent, rooms",
+    },
     { href: "/chatter", icon: "💬", label: "Chatter / wall post" },
-    { href: "/news/report", icon: "📰", label: "News" },
-    { href: "/leads/new", icon: "📋", label: "Requirement", note: "Get quotes" },
-    { href: "/jobs/new", icon: "💼", label: "Job" },
+    { href: "/dashboard/post/news", icon: "📰", label: "News" },
+    {
+      href: "/dashboard/post/requirement",
+      icon: "📋",
+      label: "Requirement",
+      note: "Get quotes",
+    },
+    { href: "/dashboard/post/job", icon: "💼", label: "Job" },
     { href: "/dashboard/gigs", icon: "🛠️", label: "Gig" },
     { href: "/post", icon: "➕", label: "More…" },
   ];

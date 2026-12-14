@@ -12,7 +12,7 @@ import { canReceiveDirectPayouts } from "@/lib/plans";
 import { formatMinor } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Ticket payouts" };
+export const metadata: Metadata = { title: "Event payouts" };
 
 const ERRORS: Record<string, string> = {
   stripe_unavailable: "Card payments are not configured yet — please try again later.",
@@ -51,7 +51,7 @@ export default async function PayoutsPage({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Ticket payouts</h1>
+        <h1 className="text-2xl font-bold">Event payouts</h1>
         <p className="text-sm text-slate-600">
           Godesi collects your ticket money and settles it with you after the event,
           minus the card processor&apos;s charge.{" "}

@@ -465,7 +465,7 @@ export async function SiteHeader() {
               ) : (
                 <div className="flex items-center gap-2">
                   <Link
-                    href="/post"
+                    href="/login"
                     className="whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-indigo-600 px-2.5 py-1.5 text-xs font-black text-white shadow-sm hover:opacity-90 sm:px-3.5 sm:text-sm"
                   >
                     🔑 Log in / Register / Post
