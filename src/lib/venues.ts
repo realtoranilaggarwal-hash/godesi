@@ -45,16 +45,19 @@ export async function findSameVenue(name: string, city: string) {
 }
 
 function mergeHalls(existing: string[], incoming: string[]) {
+  if (!incoming.length) return existing;
+  const maxHalls = Math.max(30, existing.length);
   const seen = new Set(existing.map((item) => item.trim().toLowerCase()));
   const merged = [...existing];
   for (const raw of incoming) {
+    if (merged.length >= maxHalls) break;
     const hall = raw.trim().slice(0, 80);
     const key = hall.toLowerCase();
     if (!hall || seen.has(key)) continue;
     seen.add(key);
     merged.push(hall);
   }
-  return merged.slice(0, 30);
+  return merged;
 }
 
 export async function rememberVenue({
