@@ -614,8 +614,8 @@ export default async function CategoryPage({
             <div
               className={
                 isAstrologerCategory
-                  ? "grid gap-4 sm:grid-cols-2"
-                  : "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                  ? "grid grid-cols-1 gap-4 sm:grid-cols-2"
+                  : "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
               }
             >
               {businesses.map((business) => (
