@@ -41,11 +41,13 @@ export function DashboardSidebar({
   isAgent = false,
   overviewHref = "/dashboard",
   signOut,
+  profileHelp,
 }: {
   businessSlug?: string | null;
   isAgent?: boolean;
   overviewHref?: string;
   signOut: ReactNode;
+  profileHelp?: ReactNode;
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -242,12 +244,17 @@ export function DashboardSidebar({
         </div>
       </div>
 
-      {/* Desktop sticky left sidebar */}
-      <div className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:block">
-        <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-400">
-          My Account
-        </p>
-        {navContent}
+      {/* Desktop left sidebar */}
+      <div className="hidden space-y-4 lg:block">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+          <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-400">
+            My Account
+          </p>
+          {navContent}
+        </div>
+        {pathname === "/dashboard/profile" && profileHelp ? (
+          <div>{profileHelp}</div>
+        ) : null}
       </div>
     </aside>
   );

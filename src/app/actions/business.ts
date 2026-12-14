@@ -9,7 +9,6 @@ import { WEDDING_SLUG } from "@/lib/wedding";
 import { weddingVendorJoined } from "@/lib/weddingLaunch";
 import { db } from "@/lib/db";
 import { isStaff, requireUser } from "@/lib/auth";
-import { businessCanShowFeed } from "@/lib/businessFeed";
 import { type ActionState, fieldError } from "@/lib/actions";
 import {
   MAX_VIDEO_LIMIT,
@@ -395,17 +394,6 @@ export async function saveBusinessProfileAction(
           : []
     ).slice(0, staffEdit ? MAX_VIDEO_LIMIT : videoLimit(user));
 
-    const ownCard = staffEdit
-      ? null
-      : await db.business.findUnique({
-          where: { ownerId: user.id },
-          select: { featured: true, featuredUntil: true },
-        });
-    const canSetFeed =
-      staffEdit ||
-      effectivePlan(user) !== "FREE" ||
-      Boolean(ownCard && businessCanShowFeed(ownCard));
-
     // showContact is the form's wording; the column stores the opposite.
     const { showContact, rssFeedUrl, ...fields } = parsed.data;
     const data = {
@@ -443,8 +431,8 @@ export async function saveBusinessProfileAction(
       hideContact: !showContact,
       logoUrl: parsed.data.logoUrl ?? null,
       websiteUrl: parsed.data.websiteUrl ?? null,
-      // Featured/paid cards only; a form without the field leaves the saved feed alone.
-      ...(canSetFeed && formData.has("rssFeedUrl")
+      // Any card can save its RSS feed URL; public display is gated by businessCanShowFeed.
+      ...(formData.has("rssFeedUrl")
         ? { rssFeedUrl: rssFeedUrl ?? null }
         : {}),
       instagramUrl: parsed.data.instagramUrl ?? null,

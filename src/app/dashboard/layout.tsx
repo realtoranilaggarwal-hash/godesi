@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isAgentCard } from "@/lib/agents";
 import { DashboardSidebar } from "@/components/DashboardSidebar";
+import { ListingHelp } from "@/components/ListingHelp";
 import { SignOutButton } from "@/components/SignOutButton";
 
 export default async function DashboardLayout({
@@ -33,6 +34,7 @@ export default async function DashboardLayout({
           user.role === "MODERATOR" ? "/dashboard?me=1" : "/dashboard"
         }
         signOut={<SignOutButton className="w-full" fullWidth />}
+        profileHelp={<ListingHelp username={user.username} />}
       />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

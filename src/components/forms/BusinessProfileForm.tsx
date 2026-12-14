@@ -213,8 +213,17 @@ export function BusinessProfileForm({
         </>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="This card is for">
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="border-b border-slate-100 pb-2.5">
+          <h2 className="text-sm font-black uppercase tracking-wide text-slate-900">
+            1. Basics &amp; location
+          </h2>
+          <p className="text-xs text-slate-500">
+            Your name, category, address and what you do.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="This card is for">
           <select
             name="profileType"
             value={profileType}
@@ -346,29 +355,40 @@ export function BusinessProfileForm({
 
       {inlineStartPrice ? null : startingPriceField}
 
-      <Field label="About your business">
-        <textarea
-          name="description"
-          rows={4}
-          defaultValue={business?.description ?? ""}
-          className={inputClass}
-        />
-        <WriteHelper
-          kind="business"
-          target="description"
-          fields={{
-            name: "Business name",
-            city: "City",
-            state: "State",
-            category: "Category",
-            subcategory: "Service",
-          }}
-        />
-      </Field>
+        <Field label="About your business">
+          <textarea
+            name="description"
+            rows={4}
+            defaultValue={business?.description ?? ""}
+            className={inputClass}
+          />
+          <WriteHelper
+            kind="business"
+            target="description"
+            fields={{
+              name: "Business name",
+              city: "City",
+              state: "State",
+              category: "Category",
+              subcategory: "Service",
+            }}
+          />
+        </Field>
+      </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          label="WhatsApp number"
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="border-b border-slate-100 pb-2.5">
+          <h2 className="text-sm font-black uppercase tracking-wide text-slate-900">
+            2. Contact, branding &amp; media
+          </h2>
+          <p className="text-xs text-slate-500">
+            WhatsApp, email, logo, cover banner, photos, videos and your
+            website&apos;s RSS feed.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="WhatsApp number"
           hint={
             starterCard
               ? "Only what the owner tells you to show."
@@ -492,56 +512,30 @@ export function BusinessProfileForm({
             ) : undefined
           }
         />
-        {canAddFeed ? (
-          <Field
-            label="📰 Your website's RSS feed (Featured)"
-            hint={
-              <>
-                Paste your blog or news feed, e.g. https://yoursite.com/feed.xml
-                — the 5 latest posts show on your GoDesi page with links back to
-                your site, and update by themselves.{" "}
-                <Link href={RSS_GUIDE_PATH} className={UPGRADE_LINK_CLASS}>
-                  How RSS feeds work and how to find yours →
-                </Link>{" "}
-                No website or feed yet? GoDesi can build you a website with an
-                RSS feed for ${WEBSITE_OFFER.customPriceUsd} —{" "}
-                <Link href="/website/custom" className={UPGRADE_LINK_CLASS}>
-                  see custom websites
-                </Link>{" "}
-                or call Anil at{" "}
-                <a
-                  href={WEBSITE_OFFER.ownerPhoneTel}
-                  className={UPGRADE_LINK_CLASS}
-                >
-                  {WEBSITE_OFFER.ownerPhoneDisplay}
-                </a>
-                .
-              </>
-            }
-          >
-            <input
-              name="rssFeedUrl"
-              type="url"
-              defaultValue={business?.rssFeedUrl ?? ""}
-              placeholder="https://yoursite.com/feed.xml"
-              className={inputClass}
-            />
-          </Field>
-        ) : (
-          <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 ring-1 ring-slate-200">
-            <p className="text-sm font-medium text-slate-700">
-              📰 Your website&apos;s RSS feed (Featured)
-            </p>
-            <p className="mt-1">
-              Featured cards show the 5 latest posts from your own website or
-              blog, updated by themselves.{" "}
+        <Field
+          label={
+            canAddFeed
+              ? "📰 Your website's RSS feed"
+              : "📰 Your website's RSS feed (Featured)"
+          }
+          hint={
+            <>
+              Paste your blog or news feed, e.g. https://yoursite.com/feed.xml —
+              {canAddFeed
+                ? " the 5 latest posts show on your GoDesi page with links back to your site, and update by themselves. "
+                : " save it now and your 5 latest posts will appear automatically on your card once you "}
+              {!canAddFeed ? (
+                <>
+                  <Link href={MEDIA_UPGRADE_HREF} className={UPGRADE_LINK_CLASS}>
+                    upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD}/yr)
+                  </Link>
+                  .{" "}
+                </>
+              ) : null}
               <Link href={RSS_GUIDE_PATH} className={UPGRADE_LINK_CLASS}>
                 How RSS feeds work →
               </Link>{" "}
-              <Link href={MEDIA_UPGRADE_HREF} className={UPGRADE_LINK_CLASS}>
-                Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year)
-              </Link>
-              . No website yet? GoDesi builds one with an RSS feed for $
+              No website yet? GoDesi builds one with an RSS feed for $
               {WEBSITE_OFFER.customPriceUsd} — call Anil at{" "}
               <a
                 href={WEBSITE_OFFER.ownerPhoneTel}
@@ -550,9 +544,17 @@ export function BusinessProfileForm({
                 {WEBSITE_OFFER.ownerPhoneDisplay}
               </a>
               .
-            </p>
-          </div>
-        )}
+            </>
+          }
+        >
+          <input
+            name="rssFeedUrl"
+            type="url"
+            defaultValue={business?.rssFeedUrl ?? ""}
+            placeholder="https://yoursite.com/feed.xml"
+            className={inputClass}
+          />
+        </Field>
         <Field
           label={
             videoLimit > 1
@@ -614,7 +616,8 @@ export function BusinessProfileForm({
             I price every job individually — invite enquiries for a quote
           </label>
         </Field>
-      </div>
+        </div>
+      </section>
 
       <details
         className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
