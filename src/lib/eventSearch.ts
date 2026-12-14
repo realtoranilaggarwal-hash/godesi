@@ -84,6 +84,14 @@ export function eventTextWhere(q?: string) {
   const stateTerms = statesMatching(term).map((state) => ({
     state: { equals: state, mode: "insensitive" as const },
   }));
+  const tagCandidates = Array.from(
+    new Set([
+      term,
+      term.toLowerCase(),
+      term.toUpperCase(),
+      term[0].toUpperCase() + term.slice(1).toLowerCase(),
+    ]),
+  );
   return {
     OR: [
       { title: contains },
@@ -94,7 +102,7 @@ export function eventTextWhere(q?: string) {
       { country: contains },
       { description: contains },
       { address: contains },
-      { tags: { has: term.toLowerCase() } },
+      { tags: { hasSome: tagCandidates } },
       ...stateTerms,
     ],
   };
