@@ -76,7 +76,7 @@ export function eventDateRange(
 
 /** Free text matched against the parts of an event people actually type. */
 export function eventTextWhere(q?: string) {
-  const term = q?.trim();
+  const term = q?.trim().replace(/^#+/, "");
   if (!term) return undefined;
   const contains = { contains: term, mode: "insensitive" as const };
   // People type either half of a state, so "NJ" and "New Jersey" find the same
@@ -94,6 +94,7 @@ export function eventTextWhere(q?: string) {
       { country: contains },
       { description: contains },
       { address: contains },
+      { tags: { has: term.toLowerCase() } },
       ...stateTerms,
     ],
   };

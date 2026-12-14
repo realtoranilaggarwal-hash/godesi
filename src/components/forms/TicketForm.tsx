@@ -23,6 +23,33 @@ export type TicketTierOption = {
   seatsLeft: number;
 };
 
+const SELECT_TIER_EVENT = "godesi:select-tier";
+
+/** Anchor link to #tickets that also pre-selects the clicked tier in TicketForm. */
+export function TicketTierLink({
+  tierId,
+  className,
+  children,
+}: {
+  tierId: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href="#tickets"
+      onClick={() => {
+        window.dispatchEvent(
+          new CustomEvent(SELECT_TIER_EVENT, { detail: tierId }),
+        );
+      }}
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
+
 /** A ticket-shaped option: price stub on the left, perforation, name and seats on the right. */
 function TicketStub({
   name,
@@ -177,6 +204,23 @@ export function TicketForm({
   const [coupon, setCoupon] = useState<Extract<TicketCouponPreview, { ok: true }> | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
+
+  const bookableKey = bookable.map((tier) => tier.id).join(",");
+  const hasInitialCounts = Boolean(initialCounts);
+  useEffect(() => {
+    const ids = new Set(bookableKey ? bookableKey.split(",") : []);
+    const pick = (tierId: string | null) => {
+      if (tierId && ids.has(tierId)) setCounts({ [tierId]: 1 });
+    };
+    if (!hasInitialCounts) {
+      pick(new URLSearchParams(window.location.search).get("tier"));
+    }
+    const onSelect = (event: Event) => {
+      pick((event as CustomEvent<string>).detail ?? null);
+    };
+    window.addEventListener(SELECT_TIER_EVENT, onSelect);
+    return () => window.removeEventListener(SELECT_TIER_EVENT, onSelect);
+  }, [bookableKey, hasInitialCounts]);
 
   const lines = bookable
     .map((tier) => ({ tier, count: counts[tier.id] ?? 0 }))

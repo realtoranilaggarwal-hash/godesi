@@ -95,13 +95,15 @@ export default async function EventsPage({
     mode?: string;
     venue?: string;
     q?: string;
+    tag?: string;
     from?: string;
     to?: string;
     feature?: string | string[];
   };
 }) {
-  const { city, state, category, when, type, mode, venue, q, from, to } =
+  const { city, state, category, when, type, mode, venue, from, to } =
     searchParams;
+  const q = searchParams.q || searchParams.tag;
   // The event's own category (garba, comedy, satsang) and the language it runs
   // in — separate from `category`, which is the trade behind it.
   const genre = searchParams.genre && isEventCategory(searchParams.genre)
