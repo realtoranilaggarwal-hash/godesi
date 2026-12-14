@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { whatsappLink } from "@/lib/format";
+import { specialtyTagHref } from "@/lib/specialties";
 
 type FaceCategory = { slug: string; name: string; icon?: string | null };
 
@@ -140,9 +141,17 @@ export function DigitalCardFace({
         </div>
 
         {business.specialties.length ? (
-          <p className="mt-2 line-clamp-2 text-xs text-slate-500">
-            {business.specialties.slice(0, 5).join(" · ")}
-          </p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {business.specialties.slice(0, 5).map((item) => (
+              <Link
+                key={item}
+                href={specialtyTagHref(item, business.subcategoryRef?.slug)}
+                className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+              >
+                {item}
+              </Link>
+            ))}
+          </div>
         ) : null}
 
         {/* Contact lines left, QR right — keeps the card slim */}

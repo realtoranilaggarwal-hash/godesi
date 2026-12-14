@@ -56,6 +56,7 @@ import {
 import {
   disclaimerFor,
   specialtySet,
+  specialtyTagHref,
   visibleServicePicks,
 } from "@/lib/specialties";
 import { AgentDetails, SimilarAgents } from "@/components/AgentProfile";
@@ -670,16 +671,22 @@ export default async function BusinessProfilePage({
                   </h2>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {business.featuredSpecialty ? (
-                      <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">
+                      <Link
+                        href={specialtyTagHref(
+                          business.featuredSpecialty,
+                          business.subcategorySlug,
+                        )}
+                        className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800 hover:bg-amber-200"
+                      >
                         ⭐ {business.featuredSpecialty}
-                      </span>
+                      </Link>
                     ) : null}
                     {picks.specialties
                       .filter((item) => item !== business.featuredSpecialty)
                       .map((item) => (
                         <Link
                           key={item}
-                          href={`/categories/${business.subcategorySlug}?service=${encodeURIComponent(item)}`}
+                          href={specialtyTagHref(item, business.subcategorySlug)}
                           className="rounded-full bg-cyan-50 px-3 py-1 text-xs font-semibold text-cyan-800 hover:bg-cyan-100"
                         >
                           {item}

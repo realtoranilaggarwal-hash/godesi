@@ -129,14 +129,24 @@ export default async function CategoryPage({
 
   const scope = categoryScopeSlugs(category);
   const services = specialtySet(category.slug);
-  const selectedServices = cleanSpecialties(
-    category.slug,
-    Array.isArray(searchParams.service)
-      ? searchParams.service
-      : searchParams.service
-        ? [searchParams.service]
-        : [],
-  );
+  const rawServices = Array.isArray(searchParams.service)
+    ? searchParams.service
+    : searchParams.service
+      ? [searchParams.service]
+      : [];
+  const knownServices = cleanSpecialties(category.slug, rawServices);
+  const customServices = services?.customOption
+    ? Array.from(
+        new Set(
+          rawServices
+            .map((value) => value.trim())
+            .filter(
+              (value) => value.length > 1 && !knownServices.includes(value),
+            ),
+        ),
+      ).slice(0, 5)
+    : [];
+  const selectedServices = [...knownServices, ...customServices];
   const certOptions = services?.certifications?.options ?? [];
   const certParam = Array.isArray(searchParams.cert)
     ? searchParams.cert
@@ -463,7 +473,10 @@ export default async function CategoryPage({
             ) : null}
 
             {services ? (
-              <fieldset className="sm:col-span-3">
+              <fieldset
+                key={selectedServices.join("\0")}
+                className="sm:col-span-3"
+              >
                 <legend className="text-sm font-bold text-slate-900">
                   {services.title}
                 </legend>
@@ -543,6 +556,26 @@ export default async function CategoryPage({
                       ))}
                     </div>
                   </>
+                ) : null}
+
+                {!services.optionTabs && customServices.length ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {customServices.map((item) => (
+                      <label
+                        key={item}
+                        className="flex cursor-pointer items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700"
+                      >
+                        <input
+                          type="checkbox"
+                          name="service"
+                          value={item}
+                          defaultChecked
+                          className="h-3.5 w-3.5"
+                        />
+                        {item}
+                      </label>
+                    ))}
+                  </div>
                 ) : null}
 
                 {selectedServices.length ||
