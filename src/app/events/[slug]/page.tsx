@@ -45,6 +45,7 @@ import { AcademyEventNote } from "@/components/AcademyPromo";
 import { ACADEMY, ACADEMY_ORGANIZER_IDS } from "@/lib/academy";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { EventEmbed } from "@/components/EventEmbed";
+import { EventJumpTabs } from "@/components/EventJumpTabs";
 import { EventClaimPitch } from "@/components/EventClaimPitch";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
@@ -776,14 +777,19 @@ export default async function EventPage({
             </div>
           </div>
         </div>
-        {(() => {
-          const jumpTabs = [
+        <EventJumpTabs
+          tabs={[
             { href: "#tickets", label: "🎟️ Tickets" },
             ...(event.description.trim()
               ? [{ href: "#about", label: "📖 About" }]
               : []),
             ...(event.reviews.length
-              ? [{ href: "#reviews", label: `⭐ Reviews (${event.reviews.length})` }]
+              ? [
+                  {
+                    href: "#reviews",
+                    label: `⭐ Reviews (${event.reviews.length})`,
+                  },
+                ]
               : []),
             ...(speakers.length
               ? [{ href: "#speakers", label: "🎤 Speakers" }]
@@ -791,24 +797,13 @@ export default async function EventPage({
             ...(event.status === "APPROVED"
               ? [{ href: "#comments", label: "💬 Comments" }]
               : []),
-          ];
-          return jumpTabs.length > 1 ? (
-            <nav
-              aria-label="Event sections"
-              className="sticky top-[88px] z-20 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:top-[120px]"
-            >
-              {jumpTabs.map((tab) => (
-                <a
-                  key={tab.href}
-                  href={tab.href}
-                  className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  {tab.label}
-                </a>
-              ))}
-            </nav>
-          ) : null;
-        })()}
+            ...(!past && isNye2027(event.slug)
+              ? [{ href: "#dont-forget", label: "🎒 Don't forget" }]
+              : []),
+            { href: "#organizer", label: "👤 Organizer" },
+            { href: "#embed", label: "🌐 Add to your website" },
+          ]}
+        />
         <div className="rounded-3xl border border-slate-200 bg-white shadow-sm">
           <div className="space-y-3 p-5">
             <div className="grid gap-1 text-sm text-slate-700 sm:grid-cols-2">
@@ -1670,46 +1665,55 @@ export default async function EventPage({
           </Card>
         ) : null}
 
-        <Card>
-          <h2 className="font-bold">Organiser</h2>
-          {event.business ? (
-            <div className="mt-2 flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={event.business.logoUrl || "/placeholder-logo.svg"}
-                alt={`${event.business.name} logo`}
-                className="h-12 w-12 rounded-xl object-cover"
-              />
-              <div>
-                <Link
-                  href={`/business/${event.business.slug}`}
-                  className="font-semibold text-indigo-600 hover:underline"
-                >
-                  {event.business.name}
-                </Link>
-                <p className="text-sm text-slate-500">{event.business.city}</p>
-              </div>
+        <Card id="organizer" className="scroll-mt-44">
+          <details className="group">
+            <summary className="cursor-pointer font-bold text-slate-900">
+              👤 Organiser{event.business ? ` — ${event.business.name}` : ""}
+            </summary>
+            <div className="mt-3">
+              {event.business ? (
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={event.business.logoUrl || "/placeholder-logo.svg"}
+                    alt={`${event.business.name} logo`}
+                    className="h-12 w-12 rounded-xl object-cover"
+                  />
+                  <div>
+                    <Link
+                      href={`/business/${event.business.slug}`}
+                      className="font-semibold text-indigo-600 hover:underline"
+                    >
+                      {event.business.name}
+                    </Link>
+                    <p className="text-sm text-slate-500">
+                      {event.business.city}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <PostedBy user={event.organizer} />
+              )}
+              {event.club ? (
+                <p className="mt-2 text-sm text-slate-600">
+                  Hosted by{" "}
+                  <Link
+                    href={`/clubs/${event.club.slug}`}
+                    className="font-semibold text-indigo-600 hover:underline"
+                  >
+                    {event.club.name}
+                  </Link>{" "}
+                  · a GoDesi club
+                </p>
+              ) : null}
+              {event.claimedAt && event.importedFrom ? (
+                <p className="mt-2 text-xs text-slate-500">
+                  Claimed by the organiser. First listed from{" "}
+                  {event.importedFrom}.
+                </p>
+              ) : null}
             </div>
-          ) : (
-            <PostedBy user={event.organizer} className="mt-1" />
-          )}
-          {event.club ? (
-            <p className="mt-2 text-sm text-slate-600">
-              Hosted by{" "}
-              <Link
-                href={`/clubs/${event.club.slug}`}
-                className="font-semibold text-indigo-600 hover:underline"
-              >
-                {event.club.name}
-              </Link>{" "}
-              · a GoDesi club
-            </p>
-          ) : null}
-          {event.claimedAt && event.importedFrom ? (
-            <p className="mt-2 text-xs text-slate-500">
-              Claimed by the organiser. First listed from {event.importedFrom}.
-            </p>
-          ) : null}
+          </details>
         </Card>
 
         {user?.id === event.organizerId && event.partnerStatus !== "NONE" ? (
@@ -1790,55 +1794,60 @@ export default async function EventPage({
           />
         ) : null}
 
-        <Card>
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-            <div className="min-w-0">
-              <h2 className="font-bold">Put this event on your own website</h2>
-              <p className="mb-3 mt-1 text-sm text-slate-600">
-                Copy this code into your site and the card below appears there,
-                always up to date. Visitors tap it and book here — free, no
-                account needed on their side.
-              </p>
-              <EventEmbed
-                eventUrl={`${siteUrl()}/events/${event.slug}`}
-                title={event.title}
-              />
-            </div>
-
-            {imported ? (
-              <EventClaimPitch
-                anchorId="claim-event"
-                eventId={event.id}
-                slug={event.slug}
-                signedIn={Boolean(user)}
-              />
-            ) : (
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                <p className="text-xs font-black uppercase tracking-wide text-slate-500">
-                  Organisers
+        <Card id="embed" className="scroll-mt-44">
+          <details className="group">
+            <summary className="cursor-pointer font-bold text-slate-900">
+              🌐 Add to your website — Put this event on your own website
+            </summary>
+            <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+              <div className="min-w-0">
+                <p className="mb-3 text-sm text-slate-600">
+                  Copy this code into your site and the card below appears
+                  there, always up to date. Visitors tap it and book here —
+                  free, no account needed on their side.
                 </p>
-                <h3 className="mt-1 text-base font-black text-slate-900">
-                  Running your own event?
-                </h3>
-                <p className="mt-2">
-                  Listing is free and unlimited. We keep {platformFeePercent()}%
-                  of tickets you sell on the free plan and nothing on a paid
-                  plan, and free-entry events never cost anything.
-                </p>
-                <div className="mt-3 flex flex-col gap-2">
-                  <LinkButton href="/events/new">
-                    Post your event free
-                  </LinkButton>
-                  <Link
-                    href="/events/how-it-works"
-                    className="text-sm font-bold text-indigo-600 hover:underline"
-                  >
-                    Fees, tickets and where you get listed →
-                  </Link>
-                </div>
+                <EventEmbed
+                  eventUrl={`${siteUrl()}/events/${event.slug}`}
+                  title={event.title}
+                />
               </div>
-            )}
-          </div>
+
+              {imported ? (
+                <EventClaimPitch
+                  anchorId="claim-event"
+                  eventId={event.id}
+                  slug={event.slug}
+                  signedIn={Boolean(user)}
+                />
+              ) : (
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                  <p className="text-xs font-black uppercase tracking-wide text-slate-500">
+                    Organisers
+                  </p>
+                  <h3 className="mt-1 text-base font-black text-slate-900">
+                    Running your own event?
+                  </h3>
+                  <p className="mt-2">
+                    Listing is free and unlimited. We keep{" "}
+                    {platformFeePercent()}% of tickets you sell on the free plan
+                    and nothing on a paid plan, and free-entry events never cost
+                    anything.
+                  </p>
+                  <div className="mt-3 flex flex-col gap-2">
+                    <LinkButton href="/events/new">
+                      Post your event free
+                    </LinkButton>
+                    <Link
+                      href="/events/how-it-works"
+                      className="text-sm font-bold text-indigo-600 hover:underline"
+                    >
+                      Fees, tickets and where you get listed →
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          </details>
         </Card>
 
         {thin ? null : <InContentBanner size="leaderboard" />}

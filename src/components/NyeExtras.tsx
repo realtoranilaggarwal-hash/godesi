@@ -32,16 +32,20 @@ export function NyeExtras() {
     </span>
   );
   return (
-    <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-slate-700">
-      <div className="flex items-center justify-between gap-2 border-b border-amber-200/80 pb-2">
-        <p className="font-bold text-slate-900">
-          🎒 Don&apos;t forget — make a night of it
-        </p>
-        <span className="shrink-0 rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-900">
-          Checklist
+    <details
+      id="dont-forget"
+      className="group scroll-mt-44 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-slate-700"
+    >
+      <summary className="cursor-pointer font-bold text-slate-900">
+        <span className="inline-flex items-center gap-2">
+          <span>🎒 Don&apos;t forget — make a night of it</span>
+          <span className="shrink-0 rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+            Checklist
+          </span>
         </span>
-      </div>
-      <ul className="space-y-2">
+      </summary>
+      <div className="mt-3 space-y-3 border-t border-amber-200/80 pt-3">
+        <ul className="space-y-2">
         <li className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-white/80 px-3 py-2">
           {check}
           <span className="min-w-0">
@@ -123,10 +127,11 @@ export function NyeExtras() {
           </span>
         </li>
       </ul>
-      <p className="text-xs text-slate-500">
-        As an Amazon Associate GoDesi earns from qualifying purchases.
-      </p>
-    </div>
+        <p className="text-xs text-slate-500">
+          As an Amazon Associate GoDesi earns from qualifying purchases.
+        </p>
+      </div>
+    </details>
   );
 }
 
