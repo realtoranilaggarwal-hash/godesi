@@ -6,6 +6,7 @@ import { requestCountry } from "@/lib/currency";
 import { mediaLimit } from "@/lib/plans";
 import { isFaith } from "@/lib/worship";
 import { WorshipForm } from "@/components/forms/WorshipForm";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -29,21 +30,24 @@ export default async function NewWorshipPage({
     : "HINDU_TEMPLE";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">Add a place of worship</h1>
-        <p className="text-sm text-slate-600">
-          Temples, gurudwaras, mosques and churches — submissions are reviewed before they
-          go live, so the directory stays accurate.
-        </p>
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <PostingLeftRail activeHref="/dashboard/post/worship" />
+      <div className="min-w-0 max-w-3xl flex-1 space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold">Add a place of worship</h1>
+          <p className="text-sm text-slate-600">
+            Temples, gurudwaras, mosques and churches — submissions are reviewed before they
+            go live, so the directory stays accurate.
+          </p>
+        </div>
+        <Card>
+          <WorshipForm
+            imageLimit={mediaLimit(user)}
+            defaultFaith={defaultFaith}
+            defaultCountry={requestCountry()}
+          />
+        </Card>
       </div>
-      <Card>
-        <WorshipForm
-          imageLimit={mediaLimit(user)}
-          defaultFaith={defaultFaith}
-          defaultCountry={requestCountry()}
-        />
-      </Card>
     </div>
   );
 }

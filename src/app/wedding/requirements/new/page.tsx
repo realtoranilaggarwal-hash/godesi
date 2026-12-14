@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { weddingServiceName } from "@/lib/wedding";
 import { WeddingRequirementForm } from "@/components/forms/WeddingRequirementForm";
 import { PostingSidebar } from "@/components/PostingSidebar";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { Card } from "@/components/ui";
 import { displayCurrency } from "@/lib/displayCurrency";
 
@@ -33,7 +34,12 @@ export default async function NewWeddingRequirementPage({
   }
 
   return (
-    <div className="flex justify-center gap-6">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="w-full shrink-0 space-y-4 lg:w-64">
+        <PostingLeftRail />
+        <PostingSidebar className="w-full" />
+      </div>
+
       <div className="min-w-0 max-w-2xl flex-1 space-y-4">
         <div>
           <h1 className="text-2xl font-bold">Post your wedding requirement 💍</h1>
@@ -56,8 +62,6 @@ export default async function NewWeddingRequirementPage({
           />
         </Card>
       </div>
-
-      <PostingSidebar />
     </div>
   );
 }

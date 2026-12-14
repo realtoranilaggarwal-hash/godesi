@@ -393,7 +393,7 @@ export async function SiteHeader() {
                   {/* One way into your own account, with Log out right beside it. */}
                   <Link
                     href={staffHome(user)}
-                    title="My profile and dashboard"
+                    title="My profile, dashboard and post"
                     className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-indigo-600 py-0.5 pl-0.5 pr-2 text-[11px] sm:gap-1.5 font-bold text-white shadow-sm hover:bg-indigo-700 sm:pr-3 sm:text-xs"
                   >
                     {user.avatarUrl ? (
@@ -409,10 +409,14 @@ export async function SiteHeader() {
                       </span>
                     )}
                     <span className="lg:hidden">
-                      {staffLabel(user, "Admin", "Dashboard")}
+                      {staffLabel(user, "Admin", "Dashboard / Post")}
                     </span>
                     <span className="hidden lg:inline">
-                      {staffLabel(user, "Admin", "My profile / Dashboard")}
+                      {staffLabel(
+                        user,
+                        "Admin",
+                        "My profile / Dashboard / Post",
+                      )}
                     </span>
                   </Link>
                   <form action={logoutAction}>

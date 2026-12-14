@@ -230,7 +230,7 @@ export default async function RootLayout({
         />
         <UnregisterServiceWorkers />
         <SiteHeader />
-        {adFree ? null : <TopSkinBanner />}
+        <TopSkinBanner />
         <SiteTicker />
         <main className="mx-auto flex w-full max-w-screen-2xl gap-6 px-4 py-6">
           {adFree ? null : <SmallBanners side="left" start={10} />}

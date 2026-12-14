@@ -6,6 +6,7 @@ import { journalistStats } from "@/lib/journalistsQueries";
 import { ReportForm } from "@/components/forms/ReportForm";
 import { JournalistBadge } from "@/components/JournalistBadge";
 import { SidebarBanners } from "@/components/Banners";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { Card, LinkButton } from "@/components/ui";
 import { newsQuotaLeft } from "@/lib/news";
 
@@ -27,7 +28,13 @@ export default async function ReportNewsPage({
   const quota = user ? await newsQuotaLeft(user) : null;
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="w-full shrink-0 space-y-4 lg:w-64">
+        <PostingLeftRail
+          activeHref={consumer ? undefined : "/dashboard/post/news"}
+        />
+        <SidebarBanners />
+      </div>
       <div className="min-w-0 flex-1 space-y-5">
         <section className="rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-5 py-7 text-white sm:px-8">
           <h1 className="text-3xl font-black">
@@ -123,8 +130,6 @@ export default async function ReportNewsPage({
           </p>
         </Card>
       </div>
-
-      <SidebarBanners />
     </div>
   );
 }

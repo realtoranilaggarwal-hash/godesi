@@ -18,6 +18,7 @@ import {
 } from "@/app/actions/meetups";
 import { MeetupProfileForm } from "@/components/forms/MeetupProfileForm";
 import { SafetyResourcesRail } from "@/components/SafetyResourcesRail";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { ClubCard } from "@/components/ClubCard";
 import { EventCard } from "@/components/EventCard";
 import { PostedBy } from "@/components/PostedBy";
@@ -123,24 +124,27 @@ export default async function ConnectProfilePage({
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-4xl space-y-5">
-        <Hero
-          cta={{
-            href: `/signup?next=${selfPath}`,
-            label: "Find my Desi Circle",
-          }}
-        />
-        <SafetyStrip />
-        <Card className="text-sm text-slate-600">
-          Already a member?{" "}
-          <Link
-            href={`/login?next=${selfPath}`}
-            className="font-semibold text-indigo-700"
-          >
-            Log in
-          </Link>{" "}
-          to pick what you&rsquo;re looking for and see who matches.
-        </Card>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+        <PostingLeftRail activeHref="/dashboard/post/connect" />
+        <div className="min-w-0 max-w-4xl flex-1 space-y-5">
+          <Hero
+            cta={{
+              href: `/signup?next=${selfPath}`,
+              label: "Find my Desi Circle",
+            }}
+          />
+          <SafetyStrip />
+          <Card className="text-sm text-slate-600">
+            Already a member?{" "}
+            <Link
+              href={`/login?next=${selfPath}`}
+              className="font-semibold text-indigo-700"
+            >
+              Log in
+            </Link>{" "}
+            to pick what you&rsquo;re looking for and see who matches.
+          </Card>
+        </div>
       </div>
     );
   }
@@ -160,7 +164,11 @@ export default async function ConnectProfilePage({
     : `${siteUrl()}/connect/new`;
 
   return (
-    <div className="flex justify-center gap-6">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="w-full shrink-0 space-y-4 lg:w-64">
+        <PostingLeftRail activeHref="/dashboard/post/connect" />
+        <SafetyResourcesRail />
+      </div>
       <div className="min-w-0 max-w-4xl flex-1 space-y-6">
         <Hero
           cta={
@@ -378,8 +386,6 @@ export default async function ConnectProfilePage({
           </Card>
         ) : null}
       </div>
-
-      <SafetyResourcesRail />
     </div>
   );
 }

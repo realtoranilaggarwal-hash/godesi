@@ -33,12 +33,14 @@ const STEPS = [
 export function PostingSidebar({
   showCategories = true,
   showRectangles = true,
+  className = "w-[300px]",
 }: {
   showCategories?: boolean;
   showRectangles?: boolean;
+  className?: string;
 } = {}) {
   return (
-    <div className="hidden w-[300px] shrink-0 space-y-4 lg:block">
+    <div className={`hidden shrink-0 space-y-4 lg:block ${className}`}>
       <section className="rounded-2xl border border-slate-200 bg-white p-4">
         <h2 className="text-sm font-black text-slate-900">
           Why post on Godesi?

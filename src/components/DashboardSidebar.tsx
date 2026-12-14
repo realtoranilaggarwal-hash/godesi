@@ -79,6 +79,8 @@ export function DashboardSidebar({
   const searchParams = useSearchParams();
   const kindParam = searchParams.get("kind");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [toggledTiers, setToggledTiers] = useState<Record<string, boolean>>({});
+  const [hoveredTier, setHoveredTier] = useState<string | null>(null);
   const overviewActive = pathname === "/dashboard";
 
   const tiers: NavTier[] = [
@@ -253,8 +255,17 @@ export function DashboardSidebar({
           .find((item) => itemActive(pathname, item.href, kindParam))?.label ??
         "My account";
 
+  const activeTierId =
+    tiers.find((tier) =>
+      tier.items.some((item) => itemActive(pathname, item.href, kindParam)),
+    )?.id ?? null;
+
+  const toggleTier = (tierId: string, currentlyPinned: boolean) => {
+    setToggledTiers((prev) => ({ ...prev, [tierId]: !currentlyPinned }));
+  };
+
   const navContent = (
-    <div className="space-y-3">
+    <div className="space-y-1.5">
       <Link
         href={overviewHref}
         aria-current={overviewActive ? "page" : undefined}
@@ -265,31 +276,57 @@ export function DashboardSidebar({
         <span>🏠 Overview</span>
       </Link>
 
-      {tiers.map((tier) => (
-        <div key={tier.id} className="space-y-1">
-          <p className="px-2 pt-1 text-xs font-bold uppercase tracking-wide text-slate-500">
-            {tier.title}
-          </p>
-          <ul className="space-y-0.5 border-l border-slate-200 pl-2">
-            {tier.items.map((item) => {
-              const active = itemActive(pathname, item.href, kindParam);
-              return (
-                <li key={`${tier.id}-${item.href}`}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`block rounded-lg px-2.5 py-1.5 text-xs transition ${
-                      active ? ACTIVE_TAB_CLASS : INACTIVE_TAB_CLASS
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+      {tiers.map((tier) => {
+        const hasActive = tier.id === activeTierId;
+        const isPinned = toggledTiers[tier.id] ?? hasActive;
+        const isOpen = isPinned || hoveredTier === tier.id;
+        return (
+          <div
+            key={tier.id}
+            onMouseEnter={() => setHoveredTier(tier.id)}
+            onMouseLeave={() =>
+              setHoveredTier((prev) => (prev === tier.id ? null : prev))
+            }
+            className="rounded-xl"
+          >
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => toggleTier(tier.id, isPinned)}
+              className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-xs font-bold uppercase tracking-wide transition ${
+                hasActive
+                  ? "bg-indigo-50 text-indigo-900"
+                  : isOpen
+                    ? "bg-slate-100 text-slate-800"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              }`}
+            >
+              <span className="min-w-0 truncate">{tier.title}</span>
+              <Chevron open={isOpen} />
+            </button>
+            {isOpen ? (
+              <ul className="mt-1 space-y-0.5 border-l border-slate-200 pl-2">
+                {tier.items.map((item) => {
+                  const active = itemActive(pathname, item.href, kindParam);
+                  return (
+                    <li key={`${tier.id}-${item.href}`}>
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`block rounded-lg px-2.5 py-1.5 text-xs transition ${
+                          active ? ACTIVE_TAB_CLASS : INACTIVE_TAB_CLASS
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
+        );
+      })}
 
       <div className="border-t border-slate-200 pt-2">{signOut}</div>
     </div>

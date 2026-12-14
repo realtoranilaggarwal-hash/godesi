@@ -11,6 +11,7 @@ import { specialtySet } from "@/lib/specialties";
 import { Card } from "@/components/ui";
 import { displayCurrency } from "@/lib/displayCurrency";
 import { PostingSidebar } from "@/components/PostingSidebar";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -84,7 +85,12 @@ export default async function NewLeadPage({
   });
 
   return (
-    <div className="flex justify-center gap-6">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <div className="w-full shrink-0 space-y-4 lg:w-64">
+        <PostingLeftRail activeHref="/dashboard/post/requirement" />
+        <PostingSidebar className="w-full" />
+      </div>
+
       <div className="min-w-0 max-w-2xl flex-1 space-y-4">
         <div>
           <h1 className="text-2xl font-bold">Post your requirement</h1>
@@ -109,8 +115,6 @@ export default async function NewLeadPage({
           />
         </Card>
       </div>
-
-      <PostingSidebar />
     </div>
   );
 }
