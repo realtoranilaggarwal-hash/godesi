@@ -122,8 +122,6 @@ export async function rememberVenue({
       address: existing.address ?? address ?? null,
       mapsUrl: existing.mapsUrl ?? mapsUrl ?? null,
       website: existing.website ?? website ?? null,
-      bookingEmail: existing.bookingEmail ?? bookingEmail ?? null,
-      bookingPhone: existing.bookingPhone ?? bookingPhone ?? null,
       halls,
     },
   });

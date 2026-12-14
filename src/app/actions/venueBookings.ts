@@ -104,12 +104,14 @@ export async function submitVenueBookingAction(
 
     const pageUrl = `${siteUrl()}${hall ? venueHallPath(venue, hall) : venuePath(venue)}`;
     const venueLabel = hall ? `${hall} at ${venue.name}` : venue.name;
-    const recipient =
-      venue.bookingEmail || venue.owner?.email || SITE.supportEmail;
+    // Only send directly to venue-configured recipients once ownership is verified.
+    const recipient = venue.ownerId
+      ? venue.bookingEmail || venue.owner?.email || SITE.supportEmail
+      : SITE.supportEmail;
 
     const unclaimedNote = !venue.ownerId
       ? `<p style="margin:14px 0 0;padding:10px 12px;background:#fef3c7;border-radius:8px;font-size:13px;color:#92400e">
-          <strong>Unclaimed venue:</strong> Forward this inquiry to ${escapeHtml(venue.name)} and invite them to claim
+          <strong>Unclaimed venue:</strong> Forward this inquiry to ${escapeHtml(venue.name)}${venue.bookingEmail ? ` (suggested email: ${escapeHtml(venue.bookingEmail)})` : ""} and invite them to claim
           <a href="${siteUrl()}${venuePath(venue)}">${siteUrl()}${venuePath(venue)}</a> so they can receive hall booking requests directly on GoDesi.
         </p>`
       : "";
