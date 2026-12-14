@@ -188,6 +188,7 @@ export function DashboardSidebar({
         },
         { href: "/marketing-shop", label: "🛍️ GoDesi Marketing Shop" },
         { href: "/resources", label: "🔗 Links & resources" },
+        { href: "/pricing", label: "💳 Membership plans & pricing" },
       ],
     },
     {
