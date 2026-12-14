@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui";
 import { DealCard } from "@/components/DealCard";
 import { EventCard } from "@/components/EventCard";
 import { StoreOfferCard } from "@/components/StoreOfferCard";
+import { LifePartnerGuide } from "@/components/LifePartnerGuide";
+import { upcomingSinglesMingleEvents } from "@/lib/singlesEvents";
 import type { PublicDeal } from "@/lib/deals";
 
 export const dynamic = "force-dynamic";
@@ -71,8 +73,17 @@ export default async function DashboardOffersPage() {
   if (!user) redirect("/login?next=/dashboard/offers");
 
   const town = user.location?.split(",")[0]?.trim() ?? "";
-  const [wonSpins, tickets, deals, localDeals, storeOffers, localEvents] =
-    await Promise.all([
+  const wantsLifePartner = user.offerInterests.includes("life-partner");
+  const [
+    wonSpins,
+    tickets,
+    deals,
+    localDeals,
+    storeOffers,
+    localEvents,
+    singlesEvents,
+    rishtaProfile,
+  ] = await Promise.all([
       db.dailySpin.findMany({
         where: { userId: user.id, deal: liveDealWhere() },
         orderBy: { createdAt: "desc" },
@@ -114,6 +125,13 @@ export default async function DashboardOffersPage() {
         : Promise.resolve([]),
       liveStoreOffers(6),
       town ? circleEvents(town, 3) : Promise.resolve([]),
+      wantsLifePartner ? upcomingSinglesMingleEvents(4) : Promise.resolve([]),
+      wantsLifePartner
+        ? db.rishtaProfile.findUnique({
+            where: { userId: user.id },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
     ]);
   const upcoming = localEvents.length
     ? localEvents
@@ -176,6 +194,13 @@ export default async function DashboardOffersPage() {
           </div>
         ) : null}
       </div>
+
+      {wantsLifePartner ? (
+        <LifePartnerGuide
+          singlesEvents={singlesEvents}
+          hasRishtaProfile={Boolean(rishtaProfile)}
+        />
+      ) : null}
 
       {won.length ? (
         <Section title="🎰 Deals you won on the daily spin">

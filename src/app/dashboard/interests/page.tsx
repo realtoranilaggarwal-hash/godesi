@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { upcomingSinglesMingleEvents } from "@/lib/singlesEvents";
 import { Card } from "@/components/ui";
 import { OfferInterestsForm } from "@/components/forms/OfferInterestsForm";
 import { OpenSpinButton } from "@/components/OpenSpinButton";
@@ -11,6 +13,14 @@ export const metadata: Metadata = { title: "My interests" };
 export default async function DashboardInterestsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/interests");
+
+  const [singlesEvents, rishtaProfile] = await Promise.all([
+    upcomingSinglesMingleEvents(4),
+    db.rishtaProfile.findUnique({
+      where: { userId: user.id },
+      select: { id: true },
+    }),
+  ]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -35,6 +45,8 @@ export default async function DashboardInterestsPage() {
           selected={user.offerInterests}
           phone={user.offerPhone ?? ""}
           contactOk={user.offerContactOk}
+          singlesEvents={singlesEvents}
+          hasRishtaProfile={Boolean(rishtaProfile)}
         />
       </Card>
     </div>
