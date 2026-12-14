@@ -423,6 +423,7 @@ export default async function CategoryPage({
         <FeaturedStrip
           categorySlugs={scope}
           title={`Featured in ${category.name}`}
+          maxCols={isAstrologerCategory ? 2 : 4}
         />
 
         {category.children.length ? (
