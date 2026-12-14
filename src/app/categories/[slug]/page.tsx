@@ -11,7 +11,11 @@ import { gradientFor, softFor } from "@/lib/categories";
 import { guideFor } from "@/lib/categoryGuides";
 import { BusinessCard } from "@/components/BusinessCard";
 import { EventCard } from "@/components/EventCard";
-import { InlineBanner, SidebarBanners } from "@/components/Banners";
+import {
+  AstrologerBanners,
+  InlineBanner,
+  SidebarBanners,
+} from "@/components/Banners";
 import { DJ_CATEGORY_SLUGS, DjsWikiBanner } from "@/components/DjsWikiPromo";
 import { RecommendedLinks } from "@/components/RecommendedLinks";
 import { CategoryActivityRail } from "@/components/CategoryActivityRail";
@@ -37,6 +41,12 @@ import {
   listingWhere,
   type ListingSection,
 } from "@/lib/listings";
+
+const ASTROLOGER_CATEGORY_SLUGS = new Set([
+  "religious-services-astrologers",
+  "professionals-astrologers",
+  "events-wedding-astrologers-and-horoscope-matching",
+]);
 
 /** Directory categories that also have member-posted listings of their own. */
 const LISTING_SECTIONS: Record<
@@ -264,9 +274,11 @@ export default async function CategoryPage({
   const thin = resultsAreThin(
     businesses.length + events.length + listings.length,
   );
+  const isAstrologerCategory = ASTROLOGER_CATEGORY_SLUGS.has(category.slug);
 
   return (
     <div className="flex gap-6">
+      {isAstrologerCategory && !thin ? <AstrologerBanners wide /> : null}
       <div className="min-w-0 flex-1 space-y-6">
         <section
           className={`flex items-center gap-6 rounded-3xl bg-gradient-to-r ${gradientFor(category.color)} px-5 py-8 text-white sm:px-8`}
@@ -598,7 +610,13 @@ export default async function CategoryPage({
             {businesses.length} listing{businesses.length === 1 ? "" : "s"}
           </h2>
           {businesses.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div
+              className={
+                isAstrologerCategory
+                  ? "grid gap-4 sm:grid-cols-2"
+                  : "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+              }
+            >
               {businesses.map((business) => (
                 <BusinessCard key={business.id} business={business} />
               ))}
@@ -796,6 +814,7 @@ export default async function CategoryPage({
         categorySlug={category.slug}
         parentSlug={category.parent?.slug ?? null}
         network={!thin}
+        wide={isAstrologerCategory}
       />
     </div>
   );
