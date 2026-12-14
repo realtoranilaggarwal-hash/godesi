@@ -65,6 +65,7 @@ export function EventVenueFields({
   const [hallChoice, setHallChoice] = useState(
     matchedHall ?? (trimmedHall && initialMatch?.halls.length ? OTHER_HALL : ""),
   );
+  const [customHall, setCustomHall] = useState(matchedHall ? "" : trimmedHall);
 
   const picked = venues.find((item) => item.id === choice);
   const lookalikes =
@@ -96,6 +97,7 @@ export function EventVenueFields({
   const onPick = (value: string) => {
     setChoice(value);
     setHallChoice("");
+    setCustomHall("");
     const venue = venues.find((item) => item.id === value);
     if (venue) fill(venue);
   };
@@ -205,7 +207,8 @@ export function EventVenueFields({
               {hallChoice === OTHER_HALL ? (
                 <input
                   name="hallName"
-                  defaultValue={matchedHall ? "" : trimmedHall}
+                  value={customHall}
+                  onChange={(event) => setCustomHall(event.target.value)}
                   placeholder="Hall name"
                   aria-label="Other hall name"
                   className={`${inputClass} mt-2`}
@@ -221,7 +224,8 @@ export function EventVenueFields({
             >
               <input
                 name="hallName"
-                defaultValue={trimmedHall}
+                value={customHall}
+                onChange={(event) => setCustomHall(event.target.value)}
                 className={inputClass}
               />
             </Field>
