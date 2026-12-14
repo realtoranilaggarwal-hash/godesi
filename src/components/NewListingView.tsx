@@ -102,7 +102,7 @@ export async function NewListingView({
       )}
       <Card>
         <ListingForm
-          key={`${kind}-${group ?? ""}`}
+          key={group ?? ""}
           defaultKind={kind}
           imageLimit={listingImageLimit(user)}
           paidImageLimit={PLANS.PRO.mediaLimit}
