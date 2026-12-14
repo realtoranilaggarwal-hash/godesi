@@ -92,7 +92,10 @@ export default async function GigOrderPage({
         <Alert tone="info">
           You have a paying customer — {usd(order.sellerMinor)} is yours when
           they confirm.{" "}
-          <Link href="/dashboard/payouts" className="font-semibold underline">
+          <Link
+            href="/dashboard/gig-payouts"
+            className="font-semibold underline"
+          >
             Connect your Stripe account
           </Link>{" "}
           now so it lands there automatically; otherwise it waits as owed to

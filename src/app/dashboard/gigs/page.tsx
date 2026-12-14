@@ -112,7 +112,10 @@ export default async function DashboardGigsPage() {
       {askForStripe ? (
         <Alert tone="info">
           You have sales.{" "}
-          <Link href="/dashboard/payouts" className="font-semibold underline">
+          <Link
+            href="/dashboard/gig-payouts"
+            className="font-semibold underline"
+          >
             Connect your Stripe account
           </Link>{" "}
           (five minutes, any plan) so your money lands there automatically.
