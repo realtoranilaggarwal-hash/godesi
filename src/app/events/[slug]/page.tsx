@@ -795,7 +795,7 @@ export default async function EventPage({
           return jumpTabs.length > 1 ? (
             <nav
               aria-label="Event sections"
-              className="sticky top-[74px] z-20 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:top-[104px]"
+              className="sticky top-[74px] z-20 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:top-[120px]"
             >
               {jumpTabs.map((tab) => (
                 <a
@@ -1127,7 +1127,7 @@ export default async function EventPage({
               </div>
             ) : null}
             {event.description.trim() ? (
-              <details id="about" open className={`${foldBox} scroll-mt-36`}>
+              <details id="about" open className={`${foldBox} scroll-mt-44`}>
                 <summary className={foldSummary}>📖 About this event</summary>
                 <p className="mt-3 whitespace-pre-line text-slate-700">
                   <LinkedText text={event.description} />
@@ -1171,7 +1171,7 @@ export default async function EventPage({
               <SponsorRequestsPanel eventId={event.id} sponsors={allSponsors} />
             ) : null}
             {event.reviews.length ? (
-              <details id="reviews" className={`${foldBox} scroll-mt-36`}>
+              <details id="reviews" className={`${foldBox} scroll-mt-44`}>
                 <summary className={foldSummary}>
                   ⭐ What guests say ({event.reviews.length})
                 </summary>
@@ -1281,7 +1281,7 @@ export default async function EventPage({
         </div>
 
         {pushedOnly ? (
-          <Card id="tickets" className="scroll-mt-36">
+          <Card id="tickets" className="scroll-mt-44">
             <h2 className="font-bold">🎟️ Tickets</h2>
             {past ? (
               <p className="mt-2 text-sm text-slate-600">
@@ -1317,7 +1317,7 @@ export default async function EventPage({
             )}
           </Card>
         ) : imported ? (
-          <Card id="tickets" className="scroll-mt-36">
+          <Card id="tickets" className="scroll-mt-44">
             {past ? (
               <>
                 <h2 className="font-bold">Tickets and details</h2>
@@ -1388,7 +1388,7 @@ export default async function EventPage({
             </p>
           </Card>
         ) : (
-          <Card id="tickets" className="scroll-mt-36">
+          <Card id="tickets" className="scroll-mt-44">
             <h2 className="font-bold">🎟️ Get your tickets</h2>
             {event.imageUrl && !past ? (
               <div className="mt-2 flex items-center gap-3 rounded-xl bg-slate-50 p-2">
@@ -1597,7 +1597,7 @@ export default async function EventPage({
         ) : null}
 
         {speakers.length ? (
-          <Card id="speakers" className="scroll-mt-36">
+          <Card id="speakers" className="scroll-mt-44">
             <h2 className="font-bold">Speakers & guests</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {speakers.map((speaker) => {
