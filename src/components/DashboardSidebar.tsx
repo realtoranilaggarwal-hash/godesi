@@ -187,6 +187,7 @@ export function DashboardSidebar({
           label: "🎆 New Year’s Eve Partnership — $500 / $2,000",
         },
         { href: "/marketing-shop", label: "🛍️ GoDesi Marketing Shop" },
+        { href: "/resources", label: "🔗 Links & resources" },
       ],
     },
     {
