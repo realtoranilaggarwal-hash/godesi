@@ -278,7 +278,7 @@ export default async function EventsPage({
   const tagMatchIds = cleanTerm
     ? (
         await db.$queryRaw<{ id: string }[]>`
-          SELECT id FROM "Event"
+          SELECT id FROM "EventListing"
           WHERE status = 'APPROVED'
             AND EXISTS (
               SELECT 1 FROM unnest(tags) AS t
