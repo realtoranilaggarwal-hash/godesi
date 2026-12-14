@@ -111,7 +111,7 @@ async function main() {
     where: { id: mdUser.id },
     data: {
       avatarUrl: MD_LOGO,
-      headline: "M&D Events — DJ Shubh, NYC DJ Dev & DJ Sandy",
+      headline: "M&D Events — DJ Shubh, NYC DJ Dev, DJ Sandy & Live Dhol",
     },
   });
 
@@ -122,12 +122,13 @@ async function main() {
     category: "DJ & Sound",
     categorySlug: "events-wedding",
     subcategorySlug: "events-wedding-dj-and-sound",
+    extraCategorySlugs: ["events-wedding-dhol-and-baraat"],
     description: [
-      "M&D Events is a premier Desi DJ, sound, and entertainment company serving New Jersey and New York for weddings, sangeets, receptions, galas, and New Year's Eve celebrations.",
+      "M&D Events is a premier Desi DJ, Live Dhol, sound, and entertainment company serving New Jersey and New York for weddings, sangeets, baraats, receptions, galas, and New Year's Eve celebrations.",
       "",
-      "M&D Events roster includes DJ Shubh, NYC DJ Dev, and DJ Sandy — bringing high-energy Bollywood, Punjabi, Bhangra, Top 40, and club mixes to every dance floor.",
+      "M&D Events roster includes DJ Shubh, NYC DJ Dev, DJ Sandy, and live Dhol players — bringing high-energy Bollywood, Punjabi, Bhangra, Top 40, and club mixes to every dance floor.",
       "",
-      "Featured entertainment partner for the Grand New Year's Eve Party 2027 at Royal Albert Palace, Fords, NJ.",
+      "Featured entertainment partner (DJs & Live Dhol) for the Grand New Year's Eve Party 2027 at Royal Albert Palace, Fords, NJ.",
     ].join("\n"),
     city: "Edison",
     state: "NJ",
@@ -136,6 +137,7 @@ async function main() {
     logoUrl: MD_LOGO,
     specialties: [
       "Bollywood & Punjabi DJs",
+      "Live Dhol Players",
       "DJ Shubh",
       "NYC DJ Dev",
       "DJ Sandy",
@@ -145,9 +147,9 @@ async function main() {
     ],
     status: "APPROVED" as const,
     ownerId: mdUser.id,
-    seoTitle: "M&D Events — Indian & Bollywood DJ Company in NJ & NY (DJ Shubh, NYC DJ Dev, DJ Sandy)",
+    seoTitle: "M&D Events — Indian & Bollywood DJ & Live Dhol Company in NJ & NY (DJ Shubh, NYC DJ Dev, DJ Sandy)",
     seoDescription:
-      "M&D Events provides Indian & Bollywood DJs, sound, and lighting across NJ & NY, featuring DJ Shubh, NYC DJ Dev, and DJ Sandy.",
+      "M&D Events provides Indian & Bollywood DJs, live Dhol players, sound, and lighting across NJ & NY, featuring DJ Shubh, NYC DJ Dev, and DJ Sandy.",
   };
 
   const mdBusiness = await upsertOwnedBusiness(mdUser.id, "md-events", mdBusinessData);
@@ -231,7 +233,7 @@ async function main() {
   await upsertSpeaker(event.id, {
     name: "M&D Events",
     photoUrl: MD_LOGO,
-    bio: "Official DJ & entertainment company — featuring DJ Shubh, NYC DJ Dev & DJ Sandy.",
+    bio: "Official DJ, Live Dhol & entertainment company — featuring DJ Shubh, NYC DJ Dev, DJ Sandy & Live Dhol.",
     userId: mdUser.id,
     sortOrder: 2,
   });
