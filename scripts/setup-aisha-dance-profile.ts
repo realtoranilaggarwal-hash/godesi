@@ -13,22 +13,18 @@ import { canonicalEmail } from "../src/lib/signupGuard";
  */
 const db = new PrismaClient();
 
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://godesi.com").replace(/\/$/, "");
 const EMAIL = "aishadancer1@aol.com";
 const USERNAME = "aisha-dance";
 const BUSINESS_SLUG = "aisha-dance-nj";
 const NYE_EVENT_SLUG = "new-year-eves-party-2027-edison";
 const LIZ_USERNAME = "liz-leyla";
 
-const PHOTO_URL = "/images/performers/aisha-dance.jpg";
-const COVER_URL = "/images/performers/aisha-dance-wings.jpg";
+const PHOTO_URL = `${SITE}/images/performers/aisha-dance.jpg`;
+const COVER_URL = `${SITE}/images/performers/aisha-dance-wings.jpg`;
 
-const USER_BIO = [
-  "Aisha is a professional New York and New Jersey belly dancer, model, actress, and beauty-pageant winner ('Miss Charming' at Miss Belly Dance of Russia 2007).",
-  "",
-  "Featured in Sex & the City 2 and The Real Housewives of New Jersey, Aisha has performed at the Waldorf Astoria Grand Ballroom, Madison Square Garden, Webster Hall, cruise ships, theaters, and international stages across the US, Egypt, Turkey, Europe, and Puerto Rico.",
-  "",
-  "Her high-energy shows feature candles, sword, silk veils, zills, fan veils, feather fans, and Wings of Isis — alongside Samba, Hawaiian, Fire, Cabaret, Burlesque, and Bollywood dance.",
-].join("\n");
+const USER_BIO =
+  "Professional NY/NJ belly dancer, model, actress, and 'Miss Charming' winner (Miss Belly Dance of Russia 2007). Featured in Sex & the City 2 and The Real Housewives of New Jersey, with shows at Waldorf Astoria, Madison Square Garden, Webster Hall, and international stages. Performs with candles, sword, veils, zills, fan veils, and Wings of Isis — plus Bollywood, Samba, Hawaiian, Fire, and Cabaret.";
 
 const BUSINESS_DESCRIPTION = [
   "Aisha Dance offers professional belly dance and specialty dance entertainment across New Jersey and New York for weddings, receptions, New Year's Eve galas, corporate events, birthdays, and private celebrations.",
@@ -52,17 +48,19 @@ const YOUTUBE_VIDEOS = [
 async function upsertAishaUser() {
   const existing = await db.user.findFirst({
     where: {
-      OR: [
-        { username: USERNAME },
-        { email: EMAIL },
-        { emailCanonical: canonicalEmail(EMAIL) },
-      ],
+      OR: [{ email: EMAIL }, { emailCanonical: canonicalEmail(EMAIL) }],
     },
   });
 
+  const usernameHolder = await db.user.findUnique({
+    where: { username: USERNAME },
+    select: { id: true },
+  });
+  const canSetUsername = !usernameHolder || (existing != null && usernameHolder.id === existing.id);
+
   const profileData = {
     name: "Aisha Dance",
-    username: USERNAME,
+    ...(canSetUsername ? { username: USERNAME } : {}),
     role: "BUSINESS" as const,
     avatarUrl: PHOTO_URL,
     headline: "Professional Belly Dancer & Entertainer",
@@ -162,10 +160,33 @@ async function upsertAishaBusiness(ownerId: string) {
     ownerId,
   };
 
-  return db.business.upsert({
+  const ownedListing = await db.business.findUnique({
+    where: { ownerId },
+    select: { id: true, slug: true },
+  });
+  if (ownedListing) {
+    return db.business.update({
+      where: { id: ownedListing.id },
+      data,
+    });
+  }
+
+  const slugListing = await db.business.findUnique({
     where: { slug: BUSINESS_SLUG },
-    update: data,
-    create: { slug: BUSINESS_SLUG, ...data },
+    select: { id: true, ownerId: true },
+  });
+  if (slugListing) {
+    if (slugListing.ownerId && slugListing.ownerId !== ownerId) {
+      throw new Error(`Business slug "${BUSINESS_SLUG}" is already owned by another user (${slugListing.ownerId}).`);
+    }
+    return db.business.update({
+      where: { id: slugListing.id },
+      data,
+    });
+  }
+
+  return db.business.create({
+    data: { slug: BUSINESS_SLUG, ...data },
   });
 }
 
