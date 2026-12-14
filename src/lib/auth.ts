@@ -10,7 +10,6 @@ export { can } from "@/lib/permissions";
 
 const COOKIE = "godesi_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
-const LAST_LOGIN_TOUCH_MS = 12 * 60 * 60 * 1000;
 
 function secret() {
   const value = process.env.AUTH_SECRET;
@@ -40,10 +39,6 @@ export async function createSession(userId: string) {
     path: "/",
     maxAge: MAX_AGE,
   });
-
-  db.user
-    .update({ where: { id: userId }, data: { lastLoginAt: new Date() } })
-    .catch(() => {});
 }
 
 export function destroySession() {
@@ -58,16 +53,7 @@ export async function getCurrentUser(): Promise<User | null> {
     if (!payload.sub) return null;
     const user = await db.user.findUnique({ where: { id: payload.sub } });
     // A suspended account keeps its content but stops being signed in anywhere.
-    if (!user || user.bannedAt) return null;
-    if (
-      !user.lastLoginAt ||
-      Date.now() - user.lastLoginAt.getTime() > LAST_LOGIN_TOUCH_MS
-    ) {
-      db.user
-        .update({ where: { id: user.id }, data: { lastLoginAt: new Date() } })
-        .catch(() => {});
-    }
-    return user;
+    return user?.bannedAt ? null : user;
   } catch {
     return null;
   }
