@@ -189,8 +189,18 @@ export function DashboardSidebar({
       ],
     },
     {
+      id: "walloffame",
+      title: "9. Wall of Fame",
+      items: [
+        { href: "/walloffame", label: "🧱 Wall of Fame" },
+        { href: "/walloffame#free-bricks", label: "🎁 Get free bricks" },
+        { href: "/walloffame#book-brick", label: "🏗️ Book a brick" },
+        { href: "/walloffame#who-booked", label: "🏆 See who booked it" },
+      ],
+    },
+    {
       id: "account",
-      title: "9. Rewards & Account",
+      title: "10. Rewards & Account",
       items: [
         { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
         { href: "/dashboard/perks", label: "🎉 Member perks" },
