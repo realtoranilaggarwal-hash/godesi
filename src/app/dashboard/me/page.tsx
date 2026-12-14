@@ -13,6 +13,8 @@ import { EarnStrip } from "@/components/EarnStrip";
 import { JoinGoalSteps } from "@/components/JoinGoalSteps";
 import { pointValues, wallet } from "@/lib/rewardsQueries";
 import { togglePersonalProfileVisibilityAction } from "@/app/actions/profile";
+import { LifePartnerGuide } from "@/components/LifePartnerGuide";
+import { upcomingSinglesMingleEvents } from "@/lib/singlesEvents";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My profile" };
@@ -23,14 +25,23 @@ export default async function PersonalProfilePage() {
 
   const suggested =
     user.username ?? (await suggestUsername(user.name, user.email));
-  const [balance, points, business] = await Promise.all([
-    wallet(user.id),
-    pointValues(),
-    db.business.findUnique({
-      where: { ownerId: user.id },
-      select: { id: true },
-    }),
-  ]);
+  const wantsLifePartner = user.offerInterests.includes("life-partner");
+  const [balance, points, business, singlesEvents, rishtaProfile] =
+    await Promise.all([
+      wallet(user.id),
+      pointValues(),
+      db.business.findUnique({
+        where: { ownerId: user.id },
+        select: { id: true },
+      }),
+      wantsLifePartner ? upcomingSinglesMingleEvents(4) : Promise.resolve([]),
+      wantsLifePartner
+        ? db.rishtaProfile.findUnique({
+            where: { userId: user.id },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
+    ]);
   const alumni = (await alumniFor(user.id)).map((row) => ({
     institution: row.institution,
     degree: row.degree ?? "",
@@ -93,6 +104,13 @@ export default async function PersonalProfilePage() {
             </form>
           </div>
         </Card>
+
+        {wantsLifePartner ? (
+          <LifePartnerGuide
+            singlesEvents={singlesEvents}
+            hasRishtaProfile={Boolean(rishtaProfile)}
+          />
+        ) : null}
 
         {business ? null : (
           <JoinGoalSteps

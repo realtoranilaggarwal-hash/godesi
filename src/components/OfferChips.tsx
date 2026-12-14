@@ -12,16 +12,22 @@ import {
   OFFER_PRIVACY,
 } from "@/lib/offerInterests";
 import { POINTS } from "@/lib/rewards";
+import type { SinglesMingleEvent } from "@/lib/singlesEvents";
+import { LifePartnerGuide } from "@/components/LifePartnerGuide";
 import { Field, inputClass } from "@/components/ui";
 
 export function OfferChips({
   selected = [],
   phone = "",
   contactOk = false,
+  singlesEvents = [],
+  hasRishtaProfile = false,
 }: {
   selected?: string[];
   phone?: string;
   contactOk?: boolean;
+  singlesEvents?: SinglesMingleEvent[];
+  hasRishtaProfile?: boolean;
 }) {
   const [picked, setPicked] = useState<string[]>(selected);
   const toggle = (id: string, on: boolean) =>
@@ -99,6 +105,12 @@ export function OfferChips({
             ))}
           </div>
         </div>
+      ) : null}
+      {picked.includes("life-partner") ? (
+        <LifePartnerGuide
+          singlesEvents={singlesEvents}
+          hasRishtaProfile={hasRishtaProfile}
+        />
       ) : null}
       <p className="rounded-xl bg-white p-2.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">
         {OFFER_PRIVACY}
