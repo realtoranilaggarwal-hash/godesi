@@ -79,6 +79,7 @@ export async function FeaturedStrip({
   city,
   cities,
   title = "Featured businesses",
+  maxCols = 4,
 }: {
   categorySlugs?: string[];
   /** City name shown in the for-sale copy. */
@@ -86,6 +87,8 @@ export async function FeaturedStrip({
   /** Every spelling of that city, so cards match it exactly. */
   cities?: string[];
   title?: string;
+  /** Cap desktop columns when flanked by wide side rails. */
+  maxCols?: 2 | 4;
 }) {
   const businesses = (
     await featuredBusinesses(categorySlugs, MAX_SLOTS, { city, cities })
@@ -138,7 +141,11 @@ export async function FeaturedStrip({
         </Link>
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div
+        className={`mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 ${
+          maxCols === 2 ? "" : "lg:grid-cols-3 xl:grid-cols-4"
+        }`}
+      >
         {businesses.map((business) => (
           <BusinessTile key={business.id} business={business} premium />
         ))}

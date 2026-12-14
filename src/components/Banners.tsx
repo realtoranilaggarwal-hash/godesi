@@ -227,6 +227,7 @@ export async function SidebarBanners({
   slim = false,
   showCategories = true,
   showRectangles = true,
+  wide = false,
 }: {
   /** False for pages kept out of the ad network (see thinContent.ts). */
   network?: boolean;
@@ -239,6 +240,8 @@ export async function SidebarBanners({
   showCategories?: boolean;
   /** Hide the 300x250 rectangles when the page already renders RailRectangles above. */
   showRectangles?: boolean;
+  /** Render the rail at full 300px banner width instead of 260px. */
+  wide?: boolean;
 } = {}) {
   // The rail is hidden below lg, and rendering it for a phone anyway shipped a
   // live map, a chat poll, banner impressions and ad units nobody could see.
@@ -260,7 +263,7 @@ export async function SidebarBanners({
   return (
     <aside
       data-right-rail
-      className="hidden w-[260px] shrink-0 space-y-4 lg:order-last lg:block"
+      className={`hidden shrink-0 space-y-4 lg:order-last lg:block ${wide ? "w-[300px]" : "w-[260px]"}`}
       aria-label="Sponsored"
     >
       {slim ? null : (
@@ -677,7 +680,12 @@ export async function RailRectangles() {
  * Left column of the astrology pages: small banners sold to astrologers only,
  * with open spots shown so an astrologer can book one.
  */
-export async function AstrologerBanners() {
+export async function AstrologerBanners({
+  wide = false,
+}: {
+  /** Render the rail at 300px wide (e.g. on astrologer category pages). */
+  wide?: boolean;
+} = {}) {
   if (await adFreeViewer()) return null;
   if (isPhoneRequest()) return null;
   const placement = AD_PLACEMENTS.ASTRO;
@@ -685,7 +693,7 @@ export async function AstrologerBanners() {
   const open = Math.max(placement.slots - banners.length, 0);
   return (
     <aside
-      className="hidden w-[200px] shrink-0 space-y-3 xl:block"
+      className={`hidden shrink-0 space-y-3 xl:block ${wide ? "w-[300px]" : "w-[200px]"}`}
       aria-label="Astrologers"
     >
       <p className="text-xs font-semibold uppercase tracking-wide text-violet-500">

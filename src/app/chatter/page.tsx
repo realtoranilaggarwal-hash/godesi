@@ -15,6 +15,7 @@ import {
 } from "@/lib/chatter";
 import { ChatterComposer } from "@/components/chatter/ChatterComposer";
 import { ChatterPostCard } from "@/components/chatter/ChatterPostCard";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { Card, EmptyState } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -98,8 +99,9 @@ export default async function ChatterPage({
     filter.topic && isChatterTopic(filter.topic) ? filter.topic : null;
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="space-y-4">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 lg:flex-row lg:items-start">
+      <PostingLeftRail activeHref="/chatter" />
+      <div className="min-w-0 flex-1 space-y-4">
         <header className="rounded-2xl bg-gradient-to-r from-orange-500 via-rose-500 to-fuchsia-600 p-5 text-white">
           <p className="text-xs font-bold uppercase tracking-widest opacity-90">
             GoDesi Chatter · beta
@@ -251,7 +253,7 @@ export default async function ChatterPage({
         ) : null}
       </div>
 
-      <aside className="space-y-4">
+      <aside className="w-full shrink-0 space-y-4 lg:w-[280px]">
         <Card>
           <h2 className="text-sm font-bold">Topics</h2>
           <ul className="mt-2 space-y-1 text-sm">
