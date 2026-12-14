@@ -54,14 +54,8 @@ export function EventJumpTabs({ tabs }: { tabs: JumpTab[] }) {
         <a
           key={tab.href}
           href={tab.href}
-          onClick={(event) => {
-            const target = expandHashTarget(tab.href);
-            if (!target) return;
-            event.preventDefault();
-            window.history.replaceState(null, "", tab.href);
-            requestAnimationFrame(() => {
-              target.scrollIntoView({ behavior: "smooth", block: "start" });
-            });
+          onClick={() => {
+            expandHashTarget(tab.href);
           }}
           className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
         >
