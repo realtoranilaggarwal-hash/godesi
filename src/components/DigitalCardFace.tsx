@@ -34,7 +34,6 @@ export function DigitalCardFace({
   business,
   featured,
   paidContact,
-  qrActive = true,
   extraCategories = [],
   ctaHref,
   ctaLabel,
@@ -43,8 +42,6 @@ export function DigitalCardFace({
   featured: boolean;
   /** Phone/email render only for paid members; WhatsApp is always shown. */
   paidContact: boolean;
-  /** Paid cards stay active 24/7; free cards require a weekly GoDesi login. */
-  qrActive?: boolean;
   /** Extra categories the member picked (paid perk). */
   extraCategories?: FaceCategory[];
   ctaHref?: string;
@@ -187,50 +184,20 @@ export function DigitalCardFace({
             </p>
           </div>
           <div className="shrink-0 text-center">
-            {qrActive ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/api/qr/${business.slug}?card=1`}
-                  alt={`QR code for ${business.name}`}
-                  width={104}
-                  height={104}
-                  className="rounded-lg border border-slate-200"
-                />
-                <a
-                  href={`/api/qr/${business.slug}?card=1&download=1`}
-                  className="mt-1 block text-[10px] font-semibold text-indigo-600 hover:underline"
-                >
-                  Scan me · Save QR
-                </a>
-              </>
-            ) : (
-              <Link
-                href="/upgrade?reason=qr"
-                className="group relative block w-[104px]"
-                title="Log in weekly or upgrade to keep this QR code active"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`/api/qr/${business.slug}?card=1`}
-                  alt={`Paused QR code for ${business.name}`}
-                  width={104}
-                  height={104}
-                  className="rounded-lg border border-slate-200 opacity-25 blur-[2px]"
-                />
-                <span className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-white/75 p-1.5 text-center">
-                  <span className="text-sm" aria-hidden>
-                    🔒
-                  </span>
-                  <span className="text-[10px] font-black leading-tight text-slate-900">
-                    QR paused
-                  </span>
-                  <span className="mt-0.5 text-[9px] font-semibold leading-tight text-indigo-700 group-hover:underline">
-                    Log in or upgrade
-                  </span>
-                </span>
-              </Link>
-            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/api/qr/${business.slug}?card=1`}
+              alt={`QR code for ${business.name}`}
+              width={104}
+              height={104}
+              className="rounded-lg border border-slate-200"
+            />
+            <a
+              href={`/api/qr/${business.slug}?card=1&download=1`}
+              className="mt-1 block text-[10px] font-semibold text-indigo-600 hover:underline"
+            >
+              Scan me · Save QR
+            </a>
           </div>
         </div>
 

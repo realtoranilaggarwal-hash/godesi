@@ -122,6 +122,7 @@ export function BusinessProfileForm({
   const [profileType, setProfileType] = useState(
     business?.profileType ?? defaultProfileType,
   );
+  const [promptCopied, setPromptCopied] = useState(false);
   /** A private seller does not need 16 social buttons on a used-car ad. */
   const personalSeller =
     category === "buy-sell" && profileType === "PROFESSIONAL";
@@ -593,27 +594,18 @@ export function BusinessProfileForm({
                   height={128}
                   className="mt-2 rounded-xl border border-slate-200 bg-white p-1"
                 />
-                {isPaidOrStaff ? (
-                  <span className="mt-2 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                    ✓ Active 24/7
-                  </span>
-                ) : (
-                  <div className="mt-2 space-y-1">
-                    <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
-                      Free QR · Log in weekly
-                    </span>
-                    <p className="text-[11px] leading-snug text-slate-500">
-                      Free QR stays live when you visit GoDesi once a week, or{" "}
-                      <Link
-                        href="/upgrade?reason=qr"
-                        className="font-semibold text-indigo-700 underline"
-                      >
-                        upgrade for 24/7 QR
-                      </Link>
-                      .
-                    </p>
-                  </div>
-                )}
+                <a
+                  href={`/api/qr/${business.slug}?card=1&download=1`}
+                  className="mt-2 inline-block rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100"
+                >
+                  ⬇️ Download QR
+                </a>
+                <Link
+                  href={`/card/${business.slug}/poster`}
+                  className="mt-1 text-[11px] font-semibold text-slate-600 hover:text-indigo-700 hover:underline"
+                >
+                  🖨️ Print shop poster
+                </Link>
               </>
             ) : (
               <p className="mt-2 text-xs text-slate-500">
@@ -622,6 +614,80 @@ export function BusinessProfileForm({
             )}
           </div>
         </div>
+
+        {/* How to use your QR + order or DIY visiting cards */}
+        <details className="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3.5 text-xs text-slate-700">
+          <summary className="cursor-pointer font-bold text-indigo-950">
+            💡 Where to use your QR code &amp; get visiting cards (order or DIY
+            with ChatGPT)
+          </summary>
+          <div className="mt-3 space-y-3">
+            <p className="leading-relaxed">
+              <strong>Best places to put your QR:</strong> visiting cards,
+              checkout counter stand, shop window poster, takeaway bags &amp;
+              boxes, flyers, car decal, WhatsApp status, and email signature.
+              Every scan opens your GoDesi card and WhatsApp button.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/marketing-shop"
+                className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 font-bold text-white shadow-sm hover:bg-indigo-700"
+              >
+                🪪 Order 1,000 QR visiting cards ($50 · design + shipping) →
+              </Link>
+              <a
+                href={WEBSITE_OFFER.ownerPhoneTel}
+                className="inline-flex items-center gap-1 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 font-bold text-indigo-800 hover:bg-indigo-50"
+              >
+                🎨 Ask GoDesi to design ({WEBSITE_OFFER.ownerPhoneDisplay})
+              </a>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-slate-900">
+                  🤖 Design your own visiting card free in ChatGPT
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cardName =
+                      business?.name?.trim() || "<Your Business Name>";
+                    const cardPlace =
+                      [business?.city, business?.state]
+                        .filter(Boolean)
+                        .join(", ") || "<Your City>";
+                    const cardLink = business
+                      ? `godesi.com/business/${business.slug}`
+                      : "godesi.com/business/<your-card>";
+                    const prompt = `Design a clean, print-ready double-sided visiting card (3.5 x 2 inches, 300 DPI) for "${cardName}" in ${cardPlace}. Front: business name, category, logo, WhatsApp number, and a neat callout "Scan to view our digital card & offers" with space on the right for my GoDesi QR code (${cardLink}). Back: short tagline and services list. Modern, crisp layout with high contrast.`;
+                    if (navigator.clipboard) {
+                      navigator.clipboard.writeText(prompt).catch(() => {});
+                      setPromptCopied(true);
+                      setTimeout(() => setPromptCopied(false), 2500);
+                    }
+                  }}
+                  className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-slate-800"
+                >
+                  {promptCopied ? "✓ Prompt copied!" : "Copy ChatGPT prompt"}
+                </button>
+              </div>
+              <p className="mt-1.5 leading-relaxed text-slate-600">
+                Download your QR above, click{" "}
+                <strong>Copy ChatGPT prompt</strong>, open{" "}
+                <a
+                  href="https://chatgpt.com"
+                  target="_blank"
+                  rel="noopener"
+                  className="font-semibold text-indigo-700 underline"
+                >
+                  chatgpt.com
+                </a>
+                , attach your logo + QR image, and paste the prompt to generate
+                your own visiting card.
+              </p>
+            </div>
+          </div>
+        </details>
 
         {/* Scissors-style customer coupon — mirrors public business card */}
         {isPaidOrStaff || business?.referralOffer ? (

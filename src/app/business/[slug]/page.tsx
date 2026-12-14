@@ -84,7 +84,6 @@ import { AUTHOR_PROFILE_HREF } from "@/lib/courses/types";
 import { sponsorCodesForBusiness } from "@/lib/sponsors";
 import { LOCAL_FEATURE_MIN_USD, localFeaturePath } from "@/lib/localFeature";
 import { businessCanShowFeed, businessFeedItems } from "@/lib/businessFeed";
-import { businessQrActive } from "@/lib/qrAccess";
 import { FitBeside } from "@/components/FitBeside";
 
 export const dynamic = "force-dynamic";
@@ -99,9 +98,6 @@ const getBusiness = cache((slug: string) =>
           id: true,
           plan: true,
           planExpiresAt: true,
-          role: true,
-          lastLoginAt: true,
-          createdAt: true,
           name: true,
           username: true,
           avatarUrl: true,
@@ -353,58 +349,6 @@ export default async function BusinessProfilePage({
       : {}),
   };
 
-  const qrActive = businessQrActive(business, now);
-
-  if (searchParams.src === "qr" && !qrActive) {
-    return (
-      <div className="mx-auto max-w-lg py-10">
-        <div className="overflow-hidden rounded-2xl border border-amber-300 bg-white shadow-lg">
-          <div className="h-2 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-600" />
-          <div className="space-y-4 p-6 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-2xl">
-              🔒
-            </div>
-            <div>
-              <h1 className="text-xl font-black text-slate-900">
-                {business.name} — QR card paused
-              </h1>
-              <p className="mt-2 text-sm text-slate-600">
-                This business&apos;s free GoDesi QR code is currently paused.
-              </p>
-            </div>
-            <div className="rounded-xl bg-amber-50 p-3.5 text-left text-xs text-amber-950">
-              <p className="font-bold">Are you the business owner?</p>
-              <p className="mt-1 text-amber-900">
-                Log in to GoDesi once a week to keep your free QR code active,
-                or upgrade to Pro/Featured for an always-on 24/7 QR code.
-              </p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2 pt-1">
-              <Link
-                href="/login"
-                className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-800"
-              >
-                Owner log in
-              </Link>
-              <Link
-                href="/upgrade?reason=qr"
-                className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-700"
-              >
-                Upgrade QR
-              </Link>
-              <Link
-                href="/"
-                className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Browse GoDesi
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   // The digital card and its tools — beside the info on desktop (right rail),
   // stacked under the header card on phones.
   const cardColumn = (
@@ -413,7 +357,6 @@ export default async function BusinessProfilePage({
         business={business}
         featured={business.featured || ownerPlan !== "FREE"}
         paidContact={paidContact}
-        qrActive={qrActive}
         extraCategories={extraCategories}
       />
 
