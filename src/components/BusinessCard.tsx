@@ -7,6 +7,7 @@ import { whatsappLink } from "@/lib/format";
 import { StaffEditLink } from "@/components/StaffEditLink";
 import { LogoTile } from "@/components/LogoTile";
 import { PLANS } from "@/lib/plans";
+import { specialtyTagHref } from "@/lib/specialties";
 
 /**
  * `premium` frames a paid or hand-picked card with a ribbon so it reads as an
@@ -149,20 +150,27 @@ export function BusinessCard({
       {business.specialties.length && !compact ? (
         <div className="flex flex-wrap gap-1.5">
           {business.featuredSpecialty ? (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+            <Link
+              href={specialtyTagHref(
+                business.featuredSpecialty,
+                business.subcategorySlug,
+              )}
+              className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800 hover:bg-amber-200"
+            >
               ⭐ {business.featuredSpecialty}
-            </span>
+            </Link>
           ) : null}
           {business.specialties
             .filter((item) => item !== business.featuredSpecialty)
             .slice(0, 4)
             .map((item) => (
-              <span
+              <Link
                 key={item}
-                className="rounded-full bg-cyan-50 px-2 py-0.5 text-xs font-semibold text-cyan-800"
+                href={specialtyTagHref(item, business.subcategorySlug)}
+                className="rounded-full bg-cyan-50 px-2 py-0.5 text-xs font-semibold text-cyan-800 hover:bg-cyan-100"
               >
                 {item}
-              </span>
+              </Link>
             ))}
         </div>
       ) : null}

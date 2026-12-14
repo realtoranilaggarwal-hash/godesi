@@ -3006,6 +3006,22 @@ export function specialtySet(subcategorySlug?: string | null): SpecialtySet | nu
   return SPECIALTY_SETS[subcategorySlug] ?? null;
 }
 
+/** Destination for a clickable specialty/service tag on a business card. */
+export function specialtyTagHref(
+  specialty: string,
+  subcategorySlug?: string | null,
+): string {
+  const set = specialtySet(subcategorySlug);
+  if (
+    subcategorySlug &&
+    set &&
+    (set.options.includes(specialty) || set.customOption)
+  ) {
+    return `/categories/${subcategorySlug}?service=${encodeURIComponent(specialty)}`;
+  }
+  return `/search?q=${encodeURIComponent(specialty)}`;
+}
+
 /** Keeps only values the subcategory actually offers, de-duplicated. */
 export function cleanSpecialties(
   subcategorySlug: string | null | undefined,

@@ -217,6 +217,7 @@ async function runSearchBusinesses(
                       description: { contains: q, mode: "insensitive" as const },
                     },
                     { category: { contains: q, mode: "insensitive" as const } },
+                    { specialties: { has: q } },
                     { city: { contains: q, mode: "insensitive" as const } },
                     { address: { contains: q, mode: "insensitive" as const } },
                     {

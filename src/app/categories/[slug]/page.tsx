@@ -129,14 +129,27 @@ export default async function CategoryPage({
 
   const scope = categoryScopeSlugs(category);
   const services = specialtySet(category.slug);
-  const selectedServices = cleanSpecialties(
-    category.slug,
-    Array.isArray(searchParams.service)
-      ? searchParams.service
-      : searchParams.service
-        ? [searchParams.service]
-        : [],
-  );
+  const rawServices = Array.isArray(searchParams.service)
+    ? searchParams.service
+    : searchParams.service
+      ? [searchParams.service]
+      : [];
+  const knownServices = cleanSpecialties(category.slug, rawServices);
+  const customServices = services?.customOption
+    ? Array.from(
+        new Set(
+          rawServices
+            .map((value) => value.trim())
+            .filter(
+              (value) =>
+                value.length > 1 &&
+                value.length <= 80 &&
+                !knownServices.includes(value),
+            ),
+        ),
+      ).slice(0, 5)
+    : [];
+  const selectedServices = [...knownServices, ...customServices];
   const certOptions = services?.certifications?.options ?? [];
   const certParam = Array.isArray(searchParams.cert)
     ? searchParams.cert
@@ -543,6 +556,20 @@ export default async function CategoryPage({
                       ))}
                     </div>
                   </>
+                ) : null}
+
+                {customServices.length ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    {customServices.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700"
+                      >
+                        <input type="hidden" name="service" value={item} />
+                        {item}
+                      </span>
+                    ))}
+                  </div>
                 ) : null}
 
                 {selectedServices.length ||
