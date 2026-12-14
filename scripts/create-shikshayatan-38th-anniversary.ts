@@ -43,9 +43,16 @@ async function findOrCreateOrganizer() {
     where: {
       OR: [{ email: ORG_EMAIL }, { emailCanonical: canonicalEmail(ORG_EMAIL) }],
     },
-    select: { id: true, name: true },
+    select: { id: true, name: true, emailVerifiedAt: true, role: true },
   });
-  if (existing) return existing;
+  if (existing) {
+    if (!existing.emailVerifiedAt && existing.role !== "ADMIN") {
+      throw new Error(
+        `${ORG_EMAIL} is registered but not verified (${existing.id}); verify it first`,
+      );
+    }
+    return existing;
+  }
 
   const user = await db.user.create({
     data: {
@@ -65,8 +72,13 @@ async function findOrCreateOrganizer() {
 
 async function main() {
   const organizer = await findOrCreateOrganizer();
-  const business = await db.business.findUnique({
-    where: { slug: ORG_BUSINESS_SLUG },
+  const business = await db.business.findFirst({
+    where: {
+      OR: [
+        { slug: ORG_BUSINESS_SLUG },
+        { previousSlugs: { has: ORG_BUSINESS_SLUG } },
+      ],
+    },
     select: { id: true },
   });
 
@@ -134,7 +146,9 @@ async function main() {
     return;
   }
 
-  const event = await db.event.update({ where: { id: existing.id }, data });
+  const { status, ...updateData } = data;
+  const event = await db.event.update({ where: { id: existing.id }, data: updateData });
+  void status;
   for (let index = 0; index < TIERS.length; index += 1) {
     const spec = TIERS[index];
     const row = existing.tiers.find((tier) => tier.name === spec.name);
