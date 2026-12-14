@@ -87,6 +87,28 @@ export async function submitVenueBookingAction(
       return { error: "Pick a valid event date." };
     }
 
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    const [recentByEmail, recentForVenue] = await Promise.all([
+      db.venueBooking.count({
+        where: {
+          email: { equals: parsed.data.email, mode: "insensitive" },
+          createdAt: { gte: oneHourAgo },
+        },
+      }),
+      db.venueBooking.count({
+        where: {
+          venueId: venue.id,
+          createdAt: { gte: oneHourAgo },
+        },
+      }),
+    ]);
+    if (recentByEmail >= 3 || recentForVenue >= 10) {
+      return {
+        error:
+          "Too many booking inquiries recently. Please wait an hour or contact the venue directly.",
+      };
+    }
+
     const hall = parsed.data.hall ?? null;
     await db.venueBooking.create({
       data: {
