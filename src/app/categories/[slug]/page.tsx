@@ -473,7 +473,10 @@ export default async function CategoryPage({
             ) : null}
 
             {services ? (
-              <fieldset className="sm:col-span-3">
+              <fieldset
+                key={selectedServices.join("\0")}
+                className="sm:col-span-3"
+              >
                 <legend className="text-sm font-bold text-slate-900">
                   {services.title}
                 </legend>
