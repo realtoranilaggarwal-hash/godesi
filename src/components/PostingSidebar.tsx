@@ -30,7 +30,11 @@ const STEPS = [
 ];
 
 /** Fills the empty column on posting pages: why to post, then sellable ad space. */
-export function PostingSidebar() {
+export function PostingSidebar({
+  showCategories = true,
+}: {
+  showCategories?: boolean;
+} = {}) {
   return (
     <div className="hidden w-[300px] shrink-0 space-y-4 lg:block">
       <section className="rounded-2xl border border-slate-200 bg-white p-4">
@@ -61,7 +65,7 @@ export function PostingSidebar() {
         </Link>
       </section>
 
-      <SidebarBanners />
+      <SidebarBanners showCategories={showCategories} />
     </div>
   );
 }
