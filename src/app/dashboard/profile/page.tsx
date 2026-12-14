@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -6,8 +7,6 @@ import { getCategoryTree } from "@/lib/directory";
 import { BusinessProfileForm } from "@/components/forms/BusinessProfileForm";
 import { isAgentCard } from "@/lib/agents";
 import { Card, LinkButton } from "@/components/ui";
-import { PostingSidebar } from "@/components/PostingSidebar";
-import { ListingHelp } from "@/components/ListingHelp";
 import { businessCanShowFeed } from "@/lib/businessFeed";
 import {
   albumPhotoLimit,
@@ -18,7 +17,6 @@ import {
   videoLimit,
 } from "@/lib/plans";
 import { requestCountry } from "@/lib/currency";
-import { RailRectangles } from "@/components/Banners";
 import { OfferDemandBox } from "@/components/OfferDemandBox";
 
 export const dynamic = "force-dynamic";
@@ -55,13 +53,28 @@ export default async function ProfileEditorPage({
   ]);
 
   return (
-    <div className="flex justify-center gap-6">
-      <div className="min-w-0 max-w-3xl flex-1 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">
+    <div className="min-w-0 max-w-4xl space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">
             {business ? "Edit your digital card" : "Create your digital card"}
           </h1>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Keep your business details, photos, RSS feed and social links up to
+            date.
+          </p>
         </div>
+        {business ? (
+          <Link
+            href={`/business/${business.slug}`}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+          >
+            View live card ↗
+          </Link>
+        ) : null}
+      </div>
         <OfferDemandBox
           category={business?.categorySlug ?? searchParams.category ?? null}
           title={
@@ -93,8 +106,7 @@ export default async function ProfileEditorPage({
           </Card>
         ) : null}
 
-        <Card>
-          <BusinessProfileForm
+        <BusinessProfileForm
             business={business}
             vehicle={
               business?.vehicle
@@ -142,7 +154,6 @@ export default async function ProfileEditorPage({
             playlistVideoLimit={playlistVideoLimit(user)}
             foundingMember={user.foundingNumber !== null}
           />
-        </Card>
 
         {business ? (
           <Card className="border-amber-200 bg-amber-50">
@@ -158,13 +169,6 @@ export default async function ProfileEditorPage({
             </LinkButton>
           </Card>
         ) : null}
-      </div>
-
-      <aside className="hidden w-[260px] shrink-0 space-y-4 lg:order-first lg:block">
-        <ListingHelp username={user.username} />
-        <RailRectangles />
-        <PostingSidebar showCategories={false} showRectangles={false} />
-      </aside>
     </div>
   );
 }

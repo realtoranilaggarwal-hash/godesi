@@ -234,6 +234,8 @@ model User {
   plan            Plan            @default(FREE)
   planExpiresAt   DateTime?
   createdAt       DateTime        @default(now())
+  /// Last time the member logged in or visited GoDesi while signed in; keeps free business QR codes active for 7 days.
+  lastLoginAt     DateTime?
 
   emailVerifiedAt DateTime?
 

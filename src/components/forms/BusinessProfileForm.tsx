@@ -125,6 +125,7 @@ export function BusinessProfileForm({
   /** A private seller does not need 16 social buttons on a used-car ad. */
   const personalSeller =
     category === "buy-sell" && profileType === "PROFESSIONAL";
+  const isPaidOrStaff = Boolean(staffEdit || canFeatureSpecialty || canAddFeed);
   const socials = personalSeller
     ? BUSINESS_SOCIALS.filter((social) => PERSONAL_SOCIALS.includes(social.key))
     : BUSINESS_SOCIALS.filter(
@@ -213,8 +214,90 @@ export function BusinessProfileForm({
         </>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="This card is for">
+      {/* Card-style editor mirroring the public digital card & QR view */}
+      <section
+        className={`overflow-hidden rounded-2xl bg-white shadow-sm ${
+          isPaidOrStaff ? "ring-2 ring-amber-400/80" : "ring-1 ring-slate-200"
+        }`}
+      >
+        <div
+          className={`h-2 ${
+            isPaidOrStaff
+              ? "bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-500"
+              : "bg-gradient-to-r from-orange-500 via-rose-600 to-fuchsia-600"
+          }`}
+        />
+        <div className="space-y-6 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-sm font-black uppercase tracking-wide text-slate-900">
+                1. Your digital card &amp; QR layout
+              </h2>
+              <p className="text-xs text-slate-500">
+                Arranged just like your saved GoDesi card and QR page.
+              </p>
+            </div>
+            {business ? (
+              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700">
+                🪪 godesi.com/business/{business.slug}
+              </span>
+            ) : null}
+          </div>
+
+          {/* Wide cover banner across the top — extra image gated on Free */}
+          {isPaidOrStaff || business?.coverUrl ? (
+            <ImageField
+              name="coverUrl"
+              label="Cover photo (optional)"
+              purpose="banner"
+              defaultValue={business?.coverUrl ?? ""}
+              previewClassName="h-32 w-full max-w-2xl rounded-xl object-cover"
+              hint={
+                <>
+                  Shows as a wide strip across the top of your page — best at{" "}
+                  <strong>1600 × 500 px</strong> (any wide photo works, it is
+                  cropped to fit). No photo? Open{" "}
+                  <a
+                    href="https://chatgpt.com"
+                    target="_blank"
+                    rel="noopener"
+                    className="font-semibold underline"
+                  >
+                    ChatGPT
+                  </a>{" "}
+                  and type: &quot;Create a wide 1600x500 banner photo of
+                  &lt;your work — e.g. a DJ booth with lights at an Indian
+                  wedding&gt;&quot; — download the image it makes and drag it
+                  here.
+                </>
+              }
+            />
+          ) : (
+            <Link
+              href={MEDIA_UPGRADE_HREF}
+              className="group relative block rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 transition hover:border-indigo-400 hover:bg-indigo-50/40"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 opacity-55">
+                <div>
+                  <p className="text-sm font-semibold text-slate-700">
+                    🖼️ Cover banner photo (1600 × 500 px)
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Free cards include 1 image (your logo). Upgrade to add a
+                    wide cover banner and more photos.
+                  </p>
+                </div>
+                <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white opacity-100 shadow-sm group-hover:bg-indigo-700">
+                  🔒 Upgrade to add images →
+                </span>
+              </div>
+            </Link>
+          )}
+
+          {/* Header row: identity + location on left, square logo on right */}
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_220px]">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="This card is for">
           <select
             name="profileType"
             value={profileType}
@@ -301,13 +384,38 @@ export function BusinessProfileForm({
             placeholder="Start typing…"
             className={inputClass}
           />
-          <datalist id="godesi-countries">
-            {COUNTRIES.map((item) => (
-              <option key={item} value={item} />
-            ))}
-          </datalist>
-        </Field>
-      </div>
+              <datalist id="godesi-countries">
+                {COUNTRIES.map((item) => (
+                  <option key={item} value={item} />
+                ))}
+              </datalist>
+            </Field>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <ImageField
+                name="logoUrl"
+                label="Logo (1 free image)"
+                purpose="logo"
+                square
+                defaultValue={business?.logoUrl ?? ""}
+                hint={
+                  <>
+                    Square business logo or shop photo. No logo? Ask{" "}
+                    <a
+                      href="https://chatgpt.com"
+                      target="_blank"
+                      rel="noopener"
+                      className="font-semibold underline"
+                    >
+                      ChatGPT
+                    </a>{" "}
+                    for a flat square logo on white.
+                  </>
+                }
+              />
+            </div>
+          </div>
 
       <SpecialtyPicker
         key={subcategory}
@@ -346,275 +454,456 @@ export function BusinessProfileForm({
 
       {inlineStartPrice ? null : startingPriceField}
 
-      <Field label="About your business">
-        <textarea
-          name="description"
-          rows={4}
-          defaultValue={business?.description ?? ""}
-          className={inputClass}
-        />
-        <WriteHelper
-          kind="business"
-          target="description"
-          fields={{
-            name: "Business name",
-            city: "City",
-            state: "State",
-            category: "Category",
-            subcategory: "Service",
-          }}
-        />
-      </Field>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          label="WhatsApp number"
-          hint={
-            starterCard
-              ? "Only what the owner tells you to show."
-              : DIAL_CODE_HINT
-          }
-          required={!starterCard}
-        >
-          <PhoneInput
-            name="whatsappNumber"
-            required={!starterCard}
-            defaultValue={business?.whatsappNumber ?? ""}
-            fallbackCode={homeCode}
-          />
-        </Field>
-        <Field label="Phone" hint={DIAL_CODE_HINT}>
-          <PhoneInput
-            name="phone"
-            defaultValue={business?.phone ?? ""}
-            fallbackCode={homeCode}
-          />
-        </Field>
-        <Field label="Public email">
-          <input
-            name="publicEmail"
-            type="email"
-            defaultValue={business?.publicEmail ?? ""}
+        <Field label="About your business">
+          <textarea
+            name="description"
+            rows={4}
+            defaultValue={business?.description ?? ""}
             className={inputClass}
           />
+          <WriteHelper
+            kind="business"
+            target="description"
+            fields={{
+              name: "Business name",
+              city: "City",
+              state: "State",
+              category: "Category",
+              subcategory: "Service",
+            }}
+          />
         </Field>
-        <PhotoAlbumField
-          defaultValue={business?.albumUrl ?? ""}
-          hint={
-            Number.isFinite(albumPhotoLimit) ? (
+
+        {/* Contact lines left + live QR code right — mirrors DigitalCardFace */}
+        <div className="grid gap-5 border-t border-slate-100 pt-5 lg:grid-cols-[minmax(0,1fr)_220px]">
+          <div className="space-y-3">
+            <h3 className="text-xs font-black uppercase tracking-wide text-slate-500">
+              Contact details on your card
+            </h3>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
+              <Field
+                label="💬 WhatsApp number (always shown)"
+                hint={
+                  starterCard
+                    ? "Only what the owner tells you to show."
+                    : DIAL_CODE_HINT
+                }
+                required={!starterCard}
+              >
+                <PhoneInput
+                  name="whatsappNumber"
+                  required={!starterCard}
+                  defaultValue={business?.whatsappNumber ?? ""}
+                  fallbackCode={homeCode}
+                />
+              </Field>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                <Field
+                  label="📞 Phone number"
+                  hint={
+                    isPaidOrStaff ? (
+                      DIAL_CODE_HINT
+                    ) : (
+                      <>
+                        Shown on card with Pro/Featured ·{" "}
+                        <Link
+                          href={MEDIA_UPGRADE_HREF}
+                          className={UPGRADE_LINK_CLASS}
+                        >
+                          Upgrade →
+                        </Link>
+                      </>
+                    )
+                  }
+                >
+                  <PhoneInput
+                    name="phone"
+                    defaultValue={business?.phone ?? ""}
+                    fallbackCode={homeCode}
+                  />
+                </Field>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                <Field
+                  label="✉️ Public email"
+                  hint={
+                    isPaidOrStaff ? undefined : (
+                      <>
+                        Shown on card with Pro/Featured ·{" "}
+                        <Link
+                          href={MEDIA_UPGRADE_HREF}
+                          className={UPGRADE_LINK_CLASS}
+                        >
+                          Upgrade →
+                        </Link>
+                      </>
+                    )
+                  }
+                >
+                  <input
+                    name="publicEmail"
+                    type="email"
+                    defaultValue={business?.publicEmail ?? ""}
+                    placeholder="hello@yourbusiness.com"
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Show my phone and email">
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    name="showContact"
+                    defaultChecked={business ? !business.hideContact : true}
+                    className="h-4 w-4"
+                  />
+                  Show on my card (Pro &amp; Featured)
+                </label>
+              </Field>
+              <Field label="Custom quotes">
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    name="customQuote"
+                    defaultChecked={business?.customQuote ?? false}
+                    className="h-4 w-4"
+                  />
+                  Invite enquiries for a custom quote
+                </label>
+              </Field>
+            </div>
+          </div>
+
+          {/* Live QR preview */}
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4 text-center">
+            <p className="text-[11px] font-black uppercase tracking-wide text-slate-500">
+              Your QR card
+            </p>
+            {business ? (
               <>
-                Your card holds one uploaded picture. Paste a public Google
-                Photos album link and Godesi shows {albumPhotoLimit} photos from
-                it, with a link that opens the whole album. No upload limit, no
-                storage cost.{" "}
-                {staffEdit ? null : (
-                  <Link
-                    href={MEDIA_UPGRADE_HREF}
-                    className={UPGRADE_LINK_CLASS}
-                  >
-                    Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year) to
-                    show every photo →
-                  </Link>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/api/qr/${business.slug}?card=1`}
+                  alt={`QR code for ${business.name}`}
+                  width={128}
+                  height={128}
+                  className="mt-2 rounded-xl border border-slate-200 bg-white p-1"
+                />
+                {isPaidOrStaff ? (
+                  <span className="mt-2 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                    ✓ Active 24/7
+                  </span>
+                ) : (
+                  <div className="mt-2 space-y-1">
+                    <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
+                      Free QR · Log in weekly
+                    </span>
+                    <p className="text-[11px] leading-snug text-slate-500">
+                      Free QR stays live when you visit GoDesi once a week, or{" "}
+                      <Link
+                        href="/upgrade?reason=qr"
+                        className="font-semibold text-indigo-700 underline"
+                      >
+                        upgrade for 24/7 QR
+                      </Link>
+                      .
+                    </p>
+                  </div>
                 )}
               </>
             ) : (
-              "Your card holds one uploaded picture. Paste a public Google Photos album link and Godesi shows every photo in it, with a link that opens the whole album. No upload limit, no storage cost."
-            )
-          }
-        />
-        <ImageField
-          name="logoUrl"
-          label="Logo"
-          purpose="logo"
-          square
-          defaultValue={business?.logoUrl ?? ""}
-          hint={
-            <>
-              Your business logo or a photo of your shop or work, not a personal
-              photo. Square logos look best. No logo? Open{" "}
-              <a
-                href="https://chatgpt.com"
-                target="_blank"
-                rel="noopener"
-                className="font-semibold underline"
-              >
-                ChatGPT
-              </a>{" "}
-              and type: &quot;Create a clean, simple square logo for my &lt;your
-              trade&gt; business named &lt;your business name&gt;, flat design,
-              on a white background&quot; — download the image it makes and
-              upload it here.
-            </>
-          }
-        />
-        <ImageField
-          name="coverUrl"
-          label="Cover photo (optional)"
-          purpose="banner"
-          defaultValue={business?.coverUrl ?? ""}
-          previewClassName="h-32 w-full max-w-lg rounded-xl object-cover"
-          hint={
-            <>
-              Shows as a wide strip across the top of your page — best at{" "}
-              <strong>1600 × 500 px</strong> (any wide photo works, it is
-              cropped to fit). No photo? Open{" "}
-              <a
-                href="https://chatgpt.com"
-                target="_blank"
-                rel="noopener"
-                className="font-semibold underline"
-              >
-                ChatGPT
-              </a>{" "}
-              and type: &quot;Create a wide 1600x500 banner photo of &lt;your
-              work — e.g. a DJ booth with lights at an Indian wedding&gt;&quot;
-              — download the image it makes and drag it here.
-            </>
-          }
-        />
-        <PlaylistField
-          defaultValue={business?.playlistUrl ?? ""}
-          hint={
-            playlistVideoLimit !== null ? (
-              <>
-                Paste a public YouTube playlist or channel link. The Free plan
-                shows its {playlistVideoLimit} newest videos on your page.{" "}
-                {staffEdit ? null : (
-                  <Link
-                    href={MEDIA_UPGRADE_HREF}
-                    className={UPGRADE_LINK_CLASS}
-                  >
-                    Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year) to
-                    show the whole playlist →
-                  </Link>
-                )}
-              </>
-            ) : undefined
-          }
-        />
-        {canAddFeed ? (
-          <Field
-            label="📰 Your website's RSS feed (Featured)"
-            hint={
-              <>
-                Paste your blog or news feed, e.g. https://yoursite.com/feed.xml
-                — the 5 latest posts show on your GoDesi page with links back to
-                your site, and update by themselves.{" "}
-                <Link href={RSS_GUIDE_PATH} className={UPGRADE_LINK_CLASS}>
-                  How RSS feeds work and how to find yours →
-                </Link>{" "}
-                No website or feed yet? GoDesi can build you a website with an
-                RSS feed for ${WEBSITE_OFFER.customPriceUsd} —{" "}
-                <Link href="/website/custom" className={UPGRADE_LINK_CLASS}>
-                  see custom websites
-                </Link>{" "}
-                or call Anil at{" "}
-                <a
-                  href={WEBSITE_OFFER.ownerPhoneTel}
-                  className={UPGRADE_LINK_CLASS}
-                >
-                  {WEBSITE_OFFER.ownerPhoneDisplay}
-                </a>
-                .
-              </>
-            }
-          >
-            <input
-              name="rssFeedUrl"
-              type="url"
-              defaultValue={business?.rssFeedUrl ?? ""}
-              placeholder="https://yoursite.com/feed.xml"
-              className={inputClass}
-            />
-          </Field>
-        ) : (
-          <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 ring-1 ring-slate-200">
-            <p className="text-sm font-medium text-slate-700">
-              📰 Your website&apos;s RSS feed (Featured)
-            </p>
-            <p className="mt-1">
-              Featured cards show the 5 latest posts from your own website or
-              blog, updated by themselves.{" "}
-              <Link href={RSS_GUIDE_PATH} className={UPGRADE_LINK_CLASS}>
-                How RSS feeds work →
-              </Link>{" "}
-              <Link href={MEDIA_UPGRADE_HREF} className={UPGRADE_LINK_CLASS}>
-                Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year)
-              </Link>
-              . No website yet? GoDesi builds one with an RSS feed for $
-              {WEBSITE_OFFER.customPriceUsd} — call Anil at{" "}
-              <a
-                href={WEBSITE_OFFER.ownerPhoneTel}
-                className={UPGRADE_LINK_CLASS}
-              >
-                {WEBSITE_OFFER.ownerPhoneDisplay}
-              </a>
-              .
-            </p>
+              <p className="mt-2 text-xs text-slate-500">
+                Save your card to generate your scannable QR code.
+              </p>
+            )}
           </div>
-        )}
-        <Field
-          label={
-            videoLimit > 1
-              ? `Video links (up to ${videoLimit}, one per line)`
-              : "Video link (YouTube or Vimeo)"
-          }
-          hint={
-            videoLimit > 1
-              ? `Paste up to ${videoLimit} YouTube or Vimeo links, one per line — they play on your page as a showreel.`
-              : "Paste a link like https://youtu.be/abc123 — it plays on your page. Upgrade to show several videos."
-          }
-        >
-          <textarea
-            name="videoUrls"
-            rows={videoLimit > 1 ? 4 : 2}
-            defaultValue={(business?.videoUrls?.length
-              ? business.videoUrls
-              : business?.videoUrl
-                ? [business.videoUrl]
-                : []
-            ).join("\n")}
-            placeholder="https://www.youtube.com/watch?v=..."
-            className={inputClass}
-          />
-        </Field>
-        <Field label="Show my phone and email">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              name="showContact"
-              defaultChecked={business ? !business.hideContact : true}
-              className="h-4 w-4"
-            />
-            Show them on my card (Pro and Featured only — free cards keep
-            WhatsApp)
-          </label>
-        </Field>
-        <Field
-          label="🎁 Offer for customers who mention GoDesi"
-          hint="Shows on your digital card and the printable shop poster, e.g. “10% off — code GODESI10”"
-        >
-          <input
-            name="referralOffer"
-            defaultValue={business?.referralOffer ?? ""}
-            maxLength={160}
-            placeholder="e.g. 10% off first visit — code GODESI10"
-            className={inputClass}
-          />
-        </Field>
+        </div>
 
-        <Field label="Custom quotes">
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              name="customQuote"
-              defaultChecked={business?.customQuote ?? false}
-              className="h-4 w-4"
+        {/* Scissors-style customer coupon — mirrors public business card */}
+        {isPaidOrStaff || business?.referralOffer ? (
+          <div className="relative mt-2 rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50 p-4">
+            <div className="absolute -top-3 left-4 flex items-center gap-1.5 bg-amber-50 px-2">
+              <span aria-hidden>✂️</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-amber-700">
+                Clip this coupon
+              </span>
+            </div>
+            <Field
+              label="Offer for customers who mention GoDesi"
+              hint="Shows as a clip-out coupon on your digital card and printable shop poster."
+            >
+              <input
+                name="referralOffer"
+                defaultValue={business?.referralOffer ?? ""}
+                maxLength={160}
+                placeholder="e.g. 10% off first visit — code GODESI10"
+                className={`${inputClass} bg-white font-semibold`}
+              />
+            </Field>
+          </div>
+        ) : (
+          <Link
+            href={MEDIA_UPGRADE_HREF}
+            className="group relative mt-2 block rounded-2xl border-2 border-dashed border-amber-400/80 bg-amber-50/70 p-4 transition hover:border-amber-500 hover:bg-amber-50"
+          >
+            <div className="absolute -top-3 left-4 flex items-center gap-1.5 bg-amber-50 px-2">
+              <span aria-hidden>✂️</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-amber-700">
+                Clip this coupon
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1 opacity-55">
+                <p className="text-sm font-bold text-slate-800">
+                  🎁 Offer for customers who mention GoDesi
+                </p>
+                <input
+                  type="text"
+                  readOnly
+                  tabIndex={-1}
+                  value=""
+                  placeholder="e.g. 10% off first visit — code GODESI10"
+                  className={`${inputClass} pointer-events-none mt-1.5 bg-white`}
+                />
+              </div>
+              <span className="shrink-0 rounded-full bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm group-hover:bg-amber-700">
+                🔒 Upgrade to add coupon →
+              </span>
+            </div>
+          </Link>
+        )}
+        </div>
+
+        <div
+          className={`flex items-center justify-between px-5 py-2.5 ${
+            isPaidOrStaff
+              ? "bg-gradient-to-r from-amber-500 to-yellow-600"
+              : "bg-slate-900"
+          }`}
+        >
+          <span className="text-[11px] font-bold uppercase tracking-widest text-white/90">
+            {isPaidOrStaff ? "GoDesi featured card" : "GoDesi digital card"}
+          </span>
+          {business ? (
+            <Link
+              href={`/business/${business.slug}`}
+              target="_blank"
+              rel="noopener"
+              className="text-[11px] font-semibold text-white hover:underline"
+            >
+              Preview live card ↗
+            </Link>
+          ) : null}
+        </div>
+      </section>
+
+      {/* Section 2: Media, Videos & Website RSS Feed */}
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="border-b border-slate-100 pb-2.5">
+          <h2 className="text-sm font-black uppercase tracking-wide text-slate-900">
+            2. Photos, videos &amp; website RSS feed
+          </h2>
+          <p className="text-xs text-slate-500">
+            Showcase extra photos, videos and automatic blog posts from your
+            website.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {/* Extra photos (Google Photos album) — gated beyond 1 free image */}
+          {isPaidOrStaff || business?.albumUrl ? (
+            <PhotoAlbumField
+              defaultValue={business?.albumUrl ?? ""}
+              hint={
+                Number.isFinite(albumPhotoLimit) ? (
+                  <>
+                    Paste a public Google Photos album link and Godesi shows{" "}
+                    {albumPhotoLimit} photos from it.{" "}
+                    {staffEdit ? null : (
+                      <Link
+                        href={MEDIA_UPGRADE_HREF}
+                        className={UPGRADE_LINK_CLASS}
+                      >
+                        Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD}/yr) to
+                        show every photo →
+                      </Link>
+                    )}
+                  </>
+                ) : (
+                  "Paste a public Google Photos album link and Godesi shows every photo in it, with a link that opens the whole album."
+                )
+              }
             />
-            I price every job individually — invite enquiries for a quote
-          </label>
-        </Field>
-      </div>
+          ) : (
+            <Link
+              href={MEDIA_UPGRADE_HREF}
+              className="group block rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3.5 transition hover:border-indigo-400 hover:bg-indigo-50/40"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-slate-700 opacity-60">
+                  📸 Photo gallery (more images)
+                </span>
+                <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white group-hover:bg-indigo-700">
+                  🔒 Upgrade →
+                </span>
+              </div>
+              <input
+                type="url"
+                readOnly
+                tabIndex={-1}
+                placeholder="https://photos.app.goo.gl/..."
+                className={`${inputClass} pointer-events-none mt-2 opacity-50`}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Free cards include 1 image. Click to upgrade and add more
+                photos.
+              </p>
+            </Link>
+          )}
+
+          {/* Website RSS feed — faded click-to-upgrade on Free */}
+          {canAddFeed ? (
+            <Field
+              label="📰 Your website's RSS feed"
+              hint={
+                <>
+                  Paste your blog or news feed, e.g.
+                  https://yoursite.com/feed.xml — the 5 latest posts show on
+                  your GoDesi page and update by themselves.{" "}
+                  <Link href={RSS_GUIDE_PATH} className={UPGRADE_LINK_CLASS}>
+                    How RSS feeds work →
+                  </Link>
+                </>
+              }
+            >
+              <input
+                name="rssFeedUrl"
+                type="url"
+                defaultValue={business?.rssFeedUrl ?? ""}
+                placeholder="https://yoursite.com/feed.xml"
+                className={inputClass}
+              />
+            </Field>
+          ) : (
+            <Link
+              href={MEDIA_UPGRADE_HREF}
+              className="group block rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3.5 transition hover:border-indigo-400 hover:bg-indigo-50/40"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-slate-700 opacity-60">
+                  📰 Your website&apos;s RSS feed
+                </span>
+                <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white group-hover:bg-indigo-700">
+                  🔒 Upgrade →
+                </span>
+              </div>
+              <input
+                type="url"
+                readOnly
+                tabIndex={-1}
+                placeholder="https://yoursite.com/feed.xml"
+                className={`${inputClass} pointer-events-none mt-2 opacity-50`}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Auto-show your 5 latest website posts on your card. Click to
+                upgrade (${MEDIA_UPGRADE_PRICE_USD}/yr). No website? Call Anil
+                at {WEBSITE_OFFER.ownerPhoneDisplay}.
+              </p>
+            </Link>
+          )}
+
+          {/* Video links — 1 free video, extra videos & playlist faded click-to-upgrade */}
+          <div className="space-y-2">
+            <Field
+              label={
+                videoLimit > 1
+                  ? `🎬 Video links (up to ${videoLimit}, one per line)`
+                  : "🎬 Video link (1 free YouTube or Vimeo)"
+              }
+              hint={
+                videoLimit > 1
+                  ? `Paste up to ${videoLimit} YouTube or Vimeo links, one per line.`
+                  : "Paste 1 link like https://youtu.be/abc123 — it plays on your page."
+              }
+            >
+              <textarea
+                name="videoUrls"
+                rows={videoLimit > 1 ? 4 : 2}
+                defaultValue={(business?.videoUrls?.length
+                  ? business.videoUrls
+                  : business?.videoUrl
+                    ? [business.videoUrl]
+                    : []
+                ).join("\n")}
+                placeholder="https://www.youtube.com/watch?v=..."
+                className={inputClass}
+              />
+            </Field>
+            {videoLimit <= 1 && !staffEdit ? (
+              <Link
+                href={MEDIA_UPGRADE_HREF}
+                className="flex items-center justify-between rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-600 transition hover:border-indigo-400 hover:bg-indigo-50/40"
+              >
+                <span className="opacity-70">+ Add more showcase videos</span>
+                <span className="font-bold text-indigo-700">
+                  🔒 Upgrade →
+                </span>
+              </Link>
+            ) : null}
+          </div>
+
+          {/* YouTube playlist — faded click-to-upgrade on Free */}
+          {isPaidOrStaff || business?.playlistUrl ? (
+            <PlaylistField
+              defaultValue={business?.playlistUrl ?? ""}
+              hint={
+                playlistVideoLimit !== null ? (
+                  <>
+                    Paste a public YouTube playlist or channel link.{" "}
+                    {staffEdit ? null : (
+                      <Link
+                        href={MEDIA_UPGRADE_HREF}
+                        className={UPGRADE_LINK_CLASS}
+                      >
+                        Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD}/yr) to
+                        show the whole playlist →
+                      </Link>
+                    )}
+                  </>
+                ) : undefined
+              }
+            />
+          ) : (
+            <Link
+              href={MEDIA_UPGRADE_HREF}
+              className="group block rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3.5 transition hover:border-indigo-400 hover:bg-indigo-50/40"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-slate-700 opacity-60">
+                  ▶️ YouTube playlist or channel
+                </span>
+                <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white group-hover:bg-indigo-700">
+                  🔒 Upgrade →
+                </span>
+              </div>
+              <input
+                type="url"
+                readOnly
+                tabIndex={-1}
+                placeholder="https://youtube.com/@yourchannel"
+                className={`${inputClass} pointer-events-none mt-2 opacity-50`}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Show multiple videos from your channel automatically. Click to
+                upgrade.
+              </p>
+            </Link>
+          )}
+        </div>
+      </section>
 
       <details
         className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
