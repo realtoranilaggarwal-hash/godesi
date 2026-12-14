@@ -30,7 +30,9 @@ export default async function ReportNewsPage({
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
       <div className="w-full shrink-0 space-y-4 lg:w-64">
-        <PostingLeftRail activeHref="/dashboard/post/news" />
+        <PostingLeftRail
+          activeHref={consumer ? undefined : "/dashboard/post/news"}
+        />
         <SidebarBanners />
       </div>
       <div className="min-w-0 flex-1 space-y-5">

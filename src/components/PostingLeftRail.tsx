@@ -5,7 +5,7 @@ import { PostAnything } from "@/components/PostAnything";
  * (/leads/new, /jobs/new, /events/new, /clubs/new, /connect/new, /religious/new,
  * /news/report, /rishta/new, /wedding/requirements/new).
  */
-export function PostingLeftRail({ activeHref }: { activeHref: string }) {
+export function PostingLeftRail({ activeHref }: { activeHref?: string }) {
   return (
     <aside
       aria-label="Everything you can post on GoDesi"
