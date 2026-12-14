@@ -15,14 +15,22 @@ import { canReceiveDirectPayouts } from "@/lib/plans";
  * Direct ticket payouts are a Featured perk; anyone selling a gig may connect,
  * since gig money has nowhere else to go.
  */
-export async function startConnectOnboardingAction() {
+function payoutsReturnPath(formData?: FormData) {
+  const raw = formData?.get("returnTo");
+  return raw === "/dashboard/gig-payouts"
+    ? "/dashboard/gig-payouts"
+    : "/dashboard/payouts";
+}
+
+export async function startConnectOnboardingAction(formData?: FormData) {
+  const returnPath = payoutsReturnPath(formData);
   const user = await requireUser();
-  if (!stripeEnabled()) redirect("/dashboard/payouts?error=stripe_unavailable");
+  if (!stripeEnabled()) redirect(`${returnPath}?error=stripe_unavailable`);
   if (!canReceiveDirectPayouts(user)) {
     const sellsGigs = await db.gig.count({
       where: { sellerId: user.id, status: { not: "REMOVED" } },
     });
-    if (sellsGigs === 0) redirect("/dashboard/payouts?error=premium_only");
+    if (sellsGigs === 0) redirect(`${returnPath}?error=premium_only`);
   }
 
   let accountId = user.stripeAccountId;
@@ -46,19 +54,20 @@ export async function startConnectOnboardingAction() {
   const link = await getStripe().accountLinks.create({
     account: accountId,
     type: "account_onboarding",
-    refresh_url: `${siteUrl()}/dashboard/payouts?refresh=1`,
-    return_url: `${siteUrl()}/dashboard/payouts?connected=1`,
+    refresh_url: `${siteUrl()}${returnPath}?refresh=1`,
+    return_url: `${siteUrl()}${returnPath}?connected=1`,
   });
 
   redirect(link.url);
 }
 
 /** Pulls the latest capability flags from Stripe after onboarding. */
-export async function refreshConnectStatusAction() {
+export async function refreshConnectStatusAction(formData?: FormData) {
+  const returnPath = payoutsReturnPath(formData);
   const user = await requireUser();
   if (!user.stripeAccountId || !stripeEnabled()) {
-    redirect("/dashboard/payouts?error=not_connected");
+    redirect(`${returnPath}?error=not_connected`);
   }
   await syncConnectStatus(user.id, user.stripeAccountId);
-  redirect("/dashboard/payouts");
+  redirect(returnPath);
 }

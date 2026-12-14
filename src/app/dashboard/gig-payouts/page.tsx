@@ -130,6 +130,11 @@ export default async function GigPayoutsPage({
         <div className="flex flex-wrap gap-2">
           {canConnect ? (
             <form action={startConnectOnboardingAction}>
+              <input
+                type="hidden"
+                name="returnTo"
+                value="/dashboard/gig-payouts"
+              />
               <button
                 type="submit"
                 className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
@@ -147,6 +152,11 @@ export default async function GigPayoutsPage({
           )}
           {user.stripeAccountId ? (
             <form action={refreshConnectStatusAction}>
+              <input
+                type="hidden"
+                name="returnTo"
+                value="/dashboard/gig-payouts"
+              />
               <button
                 type="submit"
                 className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"

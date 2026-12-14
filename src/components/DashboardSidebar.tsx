@@ -39,6 +39,7 @@ function itemActive(
   href: string,
   kindParam: string | null,
 ) {
+  if (href.includes("#")) return false;
   if (href === "/dashboard") return pathname === "/dashboard";
   if (
     kindParam &&
@@ -174,18 +175,22 @@ export function DashboardSidebar({
       items: [{ href: "/dashboard/plan", label: "⭐ My package" }],
     },
     {
-      id: "ads",
-      title: "8. My Ads",
-      items: [{ href: "/dashboard/ads", label: "📣 My ads" }],
-    },
-    {
       id: "advertise",
-      title: "9. Advertise",
-      items: [{ href: "/dashboard/advertise", label: "📢 Advertise" }],
+      title: "8. Advertise",
+      items: [
+        { href: "/dashboard/advertise", label: "📢 Advertise" },
+        { href: "/dashboard/ads", label: "📊 My ads & stats" },
+        { href: "/media-kit", label: "📄 GoDesi flyers (media kit)" },
+        { href: "/dashboard/advertise#book", label: "📐 See sizes & rates" },
+        {
+          href: "/advertise/proposal",
+          label: "🎆 New Year’s Eve Partnership — $500 / $2,000",
+        },
+      ],
     },
     {
       id: "account",
-      title: "10. Rewards & Account",
+      title: "9. Rewards & Account",
       items: [
         { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
         { href: "/dashboard/perks", label: "🎉 Member perks" },
