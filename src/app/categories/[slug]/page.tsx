@@ -141,10 +141,7 @@ export default async function CategoryPage({
           rawServices
             .map((value) => value.trim())
             .filter(
-              (value) =>
-                value.length > 1 &&
-                value.length <= 80 &&
-                !knownServices.includes(value),
+              (value) => value.length > 1 && !knownServices.includes(value),
             ),
         ),
       ).slice(0, 5)
