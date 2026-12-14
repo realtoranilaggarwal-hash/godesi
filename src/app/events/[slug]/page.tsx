@@ -795,7 +795,7 @@ export default async function EventPage({
           return jumpTabs.length > 1 ? (
             <nav
               aria-label="Event sections"
-              className="sticky top-[74px] z-20 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:top-[120px]"
+              className="sticky top-[88px] z-20 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:top-[120px]"
             >
               {jumpTabs.map((tab) => (
                 <a

@@ -274,6 +274,20 @@ export default async function EventsPage({
     count: languageCounts.get(option.slug) ?? 0,
   }));
 
+  const cleanTerm = q?.trim().replace(/^#+/, "") || "";
+  const tagMatchIds = cleanTerm
+    ? (
+        await db.$queryRaw<{ id: string }[]>`
+          SELECT id FROM "Event"
+          WHERE status = 'APPROVED'
+            AND EXISTS (
+              SELECT 1 FROM unnest(tags) AS t
+              WHERE LOWER(t) = LOWER(${cleanTerm})
+            )
+        `
+      ).map((row) => row.id)
+    : [];
+
   const events = await db.event.findMany({
     where: {
       status: "APPROVED",
@@ -281,7 +295,9 @@ export default async function EventsPage({
       // Both the search box and the category scope are OR groups, so they are
       // combined rather than overwriting one another.
       AND: [
-        ...(eventTextWhere(q) ? [eventTextWhere(q)!] : []),
+        ...(eventTextWhere(q, tagMatchIds)
+          ? [eventTextWhere(q, tagMatchIds)!]
+          : []),
         ...(scope
           ? [
               {

@@ -75,7 +75,7 @@ export function eventDateRange(
 }
 
 /** Free text matched against the parts of an event people actually type. */
-export function eventTextWhere(q?: string) {
+export function eventTextWhere(q?: string, tagMatchIds: string[] = []) {
   const term = q?.trim().replace(/^#+/, "");
   if (!term) return undefined;
   const contains = { contains: term, mode: "insensitive" as const };
@@ -103,6 +103,7 @@ export function eventTextWhere(q?: string) {
       { description: contains },
       { address: contains },
       { tags: { hasSome: tagCandidates } },
+      ...(tagMatchIds.length ? [{ id: { in: tagMatchIds } }] : []),
       ...stateTerms,
     ],
   };
