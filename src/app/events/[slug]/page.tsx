@@ -669,7 +669,7 @@ export default async function EventPage({
           </Link>
         </nav>
 
-        <div className="relative overflow-clip rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           {event.price || event.tiers.length || imported || pushedOnly ? null : (
             <FreeRibbon large />
           )}
@@ -774,39 +774,43 @@ export default async function EventPage({
                 />
               ) : null}
             </div>
-            {(() => {
-              const jumpTabs = [
-                { href: "#tickets", label: "🎟️ Tickets" },
-                ...(event.description.trim()
-                  ? [{ href: "#about", label: "📖 About" }]
-                  : []),
-                ...(event.reviews.length
-                  ? [{ href: "#reviews", label: `⭐ Reviews (${event.reviews.length})` }]
-                  : []),
-                ...(speakers.length
-                  ? [{ href: "#speakers", label: "🎤 Speakers" }]
-                  : []),
-                ...(event.status === "APPROVED"
-                  ? [{ href: "#comments", label: "💬 Comments" }]
-                  : []),
-              ];
-              return jumpTabs.length > 1 ? (
-                <nav
-                  aria-label="Event sections"
-                  className="sticky top-[74px] z-20 -mx-5 flex gap-1.5 overflow-x-auto border-y border-slate-200 bg-white/95 px-5 py-2 backdrop-blur lg:top-[104px]"
+          </div>
+        </div>
+        {(() => {
+          const jumpTabs = [
+            { href: "#tickets", label: "🎟️ Tickets" },
+            ...(event.description.trim()
+              ? [{ href: "#about", label: "📖 About" }]
+              : []),
+            ...(event.reviews.length
+              ? [{ href: "#reviews", label: `⭐ Reviews (${event.reviews.length})` }]
+              : []),
+            ...(speakers.length
+              ? [{ href: "#speakers", label: "🎤 Speakers" }]
+              : []),
+            ...(event.status === "APPROVED"
+              ? [{ href: "#comments", label: "💬 Comments" }]
+              : []),
+          ];
+          return jumpTabs.length > 1 ? (
+            <nav
+              aria-label="Event sections"
+              className="sticky top-[74px] z-20 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:top-[104px]"
+            >
+              {jumpTabs.map((tab) => (
+                <a
+                  key={tab.href}
+                  href={tab.href}
+                  className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
                 >
-                  {jumpTabs.map((tab) => (
-                    <a
-                      key={tab.href}
-                      href={tab.href}
-                      className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                    >
-                      {tab.label}
-                    </a>
-                  ))}
-                </nav>
-              ) : null;
-            })()}
+                  {tab.label}
+                </a>
+              ))}
+            </nav>
+          ) : null;
+        })()}
+        <div className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="space-y-3 p-5">
             <div className="grid gap-1 text-sm text-slate-700 sm:grid-cols-2">
               <p>
                 📅 {formatEventDate(event.startsAt, event.timeZone)}
