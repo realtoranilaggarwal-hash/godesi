@@ -258,17 +258,28 @@ async function main() {
       featured: false,
     };
 
-    const existing = await db.business.findUnique({
-      where: { slug: item.slug },
-      select: { id: true, slug: true },
+    const existing = await db.business.findFirst({
+      where: {
+        OR: [{ slug: item.slug }, { previousSlugs: { has: item.slug } }],
+      },
+      select: { id: true, slug: true, ownerId: true },
     });
 
     if (existing) {
+      if (existing.ownerId) {
+        results.push({
+          name: item.name,
+          slug: existing.slug,
+          url: `${SITE}/business/${existing.slug}`,
+          action: "skipped",
+        });
+        continue;
+      }
       await db.business.update({ where: { id: existing.id }, data });
       results.push({
         name: item.name,
-        slug: item.slug,
-        url: `${SITE}/business/${item.slug}`,
+        slug: existing.slug,
+        url: `${SITE}/business/${existing.slug}`,
         action: "updated",
       });
     } else {
