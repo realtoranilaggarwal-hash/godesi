@@ -398,6 +398,30 @@ export function BusinessProfileForm({
             className={inputClass}
           />
         </Field>
+        <PhotoAlbumField
+          defaultValue={business?.albumUrl ?? ""}
+          hint={
+            Number.isFinite(albumPhotoLimit) ? (
+              <>
+                Your card holds one uploaded picture. Paste a public Google
+                Photos album link and Godesi shows {albumPhotoLimit} photos from
+                it, with a link that opens the whole album. No upload limit, no
+                storage cost.{" "}
+                {staffEdit ? null : (
+                  <Link
+                    href={MEDIA_UPGRADE_HREF}
+                    className={UPGRADE_LINK_CLASS}
+                  >
+                    Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year) to
+                    show every photo →
+                  </Link>
+                )}
+              </>
+            ) : (
+              "Your card holds one uploaded picture. Paste a public Google Photos album link and Godesi shows every photo in it, with a link that opens the whole album. No upload limit, no storage cost."
+            )
+          }
+        />
         <ImageField
           name="logoUrl"
           label="Logo"
@@ -446,30 +470,6 @@ export function BusinessProfileForm({
               work — e.g. a DJ booth with lights at an Indian wedding&gt;&quot;
               — download the image it makes and drag it here.
             </>
-          }
-        />
-        <PhotoAlbumField
-          defaultValue={business?.albumUrl ?? ""}
-          hint={
-            Number.isFinite(albumPhotoLimit) ? (
-              <>
-                Your card holds one uploaded picture. Paste a public Google
-                Photos album link and Godesi shows {albumPhotoLimit} photos from
-                it, with a link that opens the whole album. No upload limit, no
-                storage cost.{" "}
-                {staffEdit ? null : (
-                  <Link
-                    href={MEDIA_UPGRADE_HREF}
-                    className={UPGRADE_LINK_CLASS}
-                  >
-                    Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year) to
-                    show every photo →
-                  </Link>
-                )}
-              </>
-            ) : (
-              "Your card holds one uploaded picture. Paste a public Google Photos album link and Godesi shows every photo in it, with a link that opens the whole album. No upload limit, no storage cost."
-            )
           }
         />
         <PlaylistField
