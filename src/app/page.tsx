@@ -527,6 +527,7 @@ export default async function HomePage() {
                     event={event}
                     variant="tile"
                     featured={isFeaturedEvent(event)}
+                    posterTop
                   />
                 ))}
               </div>
