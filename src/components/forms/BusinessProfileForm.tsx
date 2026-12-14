@@ -593,27 +593,12 @@ export function BusinessProfileForm({
                   height={128}
                   className="mt-2 rounded-xl border border-slate-200 bg-white p-1"
                 />
-                {isPaidOrStaff ? (
-                  <span className="mt-2 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                    ✓ Active 24/7
-                  </span>
-                ) : (
-                  <div className="mt-2 space-y-1">
-                    <span className="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900">
-                      Free QR · Log in weekly
-                    </span>
-                    <p className="text-[11px] leading-snug text-slate-500">
-                      Free QR stays live when you visit GoDesi once a week, or{" "}
-                      <Link
-                        href="/upgrade?reason=qr"
-                        className="font-semibold text-indigo-700 underline"
-                      >
-                        upgrade for 24/7 QR
-                      </Link>
-                      .
-                    </p>
-                  </div>
-                )}
+                <a
+                  href={`/api/qr/${business.slug}?card=1&download=1`}
+                  className="mt-2 inline-block rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100"
+                >
+                  ⬇️ Download QR
+                </a>
               </>
             ) : (
               <p className="mt-2 text-xs text-slate-500">
