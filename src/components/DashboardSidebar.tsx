@@ -202,8 +202,36 @@ export function DashboardSidebar({
       ],
     },
     {
+      id: "tools",
+      title: "10. Tools & Money",
+      items: [
+        { href: "/earn", label: "💸 Money & side hustles" },
+        { href: "/tools", label: "🧰 Free business tools" },
+        { href: "/website", label: "🌐 Custom websites" },
+        { href: "/marketing", label: "📈 Free SEO & marketing" },
+        { href: "/usd-to-inr", label: "💱 USD to INR today" },
+        { href: "/visa-bulletin", label: "🛂 Visa Bulletin" },
+        { href: "/crypto-fear-greed", label: "😱 Crypto mood" },
+        { href: "/guide", label: "🗺️ City guides" },
+      ],
+    },
+    {
+      id: "community",
+      title: "11. Community & Live",
+      items: [
+        { href: "/live-radio", label: "🎧 Live Desi Radio" },
+        { href: "/live-tv", label: "📺 Live Desi TV" },
+        { href: "/daily", label: "☀️ GoDesi Daily" },
+        { href: "/festivals", label: "🪔 Festival calendar" },
+        { href: "/pooja", label: "🙏 Video pooja" },
+        { href: "/alumni", label: "🎓 Find batchmates" },
+        { href: "/buzz", label: "🌍 #godesi social wall" },
+        { href: "/games", label: "🎮 Free games" },
+      ],
+    },
+    {
       id: "account",
-      title: "10. Rewards & Account",
+      title: "12. Rewards & Account",
       items: [
         { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
         { href: "/dashboard/perks", label: "🎉 Member perks" },
