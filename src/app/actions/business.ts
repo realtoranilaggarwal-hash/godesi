@@ -476,7 +476,9 @@ export async function saveBusinessProfileAction(
       mixcloudUrl: parsed.data.mixcloudUrl ?? null,
       beatportUrl: parsed.data.beatportUrl ?? null,
       twitchUrl: parsed.data.twitchUrl ?? null,
-      coverUrl: parsed.data.coverUrl ?? null,
+      ...(formData.has("coverUrl")
+        ? { coverUrl: parsed.data.coverUrl ?? null }
+        : {}),
       seoTitle: parsed.data.seoTitle || null,
       seoDescription: parsed.data.seoDescription || null,
       mapsUrl: parsed.data.mapsUrl ?? null,

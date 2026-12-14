@@ -18,7 +18,7 @@ import {
   videoLimit,
 } from "@/lib/plans";
 import { requestCountry } from "@/lib/currency";
-import { DealsAndShopStrip } from "@/components/DealsAndShopStrip";
+import { RailRectangles } from "@/components/Banners";
 import { OfferDemandBox } from "@/components/OfferDemandBox";
 
 export const dynamic = "force-dynamic";
@@ -158,13 +158,12 @@ export default async function ProfileEditorPage({
             </LinkButton>
           </Card>
         ) : null}
-
-        <DealsAndShopStrip />
       </div>
 
       <aside className="hidden w-[260px] shrink-0 space-y-4 lg:order-first lg:block">
         <ListingHelp username={user.username} />
-        <PostingSidebar />
+        <RailRectangles />
+        <PostingSidebar showCategories={false} />
       </aside>
     </div>
   );

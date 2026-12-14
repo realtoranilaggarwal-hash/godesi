@@ -423,30 +423,6 @@ export function BusinessProfileForm({
             </>
           }
         />
-        <ImageField
-          name="coverUrl"
-          label="Cover photo (optional)"
-          purpose="banner"
-          defaultValue={business?.coverUrl ?? ""}
-          hint={
-            <>
-              Shows as a wide strip across the top of your page — best at{" "}
-              <strong>1600 × 500 px</strong> (any wide photo works, it is
-              cropped to fit). No photo? Open{" "}
-              <a
-                href="https://chatgpt.com"
-                target="_blank"
-                rel="noopener"
-                className="font-semibold underline"
-              >
-                ChatGPT
-              </a>{" "}
-              and type: &quot;Create a wide 1600x500 banner photo of &lt;your
-              work — e.g. a DJ booth with lights at an Indian wedding&gt;&quot;
-              — download the image it makes and drag it here.
-            </>
-          }
-        />
         <PhotoAlbumField
           defaultValue={business?.albumUrl ?? ""}
           hint={

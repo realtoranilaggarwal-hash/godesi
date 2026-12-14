@@ -225,6 +225,7 @@ export async function SidebarBanners({
   parentSlug = null,
   network = true,
   slim = false,
+  showCategories = true,
 }: {
   /** False for pages kept out of the ad network (see thinContent.ts). */
   network?: boolean;
@@ -233,6 +234,8 @@ export async function SidebarBanners({
   parentSlug?: string | null;
   /** Skip the widget stack — sponsored banners only (signup-type pages). */
   slim?: boolean;
+  /** Hide the category tree when a page wants a slimmer sidebar. */
+  showCategories?: boolean;
 } = {}) {
   // The rail is hidden below lg, and rendering it for a phone anyway shipped a
   // live map, a chat poll, banner impressions and ad units nobody could see.
@@ -248,7 +251,7 @@ export async function SidebarBanners({
       adFree ? [] : activeBanners("HALFPAGE", 1),
       adFree ? [] : activeBanners("SKYSCRAPER", 2),
       adFree ? 0 : slotSoldCount("SIDEBAR"),
-      slim ? Promise.resolve([]) : categoryPickerGroups(),
+      slim || !showCategories ? Promise.resolve([]) : categoryPickerGroups(),
     ]);
 
   return (
@@ -259,7 +262,7 @@ export async function SidebarBanners({
     >
       {slim ? null : (
         <>
-          <CategoryTree groups={categories} />
+          {showCategories ? <CategoryTree groups={categories} /> : null}
 
           <SmallBanners embedded tree={false} show={4} />
 
