@@ -128,7 +128,7 @@ export async function NewListingView({
     <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row lg:items-start">
       <aside
         aria-label="Everything you can post on GoDesi"
-        className="w-full shrink-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:w-64 lg:overflow-y-auto"
+        className="w-full shrink-0 lg:sticky lg:top-32 lg:max-h-[calc(100vh-9rem)] lg:w-64 lg:overflow-y-auto"
       >
         <PostAnything
           title="Everything you can post on GoDesi"

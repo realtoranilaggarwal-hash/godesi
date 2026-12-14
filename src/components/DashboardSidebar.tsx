@@ -298,7 +298,7 @@ export function DashboardSidebar({
   return (
     <aside
       aria-label="Client dashboard navigation"
-      className="w-full shrink-0 lg:sticky lg:top-20 lg:w-64"
+      className="w-full shrink-0 lg:sticky lg:top-32 lg:w-64"
     >
       {/* Mobile collapsible drawer trigger */}
       <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:hidden">
@@ -321,7 +321,7 @@ export function DashboardSidebar({
 
       {/* Desktop left sidebar — always visible */}
       <div className="hidden space-y-4 lg:block">
-        <div className="max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="max-h-[calc(100vh-9rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
           <p className="mb-2 px-1 text-xs font-bold uppercase tracking-wide text-slate-400">
             My Account
           </p>
