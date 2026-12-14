@@ -22,12 +22,21 @@ const LIZ_USERNAME = "liz-leyla";
 
 const PHOTO_URL = `${SITE}/images/performers/aisha-dance.jpg`;
 const COVER_URL = `${SITE}/images/performers/aisha-dance-wings.jpg`;
+const PLAYLIST_URL = "https://youtube.com/playlist?list=PLBZ7cGmO6Y3M&si=o9yWpoqXCl0jWbWb";
+
+const GALLERY_PHOTOS: Array<{ url: string; caption: string; sortOrder: number }> = [
+  { url: `${SITE}/images/performers/aisha-dance-fire.jpg`, caption: "Aisha Dance — Fire & Crown Belly Dance", sortOrder: 0 },
+  { url: `${SITE}/images/performers/aisha-dance-feathers.jpg`, caption: "Aisha Dance — Cabaret & Feather Show", sortOrder: 1 },
+  { url: `${SITE}/images/performers/aisha-dance-samba.jpg`, caption: "Aisha Dance — Samba & Carnival Showgirl", sortOrder: 2 },
+  { url: PHOTO_URL, caption: "Aisha Dance — Silk Veil Belly Dance", sortOrder: 3 },
+  { url: COVER_URL, caption: "Aisha Dance — Wings of Isis Performance", sortOrder: 4 },
+];
 
 const USER_BIO =
   "Professional NY/NJ belly dancer, model, actress, and 'Miss Charming' winner (Miss Belly Dance of Russia 2007). Featured in Sex & the City 2 and The Real Housewives of New Jersey, with shows at Waldorf Astoria, Madison Square Garden, Webster Hall, and international stages. Performs with candles, sword, veils, zills, fan veils, and Wings of Isis — plus Bollywood, Samba, Hawaiian, Fire, and Cabaret.";
 
 const BUSINESS_DESCRIPTION = [
-  "Aisha Dance offers professional belly dance and specialty dance entertainment across New Jersey and New York for weddings, receptions, New Year's Eve galas, corporate events, birthdays, and private celebrations.",
+  "Aisha Dance is a professional belly dancer in New Jersey and New York offering live belly dance and specialty dance entertainment for weddings, receptions, New Year's Eve galas, corporate events, birthdays, and private celebrations.",
   "",
   "Highlights:",
   "• Winner of 'Miss Charming' at Miss Belly Dance of Russia 2007",
@@ -81,6 +90,7 @@ async function upsertAishaUser() {
       "Cabaret & Burlesque",
     ],
     languages: ["English"],
+    playlistUrl: PLAYLIST_URL,
     videoUrls: YOUTUBE_VIDEOS,
     openToWork: true,
     personalProfileHidden: false,
@@ -128,6 +138,7 @@ async function upsertAishaBusiness(ownerId: string) {
     instagramUrl: "https://www.instagram.com/aishadancer1/",
     youtubeUrl: "https://www.youtube.com/user/aishadancer1",
     facebookUrl: "https://www.facebook.com/287756427992273",
+    playlistUrl: PLAYLIST_URL,
     videoUrls: YOUTUBE_VIDEOS,
     specialties: [
       "Belly dance & Arabic act",
@@ -249,6 +260,51 @@ async function replaceLizWithAishaOnNyeEvent(aishaUserId: string) {
   console.log(`Linked Aisha Dance (/${USERNAME}) as Belly Dancer speaker on ${event.title}`);
 }
 
+async function upsertAishaGallery(businessId: string) {
+  for (const photo of GALLERY_PHOTOS) {
+    const existing = await db.media.findFirst({
+      where: { businessId, url: photo.url },
+      select: { id: true },
+    });
+    if (existing) {
+      await db.media.update({
+        where: { id: existing.id },
+        data: { caption: photo.caption, sortOrder: photo.sortOrder, type: "IMAGE" },
+      });
+    } else {
+      await db.media.create({
+        data: { businessId, url: photo.url, caption: photo.caption, sortOrder: photo.sortOrder, type: "IMAGE" },
+      });
+    }
+  }
+  console.log(`Synced ${GALLERY_PHOTOS.length} gallery photo(s) for Aisha Dance`);
+}
+
+async function ensureLizSearchableAsBellyDancer() {
+  const lizBiz = await db.business.findUnique({
+    where: { slug: "liz-leyla-edison" },
+    select: {
+      id: true,
+      description: true,
+      owner: { select: { bio: true, personalProfileHidden: true } },
+    },
+  });
+  if (!lizBiz) return;
+  if (lizBiz.description?.toLowerCase().includes("belly dancer")) return;
+
+  const ownerBio = lizBiz.owner?.personalProfileHidden ? "" : (lizBiz.owner?.bio?.trim() ?? "");
+  const baseBio = (lizBiz.description?.trim() || ownerBio).trim();
+  const nextDescription = baseBio
+    ? `Professional belly dancer in New Jersey. ${baseBio}`
+    : "Professional belly dancer in New Jersey offering live belly dance performances for weddings, parties, and events.";
+
+  await db.business.update({
+    where: { id: lizBiz.id },
+    data: { description: nextDescription },
+  });
+  console.log("Updated Liz Leyla business description so 'belly dancer' search returns both Liz and Aisha");
+}
+
 async function main() {
   const user = await upsertAishaUser();
   console.log(`User ready: ${user.name} (/${user.username}, id=${user.id})`);
@@ -256,6 +312,8 @@ async function main() {
   const business = await upsertAishaBusiness(user.id);
   console.log(`Business ready: ${business.name} (/business/${business.slug}, id=${business.id})`);
 
+  await upsertAishaGallery(business.id);
+  await ensureLizSearchableAsBellyDancer();
   await replaceLizWithAishaOnNyeEvent(user.id);
 }
 
