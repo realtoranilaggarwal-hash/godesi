@@ -283,12 +283,17 @@ async function upsertAishaGallery(businessId: string) {
 async function ensureLizSearchableAsBellyDancer() {
   const lizBiz = await db.business.findUnique({
     where: { slug: "liz-leyla-edison" },
-    select: { id: true, description: true, owner: { select: { bio: true } } },
+    select: {
+      id: true,
+      description: true,
+      owner: { select: { bio: true, personalProfileHidden: true } },
+    },
   });
   if (!lizBiz) return;
-  if (lizBiz.description && /belly\s*dancer/i.test(lizBiz.description)) return;
+  if (lizBiz.description?.toLowerCase().includes("belly dancer")) return;
 
-  const baseBio = (lizBiz.description?.trim() || lizBiz.owner?.bio?.trim() || "").trim();
+  const ownerBio = lizBiz.owner?.personalProfileHidden ? "" : (lizBiz.owner?.bio?.trim() ?? "");
+  const baseBio = (lizBiz.description?.trim() || ownerBio).trim();
   const nextDescription = baseBio
     ? `Professional belly dancer in New Jersey. ${baseBio}`
     : "Professional belly dancer in New Jersey offering live belly dance performances for weddings, parties, and events.";
