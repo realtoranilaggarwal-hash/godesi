@@ -38,13 +38,11 @@ export function PostSidebarNav({
     sections.find((s) => s.options.some((o) => o.href === activeHref))?.title ??
     null;
 
-  const [pinned, setPinned] = useState<Record<string, boolean>>(() =>
-    activeSectionTitle ? { [activeSectionTitle]: true } : {},
-  );
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [hovered, setHovered] = useState<string | null>(null);
 
-  const toggle = (sectionTitle: string) => {
-    setPinned((prev) => ({ ...prev, [sectionTitle]: !prev[sectionTitle] }));
+  const toggle = (sectionTitle: string, currentlyPinned: boolean) => {
+    setToggled((prev) => ({ ...prev, [sectionTitle]: !currentlyPinned }));
   };
 
   return (
@@ -55,7 +53,8 @@ export function PostSidebarNav({
       <div className="space-y-1">
         {sections.map((section) => {
           const hasActive = section.title === activeSectionTitle;
-          const isOpen = Boolean(pinned[section.title]) || hovered === section.title;
+          const isPinned = toggled[section.title] ?? hasActive;
+          const isOpen = isPinned || hovered === section.title;
           return (
             <div
               key={section.title}
@@ -68,7 +67,7 @@ export function PostSidebarNav({
               <button
                 type="button"
                 aria-expanded={isOpen}
-                onClick={() => toggle(section.title)}
+                onClick={() => toggle(section.title, isPinned)}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-xs font-bold transition ${
                   hasActive
                     ? "bg-indigo-50 text-indigo-950"
