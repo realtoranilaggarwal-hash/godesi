@@ -232,6 +232,11 @@ export function TicketForm({
       pick(fromQuery ?? fromStorage);
     }
     const onSelect = (event: Event) => {
+      try {
+        window.sessionStorage.removeItem(tierStorageKey(eventId));
+      } catch {
+        // Ignore storage errors in private browsing.
+      }
       pick((event as CustomEvent<string>).detail ?? null);
     };
     window.addEventListener(SELECT_TIER_EVENT, onSelect);
