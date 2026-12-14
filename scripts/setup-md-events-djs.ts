@@ -18,6 +18,7 @@ const FLYER_URL = `${SITE}/flyers/nye-2027-grand-party.jpg?v=dec13`;
 const MD_LOGO = `${SITE}/godesi-art/md-events-logo.png`;
 const DEV_LOGO = `${SITE}/godesi-art/nyc-dj-dev-logo.png`;
 const SHUBH_LOGO = `${SITE}/godesi-art/dj-shubh-logo.png`;
+const MD_VIDEO_URL = "https://youtu.be/GTG6GAuL6iI";
 
 const SHUBH_EMAIL = "djshubhent@gmail.com";
 
@@ -116,6 +117,7 @@ async function main() {
     data: {
       avatarUrl: MD_LOGO,
       headline: "M&D Events — DJ Shubh, NYC DJ Dev, DJ Sandy & Live Dhol",
+      videoUrls: [MD_VIDEO_URL],
     },
   });
 
@@ -139,6 +141,8 @@ async function main() {
     country: "USA",
     publicEmail: mdUser.email,
     logoUrl: MD_LOGO,
+    videoUrl: MD_VIDEO_URL,
+    videoUrls: [MD_VIDEO_URL],
     specialties: [
       "Bollywood & Punjabi DJs",
       "Dhol player",
