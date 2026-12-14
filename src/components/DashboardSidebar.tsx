@@ -93,9 +93,7 @@ export function DashboardSidebar({
           href: "/dashboard/post/requirement",
           label: "📋 A requirement — get quotes",
         },
-        { href: "/dashboard/gigs", label: "🛠️ A gig (fixed-price service)" },
         { href: "/dashboard/post/job", label: "💼 Post a job" },
-        { href: "/dashboard/post/event", label: "🎟️ Event" },
         { href: "/chatter", label: "💬 GoDesi Chatter (wall post)" },
         { href: "/dashboard/post/club", label: "🎤 Club" },
         { href: "/dashboard/post/connect", label: "🤝 Connect profile" },
@@ -111,28 +109,17 @@ export function DashboardSidebar({
       ],
     },
     {
-      id: "leads",
-      title: "3. Leads, Bookings & Deals",
-      items: [
-        { href: "/dashboard/bookings", label: "📅 Bookings" },
-        { href: "/dashboard/deals", label: "🏷️ Deals & offers" },
-        { href: "/dashboard/card-leads", label: "Card leads" },
-        { href: "/dashboard/scan-card", label: "📷 Scan card" },
-        { href: "/dashboard/leads", label: "Unlocked leads" },
-        { href: "/dashboard/browse-leads", label: "Browse leads" },
-      ],
-    },
-    {
       id: "events",
-      title: "4. Events",
+      title: "3. Events",
       items: [
+        { href: "/dashboard/post/event", label: "➕ Post an event" },
         { href: "/dashboard/tickets", label: "🎟️ My tickets & events" },
         { href: "/dashboard/coupons", label: "🏷️ Event coupons" },
       ],
     },
     {
       id: "gigs",
-      title: "5. Gigs",
+      title: "4. Gigs",
       items: [
         { href: "/dashboard/gigs", label: "🛠️ My gigs" },
         { href: "/dashboard/requirements", label: "📋 My requirements" },
@@ -140,10 +127,22 @@ export function DashboardSidebar({
     },
     {
       id: "listings",
-      title: "6. Listings",
+      title: "5. Listings",
       items: [
         { href: "/dashboard/listings", label: "🗂️ My posts & listings" },
         { href: "/dashboard/jobs", label: "💼 My jobs" },
+      ],
+    },
+    {
+      id: "leads",
+      title: "6. Leads, Bookings & Deals",
+      items: [
+        { href: "/dashboard/bookings", label: "📅 Bookings" },
+        { href: "/dashboard/deals", label: "🏷️ Deals & offers" },
+        { href: "/dashboard/card-leads", label: "Card leads" },
+        { href: "/dashboard/scan-card", label: "📷 Scan card" },
+        { href: "/dashboard/leads", label: "Unlocked leads" },
+        { href: "/dashboard/browse-leads", label: "Browse leads" },
       ],
     },
     {
