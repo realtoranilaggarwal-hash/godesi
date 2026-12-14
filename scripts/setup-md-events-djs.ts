@@ -60,10 +60,14 @@ async function upsertOwnedBusiness(
   data: Parameters<typeof db.business.update>[0]["data"],
 ) {
   const existing =
-    (await db.business.findUnique({ where: { ownerId }, select: { id: true } })) ??
-    (await db.business.findUnique({ where: { slug }, select: { id: true } }));
+    (await db.business.findUnique({ where: { ownerId }, select: { id: true, extraCategorySlugs: true } })) ??
+    (await db.business.findUnique({ where: { slug }, select: { id: true, extraCategorySlugs: true } }));
   if (existing) {
-    return db.business.update({ where: { id: existing.id }, data });
+    const incomingExtra = Array.isArray(data.extraCategorySlugs) ? data.extraCategorySlugs : [];
+    const mergedData = incomingExtra.length
+      ? { ...data, extraCategorySlugs: Array.from(new Set([...existing.extraCategorySlugs, ...incomingExtra])) }
+      : data;
+    return db.business.update({ where: { id: existing.id }, data: mergedData });
   }
   return db.business.create({
     data: { ...(data as Parameters<typeof db.business.create>[0]["data"]), slug, source: "manual" },
@@ -137,7 +141,7 @@ async function main() {
     logoUrl: MD_LOGO,
     specialties: [
       "Bollywood & Punjabi DJs",
-      "Live Dhol Players",
+      "Dhol player",
       "DJ Shubh",
       "NYC DJ Dev",
       "DJ Sandy",
