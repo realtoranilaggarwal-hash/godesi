@@ -217,27 +217,33 @@ export function TicketForm({
   const hasInitialCounts = Boolean(initialCounts);
   useEffect(() => {
     const ids = new Set(bookableKey ? bookableKey.split(",") : []);
+    const clearStored = () => {
+      try {
+        window.sessionStorage.removeItem(tierStorageKey(eventId));
+      } catch {
+        // Ignore storage errors in private browsing.
+      }
+    };
     const pick = (tierId: string | null) => {
-      if (tierId && ids.has(tierId)) setCounts({ [tierId]: 1 });
+      if (!tierId || !ids.has(tierId)) return false;
+      setCounts({ [tierId]: 1 });
+      return true;
     };
     if (!hasInitialCounts) {
       const fromQuery = new URLSearchParams(window.location.search).get("tier");
       let fromStorage: string | null = null;
       try {
         fromStorage = window.sessionStorage.getItem(tierStorageKey(eventId));
-        if (fromStorage) window.sessionStorage.removeItem(tierStorageKey(eventId));
       } catch {
         // Ignore storage errors in private browsing.
       }
-      pick(fromQuery ?? fromStorage);
+      if (pick(fromQuery ?? fromStorage) && !fromQuery && fromStorage) {
+        clearStored();
+      }
     }
     const onSelect = (event: Event) => {
-      try {
-        window.sessionStorage.removeItem(tierStorageKey(eventId));
-      } catch {
-        // Ignore storage errors in private browsing.
-      }
-      pick((event as CustomEvent<string>).detail ?? null);
+      const tierId = (event as CustomEvent<string>).detail ?? null;
+      if (pick(tierId)) clearStored();
     };
     window.addEventListener(SELECT_TIER_EVENT, onSelect);
     return () => window.removeEventListener(SELECT_TIER_EVENT, onSelect);
