@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 type NavItem = { href: string; label: string };
@@ -26,8 +26,27 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-function itemActive(pathname: string, href: string) {
+const KIND_TO_POST_PATH: Record<string, string> = {
+  PROPERTY_SALE: "/dashboard/post/property-sale",
+  PROPERTY_RENT: "/dashboard/post/property-rent",
+  ROOM_OFFERED: "/dashboard/post/room-offered",
+  ROOM_WANTED: "/dashboard/post/room-wanted",
+  MARKETPLACE: "/dashboard/post/marketplace",
+};
+
+function itemActive(
+  pathname: string,
+  href: string,
+  kindParam: string | null,
+) {
   if (href === "/dashboard") return pathname === "/dashboard";
+  if (
+    kindParam &&
+    KIND_TO_POST_PATH[kindParam] &&
+    Object.values(KIND_TO_POST_PATH).includes(pathname)
+  ) {
+    return href === KIND_TO_POST_PATH[kindParam];
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -56,6 +75,8 @@ export function DashboardSidebar({
   profileHelp?: ReactNode;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const kindParam = searchParams.get("kind");
   const [mobileOpen, setMobileOpen] = useState(false);
   const overviewActive = pathname === "/dashboard";
 
@@ -115,6 +136,7 @@ export function DashboardSidebar({
         { href: "/dashboard/post/event", label: "➕ Post an event" },
         { href: "/dashboard/tickets", label: "🎟️ My tickets & events" },
         { href: "/dashboard/coupons", label: "🏷️ Event coupons" },
+        { href: "/dashboard/payouts", label: "💸 Event payouts" },
       ],
     },
     {
@@ -123,6 +145,7 @@ export function DashboardSidebar({
       items: [
         { href: "/dashboard/gigs", label: "🛠️ My gigs" },
         { href: "/dashboard/requirements", label: "📋 My requirements" },
+        { href: "/dashboard/gig-payouts", label: "💸 Gig payouts" },
       ],
     },
     {
@@ -146,17 +169,28 @@ export function DashboardSidebar({
       ],
     },
     {
+      id: "package",
+      title: "7. My Package",
+      items: [{ href: "/dashboard/plan", label: "⭐ My package" }],
+    },
+    {
+      id: "ads",
+      title: "8. My Ads",
+      items: [{ href: "/dashboard/ads", label: "📣 My ads" }],
+    },
+    {
+      id: "advertise",
+      title: "9. Advertise",
+      items: [{ href: "/dashboard/advertise", label: "📢 Advertise" }],
+    },
+    {
       id: "account",
-      title: "7. Plan, Rewards & Account",
+      title: "10. Rewards & Account",
       items: [
-        { href: "/dashboard/plan", label: "My plan" },
-        { href: "/dashboard/payouts", label: "Payouts" },
         { href: "/dashboard/rewards", label: "🎁 Refer & earn" },
         { href: "/dashboard/perks", label: "🎉 Member perks" },
         { href: "/dashboard/offers", label: "Member benefits" },
         { href: "/dashboard/notifications", label: "🔔 Notifications" },
-        { href: "/dashboard/ads", label: "My ads" },
-        { href: "/dashboard/advertise", label: "Advertise" },
       ],
     },
   ];
@@ -170,7 +204,7 @@ export function DashboardSidebar({
       ? "Overview"
       : tiers
           .flatMap((tier) => tier.items)
-          .find((item) => itemActive(pathname, item.href))?.label ??
+          .find((item) => itemActive(pathname, item.href, kindParam))?.label ??
         "My account";
 
   const navContent = (
@@ -192,7 +226,7 @@ export function DashboardSidebar({
           </p>
           <ul className="space-y-0.5 border-l border-slate-200 pl-2">
             {tier.items.map((item) => {
-              const active = itemActive(pathname, item.href);
+              const active = itemActive(pathname, item.href, kindParam);
               return (
                 <li key={`${tier.id}-${item.href}`}>
                   <Link
