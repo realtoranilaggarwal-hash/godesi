@@ -44,7 +44,7 @@ const TERMS = INTERLINKS.flatMap(({ terms, href }) =>
 const HREF_BY_TERM = new Map(TERMS.map(({ term, href }) => [term.toLowerCase(), href]));
 
 const PATTERN = new RegExp(
-  `(?<![\\w-])(${TERMS.map(({ term }) => escape(term)).join("|")})(?![\\w-])`,
+  `(?<![\\w-#])(${TERMS.map(({ term }) => escape(term)).join("|")})(?![\\w-])`,
   "gi",
 );
 

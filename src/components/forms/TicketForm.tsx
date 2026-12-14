@@ -23,6 +23,41 @@ export type TicketTierOption = {
   seatsLeft: number;
 };
 
+const SELECT_TIER_EVENT = "godesi:select-tier";
+const tierStorageKey = (eventId: string) => `godesi:tier:${eventId}`;
+
+/** Anchor link to #tickets that also pre-selects the clicked tier in TicketForm. */
+export function TicketTierLink({
+  eventId,
+  tierId,
+  className,
+  children,
+}: {
+  eventId: string;
+  tierId: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href="#tickets"
+      onClick={() => {
+        try {
+          window.sessionStorage.setItem(tierStorageKey(eventId), tierId);
+        } catch {
+          // Ignore storage errors in private browsing.
+        }
+        window.dispatchEvent(
+          new CustomEvent(SELECT_TIER_EVENT, { detail: tierId }),
+        );
+      }}
+      className={className}
+    >
+      {children}
+    </a>
+  );
+}
+
 /** A ticket-shaped option: price stub on the left, perforation, name and seats on the right. */
 function TicketStub({
   name,
@@ -177,6 +212,42 @@ export function TicketForm({
   const [coupon, setCoupon] = useState<Extract<TicketCouponPreview, { ok: true }> | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
+
+  const bookableKey = bookable.map((tier) => tier.id).join(",");
+  const hasInitialCounts = Boolean(initialCounts);
+  useEffect(() => {
+    const ids = new Set(bookableKey ? bookableKey.split(",") : []);
+    const clearStored = () => {
+      try {
+        window.sessionStorage.removeItem(tierStorageKey(eventId));
+      } catch {
+        // Ignore storage errors in private browsing.
+      }
+    };
+    const pick = (tierId: string | null) => {
+      if (!tierId || !ids.has(tierId)) return false;
+      setCounts({ [tierId]: 1 });
+      return true;
+    };
+    if (!hasInitialCounts) {
+      const fromQuery = new URLSearchParams(window.location.search).get("tier");
+      let fromStorage: string | null = null;
+      try {
+        fromStorage = window.sessionStorage.getItem(tierStorageKey(eventId));
+      } catch {
+        // Ignore storage errors in private browsing.
+      }
+      if (pick(fromQuery ?? fromStorage) && !fromQuery && fromStorage) {
+        clearStored();
+      }
+    }
+    const onSelect = (event: Event) => {
+      const tierId = (event as CustomEvent<string>).detail ?? null;
+      if (pick(tierId)) clearStored();
+    };
+    window.addEventListener(SELECT_TIER_EVENT, onSelect);
+    return () => window.removeEventListener(SELECT_TIER_EVENT, onSelect);
+  }, [bookableKey, eventId, hasInitialCounts]);
 
   const lines = bookable
     .map((tier) => ({ tier, count: counts[tier.id] ?? 0 }))

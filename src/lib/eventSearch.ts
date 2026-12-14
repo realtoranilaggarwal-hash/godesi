@@ -75,8 +75,8 @@ export function eventDateRange(
 }
 
 /** Free text matched against the parts of an event people actually type. */
-export function eventTextWhere(q?: string) {
-  const term = q?.trim();
+export function eventTextWhere(q?: string, tagMatchIds: string[] = []) {
+  const term = q?.trim().replace(/^#+/, "");
   if (!term) return undefined;
   const contains = { contains: term, mode: "insensitive" as const };
   // People type either half of a state, so "NJ" and "New Jersey" find the same
@@ -84,6 +84,14 @@ export function eventTextWhere(q?: string) {
   const stateTerms = statesMatching(term).map((state) => ({
     state: { equals: state, mode: "insensitive" as const },
   }));
+  const tagCandidates = Array.from(
+    new Set([
+      term,
+      term.toLowerCase(),
+      term.toUpperCase(),
+      term[0].toUpperCase() + term.slice(1).toLowerCase(),
+    ]),
+  );
   return {
     OR: [
       { title: contains },
@@ -94,6 +102,8 @@ export function eventTextWhere(q?: string) {
       { country: contains },
       { description: contains },
       { address: contains },
+      { tags: { hasSome: tagCandidates } },
+      ...(tagMatchIds.length ? [{ id: { in: tagMatchIds } }] : []),
       ...stateTerms,
     ],
   };

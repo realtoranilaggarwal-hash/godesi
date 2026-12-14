@@ -30,7 +30,7 @@ import {
   hidesSeatsLeft,
   tierSeatsLeft,
 } from "@/lib/events";
-import { TicketForm } from "@/components/forms/TicketForm";
+import { TicketForm, TicketTierLink } from "@/components/forms/TicketForm";
 import { NyeExtras, NyeWhatsAppGroup, isNye2027 } from "@/components/NyeExtras";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
 import { GODESI_PLAYLISTS, nyeVideosLive } from "@/lib/youtubePlaylist";
@@ -774,6 +774,43 @@ export default async function EventPage({
                 />
               ) : null}
             </div>
+          </div>
+        </div>
+        {(() => {
+          const jumpTabs = [
+            { href: "#tickets", label: "🎟️ Tickets" },
+            ...(event.description.trim()
+              ? [{ href: "#about", label: "📖 About" }]
+              : []),
+            ...(event.reviews.length
+              ? [{ href: "#reviews", label: `⭐ Reviews (${event.reviews.length})` }]
+              : []),
+            ...(speakers.length
+              ? [{ href: "#speakers", label: "🎤 Speakers" }]
+              : []),
+            ...(event.status === "APPROVED"
+              ? [{ href: "#comments", label: "💬 Comments" }]
+              : []),
+          ];
+          return jumpTabs.length > 1 ? (
+            <nav
+              aria-label="Event sections"
+              className="sticky top-[88px] z-20 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:top-[120px]"
+            >
+              {jumpTabs.map((tab) => (
+                <a
+                  key={tab.href}
+                  href={tab.href}
+                  className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                >
+                  {tab.label}
+                </a>
+              ))}
+            </nav>
+          ) : null;
+        })()}
+        <div className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <div className="space-y-3 p-5">
             <div className="grid gap-1 text-sm text-slate-700 sm:grid-cols-2">
               <p>
                 📅 {formatEventDate(event.startsAt, event.timeZone)}
@@ -954,56 +991,76 @@ export default async function EventPage({
                 <p className="text-sm font-bold text-indigo-900">🎟️ Tickets</p>
                 {ticketTiers.length ? (
                   <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {ticketTiers.map((tier) => (
-                      <li
-                        key={tier.id}
-                        className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border border-dashed border-indigo-300 bg-white px-3 py-2 ${tierOnSale(tier) ? "" : "opacity-60"}`}
-                      >
-                        <span className="min-w-0">
-                          <span className="block break-words font-semibold text-slate-900">
-                            {tier.name}
-                          </span>
-                          {tier.note ? (
-                            <span className="block break-words text-xs text-slate-600">
-                              {tier.note}
+                    {ticketTiers.map((tier) => {
+                      const onSale = tierOnSale(tier);
+                      const available = onSale && ticketSeatsLeft(tier) > 0;
+                      const rowContent = (
+                        <>
+                          <span className="min-w-0">
+                            <span className="block break-words font-semibold text-slate-900">
+                              {tier.name}
                             </span>
-                          ) : null}
-                          <span className="block text-xs text-slate-500">
-                            {[
-                              tierWindowLabel(tier, event.timeZone),
-                              tierOnSale(tier)
-                                ? ticketSeatsLeft(tier)
-                                  ? hideCounts
-                                    ? null
-                                    : `${ticketSeatsLeft(tier)} left`
-                                  : "Sold out"
-                                : null,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </span>
-                        </span>
-                        <span className="shrink-0 font-black text-indigo-700">
-                          {!tier.price ? (
-                            "Free"
-                          ) : linkCouponPrice(tier) !== null ? (
-                            <>
-                              <span className="mr-1 text-xs font-semibold text-slate-400 line-through">
-                                {formatMoney(tier.price, event.currency)}
+                            {tier.note ? (
+                              <span className="block break-words text-xs text-slate-600">
+                                {tier.note}
                               </span>
-                              {formatMoneyExact(linkCouponPrice(tier) ?? tier.price, event.currency)}
-                              {linkCouponCap(tier.id) ? (
-                                <span className="ml-1 text-xs font-semibold text-slate-500">
-                                  (first {linkCouponCap(tier.id)})
+                            ) : null}
+                            <span className="block text-xs text-slate-500">
+                              {[
+                                tierWindowLabel(tier, event.timeZone),
+                                onSale
+                                  ? ticketSeatsLeft(tier)
+                                    ? hideCounts
+                                      ? null
+                                      : `${ticketSeatsLeft(tier)} left`
+                                    : "Sold out"
+                                  : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-black text-indigo-700">
+                            {!tier.price ? (
+                              "Free"
+                            ) : linkCouponPrice(tier) !== null ? (
+                              <>
+                                <span className="mr-1 text-xs font-semibold text-slate-400 line-through">
+                                  {formatMoney(tier.price, event.currency)}
                                 </span>
-                              ) : null}
-                            </>
+                                {formatMoneyExact(linkCouponPrice(tier) ?? tier.price, event.currency)}
+                                {linkCouponCap(tier.id) ? (
+                                  <span className="ml-1 text-xs font-semibold text-slate-500">
+                                    (first {linkCouponCap(tier.id)})
+                                  </span>
+                                ) : null}
+                              </>
+                            ) : (
+                              formatMoney(tier.price, event.currency)
+                            )}
+                          </span>
+                        </>
+                      );
+                      return (
+                        <li key={tier.id} className="min-w-0">
+                          {available ? (
+                            <TicketTierLink
+                              eventId={event.id}
+                              tierId={tier.id}
+                              className="flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-indigo-300 bg-white px-3 py-2 transition hover:border-indigo-500 hover:bg-indigo-50/70 hover:shadow-sm"
+                            >
+                              {rowContent}
+                            </TicketTierLink>
                           ) : (
-                            formatMoney(tier.price, event.currency)
+                            <div
+                              className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border border-dashed border-indigo-300 bg-white px-3 py-2 ${onSale ? "" : "opacity-60"}`}
+                            >
+                              {rowContent}
+                            </div>
                           )}
-                        </span>
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ul>
                 ) : null}
                 <a
@@ -1069,15 +1126,20 @@ export default async function EventPage({
                 </p>
               </div>
             ) : null}
-            <p className="whitespace-pre-line text-slate-700">
-              <LinkedText text={event.description} />
-            </p>
+            {event.description.trim() ? (
+              <details id="about" open className={`${foldBox} scroll-mt-44`}>
+                <summary className={foldSummary}>📖 About this event</summary>
+                <p className="mt-3 whitespace-pre-line text-slate-700">
+                  <LinkedText text={event.description} />
+                </p>
+              </details>
+            ) : null}
             {event.tags.length ? (
               <div className="flex flex-wrap gap-1.5">
                 {event.tags.map((tag) => (
-                  <Badge key={tag} tone="slate">
-                    #{tag}
-                  </Badge>
+                  <Link key={tag} href={`/events?tag=${encodeURIComponent(tag)}`}>
+                    <Badge tone="slate">#{tag}</Badge>
+                  </Link>
                 ))}
               </div>
             ) : null}
@@ -1109,38 +1171,42 @@ export default async function EventPage({
               <SponsorRequestsPanel eventId={event.id} sponsors={allSponsors} />
             ) : null}
             {event.reviews.length ? (
-              <section className="space-y-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="font-bold">⭐ What guests say</h2>
-                  <Link
-                    href={`/events/${event.slug}/reviews`}
-                    className="text-sm font-semibold text-indigo-700 hover:underline"
-                  >
-                    All {event.reviews.length} reviews →
-                  </Link>
-                </div>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {event.reviews.slice(0, 3).map((review) => (
-                    <figure
-                      key={review.id}
-                      className="min-w-0 rounded-xl border border-amber-200 bg-amber-50/60 p-3"
-                    >
-                      <p
-                        className="text-amber-500"
-                        aria-label={`${review.rating} stars`}
+              <details id="reviews" className={`${foldBox} scroll-mt-44`}>
+                <summary className={foldSummary}>
+                  ⭐ What guests say ({event.reviews.length})
+                </summary>
+                <div className="mt-3 space-y-2">
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {event.reviews.slice(0, 3).map((review) => (
+                      <figure
+                        key={review.id}
+                        className="min-w-0 rounded-xl border border-amber-200 bg-amber-50/60 p-3"
                       >
-                        {"★".repeat(review.rating)}
-                      </p>
-                      <blockquote className="mt-1 line-clamp-5 break-words text-sm text-slate-700">
-                        “{review.comment}”
-                      </blockquote>
-                      <figcaption className="mt-1 text-xs font-semibold text-slate-500">
-                        — {review.authorName}
-                      </figcaption>
-                    </figure>
-                  ))}
+                        <p
+                          className="text-amber-500"
+                          aria-label={`${review.rating} stars`}
+                        >
+                          {"★".repeat(review.rating)}
+                        </p>
+                        <blockquote className="mt-1 line-clamp-5 break-words text-sm text-slate-700">
+                          “{review.comment}”
+                        </blockquote>
+                        <figcaption className="mt-1 text-xs font-semibold text-slate-500">
+                          — {review.authorName}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                  <div className="text-right">
+                    <Link
+                      href={`/events/${event.slug}/reviews`}
+                      className="text-sm font-semibold text-indigo-700 hover:underline"
+                    >
+                      All {event.reviews.length} reviews →
+                    </Link>
+                  </div>
                 </div>
-              </section>
+              </details>
             ) : null}
             {!past && isNye2027(event.slug) ? <NyeWhatsAppGroup /> : null}
             {isNye2027(event.slug) && nyeVideosLive() ? (
@@ -1215,7 +1281,7 @@ export default async function EventPage({
         </div>
 
         {pushedOnly ? (
-          <Card id="tickets">
+          <Card id="tickets" className="scroll-mt-44">
             <h2 className="font-bold">🎟️ Tickets</h2>
             {past ? (
               <p className="mt-2 text-sm text-slate-600">
@@ -1251,7 +1317,7 @@ export default async function EventPage({
             )}
           </Card>
         ) : imported ? (
-          <Card id="tickets">
+          <Card id="tickets" className="scroll-mt-44">
             {past ? (
               <>
                 <h2 className="font-bold">Tickets and details</h2>
@@ -1322,7 +1388,7 @@ export default async function EventPage({
             </p>
           </Card>
         ) : (
-          <Card id="tickets">
+          <Card id="tickets" className="scroll-mt-44">
             <h2 className="font-bold">🎟️ Get your tickets</h2>
             {event.imageUrl && !past ? (
               <div className="mt-2 flex items-center gap-3 rounded-xl bg-slate-50 p-2">
@@ -1531,7 +1597,7 @@ export default async function EventPage({
         ) : null}
 
         {speakers.length ? (
-          <Card>
+          <Card id="speakers" className="scroll-mt-44">
             <h2 className="font-bold">Speakers & guests</h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {speakers.map((speaker) => {
@@ -1542,16 +1608,22 @@ export default async function EventPage({
                   <img
                     src={photo}
                     alt={speaker.name}
-                    className="h-14 w-14 shrink-0 rounded-full object-cover"
+                    className="aspect-square h-14 w-14 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-lg font-black text-white">
+                  <div className="flex aspect-square h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-lg font-black text-white">
                     {speaker.name.slice(0, 1).toUpperCase()}
                   </div>
                 );
                 return (
                   <div key={speaker.id} className="flex gap-3">
-                    {href ? <Link href={href}>{avatar}</Link> : avatar}
+                    {href ? (
+                      <Link href={href} className="shrink-0">
+                        {avatar}
+                      </Link>
+                    ) : (
+                      avatar
+                    )}
                     <div className="min-w-0">
                       {href ? (
                         <Link

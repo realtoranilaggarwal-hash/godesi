@@ -53,7 +53,7 @@ export async function EventComments({
   return (
     <section
       id="comments"
-      className="scroll-mt-24 space-y-3 border-t border-slate-100 pt-4"
+      className="scroll-mt-44 space-y-3 border-t border-slate-100 pt-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-bold">💬 Comments{count ? ` (${count})` : ""}</h2>

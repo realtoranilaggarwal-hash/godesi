@@ -95,13 +95,15 @@ export default async function EventsPage({
     mode?: string;
     venue?: string;
     q?: string;
+    tag?: string;
     from?: string;
     to?: string;
     feature?: string | string[];
   };
 }) {
-  const { city, state, category, when, type, mode, venue, q, from, to } =
+  const { city, state, category, when, type, mode, venue, from, to } =
     searchParams;
+  const q = searchParams.q || searchParams.tag;
   // The event's own category (garba, comedy, satsang) and the language it runs
   // in — separate from `category`, which is the trade behind it.
   const genre = searchParams.genre && isEventCategory(searchParams.genre)
@@ -272,6 +274,20 @@ export default async function EventsPage({
     count: languageCounts.get(option.slug) ?? 0,
   }));
 
+  const cleanTerm = q?.trim().replace(/^#+/, "") || "";
+  const tagMatchIds = cleanTerm
+    ? (
+        await db.$queryRaw<{ id: string }[]>`
+          SELECT id FROM "Event"
+          WHERE status = 'APPROVED'
+            AND EXISTS (
+              SELECT 1 FROM unnest(tags) AS t
+              WHERE LOWER(t) = LOWER(${cleanTerm})
+            )
+        `
+      ).map((row) => row.id)
+    : [];
+
   const events = await db.event.findMany({
     where: {
       status: "APPROVED",
@@ -279,7 +295,9 @@ export default async function EventsPage({
       // Both the search box and the category scope are OR groups, so they are
       // combined rather than overwriting one another.
       AND: [
-        ...(eventTextWhere(q) ? [eventTextWhere(q)!] : []),
+        ...(eventTextWhere(q, tagMatchIds)
+          ? [eventTextWhere(q, tagMatchIds)!]
+          : []),
         ...(scope
           ? [
               {

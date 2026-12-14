@@ -23,47 +23,109 @@ export function isNye2027(slug: string) {
 
 /** Outfit, ride and Connect links shown with the NYE 2027 ticket form. */
 export function NyeExtras() {
+  const check = (
+    <span
+      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-amber-400 bg-amber-100 text-xs font-bold text-amber-800"
+      aria-hidden
+    >
+      ✓
+    </span>
+  );
   return (
-    <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-700">
-      <p className="font-bold text-slate-900">✨ Make a night of it</p>
-      <p>
-        👗{" "}
-        <a href={OUTFITS_URL} target="_blank" rel="nofollow sponsored noopener" className="font-semibold underline">
-          Party outfits — Indian &amp; western party wear on Amazon ↗
-        </a>
-        {" "}or{" "}
-        <Link href={NYE_DRESSES_PATH} className="font-semibold underline">
-          New Year&apos;s Eve dresses under $50
-        </Link>
+    <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-slate-700">
+      <div className="flex items-center justify-between gap-2 border-b border-amber-200/80 pb-2">
+        <p className="font-bold text-slate-900">
+          🎒 Don&apos;t forget — make a night of it
+        </p>
+        <span className="shrink-0 rounded-full bg-amber-200/80 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+          Checklist
+        </span>
+      </div>
+      <ul className="space-y-2">
+        <li className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-white/80 px-3 py-2">
+          {check}
+          <span className="min-w-0">
+            👗{" "}
+            <a
+              href={OUTFITS_URL}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              className="font-semibold underline"
+            >
+              Party outfits — Indian &amp; western party wear on Amazon ↗
+            </a>{" "}
+            or{" "}
+            <Link href={NYE_DRESSES_PATH} className="font-semibold underline">
+              New Year&apos;s Eve dresses under $50
+            </Link>
+          </span>
+        </li>
+        <li className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-white/80 px-3 py-2">
+          {check}
+          <span className="min-w-0">
+            🎉{" "}
+            <a
+              href={NYE_AMAZON_STORE_URL}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              className="font-semibold underline"
+            >
+              GoDesi Store on Amazon — party kits, 2027 glasses, hats and decorations ↗
+            </a>
+          </span>
+        </li>
+        <li className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-white/80 px-3 py-2">
+          {check}
+          <span className="min-w-0">
+            🚗{" "}
+            <a
+              href={UBER_URL}
+              target="_blank"
+              rel="noopener"
+              className="font-semibold underline"
+            >
+              Book an Uber to {VENUE_NAME} ↗
+            </a>
+            . New to Uber? Use{" "}
+            <a
+              href={UBER_INVITE_URL}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              className="font-semibold underline"
+            >
+              invite code {UBER_INVITE_CODE} ↗
+            </a>{" "}
+            for 50% off your first 2 trips (up to $10 each).
+          </span>
+        </li>
+        <li className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50/90 px-3 py-2 font-semibold text-red-700">
+          <span
+            className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-red-300 bg-red-100 text-xs font-bold text-red-700"
+            aria-hidden
+          >
+            !
+          </span>
+          <span className="min-w-0">
+            ⚠️ Please don&apos;t drink and drive. Ride with Uber or pick a designated driver.
+          </span>
+        </li>
+        <li className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-white/80 px-3 py-2">
+          {check}
+          <span className="min-w-0">
+            💞 Looking for a partner? Make a free{" "}
+            <Link
+              href="/connect/new#my-profile"
+              className="font-semibold underline"
+            >
+              GoDesi Connect profile
+            </Link>
+            ; singles 21+ can turn on &ldquo;Open to dating&rdquo;.
+          </span>
+        </li>
+      </ul>
+      <p className="text-xs text-slate-500">
+        As an Amazon Associate GoDesi earns from qualifying purchases.
       </p>
-      <p>
-        🎉{" "}
-        <a href={NYE_AMAZON_STORE_URL} target="_blank" rel="nofollow sponsored noopener" className="font-semibold underline">
-          GoDesi Store on Amazon — party kits, 2027 glasses, hats and decorations ↗
-        </a>
-      </p>
-      <p>
-        🚗{" "}
-        <a href={UBER_URL} target="_blank" rel="noopener" className="font-semibold underline">
-          Book an Uber to {VENUE_NAME} ↗
-        </a>
-        . New to Uber? Use{" "}
-        <a href={UBER_INVITE_URL} target="_blank" rel="nofollow sponsored noopener" className="font-semibold underline">
-          invite code {UBER_INVITE_CODE} ↗
-        </a>{" "}
-        for 50% off your first 2 trips (up to $10 each).
-      </p>
-      <p className="font-semibold text-red-700">
-        ⚠️ Please don&apos;t drink and drive. Ride with Uber or pick a designated driver.
-      </p>
-      <p>
-        💞 Looking for a partner? Make a free{" "}
-        <Link href="/connect/new#my-profile" className="font-semibold underline">
-          GoDesi Connect profile
-        </Link>
-        ; singles 21+ can turn on &ldquo;Open to dating&rdquo;.
-      </p>
-      <p className="text-xs text-slate-500">As an Amazon Associate GoDesi earns from qualifying purchases.</p>
     </div>
   );
 }
