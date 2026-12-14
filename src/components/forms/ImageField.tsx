@@ -33,12 +33,12 @@ export function ImageField({
       <Field label={label} hint={hint}>
         <div className="space-y-2">
           {url ? (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={url}
                 alt=""
-                className={`border border-slate-200 ${previewClassName}`}
+                className={`min-w-0 border border-slate-200 ${previewClassName}`}
               />
               <button
                 type="button"
