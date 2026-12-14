@@ -30,6 +30,7 @@ export async function upcomingSinglesMingleEvents(
             ],
           },
         },
+        { genres: { has: "matrimony-meet" } },
         { categorySlugs: { has: "matrimony-meet" } },
         { title: { contains: "singles", mode: "insensitive" } },
         { title: { contains: "mingle", mode: "insensitive" } },
