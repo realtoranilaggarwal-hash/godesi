@@ -558,16 +558,22 @@ export default async function CategoryPage({
                   </>
                 ) : null}
 
-                {customServices.length ? (
+                {!services.optionTabs && customServices.length ? (
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {customServices.map((item) => (
-                      <span
+                      <label
                         key={item}
-                        className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700"
+                        className="flex cursor-pointer items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700"
                       >
-                        <input type="hidden" name="service" value={item} />
+                        <input
+                          type="checkbox"
+                          name="service"
+                          value={item}
+                          defaultChecked
+                          className="h-3.5 w-3.5"
+                        />
                         {item}
-                      </span>
+                      </label>
                     ))}
                   </div>
                 ) : null}
