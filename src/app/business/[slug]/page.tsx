@@ -84,6 +84,7 @@ import { AUTHOR_PROFILE_HREF } from "@/lib/courses/types";
 import { sponsorCodesForBusiness } from "@/lib/sponsors";
 import { LOCAL_FEATURE_MIN_USD, localFeaturePath } from "@/lib/localFeature";
 import { businessCanShowFeed, businessFeedItems } from "@/lib/businessFeed";
+import { businessQrActive } from "@/lib/qrAccess";
 import { FitBeside } from "@/components/FitBeside";
 
 export const dynamic = "force-dynamic";
@@ -98,6 +99,9 @@ const getBusiness = cache((slug: string) =>
           id: true,
           plan: true,
           planExpiresAt: true,
+          role: true,
+          lastLoginAt: true,
+          createdAt: true,
           name: true,
           username: true,
           avatarUrl: true,
@@ -349,14 +353,41 @@ export default async function BusinessProfilePage({
       : {}),
   };
 
+  const qrActive = businessQrActive(business, now);
+
   // The digital card and its tools — beside the info on desktop (right rail),
   // stacked under the header card on phones.
   const cardColumn = (
     <>
+      {searchParams.src === "qr" && !qrActive ? (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+          <p className="font-bold">🔒 This business&apos;s QR code is paused</p>
+          <p className="mt-1 text-amber-900">
+            Owner? Log in to GoDesi once a week (free) or upgrade to keep your
+            QR code active 24/7.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Link
+              href="/login"
+              className="rounded-lg bg-slate-900 px-3 py-1.5 font-bold text-white hover:bg-slate-800"
+            >
+              Owner log in
+            </Link>
+            <Link
+              href="/upgrade?reason=qr"
+              className="rounded-lg bg-amber-600 px-3 py-1.5 font-bold text-white hover:bg-amber-700"
+            >
+              Upgrade QR
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
       <DigitalCardFace
         business={business}
         featured={business.featured || ownerPlan !== "FREE"}
         paidContact={paidContact}
+        qrActive={qrActive}
         extraCategories={extraCategories}
       />
 
