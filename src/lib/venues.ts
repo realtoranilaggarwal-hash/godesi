@@ -170,11 +170,17 @@ export function findVenueHall(
   venue: { halls: string[] },
   hallKey: string,
 ): string | null {
-  const decoded = decodeURIComponent(hallKey).trim();
-  const keySlug = hallSlug(decoded);
+  let decoded = hallKey;
+  try {
+    decoded = decodeURIComponent(hallKey);
+  } catch {
+    decoded = hallKey;
+  }
+  const trimmed = decoded.trim();
+  const keySlug = hallSlug(trimmed);
   return (
     venue.halls.find((hall) => hallSlug(hall) === keySlug) ??
-    venue.halls.find((hall) => hall.toLowerCase() === decoded.toLowerCase()) ??
+    venue.halls.find((hall) => hall.toLowerCase() === trimmed.toLowerCase()) ??
     null
   );
 }
