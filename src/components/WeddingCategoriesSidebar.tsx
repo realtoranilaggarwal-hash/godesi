@@ -9,6 +9,13 @@ const ACTIVE_ITEM =
 const INACTIVE_ITEM =
   "border-transparent font-semibold text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-800";
 
+const SORTED_WEDDING_GROUPS = [...WEDDING_GROUPS]
+  .sort((a, b) => a.title.localeCompare(b.title))
+  .map((g) => ({
+    ...g,
+    items: [...g.items].sort((a, b) => a.localeCompare(b)),
+  }));
+
 export function WeddingCategoriesSidebar({
   activeService,
   city,
@@ -18,11 +25,18 @@ export function WeddingCategoriesSidebar({
   city?: string;
   counts: Record<string, number>;
 }) {
-  const activeGroupTitle = activeService
-    ? WEDDING_GROUPS.find((g) =>
-        g.items.some((item) => weddingServiceSlug(item) === activeService),
-      )?.title
-    : undefined;
+  const activeSelection = activeService
+    ? (() => {
+        for (const group of SORTED_WEDDING_GROUPS) {
+          const item = group.items.find(
+            (i) => weddingServiceSlug(i) === activeService,
+          );
+          if (item) return { group, item };
+        }
+        return null;
+      })()
+    : null;
+  const activeGroupTitle = activeSelection?.group.title;
 
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
 
@@ -46,13 +60,37 @@ export function WeddingCategoriesSidebar({
           </Link>
         ) : null}
       </div>
+      {activeSelection ? (
+        <div className="mb-2.5 rounded-lg border border-rose-200 bg-rose-50/80 p-2">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
+            Selected
+          </p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] font-medium text-slate-600">
+            <Link
+              href={
+                city ? `/wedding?city=${encodeURIComponent(city)}` : "/wedding"
+              }
+              className="hover:text-rose-700 hover:underline"
+            >
+              Wedding services
+            </Link>
+            <span aria-hidden>›</span>
+            <span>
+              {activeSelection.group.icon} {activeSelection.group.title}
+            </span>
+          </p>
+          <p className="mt-1 rounded-md border border-rose-300 bg-white px-2 py-1 text-xs font-bold text-rose-950 shadow-[inset_0_2px_4px_rgba(136,19,55,0.14),inset_3px_0_0_0_#e11d48]">
+            {activeSelection.item}
+          </p>
+        </div>
+      ) : null}
       {city ? (
         <p className="mb-2 text-[11px] font-medium text-slate-500">
           Counts in <strong className="text-slate-700">{city}</strong>
         </p>
       ) : null}
       <ul className="space-y-1 text-xs">
-        {WEDDING_GROUPS.map((group) => {
+        {SORTED_WEDDING_GROUPS.map((group) => {
           const hasActive = group.title === activeGroupTitle;
           const isOpen = toggled[group.title] ?? hasActive;
           const groupTotal = group.items.reduce(

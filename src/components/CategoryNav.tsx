@@ -7,16 +7,20 @@ import { CategoryPicker, type PickerGroup } from "@/components/CategoryPicker";
 /** Shared shape for the sidebar rail and the menu button. */
 export async function categoryPickerGroups(): Promise<PickerGroup[]> {
   const categories = await getCategoryTree();
-  return categories.map((category) => ({
-    slug: category.slug,
-    name: category.name,
-    icon: category.icon,
-    className: softFor(category.color),
-    children: category.children.map((child) => ({
-      slug: child.slug,
-      name: child.name,
-    })),
-  }));
+  return [...categories]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((category) => ({
+      slug: category.slug,
+      name: category.name,
+      icon: category.icon,
+      className: softFor(category.color),
+      children: [...category.children]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((child) => ({
+          slug: child.slug,
+          name: child.name,
+        })),
+    }));
 }
 
 /** The side-rail picker: short links to the main categories plus the full tree. */
