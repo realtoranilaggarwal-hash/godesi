@@ -43,8 +43,9 @@ function near(city: string | null) {
 function close(context: PitchContext, ask: string) {
   return [
     context.cardUrl
-      ? `Your page is already up: ${context.cardUrl}\nClaim it there and it becomes yours — your photos, your words, your timings. Your phone number and email are on the page but hidden; they show once you claim it and take a plan ($5.99 a month Pro, $11.99 Premium), so only real owners appear with contact details.`
-      : `Listing is free: https://godesi.com/add-business — it takes about four minutes.`,
+      ? `Your page is already up: ${context.cardUrl}\nClaim it there and it becomes yours — your photos, your words, your timings. We also recommend claiming your listing first and then upgrading at https://godesi.com/upgrade for better value (your phone number and email are on the page but hidden until you claim and upgrade, $5.99/mo Pro or $11.99/mo Premium).`
+      : `Listing is free: https://godesi.com/add-business — it takes about four minutes. Claim your page and then upgrade at https://godesi.com/upgrade for better value.`,
+    `Also, GoDesi.com is organizing our grand New Year's Eve party! If you would like to sponsor or participate, send us a WhatsApp message at (732) 983-7958 (https://wa.me/17329837958) or pick a package at https://godesi.com/proposal — any package you pick includes 1 year of Premium marketing on GoDesi.com, plus New Year's Eve event marketing, LED screen branding, and in-person human touch.`,
     ask,
     `Whatever you put on Godesi also publishes to our own network (godesi.wiki and our sister sites) at no extra cost.`,
     `Thanks,\n${context.from}\nGoDesi.com`,
@@ -668,6 +669,21 @@ export function pitchFor(categorySlug: string | null): ProspectPitch {
   return (
     PROSPECT_PITCHES.find((pitch) => pitch.slug === categorySlug) ?? DEFAULT_PITCH
   );
+}
+
+/** WhatsApp outreach text: call opener plus claim/upgrade & NYE party offer. */
+export function prospectWhatsAppText(
+  pitch: ProspectPitch,
+  context: PitchContext,
+) {
+  return [
+    pitch.call(context),
+    context.cardUrl ? `Claim your page free: ${context.cardUrl}` : "",
+    "Tip: claim your listing first and then upgrade at https://godesi.com/upgrade for better value.",
+    "Also, GoDesi.com is organizing our grand New Year's Eve party — if you'd like to sponsor or participate, reply here on WhatsApp or pick a package at https://godesi.com/proposal. Every package includes 1 year of Premium marketing on GoDesi.com, plus New Year's Eve event marketing, LED screen branding, and in-person human touch.",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 export { DEFAULT_PITCH };

@@ -54,11 +54,15 @@ export function oakTreeInviteEmail(step: number, email: string, listings: Listin
   const html = shell(
     step === 0 ? "Your business is live on GoDesi" : "Claim your free GoDesi listing",
     `${intro}
-     <p style="margin:0 0 6px"><b>1. Claim it free</b> — add your photos, offers, WhatsApp and hours:</p>
+     <p style="margin:0 0 6px"><b>1. Claim it free &amp; upgrade for better value</b> — add your photos, offers, WhatsApp and hours, then
+     <a href="${siteUrl()}/upgrade" style="color:#4f46e5;font-weight:700">upgrade at godesi.com/upgrade</a> to get even more visibility and better value:</p>
      <ul style="margin:0 0 12px;padding-left:18px">${listingLinks(listings)}</ul>
-     <p style="margin:0 0 12px"><b>2. Support our grand New Year's Eve party</b> — GoDesi is throwing a
-     <a href="${party}" style="color:#4f46e5;font-weight:700">grand New Year's Eve party</a> for the community,
-     and we're asking local vendors to help. Sponsors are welcome at any level.</p>
+     <p style="margin:0 0 12px"><b>2. Sponsor or participate in GoDesi's New Year's Eve party</b> — GoDesi.com is organizing a
+     <a href="${party}" style="color:#4f46e5;font-weight:700">grand New Year's Eve party</a> for the community.
+     If you would like to sponsor or participate, <a href="https://wa.me/17329837958" style="color:#16a34a;font-weight:700">send us a WhatsApp message</a>
+     or pick a package at <a href="${siteUrl()}/proposal" style="color:#4f46e5;font-weight:700">godesi.com/proposal</a>.
+     <b>Every package includes 1 year of Premium marketing on GoDesi.com</b>, plus New Year's Eve event marketing,
+     <b>LED screen visibility</b>, and <b>in-person human touch</b> with guests.</p>
      <p style="margin:0 0 12px"><b>3. Pay what you want, get featured for a year</b> — it's local support,
      so pay any amount from $${LOCAL_FEATURE_MIN_USD}, and for the first year we will:</p>
      <ul style="margin:0 0 12px;padding-left:18px">

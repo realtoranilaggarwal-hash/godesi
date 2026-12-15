@@ -204,7 +204,9 @@ export async function adminAssignOwnerAction(
         `<p>Hi ${escapeHtml(owner.name)},</p>
         <p>We've set up <a href="${cardUrl}">${escapeHtml(business.name)}</a> on GoDesi and put it in your account, so you can update your photos, hours, phone and offers any time.</p>
         <p><a href="${next}" style="display:inline-block;background:#e11d48;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700">${isNew ? "Set your password" : "Log in to your listing"}</a></p>
-        ${isNew ? `<p style="font-size:13px;color:#64748b">On that page, ask for a code with this email address (${escapeHtml(owner.email)}), then choose your password.</p>` : ""}`,
+        ${isNew ? `<p style="font-size:13px;color:#64748b">On that page, ask for a code with this email address (${escapeHtml(owner.email)}), then choose your password.</p>` : ""}
+        <p style="margin-top:14px"><b>Tip — claim &amp; upgrade for better value:</b> once you're signed in, visit <a href="${siteUrl()}/upgrade" style="color:#4f46e5;font-weight:700">godesi.com/upgrade</a> to unlock full visibility and better value for your listing.</p>
+        <p style="margin-top:12px"><b>GoDesi New Year's Eve Party — Sponsor or Participate:</b> GoDesi.com is organizing our grand New Year's Eve party! If you would like to sponsor or participate, <a href="https://wa.me/17329837958" style="color:#16a34a;font-weight:700">send us a WhatsApp message</a> ((732) 983-7958) or pick a package at <a href="${siteUrl()}/proposal" style="color:#4f46e5;font-weight:700">godesi.com/proposal</a>. Any package you pick includes <b>1 year of Premium marketing on GoDesi.com</b>, plus New Year's Eve event marketing, <b>LED screen branding</b>, and <b>in-person human touch</b>.</p>`,
       ),
     });
 
