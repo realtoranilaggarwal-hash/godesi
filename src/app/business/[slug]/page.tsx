@@ -45,6 +45,7 @@ import { VideoEmbed } from "@/components/VideoEmbed";
 import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
 import { InlineBanner, SidebarBanners, SmallBanners } from "@/components/Banners";
+import { TrustindexBanner } from "@/components/TrustindexBanner";
 import { HiringChecklist, NeedHelpBox } from "@/components/NeedHelp";
 import { RecommendedLinks } from "@/components/RecommendedLinks";
 import { LogoTile } from "@/components/LogoTile";
@@ -1507,6 +1508,7 @@ export default async function BusinessProfilePage({
         className="hidden w-[260px] shrink-0 space-y-4 lg:order-first lg:block"
       >
         <NeedHelpBox about={business.name} />
+        <TrustindexBanner variant="sidebar" />
         <SidebarBanners network={!thin} />
       </FitBeside>
     </div>
