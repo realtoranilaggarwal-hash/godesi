@@ -27,7 +27,9 @@ function inviteMessage(name: string, city: string, slug: string) {
     `We list desi businesses in ${city} on Godesi (godesi.com) and your business already has a free page:`,
     `${siteUrl()}/business/${slug}`,
     "",
-    "Claim it free to add your photos, timings, WhatsApp button and offers, and to get enquiries from desi customers near you. The listing costs nothing.",
+    "Claim it free to add your photos, timings, WhatsApp button and offers, and then upgrade at https://godesi.com/upgrade for even better value.",
+    "",
+    "Also, GoDesi.com is organizing our New Year's Eve party — if you'd like to sponsor or participate, WhatsApp us at (732) 983-7958 (https://wa.me/17329837958) or pick a package at https://godesi.com/proposal. Every package includes 1 year of Premium marketing on GoDesi plus New Year's Eve marketing, LED screen branding, and in-person human touch.",
   ].join("\n");
 }
 
@@ -39,7 +41,9 @@ function weddingInviteMessage(name: string, city: string, slug: string) {
     `Desi families in ${city} plan their weddings on GoDesi (godesi.com), and your business already has a free page:`,
     `${siteUrl()}/business/${slug}`,
     "",
-    `Claim it free to add your photos and packages and get wedding requests on WhatsApp. The first ${WEDDING_LAUNCH_LIMIT} wedding vendors get Premium free for ${WEDDING_LAUNCH_MONTHS} months.`,
+    `Claim it free to add your photos and packages and get wedding requests on WhatsApp (first ${WEDDING_LAUNCH_LIMIT} wedding vendors get Premium free for ${WEDDING_LAUNCH_MONTHS} months), and upgrade anytime at https://godesi.com/upgrade for better value.`,
+    "",
+    "Also, GoDesi.com is organizing our New Year's Eve party — if you'd like to sponsor or participate, WhatsApp us at (732) 983-7958 (https://wa.me/17329837958) or pick a package at https://godesi.com/proposal. Every package includes 1 year of Premium marketing on GoDesi plus New Year's Eve marketing, LED screen branding, and in-person human touch.",
   ].join("\n");
 }
 
