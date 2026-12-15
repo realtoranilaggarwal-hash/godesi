@@ -49,7 +49,7 @@ export function ClubCard({ club }: { club: ClubListItem }) {
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5">
           <span className="min-w-0 truncate font-bold text-slate-900">
             {club.name}
           </span>
