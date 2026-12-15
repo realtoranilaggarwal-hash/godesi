@@ -64,7 +64,8 @@ const SECTIONS: { title: string; options: PostOption[] }[] = [
     options: [
       { href: "/events/new", icon: "🎟️", label: "Event" },
       { href: "/chatter", icon: "💬", label: "GoDesi Chatter (wall post)" },
-      { href: "/clubs/new", icon: "🎤", label: "Club" },
+      { href: "/clubs", icon: "🎤", label: "Clubs" },
+      { href: "/clubs/new", icon: "➕", label: "Start a club" },
       { href: "/connect/new", icon: "🤝", label: "Connect profile" },
       {
         href: "/religious/new",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClubCard } from "@/components/ClubCard";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { Card, EmptyState, LinkButton, inputClass } from "@/components/ui";
 import { CLUB_CATEGORIES, CLUB_PREMIUM_YEAR_USD } from "@/lib/clubs";
 import { listClubs } from "@/lib/clubQueries";
@@ -38,7 +39,9 @@ export default async function ClubsPage({
   const active = searchParams.category;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 lg:flex-row lg:items-start">
+      <PostingLeftRail activeHref="/clubs" />
+      <div className="min-w-0 flex-1 space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">GoDesi Clubs 🎤🏏🍛</h1>
@@ -162,6 +165,7 @@ export default async function ClubsPage({
           </LinkButton>
         </div>
       </Card>
+      </div>
     </div>
   );
 }
