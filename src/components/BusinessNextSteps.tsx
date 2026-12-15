@@ -4,6 +4,7 @@ import { SPIN_TIME_ZONE } from "@/lib/spin";
 import { DealForm } from "@/components/forms/DealForm";
 import { OfferCountdown } from "@/components/OfferCountdown";
 import { BusinessSharePrompt } from "@/components/BusinessSharePrompt";
+import { TrustindexBanner } from "@/components/TrustindexBanner";
 import { Card } from "@/components/ui";
 
 /** Midnight tonight in New York, when the today-only offer ends. */
@@ -74,6 +75,7 @@ export async function BusinessNextSteps({
           initialClaimed={shareClaimed}
         />
       ) : null}
+      <TrustindexBanner variant="wide" />
       <details open className="rounded-xl border border-slate-200 p-3">
         <summary className="cursor-pointer font-bold">
           1. Add a discount code or coupon{" "}
