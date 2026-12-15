@@ -73,13 +73,25 @@ export function EventJumpTabs({
       );
     if (!targets.length) return;
 
+    const intersecting = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]?.target.id) {
-          setActiveHref(`#${visible[0].target.id}`);
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            intersecting.add(entry.target.id);
+          } else {
+            intersecting.delete(entry.target.id);
+          }
+        }
+        const topmost = targets
+          .filter(({ el }) => intersecting.has(el.id))
+          .sort(
+            (a, b) =>
+              a.el.getBoundingClientRect().top -
+              b.el.getBoundingClientRect().top,
+          )[0];
+        if (topmost) {
+          setActiveHref(topmost.href);
         }
       },
       { rootMargin: "-140px 0px -65% 0px", threshold: 0 },
