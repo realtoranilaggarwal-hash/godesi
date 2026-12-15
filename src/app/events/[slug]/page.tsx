@@ -777,36 +777,39 @@ export default async function EventPage({
             </div>
           </div>
         </div>
-        <EventJumpTabs
-          tabs={[
-            { href: "#tickets", label: "🎟️ Tickets" },
-            ...(event.description.trim()
-              ? [{ href: "#about", label: "📖 About" }]
-              : []),
-            ...(event.reviews.length
-              ? [
-                  {
-                    href: "#reviews",
-                    label: `⭐ Reviews (${event.reviews.length})`,
-                  },
-                ]
-              : []),
-            ...(speakers.length
-              ? [{ href: "#speakers", label: "🎤 Speakers" }]
-              : []),
-            ...(event.status === "APPROVED"
-              ? [{ href: "#comments", label: "💬 Comments" }]
-              : []),
-            ...(!past && isNye2027(event.slug)
-              ? [{ href: "#dont-forget", label: "🎒 Don't forget" }]
-              : []),
-            { href: "#organizer", label: "👤 Organizer" },
-            { href: "#embed", label: "🌐 Add to your website" },
-          ]}
-        />
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+          <EventJumpTabs
+            layout="sidebar"
+            tabs={[
+              { href: "#tickets", label: "🎟️ Tickets" },
+              ...(event.description.trim()
+                ? [{ href: "#about", label: "📖 About" }]
+                : []),
+              ...(event.reviews.length
+                ? [
+                    {
+                      href: "#reviews",
+                      label: `⭐ Reviews (${event.reviews.length})`,
+                    },
+                  ]
+                : []),
+              ...(speakers.length
+                ? [{ href: "#speakers", label: "🎤 Speakers" }]
+                : []),
+              ...(event.status === "APPROVED"
+                ? [{ href: "#comments", label: "💬 Comments" }]
+                : []),
+              ...(!past && isNye2027(event.slug)
+                ? [{ href: "#dont-forget", label: "🎒 Don't forget" }]
+                : []),
+              { href: "#organizer", label: "👤 Organizer" },
+              { href: "#embed", label: "🌐 Add to your website" },
+            ]}
+          />
+          <div className="min-w-0 flex-1 space-y-6 text-[13px] leading-relaxed">
         <div className="rounded-3xl border border-slate-200 bg-white shadow-sm">
           <div className="space-y-3 p-5">
-            <div className="grid gap-1 text-sm text-slate-700 sm:grid-cols-2">
+            <div className="grid gap-1 text-xs text-slate-700 sm:grid-cols-2">
               <p>
                 📅 {formatEventDate(event.startsAt, event.timeZone)}
                 {endLabel ? ` – ${endLabel}` : ""}
@@ -1141,7 +1144,7 @@ export default async function EventPage({
             {event.description.trim() ? (
               <details id="about" open className={`${foldBox} scroll-mt-44`}>
                 <summary className={foldSummary}>📖 About this event</summary>
-                <p className="mt-3 whitespace-pre-line text-slate-700">
+                <p className="mt-3 whitespace-pre-line text-[13px] leading-relaxed text-slate-700">
                   <LinkedText text={event.description} />
                 </p>
               </details>
@@ -1887,6 +1890,8 @@ export default async function EventPage({
             </div>
           </Card>
         ) : null}
+          </div>
+        </div>
       </div>
 
       {thin ? null : <SidebarBanners />}
