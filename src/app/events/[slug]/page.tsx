@@ -1520,7 +1520,7 @@ export default async function EventPage({
 
         {!imported && !past && sponsorTiers.length ? (
           <Card>
-            <details id="sponsor" className="group scroll-mt-24">
+            <details id="sponsor" className="group scroll-mt-44">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-amber-700 hover:underline">
                 <span>
                   🤝 Become a sponsor — packages from{" "}
