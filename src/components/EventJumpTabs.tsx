@@ -124,10 +124,10 @@ export function EventJumpTabs({
   return (
     <aside
       aria-label="Event sections"
-      className="w-full shrink-0 lg:sticky lg:top-32 lg:w-52 lg:self-start"
+      className="sticky top-[88px] z-20 w-full shrink-0 lg:top-32 lg:w-52 lg:self-start"
     >
       {/* Mobile/tablet horizontal tab strip */}
-      <nav className="sticky top-[88px] z-20 flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:hidden">
+      <nav className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur lg:hidden">
         {tabs.map((tab) => {
           const active = activeHref === tab.href;
           return (
