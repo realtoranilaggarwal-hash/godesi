@@ -297,7 +297,7 @@ export default async function SearchPage({
         <InlineBanner />
       </div>
 
-      <SidebarBanners />
+      <SidebarBanners side="left" />
     </div>
   );
 }

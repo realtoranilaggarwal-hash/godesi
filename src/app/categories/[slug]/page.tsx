@@ -812,6 +812,7 @@ export default async function CategoryPage({
       </div>
 
       <SidebarBanners
+        side="left"
         categorySlug={category.slug}
         parentSlug={category.parent?.slug ?? null}
         network={!thin}

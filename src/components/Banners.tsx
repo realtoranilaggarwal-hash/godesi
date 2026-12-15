@@ -228,6 +228,7 @@ export async function SidebarBanners({
   showCategories = true,
   showRectangles = true,
   wide = false,
+  side = "right",
 }: {
   /** False for pages kept out of the ad network (see thinContent.ts). */
   network?: boolean;
@@ -242,6 +243,8 @@ export async function SidebarBanners({
   showRectangles?: boolean;
   /** Render the rail at full 300px banner width instead of 260px. */
   wide?: boolean;
+  /** Render the rail on the left (e.g. business/category pages) or right. */
+  side?: "left" | "right";
 } = {}) {
   // The rail is hidden below lg, and rendering it for a phone anyway shipped a
   // live map, a chat poll, banner impressions and ad units nobody could see.
@@ -262,8 +265,11 @@ export async function SidebarBanners({
 
   return (
     <aside
-      data-right-rail
-      className={`hidden shrink-0 space-y-4 lg:order-last lg:block ${wide ? "w-[300px]" : "w-[260px]"}`}
+      data-right-rail={side === "right" ? "" : undefined}
+      data-left-rail={side === "left" ? "" : undefined}
+      className={`hidden shrink-0 space-y-4 lg:block ${
+        side === "left" ? "lg:order-first" : "lg:order-last"
+      } ${wide ? "w-[300px]" : "w-[260px]"}`}
       aria-label="Sponsored"
     >
       {slim ? null : (

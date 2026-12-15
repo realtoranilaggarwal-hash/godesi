@@ -32,31 +32,70 @@ export async function weddingVendors(
   );
 }
 
-export async function weddingServiceCounts(): Promise<Map<string, number>> {
-  const rows = await db.business.groupBy({
-    by: ["subcategorySlug"],
+/**
+ * Live count per wedding service slug, scoped to `city` when set and matching
+ * `categorySlug`, `subcategorySlug`, and `extraCategorySlugs` just like
+ * `searchBusinesses` so every displayed `#` count matches the clicked results.
+ */
+export async function weddingServiceCounts(
+  city?: string,
+): Promise<Map<string, number>> {
+  const slugs = allWeddingSlugs();
+  const slugSet = new Set(slugs);
+  const rows = await db.business.findMany({
     where: {
       status: "APPROVED",
-      subcategorySlug: { in: allWeddingSlugs() },
+      ...(city ? { city: { contains: city, mode: "insensitive" } } : {}),
+      OR: [
+        { categorySlug: { in: slugs } },
+        { subcategorySlug: { in: slugs } },
+        { extraCategorySlugs: { hasSome: slugs } },
+      ],
     },
-    _count: { subcategorySlug: true },
+    select: {
+      categorySlug: true,
+      subcategorySlug: true,
+      extraCategorySlugs: true,
+    },
   });
 
-  return new Map(
-    rows
-      .filter((row) => row.subcategorySlug)
-      .map((row) => [
-        row.subcategorySlug as string,
-        row._count.subcategorySlug,
-      ]),
-  );
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const matched = new Set<string>();
+    if (row.categorySlug && slugSet.has(row.categorySlug)) {
+      matched.add(row.categorySlug);
+    }
+    if (row.subcategorySlug && slugSet.has(row.subcategorySlug)) {
+      matched.add(row.subcategorySlug);
+    }
+    for (const extra of row.extraCategorySlugs) {
+      if (slugSet.has(extra)) matched.add(extra);
+    }
+    for (const slug of Array.from(matched)) {
+      counts.set(slug, (counts.get(slug) ?? 0) + 1);
+    }
+  }
+  return counts;
 }
 
-/** The towns wedding vendors are listed in, for the "vendors by city" rows. */
-export async function weddingCities(take = 40) {
+/**
+ * The towns wedding vendors are listed in, for the "vendors by city" rows.
+ * Scoped to `service` when one is active so clicking any city link always
+ * returns the exact number of listings shown.
+ */
+export async function weddingCities(take = 40, service?: string) {
+  const scope =
+    service && service !== WEDDING_SLUG ? [service] : allWeddingSlugs();
   const rows = await db.business.groupBy({
     by: ["city", "state"],
-    where: { status: "APPROVED", categorySlug: WEDDING_SLUG },
+    where: {
+      status: "APPROVED",
+      OR: [
+        { categorySlug: { in: scope } },
+        { subcategorySlug: { in: scope } },
+        { extraCategorySlugs: { hasSome: scope } },
+      ],
+    },
     _count: { city: true },
     orderBy: { _count: { city: "desc" } },
     take,

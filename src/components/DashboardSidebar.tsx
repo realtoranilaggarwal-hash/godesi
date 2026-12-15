@@ -80,7 +80,6 @@ export function DashboardSidebar({
   const kindParam = searchParams.get("kind");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [toggledTiers, setToggledTiers] = useState<Record<string, boolean>>({});
-  const [hoveredTier, setHoveredTier] = useState<string | null>(null);
   const overviewActive = pathname === "/dashboard";
 
   const tiers: NavTier[] = [
@@ -280,21 +279,13 @@ export function DashboardSidebar({
 
       {tiers.map((tier) => {
         const hasActive = tier.id === activeTierId;
-        const isPinned = toggledTiers[tier.id] ?? hasActive;
-        const isOpen = isPinned || hoveredTier === tier.id;
+        const isOpen = toggledTiers[tier.id] ?? hasActive;
         return (
-          <div
-            key={tier.id}
-            onMouseEnter={() => setHoveredTier(tier.id)}
-            onMouseLeave={() =>
-              setHoveredTier((prev) => (prev === tier.id ? null : prev))
-            }
-            className="rounded-xl"
-          >
+          <div key={tier.id} className="rounded-xl">
             <button
               type="button"
               aria-expanded={isOpen}
-              onClick={() => toggleTier(tier.id, isPinned)}
+              onClick={() => toggleTier(tier.id, isOpen)}
               className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-xs font-bold uppercase tracking-wide transition ${
                 hasActive
                   ? "bg-indigo-50 text-indigo-900"
