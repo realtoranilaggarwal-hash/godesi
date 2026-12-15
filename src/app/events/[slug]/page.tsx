@@ -1819,7 +1819,7 @@ export default async function EventPage({
             <summary className="cursor-pointer font-bold text-slate-900">
               🌐 Add to your website — Put this event on your own website
             </summary>
-            <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+            <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
               <div className="min-w-0">
                 <p className="mb-3 text-sm text-slate-600">
                   Copy this code into your site and the card below appears
