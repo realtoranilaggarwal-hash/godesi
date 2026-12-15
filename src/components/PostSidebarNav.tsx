@@ -21,7 +21,7 @@ const INACTIVE_TAB_CLASS =
 
 /**
  * Compact left-side posting navigation: shows main categories by default and
- * expands each category's tree on click or mouse over.
+ * expands each category's tree on click.
  */
 export function PostSidebarNav({
   title,
@@ -39,10 +39,9 @@ export function PostSidebarNav({
     null;
 
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
-  const [hovered, setHovered] = useState<string | null>(null);
 
-  const toggle = (sectionTitle: string, currentlyPinned: boolean) => {
-    setToggled((prev) => ({ ...prev, [sectionTitle]: !currentlyPinned }));
+  const toggle = (sectionTitle: string, currentlyOpen: boolean) => {
+    setToggled((prev) => ({ ...prev, [sectionTitle]: !currentlyOpen }));
   };
 
   return (
@@ -53,21 +52,13 @@ export function PostSidebarNav({
       <div className="space-y-1">
         {sections.map((section) => {
           const hasActive = section.title === activeSectionTitle;
-          const isPinned = toggled[section.title] ?? hasActive;
-          const isOpen = isPinned || hovered === section.title;
+          const isOpen = toggled[section.title] ?? hasActive;
           return (
-            <div
-              key={section.title}
-              onMouseEnter={() => setHovered(section.title)}
-              onMouseLeave={() =>
-                setHovered((prev) => (prev === section.title ? null : prev))
-              }
-              className="rounded-xl"
-            >
+            <div key={section.title} className="rounded-xl">
               <button
                 type="button"
                 aria-expanded={isOpen}
-                onClick={() => toggle(section.title, isPinned)}
+                onClick={() => toggle(section.title, isOpen)}
                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-xs font-bold transition ${
                   hasActive
                     ? "bg-indigo-50 text-indigo-950"

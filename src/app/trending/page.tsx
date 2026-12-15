@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cleanTag, hashtagWall } from "@/lib/hashtag";
 import { siteUrl } from "@/lib/format";
 import { SidebarBanners } from "@/components/Banners";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { KeywordMatches } from "@/components/KeywordMatches";
 import { keywordSearch } from "@/lib/keywordSearch";
 import { EmptyState, inputClass } from "@/components/ui";
@@ -85,7 +86,8 @@ export default async function TrendingPage({
     : 0;
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <PostingLeftRail activeHref="/trending?tag=%23godesi" />
       <div className="min-w-0 flex-1 space-y-4">
         <section className="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-800 to-fuchsia-700 px-5 py-7 text-white sm:px-8">
           <h1 className="text-2xl font-black sm:text-3xl">

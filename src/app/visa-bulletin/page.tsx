@@ -9,6 +9,7 @@ import { subcategorySlug } from "@/lib/categories";
 import { PriorityDateChecker } from "@/components/PriorityDateChecker";
 import { ShareButtons } from "@/components/ShareButtons";
 import { SidebarBanners } from "@/components/Banners";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 import { siteUrl } from "@/lib/format";
 import { Card } from "@/components/ui";
 import { optionalRead } from "@/lib/resilient";
@@ -128,7 +129,8 @@ export default async function VisaBulletinPage() {
       : undefined;
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      <PostingLeftRail activeHref="/visa-bulletin" />
       <div className="min-w-0 flex-1 space-y-5">
         <section className="rounded-3xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 px-5 py-8 text-white sm:px-8">
           <p className="text-xs font-semibold uppercase tracking-widest text-white/80">

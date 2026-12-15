@@ -15,6 +15,9 @@ import {
   weddingVendors,
 } from "@/lib/weddingQueries";
 import { VendorCard } from "@/components/VendorCard";
+import { WeddingCategoriesSidebar } from "@/components/WeddingCategoriesSidebar";
+import { CategoryTree } from "@/components/CategoryTree";
+import { categoryPickerGroups } from "@/components/CategoryNav";
 import { RecommendedLinks } from "@/components/RecommendedLinks";
 import { InlineBanner, SidebarBanners } from "@/components/Banners";
 import { DjsWikiCard } from "@/components/DjsWikiPromo";
@@ -56,7 +59,7 @@ export default async function WeddingPage({
 }) {
   const { city, service, rating, budget, q } = searchParams;
 
-  const [vendors, featured, requirements, serviceCounts, cities] =
+  const [vendors, featured, requirements, serviceCounts, cities, categories] =
     await Promise.all([
       weddingVendors({
         service,
@@ -75,45 +78,62 @@ export default async function WeddingPage({
         take: 3,
         select: { id: true, title: true, city: true, eventDate: true },
       }),
-      weddingServiceCounts(),
-      weddingCities(),
+      weddingServiceCounts(city),
+      weddingCities(40, service),
+      categoryPickerGroups(),
     ]);
 
+  const serviceCountsRecord = Object.fromEntries(serviceCounts);
   const activeName = service ? weddingServiceName(service) : undefined;
 
   return (
-    <div className="flex gap-6">
-      <div className="min-w-0 flex-1 space-y-6">
+    <div className="flex gap-5">
+      <div className="min-w-0 flex-1 space-y-5">
         <section
-          className={`rounded-3xl bg-gradient-to-r ${gradientFor("rose")} px-4 py-5 text-white sm:px-8 sm:py-8`}
+          className={`rounded-2xl bg-gradient-to-r ${gradientFor("rose")} px-4 py-4 text-white sm:px-6 sm:py-5`}
         >
-          <h1 className="text-2xl font-black sm:text-3xl">
+          <h1 className="text-xl font-black sm:text-2xl">
             Wedding services 💐
           </h1>
-          <p className="mt-1 max-w-xl text-sm text-white/90 sm:text-base">
+          <p className="mt-1 max-w-xl text-xs text-white/90 sm:text-sm">
             Planners, photographers, makeup and mehndi artists, DJs, dhol,
             caterers, decorators, mandap, venues, pandits, cars and invitations
             — see photos, packages and prices, then message the vendor on
             WhatsApp.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             <LinkButton href="/wedding/requirements/new" variant="secondary">
               Post your wedding requirement
             </LinkButton>
             <Link
               href="/dashboard/profile?category=events-wedding"
-              className="rounded-xl border border-white/70 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+              className="rounded-xl border border-white/70 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 sm:text-sm"
             >
               Add your wedding business
             </Link>
           </div>
           <Link
             href="/wedding/vendors"
-            className="mt-3 inline-block text-sm font-bold text-white underline"
+            className="mt-2 inline-block text-xs font-bold text-white underline sm:text-sm"
           >
             Wedding vendor? List free — first 50 get Premium free for 6 months →
           </Link>
         </section>
+
+        {/* Mobile/tablet collapsible wedding categories (desktop shows them in the left sidebar) */}
+        <details className="rounded-xl border border-rose-200 bg-white p-3 shadow-sm lg:hidden">
+          <summary className="cursor-pointer text-sm font-black text-rose-950">
+            💐 Browse wedding services
+            {activeName ? ` · ${activeName}` : ""}
+          </summary>
+          <div className="mt-2">
+            <WeddingCategoriesSidebar
+              activeService={service}
+              city={city}
+              counts={serviceCountsRecord}
+            />
+          </div>
+        </details>
 
         {/* Say what you need, get quotes back — the shortest route for a couple
             who does not want to browse vendor by vendor. */}
@@ -175,9 +195,9 @@ export default async function WeddingPage({
                 Feature your business →
               </Link>
             </div>
-            <div className="no-scrollbar mt-3 flex gap-4 overflow-x-auto pb-2">
+            <div className="no-scrollbar mt-2.5 flex gap-3 overflow-x-auto pb-2">
               {featured.map((vendor) => (
-                <div key={vendor.id} className="w-48 shrink-0 sm:w-64">
+                <div key={vendor.id} className="w-44 shrink-0 sm:w-48">
                   <VendorCard vendor={vendor} />
                 </div>
               ))}
@@ -186,59 +206,6 @@ export default async function WeddingPage({
         ) : null}
 
         <DjsWikiCard />
-
-        {/* One tile per service with its own live count, the way a shopper
-            expects to pick a trade — not a wall of small chips. */}
-        <section aria-label="Browse wedding services" className="space-y-3">
-          <h2 className="text-lg font-black text-slate-900">
-            Browse every wedding service
-          </h2>
-          {WEDDING_GROUPS.map((group) => (
-            <div key={group.title}>
-              <p className="text-sm font-black text-rose-900">
-                {group.icon} {group.title}
-              </p>
-              <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4">
-                {group.items.map((item) => {
-                  const slug = weddingServiceSlug(item);
-                  const active = service === slug;
-                  const count = serviceCounts.get(slug) ?? 0;
-                  return (
-                    <Link
-                      key={slug}
-                      href={`/wedding?service=${slug}${
-                        city ? `&city=${encodeURIComponent(city)}` : ""
-                      }`}
-                      className={`flex items-center gap-2 rounded-xl border px-2 py-1.5 transition ${
-                        active
-                          ? "border-rose-600 bg-rose-600 text-white"
-                          : "border-rose-100 bg-white hover:border-rose-300 hover:bg-rose-50"
-                      }`}
-                    >
-                      <span className="shrink-0 text-lg leading-none" aria-hidden>
-                        {group.icon}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-xs font-bold leading-tight sm:text-sm">
-                          {item}
-                        </span>
-                        <span
-                          className={`block text-[10px] leading-tight sm:text-xs ${
-                            active ? "text-white/80" : "text-slate-500"
-                          }`}
-                        >
-                          {count
-                            ? `${count} ${count === 1 ? "business" : "businesses"}`
-                            : "Be the first to list"}
-                        </span>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </section>
 
         <Card>
           <form className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -308,17 +275,21 @@ export default async function WeddingPage({
           </form>
         </Card>
 
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-black text-slate-900">
+        <div
+          id="vendors"
+          className="flex scroll-mt-36 flex-wrap items-baseline justify-between gap-2"
+        >
+          <h2 className="text-base font-black text-slate-900 sm:text-lg">
             {activeName ?? "All wedding vendors"}
-            <span className="ml-2 text-sm font-semibold text-slate-500">
+            {city ? ` in ${city}` : ""}
+            <span className="ml-2 text-xs font-semibold text-slate-500 sm:text-sm">
               {vendors.length} listed
             </span>
           </h2>
           {service || city || rating || budget || q ? (
             <Link
               href="/wedding"
-              className="text-sm font-semibold text-slate-500 hover:underline"
+              className="text-xs font-semibold text-slate-500 hover:underline sm:text-sm"
             >
               Clear filters
             </Link>
@@ -326,16 +297,28 @@ export default async function WeddingPage({
         </div>
 
         {vendors.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             {vendors.map((vendor) => (
               <VendorCard key={vendor.id} vendor={vendor} />
             ))}
           </div>
         ) : (
-          <EmptyState
-            title="No vendors here yet"
-            body="Are you a wedding vendor? List your services free, add your photos and packages, and start receiving shaadi enquiries on WhatsApp."
-          />
+          <div className="space-y-3">
+            <EmptyState
+              title="No vendors here yet"
+              body="Are you a wedding vendor? List your services free, add your photos and packages, and start receiving shaadi enquiries on WhatsApp."
+            />
+            {city && service ? (
+              <div className="text-center">
+                <Link
+                  href={`/wedding?service=${service}#vendors`}
+                  className="inline-block rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                >
+                  See all {activeName ?? "vendors"} in every city →
+                </Link>
+              </div>
+            ) : null}
+          </div>
         )}
 
         <section className="rounded-2xl border border-rose-200 bg-white p-5">
@@ -421,8 +404,14 @@ export default async function WeddingPage({
       </div>
 
       <aside className="hidden w-[260px] shrink-0 space-y-4 lg:order-first lg:block">
+        <WeddingCategoriesSidebar
+          activeService={service}
+          city={city}
+          counts={serviceCountsRecord}
+        />
+        <CategoryTree groups={categories} />
         <NeedHelpBox />
-        <SidebarBanners />
+        <SidebarBanners showCategories={false} />
       </aside>
     </div>
   );

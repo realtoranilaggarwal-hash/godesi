@@ -26,7 +26,7 @@ export default async function CategoriesPage() {
         <CategoryTiles categories={categories} counts={counts} dense />
       <InlineBanner />
       </div>
-      <SidebarBanners />
+      <SidebarBanners side="left" />
       <aside data-right-rail className="hidden w-[320px] shrink-0 xl:block">
         <SmallBanners show={10} embedded tree={false} />
       </aside>
