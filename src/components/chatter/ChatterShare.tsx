@@ -2,13 +2,22 @@
 
 import { useState } from "react";
 
-/** WhatsApp share and copy-link for one Chatter post. */
+/** X (Twitter), WhatsApp share and copy-link for one Chatter post. */
 export function ChatterShare({ url, text }: { url: string; text: string }) {
   const [copied, setCopied] = useState(false);
-  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${text} — ${url}`)}`;
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${text} #godesi — ${url}`)}`;
+  const twitter = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${text} #godesi`)}&url=${encodeURIComponent(url)}`;
 
   return (
     <span className="inline-flex items-center gap-3">
+      <a
+        href={twitter}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-xs font-semibold text-slate-900 hover:underline"
+      >
+        𝕏 Share
+      </a>
       <a
         href={whatsapp}
         target="_blank"

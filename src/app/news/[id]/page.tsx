@@ -415,6 +415,51 @@ export default async function ReportPage({
           </p>
         </Card>
 
+        <Card className="space-y-3 border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-amber-50">
+          <h2 className="text-lg font-black text-slate-900">
+            📰 Do you have news to report?
+          </h2>
+          <p className="text-sm text-slate-700">
+            Write news for your desi community — a festival, a store opening, a
+            scam warning or a local win — and get{" "}
+            <strong>accredited as a GoDesi Journalist</strong>. Keep reporting
+            to climb the ladder from{" "}
+            <strong>Contributor → Reporter → Editor</strong> and unlock your
+            official GoDesi press card.
+          </p>
+          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+            🔥 <strong>Pro tip:</strong> Share your story with{" "}
+            <Link
+              href="/trending?tag=%23godesi"
+              className="font-bold text-indigo-700 underline"
+            >
+              #godesi
+            </Link>{" "}
+            — it&rsquo;s the <strong>#1 trending hashtag</strong> on X (Twitter)
+            and multiplies your reach across the desi network.
+          </p>
+          <div className="flex flex-wrap gap-2 text-sm font-bold">
+            <Link
+              href="/news/report"
+              className="rounded-xl bg-indigo-600 px-3.5 py-2 text-white hover:bg-indigo-700"
+            >
+              ✍️ Write &amp; report news
+            </Link>
+            <Link
+              href="/journalists"
+              className="rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-indigo-700 hover:bg-indigo-50"
+            >
+              🪪 Get accredited as a journalist
+            </Link>
+            <Link
+              href="/trending?tag=%23godesi"
+              className="rounded-xl border border-amber-300 bg-amber-100/70 px-3.5 py-2 text-amber-950 hover:bg-amber-100"
+            >
+              🔥 #godesi trending
+            </Link>
+          </div>
+        </Card>
+
         {related.length ? (
           <Card className="space-y-3">
             <h2 className="text-lg font-black">More desi news</h2>
@@ -449,21 +494,7 @@ export default async function ReportPage({
         ) : null}
 
         <Card className="space-y-2">
-          <h2 className="text-lg font-black">
-            📣 Seen something in your city?
-          </h2>
-          <p className="text-sm text-slate-700">
-            Godesi runs on what the community reports — a temple event, a new
-            shop, a scam warning, a school win. Post it and your story appears
-            on Godesi and across the desi network.
-          </p>
           <div className="flex flex-wrap gap-2 text-sm font-bold">
-            <Link
-              href="/news/report"
-              className="rounded-xl bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700"
-            >
-              Report local news
-            </Link>
             <Link
               href="/events"
               className="rounded-xl border border-slate-200 px-3 py-2 text-slate-700 hover:bg-slate-50"

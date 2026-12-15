@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { SPIN_TIME_ZONE } from "@/lib/spin";
 import { DealForm } from "@/components/forms/DealForm";
 import { OfferCountdown } from "@/components/OfferCountdown";
+import { BusinessSharePrompt } from "@/components/BusinessSharePrompt";
 import { Card } from "@/components/ui";
 
 /** Midnight tonight in New York, when the today-only offer ends. */
@@ -50,9 +51,15 @@ async function packageCode() {
  */
 export async function BusinessNextSteps({
   showOffer = true,
+  businessName,
+  businessUrl,
+  shareClaimed = false,
 }: {
   /** "Today only" package pitch — once per brand-new listing, not on re-saves. */
   showOffer?: boolean;
+  businessName?: string;
+  businessUrl?: string;
+  shareClaimed?: boolean;
 }) {
   const offer = showOffer ? await packageCode() : null;
   return (
@@ -60,6 +67,13 @@ export async function BusinessNextSteps({
       <h2 className="text-lg font-black">
         🚀 Next steps — get customers this week
       </h2>
+      {businessName && businessUrl ? (
+        <BusinessSharePrompt
+          businessName={businessName}
+          businessUrl={businessUrl}
+          initialClaimed={shareClaimed}
+        />
+      ) : null}
       <details open className="rounded-xl border border-slate-200 p-3">
         <summary className="cursor-pointer font-bold">
           1. Add a discount code or coupon{" "}

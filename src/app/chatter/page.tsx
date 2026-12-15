@@ -111,6 +111,46 @@ export default async function ChatterPage({
             Your community, your voice. Share what&apos;s on your mind — food,
             cricket, Bollywood, jobs, local news — in any language.
           </p>
+          <div className="mt-3 rounded-xl bg-white/15 p-3 text-sm backdrop-blur-sm">
+            <p className="font-bold">
+              🔥 Do you know{" "}
+              <Link
+                href="/trending?tag=%23godesi"
+                className="underline decoration-white/80 hover:text-yellow-200"
+              >
+                #godesi
+              </Link>{" "}
+              is the #1 trending hashtag on Twitter / X?
+            </p>
+            <p className="mt-1 text-xs text-white/90">
+              Share your Chatter on X (Twitter) with <strong>#godesi</strong> to
+              multiply your reach across the desi community.
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <Link
+                href="/trending?tag=%23godesi"
+                className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50"
+              >
+                See live #godesi posts →
+              </Link>
+              <a
+                href="https://twitter.com/intent/tweet?text=Join%20the%20desi%20community%20conversation%20on%20GoDesi%20Chatter%20%23godesi&url=https%3A%2F%2Fgodesi.com%2Fchatter"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg bg-black px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
+              >
+                𝕏 Share Chatter on Twitter
+              </a>
+              <a
+                href="https://x.com/search?q=%23godesi&src=typed_query&f=live"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg border border-white/60 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+              >
+                Search #godesi on X ↗
+              </a>
+            </div>
+          </div>
         </header>
 
         <Card>
