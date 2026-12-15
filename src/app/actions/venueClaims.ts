@@ -122,6 +122,14 @@ const optionalText = (max: number) =>
     .optional()
     .transform((value) => value || undefined);
 
+const optionalEmail = z
+  .string()
+  .trim()
+  .email("Enter a valid booking email")
+  .max(160)
+  .optional()
+  .or(z.literal("").transform(() => undefined));
+
 const editSchema = z.object({
   venueId: z.string().min(1),
   state: optionalText(60),
@@ -129,6 +137,9 @@ const editSchema = z.object({
   address: optionalText(300),
   website: optionalUrl,
   mapsUrl: optionalUrl,
+  bookable: z.boolean(),
+  bookingEmail: optionalEmail,
+  bookingPhone: optionalText(40),
   halls: z.string().max(2000).optional(),
   photos: z.string().max(12000).optional(),
 });
@@ -163,6 +174,9 @@ export async function updateVenueAction(
       address: formData.get("address") ?? undefined,
       website: formData.get("website") ?? undefined,
       mapsUrl: formData.get("mapsUrl") ?? undefined,
+      bookable: formData.get("bookable") === "1",
+      bookingEmail: formData.get("bookingEmail") ?? undefined,
+      bookingPhone: formData.get("bookingPhone") ?? undefined,
       halls: formData.get("halls") ?? undefined,
       photos: formData.get("photos") ?? undefined,
     });
@@ -218,6 +232,9 @@ export async function updateVenueAction(
         address: parsed.data.address ?? null,
         website: parsed.data.website ?? null,
         mapsUrl: parsed.data.mapsUrl ?? null,
+        bookable: parsed.data.bookable,
+        bookingEmail: parsed.data.bookingEmail ?? null,
+        bookingPhone: parsed.data.bookingPhone ?? null,
         halls,
       },
     });

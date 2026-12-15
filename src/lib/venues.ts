@@ -44,6 +44,22 @@ export async function findSameVenue(name: string, city: string) {
   );
 }
 
+function mergeHalls(existing: string[], incoming: string[]) {
+  if (!incoming.length) return existing;
+  const maxHalls = Math.max(30, existing.length);
+  const seen = new Set(existing.map((item) => item.trim().toLowerCase()));
+  const merged = [...existing];
+  for (const raw of incoming) {
+    if (merged.length >= maxHalls) break;
+    const hall = raw.trim().slice(0, 80);
+    const key = hall.toLowerCase();
+    if (!hall || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(hall);
+  }
+  return merged;
+}
+
 export async function rememberVenue({
   name,
   city,
@@ -53,6 +69,10 @@ export async function rememberVenue({
   mapsUrl,
   website,
   hall,
+  halls: incomingHalls,
+  bookable,
+  bookingEmail,
+  bookingPhone,
 }: {
   name: string;
   city: string;
@@ -62,8 +82,16 @@ export async function rememberVenue({
   mapsUrl?: string | null;
   website?: string | null;
   hall?: string | null;
+  halls?: string[];
+  bookable?: boolean;
+  bookingEmail?: string | null;
+  bookingPhone?: string | null;
 }) {
   const existing = await findSameVenue(name, city);
+  const requestedHalls = [
+    ...(incomingHalls ?? []),
+    ...(hall ? [hall] : []),
+  ];
 
   if (!existing) {
     return db.venue.create({
@@ -76,15 +104,15 @@ export async function rememberVenue({
         address: address ?? null,
         mapsUrl: mapsUrl ?? null,
         website: website ?? null,
-        halls: hall ? [hall] : [],
+        halls: mergeHalls([], requestedHalls),
+        bookable: bookable ?? true,
+        bookingEmail: bookingEmail ?? null,
+        bookingPhone: bookingPhone ?? null,
       },
     });
   }
 
-  const halls =
-    hall && !existing.halls.includes(hall)
-      ? [...existing.halls, hall]
-      : existing.halls;
+  const halls = mergeHalls(existing.halls, requestedHalls);
 
   return db.venue.update({
     where: { id: existing.id },
@@ -125,6 +153,49 @@ export function venueSuggestions() {
 /** Where a venue's own page lives; older rows without a slug use their id. */
 export function venuePath(venue: { slug: string | null; id: string }) {
   return `/venues/${venue.slug ?? venue.id}`;
+}
+
+/** URL slug for a hall name, e.g. "Royal Grand Ballroom" -> "royal-grand-ballroom". */
+export function hallSlug(hall: string) {
+  return slugify(hall).slice(0, 80) || "hall";
+}
+
+/** Dedicated page URL for a specific hall inside a venue. */
+export function venueHallPath(
+  venue: { slug: string | null; id: string },
+  hall: string,
+) {
+  return `${venuePath(venue)}/halls/${hallSlug(hall)}`;
+}
+
+/** Matches a URL hallSlug back to the venue's stored hall name. */
+export function findVenueHall(
+  venue: { halls: string[] },
+  hallKey: string,
+): string | null {
+  let decoded = hallKey;
+  try {
+    decoded = decodeURIComponent(hallKey);
+  } catch {
+    decoded = hallKey;
+  }
+  const trimmed = decoded.trim();
+  const keySlug = hallSlug(trimmed);
+  return (
+    venue.halls.find((hall) => hallSlug(hall) === keySlug) ??
+    venue.halls.find((hall) => hall.toLowerCase() === trimmed.toLowerCase()) ??
+    null
+  );
+}
+
+/** Pre-filled /events/new URL that selects this venue (and optionally this hall). */
+export function eventPostUrlForVenue(
+  venue: { slug: string | null; id: string },
+  hall?: string | null,
+) {
+  const params = new URLSearchParams({ venue: venue.slug ?? venue.id });
+  if (hall) params.set("hall", hall);
+  return `/events/new?${params.toString()}`;
 }
 
 /** Finds a venue by its slug, or by id for links made before slugs existed. */

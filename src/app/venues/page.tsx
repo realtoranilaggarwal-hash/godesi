@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { venuePath } from "@/lib/venues";
+import { venueHallPath, venuePath } from "@/lib/venues";
 import { Card, EmptyState, LinkButton, inputClass } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -122,9 +122,18 @@ export default async function VenuesPage({
               </div>
 
               {venue.halls.length ? (
-                <p className="text-xs text-slate-600">
-                  Halls: {venue.halls.join(" · ")}
-                </p>
+                <div className="flex flex-wrap items-center gap-1 text-xs">
+                  <span className="text-slate-500">Halls:</span>
+                  {venue.halls.map((hall) => (
+                    <Link
+                      key={hall}
+                      href={venueHallPath(venue, hall)}
+                      className="rounded-full border border-violet-200 bg-violet-50 px-2 py-0.5 font-medium text-violet-800 hover:bg-violet-100"
+                    >
+                      {hall}
+                    </Link>
+                  ))}
+                </div>
               ) : null}
 
               {venue.events.length ? (
@@ -154,6 +163,14 @@ export default async function VenuesPage({
                 >
                   All {venue._count.events} events →
                 </Link>
+                {venue.bookable ? (
+                  <Link
+                    href={`${venuePath(venue)}#book-venue`}
+                    className="text-rose-600 hover:underline"
+                  >
+                    Book hall →
+                  </Link>
+                ) : null}
                 {venue.mapsUrl ? (
                   <a
                     href={venue.mapsUrl}

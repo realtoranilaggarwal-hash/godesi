@@ -23,6 +23,14 @@ const optionalText = (max: number) =>
     .optional()
     .transform((value) => value || undefined);
 
+const optionalEmail = z
+  .string()
+  .trim()
+  .email("Enter a valid booking email")
+  .max(160)
+  .optional()
+  .or(z.literal("").transform(() => undefined));
+
 const venueSchema = z.object({
   name: z.string().trim().min(3, "Venue name is required").max(120),
   city: z.string().trim().min(2, "City is required").max(80),
@@ -31,6 +39,10 @@ const venueSchema = z.object({
   address: optionalText(300),
   website: optionalUrl,
   mapsUrl: optionalUrl,
+  halls: z.string().max(2000).optional(),
+  bookable: z.boolean(),
+  bookingEmail: optionalEmail,
+  bookingPhone: optionalText(40),
 });
 
 /**
@@ -52,10 +64,18 @@ export async function createVenueAction(
       address: formData.get("address") ?? undefined,
       website: formData.get("website") ?? undefined,
       mapsUrl: formData.get("mapsUrl") ?? undefined,
+      halls: formData.get("halls") ?? undefined,
+      bookable: formData.get("bookable") === "1",
+      bookingEmail: formData.get("bookingEmail") ?? undefined,
+      bookingPhone: formData.get("bookingPhone") ?? undefined,
     });
     if (!parsed.success) {
       return { error: parsed.error.issues[0]?.message ?? "Check the form." };
     }
+    const halls = (parsed.data.halls ?? "")
+      .split("\n")
+      .map((hall) => hall.trim())
+      .filter(Boolean);
     const venue = await rememberVenue({
       name: titleCase(parsed.data.name),
       city: titleCase(parsed.data.city),
@@ -64,6 +84,10 @@ export async function createVenueAction(
       address: parsed.data.address ?? null,
       website: parsed.data.website ?? null,
       mapsUrl: parsed.data.mapsUrl ?? null,
+      halls,
+      bookable: parsed.data.bookable,
+      bookingEmail: parsed.data.bookingEmail ?? null,
+      bookingPhone: parsed.data.bookingPhone ?? null,
     });
     path = venuePath(venue);
     pingIndexNowInBackground(path);

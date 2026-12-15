@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { canEditVenue, findVenue, venuePath } from "@/lib/venues";
+import {
+  canEditVenue,
+  eventPostUrlForVenue,
+  findVenue,
+  venueHallPath,
+  venuePath,
+} from "@/lib/venues";
 import { getCurrentUser } from "@/lib/auth";
 import { ClaimVenueForm } from "@/components/forms/ClaimVenueForm";
+import { VenueBookingForm } from "@/components/forms/VenueBookingForm";
 import { Card, EmptyState, LinkButton } from "@/components/ui";
 import { MapEmbed } from "@/components/MapEmbed";
 import { EventCard } from "@/components/EventCard";
@@ -146,12 +153,28 @@ export default async function VenuePage({
           <p className="mt-1 text-sm text-slate-700">{venue.address}</p>
         ) : null}
         {venue.halls.length ? (
-          <p className="mt-2 text-sm text-slate-700">
-            <span className="font-semibold">Halls:</span>{" "}
-            {venue.halls.join(" · ")}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="font-semibold text-slate-700">Halls:</span>
+            {venue.halls.map((hall) => (
+              <Link
+                key={hall}
+                href={venueHallPath(venue, hall)}
+                className="rounded-full border border-violet-200 bg-white px-2.5 py-0.5 font-semibold text-violet-800 hover:bg-violet-50"
+              >
+                {hall}
+              </Link>
+            ))}
+          </div>
         ) : null}
         <div className="mt-3 flex flex-wrap gap-2">
+          {venue.bookable ? (
+            <a
+              href="#book-venue"
+              className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white hover:bg-rose-700"
+            >
+              📅 Book this venue / hall
+            </a>
+          ) : null}
           {venue.website ? (
             <a
               href={venue.website}
@@ -172,7 +195,9 @@ export default async function VenuePage({
               Open in maps ↗
             </a>
           ) : null}
-          <LinkButton href="/events/new">➕ Post an event here</LinkButton>
+          <LinkButton href={eventPostUrlForVenue(venue)}>
+            ➕ Post an event here
+          </LinkButton>
         </div>
         <div className="mt-3">
           {canEditVenue(user, venue) ? (
@@ -204,6 +229,90 @@ export default async function VenuePage({
           className="mt-4"
         />
       </Card>
+
+      {venue.halls.length ? (
+        <section>
+          <h2 className="text-lg font-black">
+            Halls at {venue.name} ({venue.halls.length})
+          </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            Pick a hall to see its dedicated page, photos, upcoming events, or
+            send a booking inquiry.
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {venue.halls.map((hall) => {
+              const photo = venue.photos.find(
+                (p) => p.hall?.trim().toLowerCase() === hall.toLowerCase(),
+              );
+              const hallUrl = venueHallPath(venue, hall);
+              return (
+                <div
+                  key={hall}
+                  className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                >
+                  {photo ? (
+                    <Link href={hallUrl} className="block">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={thumbImage(photo.url, 640)}
+                        alt={`${hall} at ${venue.name}`}
+                        loading="lazy"
+                        className="aspect-[16/10] w-full object-cover"
+                      />
+                    </Link>
+                  ) : null}
+                  <div className="flex flex-1 flex-col gap-2 p-3">
+                    <Link
+                      href={hallUrl}
+                      className="text-base font-bold text-slate-900 hover:text-violet-700 hover:underline"
+                    >
+                      🏛️ {hall}
+                    </Link>
+                    <div className="mt-auto flex flex-wrap items-center gap-3 text-xs font-semibold">
+                      <Link
+                        href={hallUrl}
+                        className="text-rose-600 hover:underline"
+                      >
+                        {venue.bookable ? "View hall & book →" : "View hall →"}
+                      </Link>
+                      <Link
+                        href={eventPostUrlForVenue(venue, hall)}
+                        className="text-violet-700 hover:underline"
+                      >
+                        Post event here
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {venue.bookable ? (
+        <Card id="book-venue" className="border-rose-200 bg-rose-50/40">
+          <h2 className="text-lg font-black text-slate-900">
+            📅 Book {venue.name}
+            {venue.halls.length ? " or a hall" : ""}
+          </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            Send a free booking inquiry for weddings, concerts, pujas or private
+            parties.
+            {!venue.ownerId
+              ? " Are you the venue owner? Claim this page above to receive inquiries directly."
+              : ""}
+          </p>
+          <div className="mt-3">
+            <VenueBookingForm
+              venueId={venue.id}
+              venueName={venue.name}
+              halls={venue.halls}
+              bookingPhone={venue.bookingPhone}
+            />
+          </div>
+        </Card>
+      ) : null}
 
       {venue.photos.length ? (
         <section>
@@ -266,7 +375,11 @@ export default async function VenuePage({
           <EmptyState
             title="Nothing scheduled here yet"
             body="Organisers who pick this venue when posting an event appear here automatically."
-            action={<LinkButton href="/events/new">Post an event</LinkButton>}
+            action={
+              <LinkButton href={eventPostUrlForVenue(venue)}>
+                Post an event
+              </LinkButton>
+            }
           />
         ) : (
           <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

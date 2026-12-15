@@ -1527,17 +1527,24 @@ model Venue {
   mapsUrl   String?
   website   String?
   /// Every hall/room organisers have used at this venue.
-  halls     String[]  @default([])
+  halls        String[]  @default([])
+  /// When true, visitors can request to book this venue or one of its halls.
+  bookable     Boolean   @default(true)
+  /// Optional email where booking inquiries are sent (falls back to owner or GoDesi).
+  bookingEmail String?
+  /// Optional booking phone / WhatsApp shown on the venue and hall pages.
+  bookingPhone String?
   /// The member who runs the venue, once staff approve their claim.
-  ownerId   String?
-  owner     User?     @relation("VenueOwner", fields: [ownerId], references: [id], onDelete: SetNull)
-  claimedAt DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  ownerId      String?
+  owner        User?     @relation("VenueOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  claimedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  events Event[]
-  claims VenueClaim[]
-  photos VenuePhoto[]
+  events   Event[]
+  claims   VenueClaim[]
+  photos   VenuePhoto[]
+  bookings VenueBooking[]
 
   @@unique([name, city])
   @@index([city])
@@ -1574,6 +1581,26 @@ model VenueClaim {
 
   @@unique([venueId, userId])
   @@index([status])
+}
+
+/// A booking inquiry for a venue or one of its halls.
+model VenueBooking {
+  id         String   @id @default(cuid())
+  venueId    String
+  venue      Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  /// Specific hall requested, or null for the whole venue / any hall.
+  hall       String?
+  name       String
+  email      String
+  phone      String
+  eventDate  DateTime
+  eventType  String?
+  guestCount Int?
+  notes      String?
+  status     String   @default("NEW")
+  createdAt  DateTime @default(now())
+
+  @@index([venueId, createdAt])
 }
 
 model EventSpeaker {

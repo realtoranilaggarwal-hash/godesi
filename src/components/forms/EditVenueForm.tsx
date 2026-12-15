@@ -17,6 +17,9 @@ export function EditVenueForm({
     address: string | null;
     website: string | null;
     mapsUrl: string | null;
+    bookable: boolean;
+    bookingEmail: string | null;
+    bookingPhone: string | null;
     halls: string[];
     photos: { url: string; hall: string | null }[];
   };
@@ -101,6 +104,43 @@ export function EditVenueForm({
             className={inputClass}
           />
         </Field>
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-rose-200 bg-rose-50/50 p-3">
+        <label className="flex items-start gap-2 text-sm font-semibold text-slate-900">
+          <input
+            type="checkbox"
+            name="bookable"
+            value="1"
+            defaultChecked={venue.bookable}
+            className="mt-0.5 h-4 w-4"
+          />
+          <span>
+            Accept hall / venue booking inquiries on this page
+          </span>
+        </label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Booking email">
+            <input
+              name="bookingEmail"
+              type="email"
+              maxLength={160}
+              defaultValue={venue.bookingEmail ?? ""}
+              placeholder="bookings@venue.com"
+              className={inputClass}
+            />
+          </Field>
+          <Field label="Booking phone / WhatsApp">
+            <input
+              name="bookingPhone"
+              type="tel"
+              maxLength={40}
+              defaultValue={venue.bookingPhone ?? ""}
+              placeholder="(732) 555-0123"
+              className={inputClass}
+            />
+          </Field>
+        </div>
       </div>
 
       <SubmitButton pendingLabel="Saving...">Save venue</SubmitButton>
