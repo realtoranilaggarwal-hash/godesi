@@ -83,15 +83,16 @@ export function EventJumpTabs({
             intersecting.delete(entry.target.id);
           }
         }
-        const topmost = targets
+        const ANCHOR_OFFSET_PX = 176;
+        const closest = targets
           .filter(({ el }) => intersecting.has(el.id))
           .sort(
             (a, b) =>
-              a.el.getBoundingClientRect().top -
-              b.el.getBoundingClientRect().top,
+              Math.abs(a.el.getBoundingClientRect().top - ANCHOR_OFFSET_PX) -
+              Math.abs(b.el.getBoundingClientRect().top - ANCHOR_OFFSET_PX),
           )[0];
-        if (topmost) {
-          setActiveHref(topmost.href);
+        if (closest) {
+          setActiveHref(closest.href);
         }
       },
       { rootMargin: "-140px 0px -65% 0px", threshold: 0 },
