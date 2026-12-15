@@ -21,6 +21,7 @@ import { thumbImage } from "@/lib/proxyImage";
 import { metaDescription, pageTitle } from "@/lib/seo";
 import { properName } from "@/lib/names";
 import { SmallBanners } from "@/components/Banners";
+import { PostingLeftRail } from "@/components/PostingLeftRail";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,11 @@ export async function generateMetadata({
     select: { name: true, description: true, city: true, imageUrl: true },
   });
   if (!club) return { title: "Club not found" };
-  const title = pageTitle(`${club.name}${club.city ? ` — ${club.city}` : ""} | GoDesi Clubs`);
+  const citySuffix =
+    club.city && !club.name.toLowerCase().includes(club.city.toLowerCase())
+      ? ` — ${club.city}`
+      : "";
+  const title = pageTitle(`${club.name}${citySuffix} | GoDesi Clubs`);
   const description = metaDescription(
     club.description,
     `${club.name}${club.city ? ` in ${club.city}` : ""} — a GoDesi club. Meetings, members and how to join free.`,
@@ -162,20 +167,22 @@ export default async function ClubPage({
   const founderName = properName(club.createdBy.name);
 
   return (
-    <div className="space-y-6">
-      {justPaid ? (
-        <Alert tone="success">
-          Thank you — {club.name} is now a Premium club: no Godesi fee on event
-          tickets, ⭐ badge and top placement.
-        </Alert>
-      ) : searchParams.error === "cancelled" ? (
-        <Alert tone="info">Payment cancelled — nothing was charged.</Alert>
-      ) : searchParams.error === "stripe_unavailable" ? (
-        <Alert tone="info">
-          Card payments are not available right now. Please try again later.
-        </Alert>
-      ) : null}
-      <Card className="overflow-hidden">
+    <div className="mx-auto flex max-w-7xl flex-col gap-6 lg:flex-row lg:items-start">
+      <PostingLeftRail activeHref="/clubs" />
+      <div className="min-w-0 flex-1 space-y-6">
+        {justPaid ? (
+          <Alert tone="success">
+            Thank you — {club.name} is now a Premium club: no Godesi fee on event
+            tickets, ⭐ badge and top placement.
+          </Alert>
+        ) : searchParams.error === "cancelled" ? (
+          <Alert tone="info">Payment cancelled — nothing was charged.</Alert>
+        ) : searchParams.error === "stripe_unavailable" ? (
+          <Alert tone="info">
+            Card payments are not available right now. Please try again later.
+          </Alert>
+        ) : null}
+        <Card className="overflow-hidden">
         <div className="flex flex-wrap items-start gap-4">
           <span className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-4xl">
             {club.imageUrl ? (
@@ -350,12 +357,10 @@ export default async function ClubPage({
             </div>
           </div>
         </div>
-      </Card>
+        </Card>
 
-      <div data-right-rail className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="min-w-0 space-y-6">
-          <Card>
-            <h2 className="font-bold text-slate-900">About</h2>
+        <Card>
+          <h2 className="font-bold text-slate-900">About</h2>
             <p className="mt-2 whitespace-pre-line break-words text-sm text-slate-700">
               {club.description}
             </p>
@@ -374,7 +379,7 @@ export default async function ClubPage({
               ) : null}
             </div>
             {upcoming.length ? (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {upcoming.map((event) => (
                   <EventCard key={event.id} event={event} variant="compact" />
                 ))}
@@ -437,9 +442,12 @@ export default async function ClubPage({
               </ul>
             </Card>
           ) : null}
-        </div>
+      </div>
 
-        <div className="min-w-0 space-y-6">
+      <aside
+        data-right-rail
+        className="w-full shrink-0 space-y-6 lg:w-[280px]"
+      >
           {isOrganizer ? <ClubPromote club={club} /> : null}
           {isOrganizer && pending.length ? (
             <Card className="!border-amber-200 bg-amber-50/40">
@@ -574,8 +582,7 @@ export default async function ClubPage({
             />
           </Card>
           <SmallBanners show={6} embedded />
-        </div>
-      </div>
+      </aside>
     </div>
   );
 }

@@ -221,6 +221,7 @@ export function DashboardSidebar({
       id: "community",
       title: "11. Community & Live",
       items: [
+        { href: "/clubs", label: "🎤 Clubs" },
         { href: "/live-radio", label: "🎧 Live Desi Radio" },
         { href: "/live-tv", label: "📺 Live Desi TV" },
         { href: "/daily", label: "☀️ GoDesi Daily" },
