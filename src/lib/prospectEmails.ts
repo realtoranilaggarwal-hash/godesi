@@ -671,4 +671,19 @@ export function pitchFor(categorySlug: string | null): ProspectPitch {
   );
 }
 
+/** WhatsApp outreach text: call opener plus claim/upgrade & NYE party offer. */
+export function prospectWhatsAppText(
+  pitch: ProspectPitch,
+  context: PitchContext,
+) {
+  return [
+    pitch.call(context),
+    context.cardUrl ? `Claim your page free: ${context.cardUrl}` : "",
+    "Tip: claim your listing first and then upgrade at https://godesi.com/upgrade for better value.",
+    "Also, GoDesi.com is organizing our grand New Year's Eve party — if you'd like to sponsor or participate, reply here on WhatsApp or pick a package at https://godesi.com/proposal. Every package includes 1 year of Premium marketing on GoDesi.com, plus New Year's Eve event marketing, LED screen branding, and in-person human touch.",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 export { DEFAULT_PITCH };

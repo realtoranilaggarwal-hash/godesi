@@ -7,7 +7,7 @@ import { getCurrentUser, isStaff } from "@/lib/auth";
 import { Card, inputClass } from "@/components/ui";
 import { CATEGORY_TREE } from "@/lib/categories";
 import { siteUrl, whatsappLink } from "@/lib/format";
-import { pitchFor } from "@/lib/prospectEmails";
+import { pitchFor, prospectWhatsAppText } from "@/lib/prospectEmails";
 import { REACH_FILTERS, reachKey, reachWhere } from "@/lib/prospectReach";
 import {
   publishProspectCardAction,
@@ -561,7 +561,10 @@ export default async function AdminProspectsPage({
                       Call
                     </a>
                     <a
-                      href={whatsappLink(row.phone, pitch.call(context))}
+                      href={whatsappLink(
+                        row.phone,
+                        prospectWhatsAppText(pitch, context),
+                      )}
                       target="_blank"
                       rel="noreferrer"
                       className="rounded-lg bg-emerald-500 px-3 py-1.5 text-white"
