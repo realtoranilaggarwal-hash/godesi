@@ -985,14 +985,35 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
   },
   {
     q: "❌ How do I remove my listing or data?",
+    id: "remove-listing",
     a: (
       <>
         <p>
-          Just email{" "}
-          <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>. We
-          verify your request and remove your data — your privacy matters. See
-          our <Link href="/privacy">privacy policy</Link>.
+          Before you remove your business, consider keeping it live — listing on{" "}
+          <strong>GoDesi.com is completely free</strong>. Your page brings free
+          local discovery, Google visibility, page views, and direct customer
+          inquiries year-round at zero cost (check the view count on your
+          business page to see the traffic you would be giving up).
         </p>
+        <p>
+          If you still want your listing permanently removed, email{" "}
+          <a href={`mailto:${SITE.supportEmail}`}>{SITE.supportEmail}</a>. We
+          verify your request and remove your data — see our{" "}
+          <Link href="/privacy">privacy policy</Link>. Please note two permanent
+          consequences of hard-deleting a business:
+        </p>
+        <ul>
+          <li>
+            <strong>Old URL &amp; QR code released:</strong> hard-deleting a
+            business frees up its old GoDesi URL and QR code slug, so another
+            business could theoretically claim that address later.
+          </li>
+          <li>
+            <strong>Cannot be re-added for life:</strong> once a business is
+            permanently removed from GoDesi.com, it cannot be added back for
+            life.
+          </li>
+        </ul>
       </>
     ),
   },
