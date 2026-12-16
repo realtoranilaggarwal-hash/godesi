@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { pingIndexNowInBackground } from "@/lib/indexNow";
 import { invalidateDirectory } from "@/lib/cache";
 import { z } from "zod";
@@ -85,6 +86,30 @@ export async function toggleVerifiedProviderAction(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath(`/business/${business.slug}`);
   invalidateDirectory();
+}
+
+/** Permanently deletes a business listing and redirects back to admin listings. */
+export async function deleteBusinessAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireRole("ADMIN");
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id) return { error: "Missing business ID." };
+
+  const business = await db.business.findUnique({
+    where: { id },
+    select: { id: true, slug: true },
+  });
+  if (!business) return { error: "Business not found." };
+
+  await db.business.delete({ where: { id: business.id } });
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/listings");
+  revalidatePath(`/business/${business.slug}`);
+  invalidateDirectory();
+  redirect("/admin/listings");
 }
 
 /**

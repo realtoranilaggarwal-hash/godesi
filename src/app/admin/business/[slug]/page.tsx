@@ -7,6 +7,7 @@ import { getCategoryTree } from "@/lib/directory";
 import { BusinessProfileForm } from "@/components/forms/BusinessProfileForm";
 import { Card } from "@/components/ui";
 import { AssignOwnerForm } from "@/components/admin/AssignOwnerForm";
+import { DeleteBusinessForm } from "@/components/admin/DeleteBusinessForm";
 import {
   MAX_VIDEO_LIMIT,
   albumPhotoLimit,
@@ -125,6 +126,20 @@ export default async function StaffBusinessEditPage({
           playlistVideoLimit={playlistVideoLimit(business.owner)}
         />
       </Card>
+
+      {user.role === "ADMIN" ? (
+        <Card className="border-rose-200 bg-rose-50/40">
+          <h2 className="text-lg font-bold text-rose-900">Danger zone</h2>
+          <p className="mb-3 mt-1 text-sm text-rose-800">
+            Permanently remove this listing from GoDesi, including its public
+            page, reviews, deals, and media.
+          </p>
+          <DeleteBusinessForm
+            businessId={business.id}
+            businessName={business.name}
+          />
+        </Card>
+      ) : null}
     </div>
   );
 }
