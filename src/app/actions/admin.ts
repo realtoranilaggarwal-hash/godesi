@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { pingIndexNowInBackground } from "@/lib/indexNow";
 import { invalidateDirectory } from "@/lib/cache";
 import { z } from "zod";
@@ -37,6 +38,8 @@ import { isOriginalReport, newsPath } from "@/lib/newsLinks";
 import { memberStory } from "@/lib/news";
 import { isAlbumLink } from "@/lib/photoAlbum";
 import { rememberVenue } from "@/lib/venues";
+import { escapeHtml, sendEmail, shell } from "@/lib/email";
+import { SITE } from "@/lib/site";
 
 export async function setListingStatusAction(formData: FormData) {
   await requirePermission("listings");
@@ -85,6 +88,116 @@ export async function toggleVerifiedProviderAction(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath(`/business/${business.slug}`);
   invalidateDirectory();
+}
+
+/** Permanently deletes a business listing and redirects back to admin listings. */
+export async function deleteBusinessAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireRole("ADMIN");
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id) return { error: "Missing business ID." };
+
+  const extraEmailRaw = String(formData.get("notifyEmail") ?? "").trim();
+  if (extraEmailRaw && !z.string().email().safeParse(extraEmailRaw).success) {
+    return { error: "Enter a valid confirmation email address." };
+  }
+
+  const business = await db.business.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      publicEmail: true,
+      owner: { select: { email: true } },
+    },
+  });
+  if (!business) return { error: "Business not found." };
+
+  const [openBookings, unredeemedPrizes, sponsorships] = await Promise.all([
+    db.booking.count({
+      where: {
+        businessId: business.id,
+        status: "PENDING",
+      },
+    }),
+    db.scratchCard.count({
+      where: {
+        gift: { businessId: business.id },
+        redeemedAt: null,
+      },
+    }),
+    db.eventSponsor.findMany({
+      where: { businessId: business.id, couponId: { not: null } },
+      select: { couponId: true },
+    }),
+  ]);
+
+  if (openBookings > 0) {
+    return {
+      error:
+        "Cannot delete this business while it has pending bookings awaiting a response or refund.",
+    };
+  }
+  if (unredeemedPrizes > 0) {
+    return {
+      error:
+        "Cannot delete this business while members still hold unredeemed scratch-card prizes.",
+    };
+  }
+
+  const couponIds = sponsorships
+    .map((s) => s.couponId)
+    .filter((cid): cid is string => Boolean(cid));
+
+  await db.$transaction(async (tx) => {
+    if (couponIds.length > 0) {
+      await tx.coupon.updateMany({
+        where: { id: { in: couponIds } },
+        data: { active: false },
+      });
+    }
+    await tx.business.delete({ where: { id: business.id } });
+  });
+
+  const recipients: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of [business.owner?.email, business.publicEmail, extraEmailRaw]) {
+    const trimmed = raw?.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) continue;
+    if (!z.string().email().safeParse(trimmed).success) continue;
+    seen.add(key);
+    recipients.push(trimmed);
+  }
+  if (recipients.length > 0) {
+    const safeName = escapeHtml(business.name);
+    const subject = `Your listing "${business.name}" has been removed from GoDesi.com`;
+    const html = shell(
+      "Business listing removed",
+      `<p style="margin:0 0 12px;line-height:1.5">This is to confirm that <strong>${safeName}</strong> has been permanently removed from GoDesi.com as requested.</p>
+       <p style="margin:0;line-height:1.5;color:#475569">If you have any questions or ever want to list your business again, simply reply to this email.</p>`,
+    );
+    await Promise.allSettled(
+      recipients.map((to) =>
+        sendEmail({
+          to,
+          subject,
+          html,
+          replyTo: SITE.alertsEmail,
+        }),
+      ),
+    );
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/listings");
+  revalidatePath(`/business/${business.slug}`);
+  invalidateDirectory();
+  redirect("/admin/listings");
 }
 
 /**
