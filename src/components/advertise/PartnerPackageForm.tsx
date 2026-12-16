@@ -1,9 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { startPartnerPackageCheckout } from "@/app/actions/partnerPackage";
 import { emptyState } from "@/lib/actions";
+import {
+  PARTNER_FIVE_YEAR_EXTRA_YEARS,
+  PARTNER_FIVE_YEAR_TOTAL_YEARS,
+  PARTNER_FIVE_YEAR_UPGRADE_USD,
+  PARTNER_GODESI_YEARLY_USD,
+  partnerNyeMarketingPortionUsd,
+} from "@/lib/partnerPackage";
+import {
+  PROMO_EXPIRED_EVENT,
+  PROMO_LOCK_STORAGE_KEY,
+} from "@/components/advertise/OneTimePromoBanner";
 import { Button, Field, inputClass } from "@/components/ui";
 import { FormError } from "@/components/forms/FormError";
 
@@ -14,8 +25,17 @@ export type PartnerTierOption = {
   discountedPriceUsd?: number;
 };
 
-function PayButton({ price, originalPrice }: { price: number; originalPrice?: number }) {
+function PayButton({
+  price,
+  originalPrice,
+  upgrade5Years,
+}: {
+  price: number;
+  originalPrice?: number;
+  upgrade5Years: boolean;
+}) {
   const { pending } = useFormStatus();
+  const suffix = upgrade5Years ? ` (${PARTNER_FIVE_YEAR_TOTAL_YEARS}-Year Lock)` : "";
   return (
     <Button type="submit" disabled={pending} className="w-full py-3 text-base sm:w-auto">
       {pending ? (
@@ -26,10 +46,10 @@ function PayButton({ price, originalPrice }: { price: number; originalPrice?: nu
           <span className="mx-1 font-semibold opacity-75 line-through">
             ${originalPrice.toLocaleString("en-US")}
           </span>
-          ${price.toLocaleString("en-US")} &amp; get started
+          ${price.toLocaleString("en-US")} &amp; get started{suffix}
         </>
       ) : (
-        `💳 Pay $${price.toLocaleString("en-US")} & get started`
+        `💳 Pay $${price.toLocaleString("en-US")} & get started${suffix}`
       )}
     </Button>
   );
@@ -40,18 +60,58 @@ export function PartnerPackageForm({
   defaultTier,
   defaultCode,
   promoCode,
+  promoExpiresAtMs,
+  showFiveYearUpgrade = false,
 }: {
   tiers: PartnerTierOption[];
   defaultTier?: string;
   defaultCode?: string;
   promoCode?: string;
+  promoExpiresAtMs?: number;
+  showFiveYearUpgrade?: boolean;
 }) {
   const [state, formAction] = useFormState(startPartnerPackageCheckout, emptyState);
   const [tier, setTier] = useState(
     tiers.some((option) => option.tier === defaultTier) ? defaultTier! : tiers[0].tier,
   );
   const [code, setCode] = useState(defaultCode ?? "");
-  const supportsPromo = Boolean(promoCode && tiers.some((option) => option.discountedPriceUsd !== undefined));
+  const [promoExpired, setPromoExpired] = useState(false);
+  const [upgrade5Years, setUpgrade5Years] = useState(false);
+
+  useEffect(() => {
+    if (!promoCode || !promoExpiresAtMs) return;
+    let targetExpiry = promoExpiresAtMs;
+    try {
+      const saved = Number(window.localStorage.getItem(PROMO_LOCK_STORAGE_KEY) || "0");
+      if (saved > 0) targetExpiry = Math.min(saved, promoExpiresAtMs);
+    } catch {
+      // Ignore storage errors.
+    }
+    const markExpired = () => {
+      setPromoExpired(true);
+      setCode("");
+    };
+    if (Date.now() >= targetExpiry) {
+      markExpired();
+      return;
+    }
+    const onExpired = () => markExpired();
+    window.addEventListener(PROMO_EXPIRED_EVENT, onExpired);
+    const timeoutId = window.setTimeout(
+      markExpired,
+      Math.max(0, targetExpiry - Date.now()),
+    );
+    return () => {
+      window.removeEventListener(PROMO_EXPIRED_EVENT, onExpired);
+      window.clearTimeout(timeoutId);
+    };
+  }, [promoCode, promoExpiresAtMs]);
+
+  const supportsPromo = Boolean(
+    !promoExpired &&
+      promoCode &&
+      tiers.some((option) => option.discountedPriceUsd !== undefined),
+  );
   const promoApplied = Boolean(
     supportsPromo && code.trim().toUpperCase() === promoCode!.toUpperCase(),
   );
@@ -64,6 +124,11 @@ export function PartnerPackageForm({
   const selected = tiers.find((option) => option.tier === tier) ?? tiers[0];
   const selectedPrice = priceFor(selected);
   const selectedSavings = selected.priceUsd - selectedPrice;
+  const upgradeUsd = showFiveYearUpgrade && upgrade5Years ? PARTNER_FIVE_YEAR_UPGRADE_USD : 0;
+  const totalPrice = selectedPrice + upgradeUsd;
+  const originalTotalPrice =
+    promoApplied && selectedSavings > 0 ? selected.priceUsd + upgradeUsd : undefined;
+  const nyeMarketingPortion = partnerNyeMarketingPortionUsd(selectedPrice);
 
   return (
     <form action={formAction} className="space-y-3">
@@ -137,25 +202,70 @@ export function PartnerPackageForm({
                 ? `Code ${promoCode} applied — you save $${selectedSavings.toLocaleString("en-US")}!`
                 : code.trim()
                   ? "Code not recognized — regular price applies."
-                  : `Optional — enter ${promoCode} for the New Year's Eve partner discount.`
+                  : `Optional — enter ${promoCode} before the 1-minute timer expires.`
             }
           >
             <input
               name="code"
               value={code}
-              onChange={(event) => setCode(event.target.value)}
+              onChange={(e) => setCode(e.target.value)}
               placeholder={promoCode}
               autoCapitalize="characters"
-              className={`${inputClass} uppercase`}
+              className={inputClass}
             />
           </Field>
         ) : null}
       </div>
-      <PayButton
-        price={selectedPrice}
-        originalPrice={selectedPrice < selected.priceUsd ? selected.priceUsd : undefined}
-      />
-      <p className="text-xs text-slate-500">Secure card payment by Stripe. No GoDesi account needed.</p>
+
+      {showFiveYearUpgrade ? (
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-emerald-300 bg-emerald-50/70 p-3.5 text-sm">
+          <input
+            type="checkbox"
+            name="upgrade5Years"
+            checked={upgrade5Years}
+            onChange={(e) => setUpgrade5Years(e.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0 accent-emerald-700"
+          />
+          <span className="min-w-0 space-y-1">
+            <span className="block font-black text-emerald-950">
+              Upgrade to {PARTNER_FIVE_YEAR_TOTAL_YEARS} Years of GoDesi.com (+$
+              {PARTNER_FIVE_YEAR_UPGRADE_USD.toLocaleString("en-US")} — lock in $
+              {PARTNER_GODESI_YEARLY_USD}/year for Years 2–
+              {PARTNER_FIVE_YEAR_TOTAL_YEARS})
+            </span>
+            <span className="block text-xs text-slate-700">
+              Your Year 1 price (${selectedPrice.toLocaleString("en-US")}) is{" "}
+              <strong>${PARTNER_GODESI_YEARLY_USD} for GoDesi.com</strong> +{" "}
+              <strong>
+                ${nyeMarketingPortion.toLocaleString("en-US")} for discounted
+                NewYearEvesParty.com marketing
+              </strong>
+              . Check this box to add {PARTNER_FIVE_YEAR_EXTRA_YEARS} more years
+              of GoDesi.com at the same low ${PARTNER_GODESI_YEARLY_USD}/year
+              rate (+${PARTNER_FIVE_YEAR_UPGRADE_USD.toLocaleString("en-US")}) —{" "}
+              <strong>
+                $
+                {(
+                  selectedPrice + PARTNER_FIVE_YEAR_UPGRADE_USD
+                ).toLocaleString("en-US")}{" "}
+                total for {PARTNER_FIVE_YEAR_TOTAL_YEARS} full years
+              </strong>
+              .
+            </span>
+          </span>
+        </label>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-3 pt-1">
+        <PayButton
+          price={totalPrice}
+          originalPrice={originalTotalPrice}
+          upgrade5Years={showFiveYearUpgrade && upgrade5Years}
+        />
+        <span className="text-xs text-slate-500">
+          Secure card checkout by Stripe. No GoDesi account needed.
+        </span>
+      </div>
     </form>
   );
 }

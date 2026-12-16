@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { PrintButton } from "@/components/PrintButton";
 import { SocialGrowthServices } from "@/components/social/SocialGrowthServices";
+import { OneTimePromoBanner } from "@/components/advertise/OneTimePromoBanner";
 import { PartnerPackageForm } from "@/components/advertise/PartnerPackageForm";
 import { AD_PLACEMENTS, adPrice } from "@/lib/ads";
 import { NYE_PARTY_URL, NYE_SLUG, nyePrices } from "@/lib/nyePrices";
@@ -13,6 +15,10 @@ import {
   partnerPackageFor,
   partnerPackages,
 } from "@/lib/partnerPackage";
+import {
+  extractClientIp,
+  getOrStartPartnerPromoLock,
+} from "@/lib/partnerPromoLock";
 import { PLANS } from "@/lib/plans";
 import { SITE } from "@/lib/site";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
@@ -20,7 +26,7 @@ import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 /** Marketing Shop code offered to partners; the Coupon row is created in /admin/coupons (scope SHOP, $50 off). */
 const SHOP_NYE_COUPON = "NYE50";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 export function generateMetadata({
   searchParams,
 }: {
@@ -246,14 +252,19 @@ export default async function ProposalPage({
   const now = new Date();
   const prices = await nyePrices();
   const paidPackage = searchParams.paid ? partnerPackageFor(searchParams.paid, now) : null;
-  const promoActive = isValidPartnerPromoCode(searchParams.code);
   const regularPackages = partnerPackages(now);
   const discountedPackages = partnerPackages(now, PARTNER_PROMO_CODE);
-  const { starter, premium } = promoActive ? discountedPackages : regularPackages;
-  const nye = starter.includesNye;
+  const nye = regularPackages.starter.includesNye;
   const starterSavings = regularPackages.starter.priceUsd - discountedPackages.starter.priceUsd;
   const premiumSavings = regularPackages.premium.priceUsd - discountedPackages.premium.priceUsd;
-  const showPromoBanner = starterSavings > 0 && premiumSavings > 0;
+  const promoOffered = nye && starterSavings > 0 && premiumSavings > 0;
+  const promoLock = promoOffered
+    ? await getOrStartPartnerPromoLock(PARTNER_PROMO_CODE, extractClientIp(headers()), now)
+    : null;
+  const promoAvailable = Boolean(promoOffered && promoLock?.status === "active");
+  const promoActive = promoAvailable && isValidPartnerPromoCode(searchParams.code);
+  const { starter, premium } = promoActive ? discountedPackages : regularPackages;
+  const showPromoBanner = promoAvailable;
   const codeQuery = promoActive ? `code=${PARTNER_PROMO_CODE}&` : "";
 
   const bannerValue = adPrice(AD_PLACEMENTS.MOBILE, "USD", 12);
@@ -288,13 +299,16 @@ export default async function ProposalPage({
         { item: "Additional event sponsor recognition", value: null },
       ];
 
+  const starterRetailUsd = starterRows.reduce((sum, row) => sum + (row.value ?? 0), 0);
+  const premiumRetailUsd = premiumRows.reduce((sum, row) => sum + (row.value ?? 0), 0);
+
   const tierOptions = [
     {
       tier: starter.tier,
       label: "Starter Partnership — Elite Marketing + Website",
       priceUsd: regularPackages.starter.priceUsd,
       discountedPriceUsd:
-        discountedPackages.starter.priceUsd < regularPackages.starter.priceUsd
+        promoAvailable && discountedPackages.starter.priceUsd < regularPackages.starter.priceUsd
           ? discountedPackages.starter.priceUsd
           : undefined,
     },
@@ -303,7 +317,7 @@ export default async function ProposalPage({
       label: nye ? "Premium Partnership — Complete Elite + VIP Sponsorship" : "Premium Partnership — Complete Elite",
       priceUsd: regularPackages.premium.priceUsd,
       discountedPriceUsd:
-        discountedPackages.premium.priceUsd < regularPackages.premium.priceUsd
+        promoAvailable && discountedPackages.premium.priceUsd < regularPackages.premium.priceUsd
           ? discountedPackages.premium.priceUsd
           : undefined,
     },
@@ -332,33 +346,19 @@ export default async function ProposalPage({
         </PrintButton>
       </div>
 
-      {showPromoBanner ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 break-inside-avoid rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 px-4 py-3 text-sm text-slate-900 shadow-sm print:rounded-xl print:px-3 print:py-2 print:shadow-none">
-          <p className="min-w-0 font-bold">
-            <span className="mr-1.5 inline-block rounded-md bg-red-700 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white">
-              Best Yearly Deal
-            </span>
-            New Year&apos;s Eve special — code{" "}
-            <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-red-700 ring-1 ring-amber-300">
-              {PARTNER_PROMO_CODE}
-            </strong>{" "}
-            saves {usd(starterSavings)} on Starter ({usd(discountedPackages.starter.priceUsd)}) and{" "}
-            {usd(premiumSavings)} on Premium ({usd(discountedPackages.premium.priceUsd)}). Limited
-            to the first {PARTNER_PROMO_LIMIT} partners.
-          </p>
-          {promoActive ? (
-            <span className="shrink-0 rounded-full bg-emerald-700 px-3 py-1 text-xs font-black text-white">
-              ✓ Code {PARTNER_PROMO_CODE} applied
-            </span>
-          ) : (
-            <Link
-              href={`/advertise/proposal?code=${PARTNER_PROMO_CODE}`}
-              className="shrink-0 rounded-xl bg-red-700 px-3.5 py-1.5 text-xs font-black text-white hover:bg-red-800 print:hidden"
-            >
-              Apply {PARTNER_PROMO_CODE} →
-            </Link>
-          )}
-        </div>
+      {showPromoBanner && promoLock ? (
+        <OneTimePromoBanner
+          promoCode={PARTNER_PROMO_CODE}
+          expiresAtMs={promoLock.expiresAt.getTime()}
+          promoActive={promoActive}
+          starterPriceUsd={discountedPackages.starter.priceUsd}
+          starterRegularUsd={regularPackages.starter.priceUsd}
+          starterRetailUsd={starterRetailUsd}
+          premiumPriceUsd={discountedPackages.premium.priceUsd}
+          premiumRegularUsd={regularPackages.premium.priceUsd}
+          premiumRetailUsd={premiumRetailUsd}
+          promoLimit={PARTNER_PROMO_LIMIT}
+        />
       ) : null}
 
       <header className="rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 p-6 text-white print:rounded-xl print:p-4 sm:p-8">
@@ -411,9 +411,11 @@ export default async function ProposalPage({
             <h2 className="text-lg font-black text-blue-950 print:text-base">
               Powered by NewYearEvesParty.com + GoDesi.com — Our Best Yearly Deal
             </h2>
-            <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-black text-red-800">
-              Only {PARTNER_PROMO_LIMIT} {PARTNER_PROMO_CODE} codes available
-            </span>
+            {showPromoBanner ? (
+              <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-black text-red-800">
+                Only {PARTNER_PROMO_LIMIT} {PARTNER_PROMO_CODE} codes available
+              </span>
+            ) : null}
           </div>
           <p className="mt-1.5 text-sm text-slate-700 print:text-xs">
             Partner once and capture both the New Year&apos;s Eve surge from{" "}
@@ -704,6 +706,8 @@ export default async function ProposalPage({
           defaultTier={searchParams.tier}
           defaultCode={promoActive ? PARTNER_PROMO_CODE : ""}
           promoCode={showPromoBanner ? PARTNER_PROMO_CODE : undefined}
+          promoExpiresAtMs={promoLock?.expiresAt.getTime()}
+          showFiveYearUpgrade
         />
       </section>
     </div>
