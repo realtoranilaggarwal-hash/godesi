@@ -5,7 +5,14 @@ import { SocialGrowthServices } from "@/components/social/SocialGrowthServices";
 import { PartnerPackageForm } from "@/components/advertise/PartnerPackageForm";
 import { AD_PLACEMENTS, adPrice } from "@/lib/ads";
 import { NYE_PARTY_URL, NYE_SLUG, nyePrices } from "@/lib/nyePrices";
-import { PARTNER_HOSTING_NOTE, partnerPackageFor, partnerPackages } from "@/lib/partnerPackage";
+import {
+  isValidPartnerPromoCode,
+  PARTNER_HOSTING_NOTE,
+  PARTNER_PROMO_CODE,
+  PARTNER_PROMO_LIMIT,
+  partnerPackageFor,
+  partnerPackages,
+} from "@/lib/partnerPackage";
 import { PLANS } from "@/lib/plans";
 import { SITE } from "@/lib/site";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
@@ -14,13 +21,23 @@ import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 const SHOP_NYE_COUPON = "NYE50";
 
 export const revalidate = 3600;
-export function generateMetadata(): Metadata {
-  const { starter, premium } = partnerPackages();
+export function generateMetadata({
+  searchParams,
+}: {
+  searchParams: { code?: string };
+}): Metadata {
+  const promoActive = isValidPartnerPromoCode(searchParams?.code);
+  const { starter, premium } = partnerPackages(new Date(), promoActive ? PARTNER_PROMO_CODE : undefined);
+  const promo = partnerPackages(new Date(), PARTNER_PROMO_CODE);
   const prices = `$${starter.priceUsd.toLocaleString("en-US")} Starter & $${premium.priceUsd.toLocaleString("en-US")} Premium`;
+  const promoNote =
+    promo.starter.originalPriceUsd && promo.premium.originalPriceUsd
+      ? ` New Year's Eve special: use code ${PARTNER_PROMO_CODE} for $${promo.starter.priceUsd} Starter (reg. $${promo.starter.originalPriceUsd}) or $${promo.premium.priceUsd.toLocaleString("en-US")} Premium (reg. $${promo.premium.originalPriceUsd.toLocaleString("en-US")}) — limited to the first ${PARTNER_PROMO_LIMIT} partners.`
+      : "";
   return starter.includesNye
     ? {
         title: `GoDesi Elite Partnership + New Year's Eve Sponsorship — ${prices}`,
-        description: `One partnership, multiple opportunities: the $${starter.priceUsd} Starter Partnership (Elite interview, membership, DesiWho'sWho.com listing, 10-second video, 320×100 banner for 12 months, AI website, 2 New Year's Eve tickets) and the $${premium.priceUsd.toLocaleString("en-US")} Premium Partnership (everything in Starter plus a VIP table for 12 guests and sponsor recognition at Royal Albert Palace).`,
+        description: `One partnership, multiple opportunities: the $${starter.priceUsd} Starter Partnership (Elite interview, membership, DesiWho'sWho.com listing, 10-second video, 320×100 banner for 12 months, AI website, 2 New Year's Eve tickets) and the $${premium.priceUsd.toLocaleString("en-US")} Premium Partnership (everything in Starter plus a VIP table for 12 guests and sponsor recognition at Royal Albert Palace).${promoNote}`,
       }
     : {
         title: `GoDesi Elite Partnership — ${prices}`,
@@ -44,8 +61,9 @@ const PRINT_CSS = `
   @media print {
     body > *:not(main) { display: none !important; }
     main > *:not(:has(#partner-proposal)) { display: none !important; }
-    main > div > *:not(#partner-proposal) { display: none !important; }
-    main { display: block !important; padding: 0 !important; max-width: none !important; }
+    main > div > *:not(:has(#partner-proposal)):not(#partner-proposal) { display: none !important; }
+    main aside { display: none !important; }
+    main, main :has(#partner-proposal) { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
     body { background: #fff !important; padding: 0 !important; }
     #partner-proposal { max-width: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     @page { margin: 12mm; }
@@ -147,10 +165,12 @@ function ValueTable({
   title,
   rows,
   price,
+  originalPrice,
 }: {
-  title: string;
+  title: React.ReactNode;
   rows: ValueRow[];
   price: number;
+  originalPrice?: number;
 }) {
   const retail = rows.reduce((sum, row) => sum + (row.value ?? 0), 0);
   const savings = retail - price;
@@ -188,7 +208,14 @@ function ValueTable({
           </tr>
           <tr>
             <td className="py-1.5 pr-3 font-black text-slate-900">Partnership price</td>
-            <td className="whitespace-nowrap py-1.5 text-right text-xl font-black text-amber-700">{usd(price)}</td>
+            <td className="whitespace-nowrap py-1.5 text-right text-xl font-black text-amber-700">
+              {originalPrice && originalPrice > price ? (
+                <span className="mr-1.5 text-sm font-bold text-slate-400 line-through">
+                  {usd(originalPrice)}
+                </span>
+              ) : null}
+              {usd(price)}
+            </td>
           </tr>
           {savings >= price * 0.05 ? (
             <tr>
@@ -214,12 +241,20 @@ function ValueTable({
 export default async function ProposalPage({
   searchParams,
 }: {
-  searchParams: { paid?: string; tier?: string };
+  searchParams: { paid?: string; tier?: string; code?: string };
 }) {
+  const now = new Date();
   const prices = await nyePrices();
-  const paidPackage = searchParams.paid ? partnerPackageFor(searchParams.paid) : null;
-  const { starter, premium } = partnerPackages();
+  const paidPackage = searchParams.paid ? partnerPackageFor(searchParams.paid, now) : null;
+  const promoActive = isValidPartnerPromoCode(searchParams.code);
+  const regularPackages = partnerPackages(now);
+  const discountedPackages = partnerPackages(now, PARTNER_PROMO_CODE);
+  const { starter, premium } = promoActive ? discountedPackages : regularPackages;
   const nye = starter.includesNye;
+  const starterSavings = regularPackages.starter.priceUsd - discountedPackages.starter.priceUsd;
+  const premiumSavings = regularPackages.premium.priceUsd - discountedPackages.premium.priceUsd;
+  const showPromoBanner = starterSavings > 0 && premiumSavings > 0;
+  const codeQuery = promoActive ? `code=${PARTNER_PROMO_CODE}&` : "";
 
   const bannerValue = adPrice(AD_PLACEMENTS.MOBILE, "USD", 12);
   const starterServices: ValueRow[] = [
@@ -254,8 +289,24 @@ export default async function ProposalPage({
       ];
 
   const tierOptions = [
-    { tier: starter.tier, label: "Starter Partnership — Elite Marketing + Website", priceUsd: starter.priceUsd },
-    { tier: premium.tier, label: nye ? "Premium Partnership — Complete Elite + VIP Sponsorship" : "Premium Partnership — Complete Elite", priceUsd: premium.priceUsd },
+    {
+      tier: starter.tier,
+      label: "Starter Partnership — Elite Marketing + Website",
+      priceUsd: regularPackages.starter.priceUsd,
+      discountedPriceUsd:
+        discountedPackages.starter.priceUsd < regularPackages.starter.priceUsd
+          ? discountedPackages.starter.priceUsd
+          : undefined,
+    },
+    {
+      tier: premium.tier,
+      label: nye ? "Premium Partnership — Complete Elite + VIP Sponsorship" : "Premium Partnership — Complete Elite",
+      priceUsd: regularPackages.premium.priceUsd,
+      discountedPriceUsd:
+        discountedPackages.premium.priceUsd < regularPackages.premium.priceUsd
+          ? discountedPackages.premium.priceUsd
+          : undefined,
+    },
   ];
 
   return (
@@ -280,6 +331,35 @@ export default async function ProposalPage({
           🖨️ Download / Print PDF
         </PrintButton>
       </div>
+
+      {showPromoBanner ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 break-inside-avoid rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-100 px-4 py-3 text-sm text-slate-900 shadow-sm print:rounded-xl print:px-3 print:py-2 print:shadow-none">
+          <p className="min-w-0 font-bold">
+            <span className="mr-1.5 inline-block rounded-md bg-red-700 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white">
+              Best Yearly Deal
+            </span>
+            New Year&apos;s Eve special — code{" "}
+            <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-red-700 ring-1 ring-amber-300">
+              {PARTNER_PROMO_CODE}
+            </strong>{" "}
+            saves {usd(starterSavings)} on Starter ({usd(discountedPackages.starter.priceUsd)}) and{" "}
+            {usd(premiumSavings)} on Premium ({usd(discountedPackages.premium.priceUsd)}). Limited
+            to the first {PARTNER_PROMO_LIMIT} partners.
+          </p>
+          {promoActive ? (
+            <span className="shrink-0 rounded-full bg-emerald-700 px-3 py-1 text-xs font-black text-white">
+              ✓ Code {PARTNER_PROMO_CODE} applied
+            </span>
+          ) : (
+            <Link
+              href={`/advertise/proposal?code=${PARTNER_PROMO_CODE}`}
+              className="shrink-0 rounded-xl bg-red-700 px-3.5 py-1.5 text-xs font-black text-white hover:bg-red-800 print:hidden"
+            >
+              Apply {PARTNER_PROMO_CODE} →
+            </Link>
+          )}
+        </div>
+      ) : null}
 
       <header className="rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 p-6 text-white print:rounded-xl print:p-4 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-widest text-amber-300">
@@ -325,6 +405,58 @@ export default async function ProposalPage({
         </p>
       </header>
 
+      {nye ? (
+        <section className="break-inside-avoid rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-slate-50 to-blue-50/70 p-5 print:rounded-xl print:p-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-black text-blue-950 print:text-base">
+              Powered by NewYearEvesParty.com + GoDesi.com — Our Best Yearly Deal
+            </h2>
+            <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-black text-red-800">
+              Only {PARTNER_PROMO_LIMIT} {PARTNER_PROMO_CODE} codes available
+            </span>
+          </div>
+          <p className="mt-1.5 text-sm text-slate-700 print:text-xs">
+            Partner once and capture both the New Year&apos;s Eve surge from{" "}
+            <a
+              href={NYE_PARTY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-blue-800 underline"
+            >
+              NewYearEvesParty.com
+            </a>{" "}
+            and year-round local visibility across GoDesi.com — at our lowest pricing of the year
+            for the first {PARTNER_PROMO_LIMIT} partners.
+          </p>
+          <dl className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4 print:mt-2 print:grid-cols-4 print:gap-2">
+            <div className="rounded-xl border border-blue-200/80 bg-white p-3 text-center print:p-2">
+              <dt className="text-2xl font-black text-blue-900 print:text-lg">250+</dt>
+              <dd className="mt-0.5 text-xs font-semibold text-slate-700">
+                Families reached through organic marketing
+              </dd>
+            </div>
+            <div className="rounded-xl border border-blue-200/80 bg-white p-3 text-center print:p-2">
+              <dt className="text-2xl font-black text-blue-900 print:text-lg">5 Halls</dt>
+              <dd className="mt-0.5 text-xs font-semibold text-slate-700">
+                Event traffic across 5 banquet halls
+              </dd>
+            </div>
+            <div className="rounded-xl border border-blue-200/80 bg-white p-3 text-center print:p-2">
+              <dt className="text-2xl font-black text-red-700 print:text-lg">800+</dt>
+              <dd className="mt-0.5 text-xs font-semibold text-slate-700">
+                Expected party guests driven to GoDesi.com
+              </dd>
+            </div>
+            <div className="rounded-xl border border-blue-200/80 bg-white p-3 text-center print:p-2">
+              <dt className="text-2xl font-black text-amber-700 print:text-lg">365 Days</dt>
+              <dd className="mt-0.5 text-xs font-semibold text-slate-700">
+                Year-round marketing on GoDesi.com
+              </dd>
+            </div>
+          </dl>
+        </section>
+      ) : null}
+
       <div className="grid gap-5 md:grid-cols-2 print:grid-cols-2">
         <section className="flex min-w-0 break-inside-avoid flex-col overflow-hidden rounded-3xl border-4 border-amber-400 bg-white shadow-md print:rounded-xl print:shadow-none">
           <div className="bg-gradient-to-b from-blue-800 to-blue-900 p-5 text-center text-white">
@@ -332,9 +464,19 @@ export default async function ProposalPage({
             <p className="mt-0.5 text-sm font-semibold italic text-blue-100">
               Elite Marketing + Website
             </p>
-            <p className="mx-auto mt-3 inline-block rounded-xl bg-amber-300 px-6 py-1 text-4xl font-black text-blue-950">
-              {usd(starter.priceUsd)}
+            <p className="mx-auto mt-3 inline-flex items-baseline gap-2 rounded-xl bg-amber-300 px-6 py-1 text-4xl font-black text-blue-950">
+              {starter.originalPriceUsd ? (
+                <span className="text-xl font-bold text-blue-950/60 line-through">
+                  {usd(starter.originalPriceUsd)}
+                </span>
+              ) : null}
+              <span>{usd(starter.priceUsd)}</span>
             </p>
+            {starter.promoCode ? (
+              <p className="mt-1 text-xs font-bold text-amber-200">
+                With code {starter.promoCode} · Save {usd(starterSavings)}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-1 flex-col gap-4 p-5 print:gap-2 print:p-3">
             <Benefits items={STARTER_BENEFITS} tone="blue" />
@@ -351,7 +493,7 @@ export default async function ProposalPage({
             </div>
             ) : null}
             <Link
-              href={`/advertise/proposal?tier=${starter.tier}#pay`}
+              href={`/advertise/proposal?${codeQuery}tier=${starter.tier}#pay`}
               className="mt-auto block rounded-xl bg-blue-800 px-5 py-3 text-center text-base font-black text-white hover:bg-blue-900 print:hidden"
             >
               💳 Get Starter — {usd(starter.priceUsd)}
@@ -365,15 +507,36 @@ export default async function ProposalPage({
             <p className="mt-0.5 text-sm font-semibold italic text-red-100">
               {nye ? "Complete Elite + VIP Sponsorship" : "Complete Elite"}
             </p>
-            <p className="mx-auto mt-3 inline-block rounded-xl bg-amber-300 px-6 py-1 text-4xl font-black text-red-900">
-              {usd(premium.priceUsd)}
+            <p className="mx-auto mt-3 inline-flex items-baseline gap-2 rounded-xl bg-amber-300 px-6 py-1 text-4xl font-black text-red-900">
+              {premium.originalPriceUsd ? (
+                <span className="text-xl font-bold text-red-900/60 line-through">
+                  {usd(premium.originalPriceUsd)}
+                </span>
+              ) : null}
+              <span>{usd(premium.priceUsd)}</span>
             </p>
+            {premium.promoCode ? (
+              <p className="mt-1 text-xs font-bold text-amber-200">
+                With code {premium.promoCode} · Save {usd(premiumSavings)}
+              </p>
+            ) : null}
           </div>
           <div className="flex flex-1 flex-col gap-4 p-5 print:gap-2 print:p-3">
             {nye ? (
               <>
             <p className="text-sm font-black text-red-700">
-              Everything in the {usd(starter.priceUsd)} package, PLUS:
+              Everything in the{" "}
+              {starter.originalPriceUsd ? (
+                <>
+                  <span className="mr-1 font-semibold text-slate-400 line-through">
+                    {usd(starter.originalPriceUsd)}
+                  </span>
+                  {usd(starter.priceUsd)}
+                </>
+              ) : (
+                usd(starter.priceUsd)
+              )}{" "}
+              package, PLUS:
             </p>
             <Benefits items={PREMIUM_BENEFITS} tone="red" />
             <div className="rounded-2xl bg-red-800 p-3 text-center text-white">
@@ -389,7 +552,7 @@ export default async function ProposalPage({
               <Benefits items={STARTER_BENEFITS} tone="red" />
             )}
             <Link
-              href={`/advertise/proposal?tier=${premium.tier}#pay`}
+              href={`/advertise/proposal?${codeQuery}tier=${premium.tier}#pay`}
               className="mt-auto block rounded-xl bg-red-700 px-5 py-3 text-center text-base font-black text-white hover:bg-red-800 print:hidden"
             >
               💳 Get Premium — {usd(premium.priceUsd)}
@@ -409,18 +572,48 @@ export default async function ProposalPage({
         ))}
       </ul>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-black text-slate-900">What each package is worth</h2>
+      <section className="space-y-3 print:break-before-page">
+        <h2 className="text-xl font-black text-slate-900 print:break-after-avoid">What each package is worth</h2>
         <div className="grid gap-4 md:grid-cols-2 print:grid-cols-2">
           <ValueTable
-            title={`Starter Partnership — ${usd(starter.priceUsd)}`}
+            title={
+              <>
+                Starter Partnership —{" "}
+                {starter.originalPriceUsd ? (
+                  <>
+                    <span className="mr-1 font-semibold text-slate-400 line-through">
+                      {usd(starter.originalPriceUsd)}
+                    </span>
+                    <span className="text-emerald-700">{usd(starter.priceUsd)}</span>
+                  </>
+                ) : (
+                  usd(starter.priceUsd)
+                )}
+              </>
+            }
             rows={starterRows}
             price={starter.priceUsd}
+            originalPrice={starter.originalPriceUsd}
           />
           <ValueTable
-            title={`Premium Partnership — ${usd(premium.priceUsd)}`}
+            title={
+              <>
+                Premium Partnership —{" "}
+                {premium.originalPriceUsd ? (
+                  <>
+                    <span className="mr-1 font-semibold text-slate-400 line-through">
+                      {usd(premium.originalPriceUsd)}
+                    </span>
+                    <span className="text-emerald-700">{usd(premium.priceUsd)}</span>
+                  </>
+                ) : (
+                  usd(premium.priceUsd)
+                )}
+              </>
+            }
             rows={premiumRows}
             price={premium.priceUsd}
+            originalPrice={premium.originalPriceUsd}
           />
         </div>
         <p className="text-xs text-slate-500">
@@ -506,9 +699,11 @@ export default async function ProposalPage({
           business days.
         </p>
         <PartnerPackageForm
-          key={searchParams.tier ?? "starter"}
+          key={`${searchParams.tier ?? "starter"}-${promoActive ? PARTNER_PROMO_CODE : ""}`}
           tiers={tierOptions}
           defaultTier={searchParams.tier}
+          defaultCode={promoActive ? PARTNER_PROMO_CODE : ""}
+          promoCode={showPromoBanner ? PARTNER_PROMO_CODE : undefined}
         />
       </section>
     </div>
