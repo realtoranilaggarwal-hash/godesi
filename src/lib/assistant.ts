@@ -55,7 +55,8 @@ const SITE_PAGES: SitePage[] = [
       "Organisers post events free, set ticket prices and seats, take online payments and send QR tickets. How it works: /faq#can-i-post-events-and-sell-tickets",
   },
   {
-    match: /\brefunds?\b|non[- ]?refundable|\bcancell?(?:ation|ed|ing)?\b|money back|ticket transfer|transfer(?:ring)?\b.{0,15}\btickets?|\bno[- ]?show\b/i,
+    match:
+      /(?:\b(?:new year|nye|party|events?|tickets?)\b.{0,40}\b(?:refunds?|non[- ]?refundable|cancell?(?:ation|ed|ing)?|money back|transfer(?:ring)?|no[- ]?show)\b|\b(?:refunds?|non[- ]?refundable|cancell?(?:ation|ed|ing)?|money back|ticket transfer|transfer(?:ring)?|no[- ]?show)\b.{0,40}\b(?:new year|nye|party|events?|tickets?)\b)/i,
     name: "NYE 2027 Refund & Cancellation Policy",
     url: "/events/new-year-eves-party-2027-edison#refund-policy",
     pitch:
