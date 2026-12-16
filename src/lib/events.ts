@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
 import { emailEnabled, sendEmail, ticketEmail } from "@/lib/email";
 import { recordCouponUse } from "@/lib/coupons";
+import { NYE_2027_EVENT_SLUG } from "@/lib/nyeSponsorLevels";
 import { LEGACY_EVENT_ZONE } from "@/lib/time";
 
 export async function uniqueEventSlug(title: string, city: string) {
@@ -348,8 +349,8 @@ export async function confirmTicketOrder({
       newlyConfirmedIds.push(result.ticket.id);
     }
   }
-  if (newlyConfirmedIds.length > 0) {
-    await sendSalesListAlert(newlyConfirmedIds);
+  if (newlyConfirmedIds.includes(ticketIds[ticketIds.length - 1])) {
+    await sendSalesListAlert(ticketIds);
   }
   return confirmed;
 }
@@ -407,15 +408,17 @@ async function sendTicketConfirmation(ticketId: string) {
 }
 
 const ALWAYS_SALES_ALERT_EMAILS = ["rachi742000@yahoo.com"];
+const NYE_SALES_ALERT_SLUGS = new Set([NYE_2027_EVENT_SLUG, "singles-new-years-eve-party-2027-nj"]);
 
-function getSalesAlertEmails(): string[] {
+function getSalesAlertEmails(eventSlug: string): string[] {
   const fromEnv = (process.env.SALES_ALERT_EMAIL ?? "")
     .split(",")
     .map((e) => e.trim())
     .filter(Boolean);
+  const defaults = NYE_SALES_ALERT_SLUGS.has(eventSlug) ? ALWAYS_SALES_ALERT_EMAILS : [];
   const seen = new Set<string>();
   const result: string[] = [];
-  for (const email of [...fromEnv, ...ALWAYS_SALES_ALERT_EMAILS]) {
+  for (const email of [...fromEnv, ...defaults]) {
     const key = email.toLowerCase();
     if (!key || seen.has(key)) continue;
     seen.add(key);
@@ -460,6 +463,30 @@ function formatShortDate(date: Date, timeZone: string | null): string {
   }
 }
 
+function formatTotalsByCurrency(rows: Array<{ amountMinor: number; currency: string }>): string {
+  const totals = new Map<string, number>();
+  for (const row of rows) {
+    const code = (row.currency || "USD").toUpperCase();
+    totals.set(code, (totals.get(code) ?? 0) + row.amountMinor);
+  }
+  if (totals.size === 0) return formatMinorMoney(0, "USD");
+  return Array.from(totals.entries())
+    .map(([code, minor]) => formatMinorMoney(minor, code))
+    .join(" + ");
+}
+
+function countDistinctOrders(rows: Array<{ id: string; reference: string | null }>): number {
+  const keys = new Set<string>();
+  for (const row of rows) {
+    if (row.reference) {
+      keys.add(row.reference.replace(/:\d+$/, ""));
+    } else {
+      keys.add(row.id);
+    }
+  }
+  return keys.size;
+}
+
 /**
  * Best-effort organizer sales alert with buyer details + the full updated confirmed
  * sales list for the event whenever any ticket sale completes; never blocks booking.
@@ -468,7 +495,7 @@ async function sendSalesListAlert(newTicketIds: string[]) {
   if (!emailEnabled() || newTicketIds.length === 0) return;
   try {
     const newTickets = await db.ticket.findMany({
-      where: { id: { in: newTicketIds } },
+      where: { id: { in: newTicketIds }, status: "CONFIRMED" },
       include: {
         event: { select: { id: true, slug: true, title: true, timeZone: true } },
         tier: { select: { name: true, kind: true } },
@@ -480,9 +507,11 @@ async function sendSalesListAlert(newTicketIds: string[]) {
 
     const first = newTickets[0];
     const event = first.event;
+    const recipients = getSalesAlertEmails(event.slug);
+    if (recipients.length === 0) return;
+
     const newQty = newTickets.reduce((sum, t) => sum + t.quantity, 0);
-    const newAmountMinor = newTickets.reduce((sum, t) => sum + t.amountMinor, 0);
-    const newCurrency = first.currency || "USD";
+    const newTotalFormatted = formatTotalsByCurrency(newTickets);
 
     const allConfirmed = await db.ticket.findMany({
       where: { eventId: event.id, status: "CONFIRMED" },
@@ -493,8 +522,9 @@ async function sendSalesListAlert(newTicketIds: string[]) {
       orderBy: { createdAt: "desc" },
     });
 
+    const totalOrders = countDistinctOrders(allConfirmed);
     const totalQty = allConfirmed.reduce((sum, t) => sum + t.quantity, 0);
-    const totalMinor = allConfirmed.reduce((sum, t) => sum + t.amountMinor, 0);
+    const allTotalFormatted = formatTotalsByCurrency(allConfirmed);
 
     const newItemsHtml = newTickets
       .map(
@@ -544,15 +574,15 @@ async function sendSalesListAlert(newTicketIds: string[]) {
             <strong>${escapeHtml(first.buyerName)}</strong> (${escapeHtml(first.buyerEmail)}${
               first.buyerPhone ? ` · ${escapeHtml(first.buyerPhone)}` : ""
             }) — <strong>${newQty} ticket(s)</strong> · <strong>${escapeHtml(
-              formatMinorMoney(newAmountMinor, newCurrency),
+              newTotalFormatted,
             )}</strong>
           </p>
           <ul style="margin:8px 0 0;padding-left:18px;font-size:13px">${newItemsHtml}</ul>
         </div>
-        <h2 style="font-size:16px;margin:0 0 6px">Updated GoDesi Sales List (${allConfirmed.length} bookings · ${totalQty} tickets · ${escapeHtml(
-          formatMinorMoney(totalMinor, newCurrency),
+        <h2 style="font-size:16px;margin:0 0 6px">Updated GoDesi Sales List (${totalOrders} orders · ${totalQty} tickets · ${escapeHtml(
+          allTotalFormatted,
         )})</h2>
-        <p style="font-size:12px;color:#6b7280;margin:0 0 12px">Most recent confirmed sales first.</p>
+        <p style="font-size:12px;color:#6b7280;margin:0 0 12px">Most recent orders first.</p>
         <table style="width:100%;border-collapse:collapse">
           <thead>
             <tr>
@@ -567,12 +597,8 @@ async function sendSalesListAlert(newTicketIds: string[]) {
         </table>
       </div>`;
 
-    const subject = `New GoDesi sale: ${first.buyerName} (${newQty} ticket${newQty === 1 ? "" : "s"}, ${formatMinorMoney(
-      newAmountMinor,
-      newCurrency,
-    )}) — ${event.title}`;
+    const subject = `New GoDesi sale: ${first.buyerName} (${newQty} ticket${newQty === 1 ? "" : "s"}, ${newTotalFormatted}) — ${event.title}`;
 
-    const recipients = getSalesAlertEmails();
     await Promise.allSettled(recipients.map((to) => sendEmail({ to, subject, html })));
   } catch (err) {
     console.error("[events] sales list alert failed:", err);
