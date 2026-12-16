@@ -29,9 +29,9 @@ export default async function EventBlogIndexPage({
   const { slug } = await params;
   const event = await db.event.findUnique({
     where: { slug },
-    select: { id: true, slug: true, title: true },
+    select: { id: true, slug: true, title: true, status: true },
   });
-  if (!event || !isNye2027(event.slug)) notFound();
+  if (!event || event.status !== "APPROVED" || !isNye2027(event.slug)) notFound();
 
   const featured = NYE_2027_MINI_BLOGS.find((p) => p.featured);
   const others = NYE_2027_MINI_BLOGS.filter((p) => !p.featured);

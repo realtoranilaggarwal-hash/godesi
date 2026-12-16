@@ -26,8 +26,7 @@ const CAMPAIGNS = [
 ];
 
 async function main() {
-  const oneYear = new Date(Date.now() + 365 * 86400 * 1000);
-
+  // Keep endsAt: null so bookedBanners() does not pin these permanently ahead of rotation.
   for (const camp of CAMPAIGNS) {
     for (const { slot, size } of SLOTS) {
       const imageUrl = `${camp.basePath}-${size}.png`;
@@ -39,7 +38,7 @@ async function main() {
       if (existing) {
         await prisma.banner.update({
           where: { id: existing.id },
-          data: { title, linkUrl: camp.linkUrl, active: true, status: "ACTIVE", endsAt: oneYear },
+          data: { title, linkUrl: camp.linkUrl, active: true, status: "ACTIVE", endsAt: null },
         });
       } else {
         await prisma.banner.create({
@@ -51,7 +50,7 @@ async function main() {
             active: true,
             status: "ACTIVE",
             startsAt: new Date(),
-            endsAt: oneYear,
+            endsAt: null,
           },
         });
       }
@@ -79,7 +78,6 @@ async function main() {
           status: "APPROVED",
           sortOrder: -10,
           offer: "Official Gold Sponsor · 22KT Gold & 18KT Diamond Jewelry",
-          photoUrl: "/banners/suhag/suhag-logo.png",
         },
       });
     } else {
@@ -90,7 +88,6 @@ async function main() {
           status: "APPROVED",
           sortOrder: -10,
           offer: "Official Gold Sponsor · 22KT Gold & 18KT Diamond Jewelry",
-          photoUrl: "/banners/suhag/suhag-logo.png",
         },
       });
     }

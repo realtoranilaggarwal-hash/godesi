@@ -30,10 +30,10 @@ export default async function EventBlogPostPage({
   const { slug, postSlug } = await params;
   const event = await db.event.findUnique({
     where: { slug },
-    select: { id: true, slug: true, title: true },
+    select: { id: true, slug: true, title: true, status: true },
   });
   const post = getNyeMiniBlogBySlug(postSlug);
-  if (!event || !isNye2027(event.slug) || !post) notFound();
+  if (!event || event.status !== "APPROVED" || !isNye2027(event.slug) || !post) notFound();
 
   const otherPosts = NYE_2027_MINI_BLOGS.filter((p) => p.slug !== post.slug);
 
@@ -126,7 +126,7 @@ export default async function EventBlogPostPage({
               </a>
             ) : (
               <Link
-                href={post.ctaHref}
+                href={post.ctaHref.startsWith("/events/") ? `/events/${event.slug}` : post.ctaHref}
                 className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white shadow hover:bg-indigo-700"
               >
                 {post.ctaLabel} →
