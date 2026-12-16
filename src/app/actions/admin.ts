@@ -107,10 +107,7 @@ export async function deleteBusinessAction(
     db.booking.count({
       where: {
         businessId: business.id,
-        OR: [
-          { status: "PENDING" },
-          { status: "CONFIRMED", stripeTransferId: null },
-        ],
+        status: "PENDING",
       },
     }),
     db.scratchCard.count({
@@ -128,7 +125,7 @@ export async function deleteBusinessAction(
   if (openBookings > 0) {
     return {
       error:
-        "Cannot delete this business while it has pending bookings or unpaid payouts. Settle or refund them in Admin → Bookings first.",
+        "Cannot delete this business while it has pending bookings awaiting a response or refund.",
     };
   }
   if (unredeemedPrizes > 0) {
