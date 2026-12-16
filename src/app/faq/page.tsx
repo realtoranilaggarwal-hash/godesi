@@ -985,7 +985,6 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
   },
   {
     q: "❌ How do I remove my listing or data?",
-    id: "remove-listing",
     a: (
       <>
         <p>
