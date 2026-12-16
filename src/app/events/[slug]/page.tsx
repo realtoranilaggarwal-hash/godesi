@@ -77,6 +77,7 @@ import { ScrollTop } from "@/components/ScrollTop";
 import { StickyTicketButton } from "@/components/StickyTicketButton";
 import { DeleteEventButton } from "@/components/forms/DeleteEventButton";
 import { EventSponsors } from "@/components/EventSponsors";
+import { NyeMiniBlogButtons } from "@/components/NyeMiniBlogButtons";
 import { SponsorRequestsPanel } from "@/components/SponsorRequestsPanel";
 import { sponsorsForEvent } from "@/lib/sponsors";
 import { tierOnSale, tierWindowLabel } from "@/lib/ticketTiers";
@@ -801,6 +802,9 @@ export default async function EventPage({
                 : []),
               ...(!past && isNye2027(event.slug)
                 ? [{ href: "#dont-forget", label: "🎒 Don't forget" }]
+                : []),
+              ...(isNye2027(event.slug)
+                ? [{ href: "#nye-blogs", label: "📝 Thank You Blog" }]
                 : []),
               { href: "#organizer", label: "👤 Organizer" },
               { href: "#embed", label: "🌐 Add to your website" },
@@ -1683,6 +1687,10 @@ export default async function EventPage({
           <Card>
             <NyeExtras />
           </Card>
+        ) : null}
+
+        {isNye2027(event.slug) ? (
+          <NyeMiniBlogButtons eventSlug={event.slug} />
         ) : null}
 
         <Card id="organizer" className="scroll-mt-44">
