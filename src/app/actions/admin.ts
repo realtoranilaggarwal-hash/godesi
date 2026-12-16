@@ -103,7 +103,54 @@ export async function deleteBusinessAction(
   });
   if (!business) return { error: "Business not found." };
 
-  await db.business.delete({ where: { id: business.id } });
+  const [openBookings, unredeemedPrizes, sponsorships] = await Promise.all([
+    db.booking.count({
+      where: {
+        businessId: business.id,
+        OR: [
+          { status: "PENDING" },
+          { status: "CONFIRMED", stripeTransferId: null },
+        ],
+      },
+    }),
+    db.scratchCard.count({
+      where: {
+        gift: { businessId: business.id },
+        redeemedAt: null,
+      },
+    }),
+    db.eventSponsor.findMany({
+      where: { businessId: business.id, couponId: { not: null } },
+      select: { couponId: true },
+    }),
+  ]);
+
+  if (openBookings > 0) {
+    return {
+      error:
+        "Cannot delete this business while it has pending bookings or unpaid payouts. Settle or refund them in Admin → Bookings first.",
+    };
+  }
+  if (unredeemedPrizes > 0) {
+    return {
+      error:
+        "Cannot delete this business while members still hold unredeemed scratch-card prizes.",
+    };
+  }
+
+  const couponIds = sponsorships
+    .map((s) => s.couponId)
+    .filter((cid): cid is string => Boolean(cid));
+
+  await db.$transaction(async (tx) => {
+    if (couponIds.length > 0) {
+      await tx.coupon.updateMany({
+        where: { id: { in: couponIds } },
+        data: { active: false },
+      });
+    }
+    await tx.business.delete({ where: { id: business.id } });
+  });
 
   revalidatePath("/admin");
   revalidatePath("/admin/listings");
