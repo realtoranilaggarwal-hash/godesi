@@ -172,6 +172,9 @@ export async function deleteBusinessAction(
         data: { active: false },
       });
     }
+    await tx.pageViewCount.deleteMany({
+      where: { path: `/business/${business.slug}` },
+    });
     await tx.business.delete({ where: { id: business.id } });
   });
 
