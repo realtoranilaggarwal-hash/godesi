@@ -17,11 +17,11 @@ export function isValidPartnerPromoCode(code?: string | null): boolean {
   return (code ?? "").trim().toUpperCase() === PARTNER_PROMO_CODE;
 }
 
-function applyPartnerPromo<T extends { tier: string; priceUsd: number }>(
+function applyPartnerPromo<T extends { tier: string; priceUsd: number; includesNye: boolean }>(
   pkg: T,
   promoCode?: string | null,
 ): T & { originalPriceUsd?: number; promoCode?: string } {
-  if (!isValidPartnerPromoCode(promoCode)) return pkg;
+  if (!pkg.includesNye || !isValidPartnerPromoCode(promoCode)) return pkg;
   const discounted =
     PARTNER_PROMO_PRICES[pkg.tier as keyof typeof PARTNER_PROMO_PRICES];
   if (discounted === undefined || discounted >= pkg.priceUsd) return pkg;
