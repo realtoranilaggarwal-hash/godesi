@@ -5,6 +5,34 @@ import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 /** `WebsiteProject.includedIn` for a site that came with the Partner Package. */
 export const PARTNER_PACKAGE_KEY = "partner-package";
 
+/** New Year's Eve promo code — limited to the first 100 partners. */
+export const PARTNER_PROMO_CODE = "NYE100";
+export const PARTNER_PROMO_LIMIT = 100;
+export const PARTNER_PROMO_PRICES = {
+  starter: 300,
+  premium: 1500,
+} as const;
+
+export function isValidPartnerPromoCode(code?: string | null): boolean {
+  return (code ?? "").trim().toUpperCase() === PARTNER_PROMO_CODE;
+}
+
+function applyPartnerPromo<T extends { tier: string; priceUsd: number }>(
+  pkg: T,
+  promoCode?: string | null,
+): T & { originalPriceUsd?: number; promoCode?: string } {
+  if (!isValidPartnerPromoCode(promoCode)) return pkg;
+  const discounted =
+    PARTNER_PROMO_PRICES[pkg.tier as keyof typeof PARTNER_PROMO_PRICES];
+  if (discounted === undefined || discounted >= pkg.priceUsd) return pkg;
+  return {
+    ...pkg,
+    priceUsd: discounted,
+    originalPriceUsd: pkg.priceUsd,
+    promoCode: PARTNER_PROMO_CODE,
+  };
+}
+
 const STARTER_BASE_DESCRIPTION =
   "GoDesi Elite interview and feature, Elite membership with a featured business profile, DesiWho'sWho.com listing, 10-second promotional video, 320×100 side banner for 12 months";
 
@@ -59,28 +87,34 @@ export function astrologerPackage(now = new Date()) {
 }
 
 /** Starter and Premium as sold right now: after the party, minus their 2 and 12 guests. */
-export function partnerPackages(now = new Date()) {
+export function partnerPackages(now = new Date(), promoCode?: string | null) {
   if (nyeIsOn(now)) {
     return {
-      starter: { ...PARTNER_PACKAGE, includesNye: true },
-      premium: { ...PREMIUM_PARTNER_PACKAGE, includesNye: true },
+      starter: applyPartnerPromo({ ...PARTNER_PACKAGE, includesNye: true }, promoCode),
+      premium: applyPartnerPromo({ ...PREMIUM_PARTNER_PACKAGE, includesNye: true }, promoCode),
     };
   }
   const starterDescription = `${STARTER_BASE_DESCRIPTION} and AI-enabled SEO-friendly website.`;
   return {
-    starter: {
-      ...PARTNER_PACKAGE,
-      priceUsd: PARTNER_PACKAGE.priceUsd - 2 * NYE_GUEST_COST_USD,
-      description: starterDescription,
-      includesNye: false,
-    },
-    premium: {
-      ...PREMIUM_PARTNER_PACKAGE,
-      priceUsd: PREMIUM_PARTNER_PACKAGE.priceUsd - 12 * NYE_GUEST_COST_USD,
-      name: "GoDesi Premium Partnership — Complete Elite",
-      description: `Everything in the Starter Partnership: ${starterDescription}`,
-      includesNye: false,
-    },
+    starter: applyPartnerPromo(
+      {
+        ...PARTNER_PACKAGE,
+        priceUsd: PARTNER_PACKAGE.priceUsd - 2 * NYE_GUEST_COST_USD,
+        description: starterDescription,
+        includesNye: false,
+      },
+      promoCode,
+    ),
+    premium: applyPartnerPromo(
+      {
+        ...PREMIUM_PARTNER_PACKAGE,
+        priceUsd: PREMIUM_PARTNER_PACKAGE.priceUsd - 12 * NYE_GUEST_COST_USD,
+        name: "GoDesi Premium Partnership — Complete Elite",
+        description: `Everything in the Starter Partnership: ${starterDescription}`,
+        includesNye: false,
+      },
+      promoCode,
+    ),
   };
 }
 
@@ -117,10 +151,24 @@ export const CHECKOUT_TIERS = Object.keys(CHECKOUT_PACKAGES) as [
 
 export const PARTNER_HOSTING_NOTE = `Website hosting is included for the first year, then $${PARTNER_PACKAGE.hostingAfterYearUsd}/month.`;
 
-export function partnerPackageFor(tier: string | null | undefined, now = new Date()) {
-  if (tier === ASTROLOGER_PACKAGE.tier) return astrologerPackage(now);
-  const packages = partnerPackages(now);
+export function partnerPackageFor(
+  tier: string | null | undefined,
+  now = new Date(),
+  promoCode?: string | null,
+) {
+  if (tier === ASTROLOGER_PACKAGE.tier) {
+    return applyPartnerPromo(astrologerPackage(now), undefined);
+  }
+  const packages = partnerPackages(now, promoCode);
   return packages[tier as PartnerTier] ?? packages.starter;
+}
+
+export function discountedPartnerPackage(
+  tier: string | null | undefined,
+  code?: string | null,
+  now = new Date(),
+) {
+  return partnerPackageFor(tier, now, code);
 }
 
 /** Stripe holds the order; this tells the GoDesi team and thanks the client. */
@@ -134,10 +182,15 @@ export async function notifyPartnerPackagePaid(session: {
 }) {
   const meta = session.metadata ?? {};
   // The package as sold when checkout opened, so the receipt matches the charge.
-  const pkg = partnerPackageFor(meta.tier, new Date(session.created * 1000));
+  const pkg = partnerPackageFor(
+    meta.tier,
+    new Date(session.created * 1000),
+    meta.promoCode,
+  );
   const email = session.customer_details?.email ?? session.customer_email ?? "";
   const rows = [
     ["Package", pkg.name],
+    ...(meta.promoCode ? [["Promo code", meta.promoCode]] : []),
     ["Business", meta.business],
     ["Name", meta.name],
     ["Phone", meta.phone],

@@ -23,6 +23,7 @@ const schema = z.object({
   email: z.string().trim().email("Enter a valid email").max(120),
   phone: z.string().trim().min(7, "Enter a valid phone").max(30),
   website: z.string().trim().max(200).optional(),
+  code: z.string().trim().max(40).optional(),
 });
 
 /** Anyone with the proposal link can pay — no GoDesi account needed. */
@@ -39,8 +40,9 @@ export async function startPartnerPackageCheckout(
   }
   const data = parsed.data;
   const now = new Date();
-  const pkg = partnerPackageFor(data.tier, now);
+  const pkg = partnerPackageFor(data.tier, now, data.code);
   const page = PACKAGE_PAGES[data.tier];
+  const promoSuffix = pkg.promoCode ? ` (promo ${pkg.promoCode})` : "";
   // Close holiday-priced checkouts at the NYE cutoff (Stripe allows 30 min to 24 h).
   const toCutoff = NYE_PARTY_ENDS.getTime() - now.getTime();
   const expiresAt =
@@ -59,6 +61,7 @@ export async function startPartnerPackageCheckout(
       name: data.name,
       phone: data.phone,
       website: data.website ?? "",
+      promoCode: pkg.promoCode ?? "",
       followUpKey: cookies().get(PARTNER_REF_COOKIE)?.value.slice(0, 64) ?? "",
     },
     line_items: [
@@ -68,14 +71,14 @@ export async function startPartnerPackageCheckout(
           currency: "usd",
           unit_amount: pkg.priceUsd * 100,
           product_data: {
-            name: `${pkg.name} — ${data.business}`,
+            name: `${pkg.name}${promoSuffix} — ${data.business}`,
             description: pkg.description,
           },
         },
       },
     ],
     success_url: `${siteUrl()}${page}?paid=${data.tier}`,
-    cancel_url: `${siteUrl()}${page}#pay`,
+    cancel_url: `${siteUrl()}${page}${pkg.promoCode ? `?code=${pkg.promoCode}` : ""}#pay`,
   });
 
   if (!session.url)
