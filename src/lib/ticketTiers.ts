@@ -45,12 +45,17 @@ export function isExtendedEarlyTier(
   return Boolean(end && Math.abs(end.getTime() - EARLY_EXTENSION_END_MS) <= 60_000);
 }
 
-/** Live ticket price in major units (USD), including the Dec 16–25 daily +$2 extension bump. */
+/** Kids tiers stay extended through Dec 25 without the daily +$2 increase. */
+export function isPriceFrozenTier(tier: { name?: string | null }): boolean {
+  return Boolean(tier.name && /\bkids?\b/i.test(tier.name));
+}
+
+/** Live ticket price in major units (USD), including the Dec 16–25 daily +$2 extension bump (excluding Kids). */
 export function effectiveTierPrice(
-  tier: Windowed & { price: number; kind?: string | null },
+  tier: Windowed & { price: number; kind?: string | null; name?: string | null },
   now = new Date(),
 ): number {
-  if (!isExtendedEarlyTier(tier)) return tier.price;
+  if (!isExtendedEarlyTier(tier) || isPriceFrozenTier(tier)) return tier.price;
   const ext = earlyExtensionInfo(now);
   return ext ? tier.price + ext.bumpDollars : tier.price;
 }
@@ -64,7 +69,7 @@ export function tierOnSale(tier: Windowed, now = new Date()) {
 
 /** "Extended to Dec 16 on public demand · +$2/day", "Until Dec 15", "On sale from Dec 26" or "Sale ended". */
 export function tierWindowLabel(
-  tier: Windowed & { kind?: string | null },
+  tier: Windowed & { kind?: string | null; name?: string | null },
   timeZone: string | null,
   now = new Date(),
 ) {
@@ -78,8 +83,9 @@ export function tierWindowLabel(
   if (isExtendedEarlyTier(tier)) {
     const ext = earlyExtensionInfo(now);
     if (ext) {
-      return ext.isLastDay
-        ? "Extended to Dec 25 on public demand · regular prices Dec 26"
+      if (ext.isLastDay) return "Extended to Dec 25 on public demand · regular prices Dec 26";
+      return isPriceFrozenTier(tier)
+        ? `Extended to ${ext.todayLabel} on public demand · price held`
         : `Extended to ${ext.todayLabel} on public demand · +$${DAILY_BUMP_DOLLARS}/day`;
     }
   }

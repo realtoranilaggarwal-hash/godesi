@@ -667,8 +667,9 @@ export async function bookTicketAction(
     const eventLeft = seatsLeft(event);
     if (!event.tiers.length && event.sourceId === null && eventLeft < totalQuantity)
       return { error: `Only ${eventLeft} seat(s) left for this event.` };
+    const now = new Date();
     for (const line of lines) {
-      if (line.tier && !tierOnSale(line.tier))
+      if (line.tier && !tierOnSale(line.tier, now))
         return { error: `${line.tier.name} tickets are not on sale right now.` };
       if (line.tier && tierSeatsLeft(line.tier, event.tiers) < line.quantity)
         return {
@@ -685,7 +686,7 @@ export async function bookTicketAction(
       return { error: `Only ${poolLeft} seat(s) left for this event.` };
 
     const priced = lines.map((line) => {
-      const unitPrice = line.tier ? effectiveTierPrice(line.tier) : event.price;
+      const unitPrice = line.tier ? effectiveTierPrice(line.tier, now) : event.price;
       return {
         ...line,
         unitMinor: toMinor(unitPrice),
@@ -1224,7 +1225,7 @@ export async function previewTicketCouponAction(input: {
       price: true,
       currency: true,
       tiers: {
-        select: { id: true, price: true, salesStart: true, salesEnd: true, kind: true },
+        select: { id: true, name: true, price: true, salesStart: true, salesEnd: true, kind: true },
       },
     },
   });
