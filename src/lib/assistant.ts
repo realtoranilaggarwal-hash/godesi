@@ -56,7 +56,7 @@ const SITE_PAGES: SitePage[] = [
   },
   {
     match:
-      /^(?=[\s\S]*\b(?:new year|nye|party|events?|tickets?)\b)(?=[\s\S]*(?:\b(?:refunds?|non[- ]?refundable|cancell?(?:ation|ed|ing)?|money back|no[- ]?show)\b|\bticket transfers?\b|\btransfer(?:ring)?\b[\s\S]{0,15}\btickets?\b))/i,
+      /^(?=[\s\S]*\b(?:new year(?:'?s)?|nye|royal albert|newyearevesparty|dec(?:ember)?\s*31)\b)(?=[\s\S]*(?:\b(?:refunds?|non[- ]?refundable|cancell?(?:ation|ed|ing)?|money back|no[- ]?show)\b|\btransfer(?:ring)?\b[\s\S]*\btickets?\b|\btickets?\b[\s\S]*\btransfer(?:ring|s)?\b))/i,
     name: "NYE 2027 Refund & Cancellation Policy",
     url: "/events/new-year-eves-party-2027-edison#refund-policy",
     pitch:
