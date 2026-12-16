@@ -32,6 +32,7 @@ import {
 } from "@/lib/events";
 import { TicketForm, TicketTierLink } from "@/components/forms/TicketForm";
 import { NyeExtras, NyeWhatsAppGroup, isNye2027 } from "@/components/NyeExtras";
+import { NyeRefundPolicy } from "@/components/NyeRefundPolicy";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
 import { GODESI_PLAYLISTS, nyeVideosLive } from "@/lib/youtubePlaylist";
 import { normalizePromoCode } from "@/lib/ambassadorPromo";
@@ -804,7 +805,10 @@ export default async function EventPage({
                 ? [{ href: "#dont-forget", label: "🎒 Don't forget" }]
                 : []),
               ...(isNye2027(event.slug)
-                ? [{ href: "#nye-blogs", label: "📝 Thank You Blog" }]
+                ? [
+                    { href: "#nye-blogs", label: "📝 Thank You Blog" },
+                    { href: "#refund-policy", label: "📜 Refund Policy" },
+                  ]
                 : []),
               { href: "#organizer", label: "👤 Organizer" },
               { href: "#embed", label: "🌐 Add to your website" },
@@ -1692,6 +1696,8 @@ export default async function EventPage({
         {isNye2027(event.slug) ? (
           <NyeMiniBlogButtons eventSlug={event.slug} />
         ) : null}
+
+        {isNye2027(event.slug) ? <NyeRefundPolicy /> : null}
 
         <Card id="organizer" className="scroll-mt-44">
           <details className="group">
