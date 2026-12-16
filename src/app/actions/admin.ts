@@ -116,7 +116,13 @@ export async function deleteBusinessAction(
   });
   if (!business) return { error: "Business not found." };
 
-  const [openBookings, unredeemedPrizes, sponsorships] = await Promise.all([
+  const [
+    openBookings,
+    unredeemedPrizes,
+    sponsorships,
+    pageView,
+    profileViewEvents,
+  ] = await Promise.all([
     db.booking.count({
       where: {
         businessId: business.id,
@@ -132,6 +138,13 @@ export async function deleteBusinessAction(
     db.eventSponsor.findMany({
       where: { businessId: business.id, couponId: { not: null } },
       select: { couponId: true },
+    }),
+    db.pageViewCount.findUnique({
+      where: { path: `/business/${business.slug}` },
+      select: { views: true },
+    }),
+    db.analyticsEvent.count({
+      where: { businessId: business.id, type: "PROFILE_VIEW" },
     }),
   ]);
 
@@ -159,6 +172,9 @@ export async function deleteBusinessAction(
         data: { active: false },
       });
     }
+    await tx.pageViewCount.deleteMany({
+      where: { path: `/business/${business.slug}` },
+    });
     await tx.business.delete({ where: { id: business.id } });
   });
 
@@ -175,11 +191,23 @@ export async function deleteBusinessAction(
   }
   if (recipients.length > 0) {
     const safeName = escapeHtml(business.name);
+    const safeSlug = escapeHtml(business.slug);
+    const totalViews = Math.max(pageView?.views ?? 0, profileViewEvents);
+    const viewsLine =
+      totalViews > 0
+        ? `Your GoDesi page had already received <strong>${totalViews.toLocaleString("en-US")} ${totalViews === 1 ? "view" : "views"}</strong> from visitors looking for businesses like yours — removing it means giving up that free ongoing traffic and potential customers.`
+        : `Keeping a listing on GoDesi.com gives your business free ongoing visibility and local customer traffic at zero cost.`;
     const subject = `Your listing "${business.name}" has been removed from GoDesi.com`;
     const html = shell(
       "Business listing removed",
       `<p style="margin:0 0 12px;line-height:1.5">This is to confirm that <strong>${safeName}</strong> has been permanently removed from GoDesi.com as requested.</p>
-       <p style="margin:0;line-height:1.5;color:#475569">If you have any questions or ever want to list your business again, simply reply to this email.</p>`,
+       <p style="margin:0 0 12px;line-height:1.5">${viewsLine}</p>
+       <p style="margin:0 0 12px;line-height:1.5">Listing on GoDesi.com is completely free, which is why we always recommend keeping your listing active so local customers can keep finding you.</p>
+       <ul style="margin:0 0 12px;padding-left:20px;line-height:1.6;color:#334155">
+         <li><strong>Old URL &amp; QR code released:</strong> hard-deleting your business frees up its old GoDesi URL and QR code slug (<code>/business/${safeSlug}</code>), so another business could theoretically claim it later.</li>
+         <li><strong>Permanent for life:</strong> once removed from GoDesi.com, a business cannot be re-added for life.</li>
+       </ul>
+       <p style="margin:0;line-height:1.5;color:#475569">If you have any questions about this removal, simply reply to this email.</p>`,
     );
     await Promise.allSettled(
       recipients.map((to) =>
