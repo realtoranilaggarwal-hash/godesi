@@ -147,6 +147,7 @@ export async function confirmTicket({
   reference,
   amountMinor,
   currency,
+  skipSalesAlert = false,
 }: {
   ticketId: string;
   provider: string;
@@ -154,16 +155,17 @@ export async function confirmTicket({
   /** In the currency's minor unit (paise, cents). */
   amountMinor: number;
   currency: string;
+  skipSalesAlert?: boolean;
 }) {
   const existing = await db.ticket.findUnique({ where: { reference } });
   if (existing?.status === "CONFIRMED") {
     return { alreadyProcessed: true as const, ticket: existing };
   }
 
-  const ticket = await db.$transaction(async (tx) => {
+  const { ticket, justConfirmed } = await db.$transaction(async (tx) => {
     const current = await tx.ticket.findUnique({ where: { id: ticketId } });
     if (!current) throw new Error("Ticket not found");
-    if (current.status === "CONFIRMED") return current;
+    if (current.status === "CONFIRMED") return { ticket: current, justConfirmed: false };
 
     /**
      * Claim the pending ticket first: concurrent callers (webhook + success page) see
@@ -174,7 +176,10 @@ export async function confirmTicket({
       data: { status: "CONFIRMED", provider, reference, amountMinor, currency },
     });
     if (claimed.count === 0) {
-      return tx.ticket.findUniqueOrThrow({ where: { id: current.id } });
+      return {
+        ticket: await tx.ticket.findUniqueOrThrow({ where: { id: current.id } }),
+        justConfirmed: false,
+      };
     }
 
     const tier = current.tierId
@@ -195,8 +200,15 @@ export async function confirmTicket({
       });
     }
 
-    return tx.ticket.findUniqueOrThrow({ where: { id: current.id } });
+    return {
+      ticket: await tx.ticket.findUniqueOrThrow({ where: { id: current.id } }),
+      justConfirmed: true,
+    };
   });
+
+  if (!justConfirmed) {
+    return { alreadyProcessed: true as const, ticket };
+  }
 
   if (ticket.couponId && ticket.discountMinor > 0 && ticket.userId) {
     await recordCouponUse({
@@ -211,6 +223,9 @@ export async function confirmTicket({
   await issueSponsorBannerCodes(ticket.id);
   await linkSponsorBusiness(ticket.id);
   await sendTicketConfirmation(ticket.id);
+  if (!skipSalesAlert) {
+    await sendSalesListAlert([ticket.id]);
+  }
   return { alreadyProcessed: false as const, ticket };
 }
 
@@ -315,6 +330,7 @@ export async function confirmTicketOrder({
   }
   const tickets = await db.ticket.findMany({ where: { id: { in: ticketIds } } });
   const confirmed = [];
+  const newlyConfirmedIds: string[] = [];
   for (let index = 0; index < ticketIds.length; index += 1) {
     const ticketId = ticketIds[index];
     const ticket = tickets.find((candidate) => candidate.id === ticketId);
@@ -325,8 +341,15 @@ export async function confirmTicketOrder({
       reference: index === 0 ? reference : `${reference}:${index + 1}`,
       amountMinor: ticket.amountMinor,
       currency,
+      skipSalesAlert: true,
     });
     confirmed.push(result.ticket);
+    if (!result.alreadyProcessed) {
+      newlyConfirmedIds.push(result.ticket.id);
+    }
+  }
+  if (newlyConfirmedIds.length > 0) {
+    await sendSalesListAlert(newlyConfirmedIds);
   }
   return confirmed;
 }
@@ -381,4 +404,177 @@ async function sendTicketConfirmation(ticketId: string) {
     wallBricks: sponsor ? ticket.quantity * (ticket.tier?.wallBricks ?? 0) : 0,
   });
   await sendEmail({ to: ticket.buyerEmail, subject, html });
+}
+
+const ALWAYS_SALES_ALERT_EMAILS = ["rachi742000@yahoo.com"];
+
+function getSalesAlertEmails(): string[] {
+  const fromEnv = (process.env.SALES_ALERT_EMAIL ?? "")
+    .split(",")
+    .map((e) => e.trim())
+    .filter(Boolean);
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const email of [...fromEnv, ...ALWAYS_SALES_ALERT_EMAILS]) {
+    const key = email.toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push(email);
+  }
+  return result;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatMinorMoney(amountMinor: number, currency: string): string {
+  const code = (currency || "USD").toUpperCase();
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: code,
+      minimumFractionDigits: 2,
+    }).format(amountMinor / 100);
+  } catch {
+    return `${code} ${(amountMinor / 100).toFixed(2)}`;
+  }
+}
+
+function formatShortDate(date: Date, timeZone: string | null): string {
+  try {
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: timeZone || LEGACY_EVENT_ZONE,
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(date);
+  } catch {
+    return date.toISOString().slice(0, 16).replace("T", " ");
+  }
+}
+
+/**
+ * Best-effort organizer sales alert with buyer details + the full updated confirmed
+ * sales list for the event whenever any ticket sale completes; never blocks booking.
+ */
+async function sendSalesListAlert(newTicketIds: string[]) {
+  if (!emailEnabled() || newTicketIds.length === 0) return;
+  try {
+    const newTickets = await db.ticket.findMany({
+      where: { id: { in: newTicketIds } },
+      include: {
+        event: { select: { id: true, slug: true, title: true, timeZone: true } },
+        tier: { select: { name: true, kind: true } },
+        coupon: { select: { code: true } },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    if (newTickets.length === 0) return;
+
+    const first = newTickets[0];
+    const event = first.event;
+    const newQty = newTickets.reduce((sum, t) => sum + t.quantity, 0);
+    const newAmountMinor = newTickets.reduce((sum, t) => sum + t.amountMinor, 0);
+    const newCurrency = first.currency || "USD";
+
+    const allConfirmed = await db.ticket.findMany({
+      where: { eventId: event.id, status: "CONFIRMED" },
+      include: {
+        tier: { select: { name: true, kind: true } },
+        coupon: { select: { code: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const totalQty = allConfirmed.reduce((sum, t) => sum + t.quantity, 0);
+    const totalMinor = allConfirmed.reduce((sum, t) => sum + t.amountMinor, 0);
+
+    const newItemsHtml = newTickets
+      .map(
+        (t) =>
+          `<li style="margin:4px 0"><strong>${t.quantity}× ${escapeHtml(t.tier?.name ?? "Ticket")}</strong> — ${escapeHtml(
+            formatMinorMoney(t.amountMinor, t.currency),
+          )} · Code <code>${escapeHtml(t.code)}</code> (${escapeHtml(t.provider.toUpperCase())}${
+            t.coupon?.code ? `, coupon ${escapeHtml(t.coupon.code)}` : ""
+          })</li>`,
+      )
+      .join("");
+
+    const rowsHtml = allConfirmed
+      .map((row, idx) => {
+        const details = [
+          escapeHtml(row.provider.toUpperCase()),
+          escapeHtml(row.code),
+          row.coupon?.code ? `Code: ${escapeHtml(row.coupon.code)}` : null,
+          row.referredBy ? `Ref: ${escapeHtml(row.referredBy)}` : null,
+        ].filter(Boolean);
+        return `
+          <tr>
+            <td style="padding:8px 6px;border-bottom:1px solid #e5e7eb;color:#6b7280;font-size:12px;vertical-align:top">${idx + 1}</td>
+            <td style="padding:8px 6px;border-bottom:1px solid #e5e7eb;color:#111827;font-size:12px;vertical-align:top">
+              <strong>${escapeHtml(row.buyerName)}</strong><br />
+              <span style="color:#4b5563">${escapeHtml(row.buyerEmail)}</span>
+              ${row.buyerPhone ? `<br /><span style="color:#4b5563">${escapeHtml(row.buyerPhone)}</span>` : ""}
+            </td>
+            <td style="padding:8px 6px;border-bottom:1px solid #e5e7eb;color:#111827;font-size:12px;vertical-align:top">
+              <strong>${row.quantity}</strong> × ${escapeHtml(row.tier?.name ?? "Ticket")}
+            </td>
+            <td style="padding:8px 6px;border-bottom:1px solid #e5e7eb;color:#4b5563;font-size:11px;vertical-align:top">
+              ${details.join("<br />")}<br />${escapeHtml(formatShortDate(row.createdAt, event.timeZone))}
+            </td>
+            <td style="padding:8px 6px;border-bottom:1px solid #e5e7eb;color:#111827;font-size:12px;font-weight:600;text-align:right;vertical-align:top;white-space:nowrap">
+              ${escapeHtml(formatMinorMoney(row.amountMinor, row.currency))}
+            </td>
+          </tr>`;
+      })
+      .join("");
+
+    const html = `
+      <div style="font-family:Helvetica,Arial,sans-serif;max-width:760px;margin:0 auto;padding:20px;color:#111827">
+        <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:18px 20px;margin-bottom:20px">
+          <h1 style="font-size:18px;margin:0 0 8px;color:#9a3412">New GoDesi Sale — ${escapeHtml(event.title)}</h1>
+          <p style="margin:0 0 8px;font-size:14px">
+            <strong>${escapeHtml(first.buyerName)}</strong> (${escapeHtml(first.buyerEmail)}${
+              first.buyerPhone ? ` · ${escapeHtml(first.buyerPhone)}` : ""
+            }) — <strong>${newQty} ticket(s)</strong> · <strong>${escapeHtml(
+              formatMinorMoney(newAmountMinor, newCurrency),
+            )}</strong>
+          </p>
+          <ul style="margin:8px 0 0;padding-left:18px;font-size:13px">${newItemsHtml}</ul>
+        </div>
+        <h2 style="font-size:16px;margin:0 0 6px">Updated GoDesi Sales List (${allConfirmed.length} bookings · ${totalQty} tickets · ${escapeHtml(
+          formatMinorMoney(totalMinor, newCurrency),
+        )})</h2>
+        <p style="font-size:12px;color:#6b7280;margin:0 0 12px">Most recent confirmed sales first.</p>
+        <table style="width:100%;border-collapse:collapse">
+          <thead>
+            <tr>
+              <th style="padding:6px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:11px;color:#6b7280">#</th>
+              <th style="padding:6px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:11px;color:#6b7280">Buyer</th>
+              <th style="padding:6px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:11px;color:#6b7280">Tickets</th>
+              <th style="padding:6px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:11px;color:#6b7280">Details</th>
+              <th style="padding:6px;border-bottom:2px solid #e5e7eb;text-align:right;font-size:11px;color:#6b7280">Amount</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+
+    const subject = `New GoDesi sale: ${first.buyerName} (${newQty} ticket${newQty === 1 ? "" : "s"}, ${formatMinorMoney(
+      newAmountMinor,
+      newCurrency,
+    )}) — ${event.title}`;
+
+    const recipients = getSalesAlertEmails();
+    await Promise.allSettled(recipients.map((to) => sendEmail({ to, subject, html })));
+  } catch (err) {
+    console.error("[events] sales list alert failed:", err);
+  }
 }
