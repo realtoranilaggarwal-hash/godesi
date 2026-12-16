@@ -6,13 +6,16 @@ import { deleteBusinessAction } from "@/app/actions/admin";
 import { emptyState } from "@/lib/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/forms/FormError";
+import { Field, inputClass } from "@/components/ui";
 
 export function DeleteBusinessForm({
   businessId,
   businessName,
+  notifyEmails = [],
 }: {
   businessId: string;
   businessName: string;
+  notifyEmails?: string[];
 }) {
   const [confirming, setConfirming] = useState(false);
   const [state, formAction] = useFormState(deleteBusinessAction, emptyState);
@@ -40,6 +43,21 @@ export function DeleteBusinessForm({
         Permanently delete &ldquo;{businessName}&rdquo; and its reviews, deals,
         and media? This cannot be undone.
       </p>
+      <Field
+        label="Send confirmation email to (optional)"
+        hint={
+          notifyEmails.length > 0
+            ? `Will also notify ${notifyEmails.join(", ")} automatically.`
+            : "No email is saved on this listing — enter one if you want to notify the business."
+        }
+      >
+        <input
+          name="notifyEmail"
+          type="email"
+          className={inputClass}
+          placeholder="business@example.com"
+        />
+      </Field>
       <div className="flex flex-wrap items-center gap-2">
         <SubmitButton variant="danger" pendingLabel="Deleting...">
           Yes, permanently delete

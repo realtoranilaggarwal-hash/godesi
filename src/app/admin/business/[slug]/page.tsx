@@ -137,6 +137,13 @@ export default async function StaffBusinessEditPage({
           <DeleteBusinessForm
             businessId={business.id}
             businessName={business.name}
+            notifyEmails={Array.from(
+              new Set(
+                [business.owner?.email, business.publicEmail]
+                  .map((e) => e?.trim())
+                  .filter((e): e is string => Boolean(e)),
+              ),
+            )}
           />
         </Card>
       ) : null}
