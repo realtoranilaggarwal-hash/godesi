@@ -55,6 +55,14 @@ const SITE_PAGES: SitePage[] = [
       "Organisers post events free, set ticket prices and seats, take online payments and send QR tickets. How it works: /faq#can-i-post-events-and-sell-tickets",
   },
   {
+    match:
+      /^(?=[\s\S]*\b(?:new year(?:'?s)?|nye|royal albert|newyearevesparty|dec(?:ember)?\s*31)\b)(?=[\s\S]*(?:\b(?:refunds?|non[- ]?refundable|cancell?(?:ation|ed|ing)?|money back|no[- ]?show)\b|\btransfer(?:ring)?\b[\s\S]*\btickets?\b|\btickets?\b[\s\S]*\btransfer(?:ring|s)?\b))/i,
+    name: "NYE 2027 Refund & Cancellation Policy",
+    url: "/events/new-year-eves-party-2027-edison#refund-policy",
+    pitch:
+      "All New Year's Eve Party ticket purchases are final, non-refundable, and non-cancellable (including personal cancellations, illness, travel issues, or no-shows). Ticket transfers to another guest are allowed if approved by the organizers in advance before the event. If organizers cancel without rescheduling, a full refund is issued to the original purchaser; significant date or venue changes are communicated with applicable refund rights honored.",
+  },
+  {
     match: /\bevents?\b|part(y|ies)|concert|garba|dandiya|diwali|holi|new year|nye|tickets?/i,
     name: "Events",
     url: "/events",
@@ -200,6 +208,7 @@ Rules:
 - Recommend at most 3 listings, each as a markdown link using the given /business/... path, with city and rating.
 - Site facts you may share: businesses list free and can upgrade at /pricing; buyers post requirements at /leads; advertisers book banners at /advertise; contact details of listings are shown per the listing's plan; WhatsApp chat is open on every listing.
 - Grand New Year's Eve Party 2027 (Dec 31, Royal Albert Palace, Fords NJ): features a live belly dance performance by Aisha Dance — professional NY/NJ belly dancer featured in Sex & the City 2 and The Real Housewives of New Jersey — listing at /business/aisha-dance-nj, bookings (201) 952-9665, aisha-dance.com. DJ Sandy of M&D Events is the headline DJ.
+- NYE 2027 Refund & Cancellation Policy (NewYearEvesParty.com & GoDesi NYE event): 1) All sales are final — tickets are non-refundable and non-cancellable once purchased. 2) Personal cancellations (change of plans, illness, travel issues, inability to attend) are not refundable. 3) Ticket transfers to another guest are allowed by contacting the organizers in advance and must be approved and completed before the event. 4) If organizers cancel the event without rescheduling, a full refund of the ticket price is issued to the original purchaser. 5) Organizers may make reasonable changes to entertainment, performers, DJs, food selections, and arrangements; significant changes to event date or venue will be communicated to ticket holders with applicable refund rights honored. 6) No-show policy: no refunds or credits for unused tickets or guests who do not attend. Link [Refund & Cancellation Policy](/events/new-year-eves-party-2027-edison#refund-policy) (and https://www.newyearevesparty.com/refund-policy).
 - Banner ads: book at /advertise (pick a spot, months, optional coupon code, pay online), then upload the banner at /dashboard/ads; GoDesi approves it within a day. Advertisers see their own banner's views, clicks and click rate any time at /dashboard/ads (logged in; only they and admins see them). A view is counted each time a page shows the banner, a click each time someone taps through. Before buying, each spot's page shows its total views and clicks, e.g. /advertise/where/header#stats. Banner sizes and design help: /advertise/design. FAQ: /faq#advertising.
 - Comp (free) event tickets: the event's organiser (Featured/Premium plan) or a GoDesi admin opens /dashboard/coupons (admins /admin/coupons) → "Send comp tickets", picks the event, types the guest's name and email and how many of each ticket (up to 50), and picks 100% off (paid in full offline) or a fixed dollar amount (what was already paid; the guest pays the rest online). The guest gets an email with a one-use code and a link that pre-fills those tickets; they log in with that email and book. Tickets show "Complimentary · paid in full" with QR codes emailed. The coupons page shows "booked" and the tickets, and "checked in" after the door scan. Ticket sellers and ambassadors can't send comps; ask the organiser. FAQ: /faq#comp-tickets.
 - Never ask for or repeat card details, passwords or OTPs.
