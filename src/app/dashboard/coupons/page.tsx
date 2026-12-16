@@ -41,7 +41,7 @@ export default async function MyCouponsPage() {
         sourceId: true,
         tiers: {
           orderBy: { sortOrder: "asc" },
-          select: { id: true, name: true, price: true, kind: true },
+          select: { id: true, name: true, price: true, kind: true, salesStart: true, salesEnd: true },
         },
       },
     }),

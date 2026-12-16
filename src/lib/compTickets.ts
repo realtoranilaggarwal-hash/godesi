@@ -1,4 +1,5 @@
 import type { CouponEventOption } from "@/components/forms/CouponForms";
+import { effectiveTierPrice } from "@/lib/ticketTiers";
 
 /** Event dropdown rows for the coupon forms, dated in New Jersey time. */
 export function compEventOptions(
@@ -32,7 +33,14 @@ export function compTicketEventOptions(
     startsAt: Date;
     currency: string;
     sourceId: string | null;
-    tiers: { id: string; name: string; price: number; kind: string }[];
+    tiers: {
+      id: string;
+      name: string;
+      price: number;
+      kind: string;
+      salesStart?: Date | null;
+      salesEnd?: Date | null;
+    }[];
   }[],
 ): CouponEventOption[] {
   return compEventOptions(
@@ -42,7 +50,15 @@ export function compTicketEventOptions(
         ...event,
         tiers: event.tiers
           .filter((tier) => tier.kind !== "SPONSOR")
-          .map(({ id, name, price }) => ({ id, name, price })),
+          .map((tier) => ({
+            id: tier.id,
+            name: tier.name,
+            price: effectiveTierPrice({
+              ...tier,
+              salesStart: tier.salesStart ?? null,
+              salesEnd: tier.salesEnd ?? null,
+            }),
+          })),
       }))
       .filter((event) => event.tiers.length),
   );

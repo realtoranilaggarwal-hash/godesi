@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { effectiveTierPrice } from "@/lib/ticketTiers";
 import { db } from "@/lib/db";
 import { requireRole, requireUser } from "@/lib/auth";
 import { type ActionState, fieldError } from "@/lib/actions";
@@ -252,7 +253,7 @@ export async function sendCompTicketsAction(
         tiers: {
           where: { kind: { not: "SPONSOR" } },
           orderBy: { sortOrder: "asc" },
-          select: { id: true, name: true, price: true },
+          select: { id: true, name: true, price: true, salesStart: true, salesEnd: true, kind: true },
         },
       },
     });
@@ -274,7 +275,7 @@ export async function sendCompTicketsAction(
       }
       if (!quantity) continue;
       tierLimits.push({ tierId: tier.id, name: tier.name, maxQuantity: quantity });
-      totalMajor += tier.price * quantity;
+      totalMajor += effectiveTierPrice(tier) * quantity;
     }
     if (!tierLimits.length) {
       return { error: "Enter how many of at least one ticket type." };

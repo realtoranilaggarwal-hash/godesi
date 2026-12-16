@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { tierOnSale } from "@/lib/ticketTiers";
+import { effectiveTierPrice, tierOnSale } from "@/lib/ticketTiers";
 import { pingIndexNowInBackground } from "@/lib/indexNow";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -667,8 +667,9 @@ export async function bookTicketAction(
     const eventLeft = seatsLeft(event);
     if (!event.tiers.length && event.sourceId === null && eventLeft < totalQuantity)
       return { error: `Only ${eventLeft} seat(s) left for this event.` };
+    const now = new Date();
     for (const line of lines) {
-      if (line.tier && !tierOnSale(line.tier))
+      if (line.tier && !tierOnSale(line.tier, now))
         return { error: `${line.tier.name} tickets are not on sale right now.` };
       if (line.tier && tierSeatsLeft(line.tier, event.tiers) < line.quantity)
         return {
@@ -684,11 +685,14 @@ export async function bookTicketAction(
     if (poolLeft !== null && poolLeft < ticketQuantity)
       return { error: `Only ${poolLeft} seat(s) left for this event.` };
 
-    const priced = lines.map((line) => ({
-      ...line,
-      unitMinor: toMinor(line.tier ? line.tier.price : event.price),
-      subtotalMinor: toMinor((line.tier ? line.tier.price : event.price) * line.quantity),
-    }));
+    const priced = lines.map((line) => {
+      const unitPrice = line.tier ? effectiveTierPrice(line.tier, now) : event.price;
+      return {
+        ...line,
+        unitMinor: toMinor(unitPrice),
+        subtotalMinor: toMinor(unitPrice * line.quantity),
+      };
+    });
     const ticketLines = priced.map((line) => ({
       tierId: line.tier?.id ?? null,
       quantity: line.quantity,
@@ -1216,7 +1220,14 @@ export async function previewTicketCouponAction(input: {
   const user = await requireUser();
   const event = await db.event.findUnique({
     where: { id: input.eventId },
-    select: { id: true, price: true, currency: true, tiers: { select: { id: true, price: true } } },
+    select: {
+      id: true,
+      price: true,
+      currency: true,
+      tiers: {
+        select: { id: true, name: true, price: true, salesStart: true, salesEnd: true, kind: true },
+      },
+    },
   });
   if (!event) return { ok: false, error: "This event no longer exists." };
   const ticketLines = input.lines.flatMap((line) => {
@@ -1224,7 +1235,7 @@ export async function previewTicketCouponAction(input: {
     if (!quantity) return [];
     const tier = line.tierId ? event.tiers.find((item) => item.id === line.tierId) : null;
     if (line.tierId && !tier) return [];
-    return [{ tierId: tier?.id ?? null, quantity, unitMinor: toMinor(tier ? tier.price : event.price) }];
+    return [{ tierId: tier?.id ?? null, quantity, unitMinor: toMinor(tier ? effectiveTierPrice(tier) : event.price) }];
   });
   const subtotalMinor = ticketLines.reduce((sum, line) => sum + line.quantity * line.unitMinor, 0);
   if (!subtotalMinor) return { ok: false, error: "Pick a paid ticket to use a coupon." };
