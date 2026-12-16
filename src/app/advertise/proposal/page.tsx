@@ -572,8 +572,8 @@ export default async function ProposalPage({
         ))}
       </ul>
 
-      <section className="space-y-3">
-        <h2 className="text-xl font-black text-slate-900">What each package is worth</h2>
+      <section className="space-y-3 print:break-before-page">
+        <h2 className="text-xl font-black text-slate-900 print:break-after-avoid">What each package is worth</h2>
         <div className="grid gap-4 md:grid-cols-2 print:grid-cols-2">
           <ValueTable
             title={

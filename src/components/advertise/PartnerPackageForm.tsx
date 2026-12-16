@@ -18,11 +18,19 @@ function PayButton({ price, originalPrice }: { price: number; originalPrice?: nu
   const { pending } = useFormStatus();
   return (
     <Button type="submit" disabled={pending} className="w-full py-3 text-base sm:w-auto">
-      {pending
-        ? "Opening secure checkout…"
-        : originalPrice && originalPrice > price
-          ? `💳 Pay $${price.toLocaleString("en-US")} (reg. $${originalPrice.toLocaleString("en-US")}) & get started`
-          : `💳 Pay $${price.toLocaleString("en-US")} & get started`}
+      {pending ? (
+        "Opening secure checkout…"
+      ) : originalPrice && originalPrice > price ? (
+        <>
+          💳 Pay{" "}
+          <span className="mx-1 font-semibold opacity-75 line-through">
+            ${originalPrice.toLocaleString("en-US")}
+          </span>
+          ${price.toLocaleString("en-US")} &amp; get started
+        </>
+      ) : (
+        `💳 Pay $${price.toLocaleString("en-US")} & get started`
+      )}
     </Button>
   );
 }
