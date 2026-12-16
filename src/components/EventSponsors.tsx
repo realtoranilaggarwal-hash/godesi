@@ -41,13 +41,26 @@ export function EventSponsors({
       ) : null}
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {sponsors.map((sponsor) => {
-          const photo = sponsorPhoto(sponsor);
+          const isMajorSponsor =
+            sponsor.business.slug === "suhag-jewelers-iselin";
+          const photo = isMajorSponsor
+            ? "/banners/suhag/suhag-logo.png"
+            : sponsorPhoto(sponsor);
           const discount = rewardOpen ? sponsorDiscountLabel(sponsor) : null;
           return (
             <li
               key={sponsor.id}
-              className="flex flex-col items-center rounded-2xl border border-amber-200 bg-amber-50/60 p-3 text-center"
+              className={
+                isMajorSponsor
+                  ? "col-span-2 flex flex-col items-center rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 via-white to-rose-50/60 p-4 text-center shadow-md sm:col-span-3"
+                  : "flex flex-col items-center rounded-2xl border border-amber-200 bg-amber-50/60 p-3 text-center"
+              }
             >
+              {isMajorSponsor ? (
+                <span className="mb-2 rounded-full bg-amber-500 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                  Official Gold Sponsor
+                </span>
+              ) : null}
               <Link
                 href={`/business/${sponsor.business.slug}?src=sponsor`}
                 className="flex flex-col items-center gap-2"
@@ -55,9 +68,13 @@ export function EventSponsors({
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={proxyImage(photo)}
+                    src={isMajorSponsor ? photo : proxyImage(photo)}
                     alt={sponsor.business.name}
-                    className="h-20 w-20 rounded-full border-2 border-amber-300 bg-white object-cover"
+                    className={
+                      isMajorSponsor
+                        ? "h-24 w-auto max-w-[280px] rounded-xl border-2 border-amber-300 bg-[#fffaf0] object-contain p-2 shadow-sm"
+                        : "h-20 w-20 rounded-full border-2 border-amber-300 bg-white object-cover"
+                    }
                     loading="lazy"
                   />
                 ) : (
@@ -65,7 +82,13 @@ export function EventSponsors({
                     {initials(sponsor.business.name)}
                   </span>
                 )}
-                <span className="text-sm font-bold text-slate-900 hover:underline">
+                <span
+                  className={
+                    isMajorSponsor
+                      ? "text-base font-extrabold text-slate-900 hover:underline"
+                      : "text-sm font-bold text-slate-900 hover:underline"
+                  }
+                >
                   {sponsor.business.name}
                 </span>
               </Link>

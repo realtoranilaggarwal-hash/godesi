@@ -1,0 +1,158 @@
+export type NyeMiniBlogPost = {
+  slug: string;
+  buttonLabel: string;
+  badge: string;
+  title: string;
+  excerpt: string;
+  image: string;
+  /** True for top-tier $2,000 sponsor (Suhag Jewelers) so logo & card render noticeably bigger. */
+  featured?: boolean;
+  /** Optional promotional banner shown inside the article. */
+  bannerImage?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  publishedAt: string;
+  paragraphs: string[];
+  namesList?: string[];
+};
+
+export const NYE_2027_SUPPORTER_NAMES: string[] = [
+  "Ankur Vyas",
+  "Jayesh Shah",
+  "Mohit Grover",
+  "Shailesh Morzaria",
+  "Mitul",
+  "Saumik Sarkar",
+  "Kevin Jasani",
+  "Mahipal Komatreddy",
+  "Vidhi Shah",
+  "Anil Dhotre",
+  "Ravi Kumar Rudramuniswamy",
+  "Pandit Lakshman Ji",
+];
+
+export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
+  {
+    slug: "suhag-jewelers-nye-2027-gold-sponsor",
+    buttonLabel: "Suhag Jewelers",
+    badge: "Official Gold Sponsor",
+    title: "Thank You Suhag Jewelers — Official Gold Sponsor of NYE 2027!",
+    excerpt:
+      "A heartfelt thank you to Suhag Jewelers on Oak Tree Road, Iselin NJ — our proud Official Gold Sponsor helping bring the Grand New Year's Eve 2027 celebration to life.",
+    image: "/banners/suhag/suhag-logo.png",
+    bannerImage: "/banners/suhag/suhag-728x90.png",
+    featured: true,
+    ctaLabel: "Visit Suhag Jewelers",
+    ctaHref: "https://suhagjewelers.com/",
+    publishedAt: "2026-12-15",
+    paragraphs: [
+      "We are deeply grateful to Suhag Jewelers for stepping up as an Official Gold Sponsor of the Grand New Year's Eve 2027 Party at Royal Albert's Palace in Edison, NJ. Their generous support helps make this community celebration bigger, brighter, and more memorable for every family attending.",
+      "Located in the heart of Oak Tree Road at 1367 Oak Tree Rd, Iselin, NJ, Suhag Jewelers is renowned across the tri-state area for certified 22KT gold jewelry, 18KT designer diamond pieces, custom bridal sets, and trusted craftsmanship.",
+      "Before the New Year's Eve celebrations begin — or anytime you are shopping for weddings, anniversaries, or festive gifts — stop by Suhag Jewelers or explore their collection online at suhagjewelers.com and let them know you saw them on GoDesi and NewYearEvesParty.com!",
+    ],
+  },
+  {
+    slug: "prakash-parmar-live-singer-nye-2027",
+    buttonLabel: "Prakash Parmar (Live Singer)",
+    badge: "Live Singer Spotlight",
+    title: "Singing Live for Us: Prakash Parmar at NYE 2027!",
+    excerpt:
+      "Get ready for an unforgettable live Bollywood vocal performance! Huge credit and thank you to acclaimed singer Prakash Parmar for performing live at our Grand New Year's Eve Party.",
+    image: "/events/speakers/prakash-parmar.jpg",
+    bannerImage: "/banners/prakash-parmar/prakash-parmar-728x90.png",
+    ctaLabel: "Book or Listen to Prakash Parmar",
+    ctaHref: "https://www.prakashparmar.net/",
+    publishedAt: "2026-12-15",
+    paragraphs: [
+      "What makes a New Year's Eve celebration truly electric? Live music that brings the entire ballroom to its feet! We are proud to give special credit and a big thank you to Prakash Parmar, who is singing live for us at the Grand New Year's Eve 2027 Party at Royal Albert's Palace.",
+      "Known across New Jersey and the tri-state area for his soulful voice, Bollywood classics, Sufi hits, Garba energy, and live Desi band concerts, Prakash Parmar turns every celebration into a concert-level experience.",
+      "Planning a wedding, sangeet, reception, anniversary, or community gala in 2027? Support our featured artist and book Prakash Parmar & Desi Live Band at prakashparmar.net.",
+    ],
+  },
+  {
+    slug: "thank-you-nye-2027-supporters-and-guests",
+    buttonLabel: "Thank You — All Supporters",
+    badge: "Community Thank You",
+    title: "Thank You to Our NYE 2027 Supporters & Early Ticket Buyers!",
+    excerpt:
+      "A big, heartfelt thank you to every single guest and family who already secured their seats and supported our Grand New Year's Eve 2027 celebration.",
+    image: "/banners/suhag/suhag-320x100.png",
+    ctaLabel: "Get Your NYE 2027 Tickets",
+    ctaHref: "/events/new-year-eves-party-2027-edison",
+    publishedAt: "2026-12-15",
+    paragraphs: [
+      "Our Grand New Year's Eve 2027 Party at Royal Albert's Palace is built by and for our community. We want to pause and say a warm, genuine thank you to every person who has already joined in and supported the event!",
+      "Here are the wonderful community members and early supporters who have already reserved their spots to ring in 2027 together:",
+      "Thank you for believing in our celebration and bringing your friends and family along. We can't wait to celebrate with all of you on December 31st!",
+    ],
+    namesList: NYE_2027_SUPPORTER_NAMES,
+  },
+  {
+    slug: "virani-jewelers-nye-2027-sponsor",
+    buttonLabel: "Virani Jewelers",
+    badge: "Sponsor Spotlight",
+    title: "Thank You Virani Jewelers — NYE 2027 Community Sponsor",
+    excerpt:
+      "Thank you to Virani Jewelers on Oak Tree Road, Iselin NJ for supporting the New Year's Eve 2027 celebration and our tri-state Desi community.",
+    image: "/banners/suhag/suhag-320x100.png",
+    ctaLabel: "Visit Virani Jewelers",
+    ctaHref: "https://viranijewelers.com/",
+    publishedAt: "2026-12-15",
+    paragraphs: [
+      "We extend a warm thank you to Virani Jewelers for supporting the GoDesi & NewYearEvesParty.com New Year's Eve 2027 celebration.",
+      "Celebrated for their exquisite 22K gold and bridal jewelry collections on Oak Tree Road in Iselin, NJ, Virani Jewelers continues to be a proud pillar of our local South Asian business community.",
+    ],
+  },
+  {
+    slug: "shree-hari-entertainment-nye-2027",
+    buttonLabel: "Shree Hari Entertainment",
+    badge: "Partner Spotlight",
+    title: "Thank You Shree Hari Entertainment — Bringing the Energy to NYE 2027",
+    excerpt:
+      "A big shoutout to Shree Hari Entertainment for partnering with us to deliver unforgettable sound, lighting, and festive vibes for New Year's Eve 2027.",
+    image: "/events/speakers/prakash-parmar.jpg",
+    ctaLabel: "Explore NYE 2027 Event",
+    ctaHref: "/events/new-year-eves-party-2027-edison",
+    publishedAt: "2026-12-15",
+    paragraphs: [
+      "Thank you to Shree Hari Entertainment for supporting our Grand New Year's Eve 2027 celebration at Royal Albert's Palace.",
+      "Their passion for South Asian entertainment and community gatherings helps keep the dance floor packed all night long.",
+    ],
+  },
+  {
+    slug: "agrawal-samaj-usa-nye-2027",
+    buttonLabel: "Agrawal Samaj USA",
+    badge: "Community Partner",
+    title: "Thank You Agrawal Samaj USA — Community Partner for NYE 2027",
+    excerpt:
+      "We are proud to recognize Agrawal Samaj USA for supporting our New Year's Eve 2027 family celebration in Edison, NJ.",
+    image: "/banners/suhag/suhag-320x100.png",
+    ctaLabel: "View Event Details",
+    ctaHref: "/events/new-year-eves-party-2027-edison",
+    publishedAt: "2026-12-15",
+    paragraphs: [
+      "A sincere thank you to Agrawal Samaj USA for standing with us as a community partner for the Grand New Year's Eve 2027 celebration.",
+      "Together, we are bringing families, friends, and local leaders together for a joyful start to 2027.",
+    ],
+  },
+  {
+    slug: "md-events-dj-sandy-nye-2027",
+    buttonLabel: "M&D Events & DJ Sandy",
+    badge: "Music & Events",
+    title: "Thank You M&D Events & DJ Sandy — NYE 2027 Entertainment",
+    excerpt:
+      "Big thanks to M&D Events and DJ Sandy for bringing non-stop Bollywood, Bhangra, and Top-40 beats to our New Year's Eve 2027 ballroom.",
+    image: "/events/speakers/prakash-parmar.jpg",
+    ctaLabel: "Reserve Your Seats",
+    ctaHref: "/events/new-year-eves-party-2027-edison",
+    publishedAt: "2026-12-15",
+    paragraphs: [
+      "Thank you to M&D Events and DJ Sandy for joining our NYE 2027 entertainment lineup and helping spread the word across New Jersey.",
+      "Expect high-energy Bollywood, Bhangra, Garba fusion, and Top-40 countdown mixes from start to finish!",
+    ],
+  },
+];
+
+export function getNyeMiniBlogBySlug(postSlug: string) {
+  return NYE_2027_MINI_BLOGS.find((p) => p.slug === postSlug) ?? null;
+}
