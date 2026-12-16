@@ -79,6 +79,14 @@ export function PartnerPackageForm({
   const [upgrade5Years, setUpgrade5Years] = useState(false);
 
   useEffect(() => {
+    if (!promoCode) {
+      setCode("");
+    } else if (!promoExpired && defaultCode) {
+      setCode(defaultCode);
+    }
+  }, [defaultCode, promoCode, promoExpired]);
+
+  useEffect(() => {
     if (!promoCode || !promoExpiresAtMs) return;
     let targetExpiry = promoExpiresAtMs;
     try {

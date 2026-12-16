@@ -701,7 +701,7 @@ export default async function ProposalPage({
           business days.
         </p>
         <PartnerPackageForm
-          key={`${searchParams.tier ?? "starter"}-${promoActive ? PARTNER_PROMO_CODE : ""}`}
+          key={searchParams.tier ?? "starter"}
           tiers={tierOptions}
           defaultTier={searchParams.tier}
           defaultCode={promoActive ? PARTNER_PROMO_CODE : ""}
