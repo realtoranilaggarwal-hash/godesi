@@ -1,5 +1,6 @@
 import { cachedQuery } from "@/lib/cache";
 import { db } from "@/lib/db";
+import { effectiveTierPrice } from "@/lib/ticketTiers";
 
 export const NYE_SLUG = "new-year-eves-party-2027-edison";
 export const NYE_PARTY_URL = "https://www.newyearevesparty.com";
@@ -25,7 +26,9 @@ export const nyePrices = cachedQuery("proposal-nye-prices", 3600, async () => {
       (!tier.salesEnd || tier.salesEnd.getTime() > now),
   );
   const lowest = (pattern: RegExp) => {
-    const prices = onSale.filter((tier) => pattern.test(tier.name)).map((tier) => tier.price);
+    const prices = onSale
+      .filter((tier) => pattern.test(tier.name))
+      .map((tier) => effectiveTierPrice(tier));
     return prices.length ? Math.min(...prices) : null;
   };
   return {

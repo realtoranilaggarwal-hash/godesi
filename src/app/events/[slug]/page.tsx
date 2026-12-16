@@ -81,7 +81,14 @@ import { EventSponsors } from "@/components/EventSponsors";
 import { NyeMiniBlogButtons } from "@/components/NyeMiniBlogButtons";
 import { SponsorRequestsPanel } from "@/components/SponsorRequestsPanel";
 import { sponsorsForEvent } from "@/lib/sponsors";
-import { tierOnSale, tierWindowLabel } from "@/lib/ticketTiers";
+import {
+  DAILY_BUMP_DOLLARS,
+  earlyExtensionInfo,
+  effectiveTierPrice,
+  isExtendedEarlyTier,
+  tierOnSale,
+  tierWindowLabel,
+} from "@/lib/ticketTiers";
 import { venmoPayUrl, venmoQrDataUrl, zelleQrDataUrl } from "@/lib/offlinePay";
 
 type SpeakerRow =
@@ -1012,11 +1019,37 @@ export default async function EventPage({
             (ticketTiers.length || event.price) ? (
               <div className="rounded-2xl border-2 border-indigo-100 bg-indigo-50/50 p-3">
                 <p className="text-sm font-bold text-indigo-900">🎟️ Tickets</p>
+                {(() => {
+                  const ext = earlyExtensionInfo();
+                  const hasExtendedTier =
+                    ext &&
+                    ticketTiers.some(
+                      (tier) => isExtendedEarlyTier(tier) && tierOnSale(tier),
+                    );
+                  if (!hasExtendedTier || !ext) return null;
+                  return (
+                    <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                      <p className="font-bold">
+                        Extended to {ext.todayLabel} on public demand!
+                      </p>
+                      <p className="mt-0.5 text-amber-900">
+                        {ext.isLastDay
+                          ? `Early-bird tickets (originally ending Dec 15) are on their final extended day today (${ext.todayLabel}). Regular pricing starts Dec 26 — book today to lock in today's rate.`
+                          : `Early-bird tickets (originally ending Dec 15) are extended daily through Dec 25 on public demand. Prices increase by $${DAILY_BUMP_DOLLARS} every day until regular pricing starts Dec 26 — book today to lock in today's lower rate.`}
+                      </p>
+                    </div>
+                  );
+                })()}
                 {ticketTiers.length ? (
                   <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {ticketTiers.map((tier) => {
                       const onSale = tierOnSale(tier);
                       const available = onSale && ticketSeatsLeft(tier) > 0;
+                      const livePrice = effectiveTierPrice(tier);
+                      const couponedPrice = linkCouponPrice({
+                        id: tier.id,
+                        price: livePrice,
+                      });
                       const rowContent = (
                         <>
                           <span className="min-w-0">
@@ -1044,14 +1077,14 @@ export default async function EventPage({
                             </span>
                           </span>
                           <span className="shrink-0 font-black text-indigo-700">
-                            {!tier.price ? (
+                            {!livePrice ? (
                               "Free"
-                            ) : linkCouponPrice(tier) !== null ? (
+                            ) : couponedPrice !== null ? (
                               <>
                                 <span className="mr-1 text-xs font-semibold text-slate-400 line-through">
-                                  {formatMoney(tier.price, event.currency)}
+                                  {formatMoney(livePrice, event.currency)}
                                 </span>
-                                {formatMoneyExact(linkCouponPrice(tier) ?? tier.price, event.currency)}
+                                {formatMoneyExact(couponedPrice, event.currency)}
                                 {linkCouponCap(tier.id) ? (
                                   <span className="ml-1 text-xs font-semibold text-slate-500">
                                     (first {linkCouponCap(tier.id)})
@@ -1059,7 +1092,7 @@ export default async function EventPage({
                                 ) : null}
                               </>
                             ) : (
-                              formatMoney(tier.price, event.currency)
+                              formatMoney(livePrice, event.currency)
                             )}
                           </span>
                         </>
@@ -1506,7 +1539,7 @@ export default async function EventPage({
                     .map((tier) => ({
                       id: tier.id,
                       name: tier.name,
-                      price: tier.price,
+                      price: effectiveTierPrice(tier),
                       seatsLeft: ticketSeatsLeft(tier),
                     }))}
                   promoCodesHref={
