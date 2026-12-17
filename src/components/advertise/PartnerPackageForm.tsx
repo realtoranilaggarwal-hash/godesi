@@ -225,15 +225,17 @@ export function PartnerPackageForm({
           <Field
             label="Promo code"
             hint={
-              promoApplied
+              promoApplied && selectedSavings > 0
                 ? `Code ${promoCode} applied — you save $${selectedSavings.toLocaleString("en-US")}!`
-                : code.trim()
-                  ? "Code not recognized — regular price applies."
-                  : `Optional — enter ${promoCode} before the 1-minute timer expires.`
+                : promoApplied
+                  ? "This tier has reached regular price — regular price applies here."
+                  : code.trim()
+                    ? "Code not recognized — regular price applies."
+                    : `Optional — enter ${promoCode} (price rises $1/min until regular price).`
             }
           >
             <input
-              name="code"
+              name={selectedSavings > 0 ? "code" : undefined}
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder={promoCode}
