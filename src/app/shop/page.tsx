@@ -7,6 +7,7 @@ import { LinkImpressions } from "@/components/LinkImpressions";
 import { StoreOfferCard } from "@/components/StoreOfferCard";
 import { MarketingShopCard } from "@/components/MarketingShopCard";
 import { TemuPicks } from "@/components/TemuPicks";
+import { EbayFeaturedDeals } from "@/components/EbayFeaturedDeals";
 import { Card } from "@/components/ui";
 import { db } from "@/lib/db";
 import { LISTING_INCLUDE, listingWhere } from "@/lib/listings";
@@ -161,6 +162,8 @@ export default async function ShopPage() {
           label="Shop GoDesi picks (paid link)"
         />
       </Card>
+
+      <EbayFeaturedDeals />
 
       <Card className="flex flex-col gap-3 border-pink-200 bg-pink-50/60 sm:flex-row sm:items-center sm:justify-between">
         <div>

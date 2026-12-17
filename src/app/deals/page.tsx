@@ -8,6 +8,7 @@ import { FeaturedOfferBar } from "@/components/FeaturedOfferBar";
 import { DealCard } from "@/components/DealCard";
 import { StoreOfferCard } from "@/components/StoreOfferCard";
 import { TemuPicks } from "@/components/TemuPicks";
+import { EbayFeaturedDeals } from "@/components/EbayFeaturedDeals";
 import {
   AmazonBusinessCardDeal,
   NewYearPartyAmazonDeal,
@@ -78,6 +79,8 @@ export default async function DealsPage({
       {active ? null : <AmazonBusinessCardDeal />}
 
       {active ? null : <NewYearPartyAmazonDeal />}
+
+      {active ? null : <EbayFeaturedDeals />}
 
       {active ? null : <DealOfTheDay />}
 
