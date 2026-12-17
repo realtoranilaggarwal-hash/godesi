@@ -49,6 +49,7 @@ import { profileFactsList } from "@/lib/profileQuiz";
 import { thumbImage } from "@/lib/proxyImage";
 import { metaDescription, pageTitle } from "@/lib/seo";
 import { TrackVisit } from "@/components/TrackVisit";
+import { largeAvatar, personalScanRows, ScanCard } from "@/components/ScanCard";
 import { BusinessProfileGuide } from "@/components/BusinessProfileGuide";
 import { MemberEbookShelf } from "@/components/MemberEbookShelf";
 import { freePickUsed } from "@/app/actions/memberEbook";
@@ -86,9 +87,12 @@ export async function generateMetadata({
 
 export default async function PublicProfilePage({
   params,
+  searchParams,
 }: {
   params: { username: string };
+  searchParams: { src?: string };
 }) {
+  const fromQr = searchParams.src === "qr";
   const profile = await load(params.username);
   if (!profile) notFound();
 
@@ -97,7 +101,7 @@ export default async function PublicProfilePage({
     const visitor = await cachedCurrentUser();
     if (visitor?.id !== user.id && !(visitor && isStaff(visitor))) {
       if (user.business?.status === "APPROVED") {
-        redirect(`/business/${user.business.slug}`);
+        redirect(`/business/${user.business.slug}${fromQr ? "?src=qr" : ""}`);
       }
       return <PrivateProfile />;
     }
@@ -189,7 +193,34 @@ export default async function PublicProfilePage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      {isOwner || !user.username ? null : <TrackVisit username={user.username} />}
+      {isOwner || !user.username ? null : (
+        <TrackVisit username={user.username} fromQr={fromQr} />
+      )}
+      {fromQr && user.username && !user.personalProfileHidden ? (
+        <div className="mx-auto max-w-md">
+          {isOwner ? (
+            <p className="mb-3 rounded-2xl bg-indigo-50 px-4 py-2 text-center text-sm text-indigo-900">
+              👀 This is what people see when they scan your QR code. Add
+              your WhatsApp and social links in{" "}
+              <Link href="/dashboard/me" className="font-semibold underline">
+                My profile
+              </Link>{" "}
+              to fill it in.
+            </p>
+          ) : null}
+          <ScanCard
+            photo={largeAvatar(user.avatarUrl)}
+            name={properName(user.name)}
+            title={
+              user.headline ??
+              (user.business?.status === "APPROVED" ? user.business.category : null) ??
+              user.location
+            }
+            rows={personalScanRows(user)}
+            saveHref={`/${user.username}/vcf`}
+          />
+        </div>
+      ) : null}
       {isOwner && user.personalProfileHidden ? (
         <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           🔒 <strong>Your personal profile is hidden.</strong> Only you see this
@@ -302,6 +333,14 @@ export default async function PublicProfilePage({
               />
               Personal QR · download
             </a>
+            {isOwner ? (
+              <Link
+                href={`/${user.username}?src=qr`}
+                className="text-xs font-semibold text-indigo-700 hover:underline"
+              >
+                👀 See what people see when they scan it
+              </Link>
+            ) : null}
           </div>
         </div>
         {user.bio ? (

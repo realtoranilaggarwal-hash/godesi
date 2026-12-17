@@ -9,6 +9,51 @@ import { liveDealWhere } from "@/lib/deals";
 import { DigitalCardFace } from "@/components/DigitalCardFace";
 import { CardShareButton } from "@/components/CardShareButton";
 import { Card, EmptyState, LinkButton } from "@/components/ui";
+import {
+  businessScanRows,
+  largeAvatar,
+  personalScanRows,
+  ScanCard,
+} from "@/components/ScanCard";
+import { listingCover } from "@/lib/cityCovers";
+import { properName } from "@/lib/names";
+
+/** A phone-sized frame around the scan view, so members see it as scanners do. */
+function ScanPreview({
+  heading,
+  openHref,
+  children,
+}: {
+  heading: string;
+  openHref: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card>
+      <h2 className="text-lg font-bold">📱 {heading}</h2>
+      <p className="mt-1 text-sm text-slate-600">
+        Share your QR code anywhere: business card, flyer, shop counter or
+        WhatsApp. When someone scans it, their phone opens this card first, with
+        your full GoDesi profile below it.
+      </p>
+      <div className="mx-auto mt-4 max-w-[340px] rounded-[2.5rem] border-[10px] border-slate-900 bg-slate-900 shadow-xl">
+        <div className="max-h-[620px] overflow-y-auto rounded-[1.8rem] bg-slate-100">
+          {children}
+        </div>
+      </div>
+      <div className="mt-3 text-center">
+        <a
+          href={openHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm font-semibold text-indigo-700 hover:underline"
+        >
+          Open the scan view ↗
+        </a>
+      </div>
+    </Card>
+  );
+}
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My digital card" };
@@ -32,15 +77,34 @@ export default async function DashboardCardPage() {
 
   if (!business) {
     return (
-      <Card>
-        <EmptyState
-          title="No digital business card yet"
-          body="Create your free business card first and it will appear right here."
-        />
-        <div className="mt-4 text-center">
-          <LinkButton href="/dashboard/profile">Create my business card</LinkButton>
-        </div>
-      </Card>
+      <div className="mx-auto max-w-2xl space-y-4">
+        {user.username && !user.personalProfileHidden ? (
+          <ScanPreview
+            heading="What people see when they scan your QR"
+            openHref={`/${user.username}?src=qr`}
+          >
+            <ScanCard
+              preview
+              photo={largeAvatar(user.avatarUrl)}
+              name={properName(user.name)}
+              title={user.headline ?? user.location}
+              rows={personalScanRows(user)}
+              saveHref={`/${user.username}/vcf`}
+            />
+          </ScanPreview>
+        ) : null}
+        <Card>
+          <EmptyState
+            title="No digital business card yet"
+            body="Create your free business card first and it will appear right here."
+          />
+          <div className="mt-4 text-center">
+            <LinkButton href="/dashboard/profile">
+              Create my business card
+            </LinkButton>
+          </div>
+        </Card>
+      </div>
     );
   }
 
@@ -102,6 +166,31 @@ export default async function DashboardCardPage() {
           </Link>
         </div>
       </div>
+
+      <ScanPreview
+        heading="What people see when they scan your QR"
+        openHref={`/business/${business.slug}?src=qr`}
+      >
+        <ScanCard
+          preview
+          photo={
+            business.coverUrl ?? business.logoUrl ?? listingCover(business)
+          }
+          name={business.name}
+          title={
+            business.subcategoryRef?.name ??
+            business.categoryRef?.name ??
+            business.category
+          }
+          rows={businessScanRows(
+            business,
+            ownerPlan !== "FREE" && !business.hideContact,
+          )}
+          saveHref={
+            business.status === "APPROVED" ? `/card/${business.slug}/vcf` : null
+          }
+        />
+      </ScanPreview>
     </div>
   );
 }
