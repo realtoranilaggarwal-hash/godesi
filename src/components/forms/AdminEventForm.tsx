@@ -23,11 +23,8 @@ import { LiveStreamFields } from "@/components/forms/LiveStreamFields";
 import { AskReferredByField } from "@/components/forms/AskReferredByField";
 import { SpeakerRow } from "@/components/forms/SpeakerRow";
 import type { SpeakerDefaults } from "@/lib/eventSpeakers";
-import { slugify } from "@/lib/slug";
 
 const OTHER_HALL = "__other__";
-const GODESI_HALL_URL_RE =
-  /^(?:https?:\/\/(?:www\.)?godesi\.com)?\/venues\/[^/]+\/halls\//i;
 
 export type AdminEventValues = {
   id: string;
@@ -102,9 +99,6 @@ export function AdminEventForm({
   const [customHallMode, setCustomHallMode] = useState(
     Boolean(hallName.trim() && pickedVenue?.halls.length && !matchedHall),
   );
-  const [usesGodesiHallUrl] = useState(() =>
-    GODESI_HALL_URL_RE.test(event.venueUrl.trim()),
-  );
   const cities = Array.from(new Set(venues.map((item) => item.city))).sort();
   const pickVenue = (id: string) => {
     setPickedId(id);
@@ -120,26 +114,13 @@ export function AdminEventForm({
     }
   };
   const pickHall = (value: string) => {
-    const trimmedUrl = venueUrl.trim();
-    const isGodesiHallUrl = GODESI_HALL_URL_RE.test(trimmedUrl);
     if (value === OTHER_HALL) {
       setCustomHallMode(true);
       setHallName("");
-      if (isGodesiHallUrl) setVenueUrl(pickedVenue?.website ?? "");
       return;
     }
     setCustomHallMode(false);
     setHallName(value);
-    const canRestoreHallUrl =
-      usesGodesiHallUrl &&
-      (!trimmedUrl || trimmedUrl === (pickedVenue?.website ?? "").trim());
-    if (isGodesiHallUrl || canRestoreHallUrl) {
-      setVenueUrl(
-        value && pickedVenue
-          ? `https://godesi.com/venues/${pickedVenue.slug ?? pickedVenue.id}/halls/${slugify(value) || "hall"}`
-          : (pickedVenue?.website ?? ""),
-      );
-    }
   };
   // Rows below event.speakers.length are the saved speakers; later ones are new.
   const [speakerRows, setSpeakerRows] = useState(() =>
