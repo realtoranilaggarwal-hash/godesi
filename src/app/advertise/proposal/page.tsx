@@ -424,7 +424,7 @@ export default async function ProposalPage({
       </header>
 
       {nye ? (
-        <div id="best-yearly-deal" className="scroll-mt-3 space-y-4">
+        <div id="best-yearly-deal" className="scroll-mt-24 space-y-4">
           {showPromoBanner && promoLock ? (
             <OneTimePromoBanner
               promoCode={PARTNER_PROMO_CODE}
