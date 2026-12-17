@@ -23,8 +23,10 @@ import { LiveStreamFields } from "@/components/forms/LiveStreamFields";
 import { AskReferredByField } from "@/components/forms/AskReferredByField";
 import { SpeakerRow } from "@/components/forms/SpeakerRow";
 import type { SpeakerDefaults } from "@/lib/eventSpeakers";
+import { slugify } from "@/lib/slug";
 
 const OTHER_HALL = "__other__";
+const HALL_PATH_RE = /\/venues\/[^/]+\/halls\//i;
 
 export type AdminEventValues = {
   id: string;
@@ -117,10 +119,18 @@ export function AdminEventForm({
     if (value === OTHER_HALL) {
       setCustomHallMode(true);
       setHallName("");
+      if (HALL_PATH_RE.test(venueUrl)) setVenueUrl(pickedVenue?.website ?? "");
       return;
     }
     setCustomHallMode(false);
     setHallName(value);
+    if (HALL_PATH_RE.test(venueUrl)) {
+      setVenueUrl(
+        value && pickedVenue
+          ? `https://godesi.com/venues/${pickedVenue.slug ?? pickedVenue.id}/halls/${slugify(value) || "hall"}`
+          : (pickedVenue?.website ?? ""),
+      );
+    }
   };
   // Rows below event.speakers.length are the saved speakers; later ones are new.
   const [speakerRows, setSpeakerRows] = useState(() =>
