@@ -19,6 +19,7 @@ type Props = {
   initialUnlocked: boolean;
   initialAlbumUrl: string | null;
   initialHdImages: HdImage[];
+  creditOfficialPhotographer?: boolean;
 };
 
 export function EventPhotoGalleryClient({
@@ -31,6 +32,7 @@ export function EventPhotoGalleryClient({
   initialUnlocked,
   initialAlbumUrl,
   initialHdImages,
+  creditOfficialPhotographer = false,
 }: Props) {
   const [unlocked, setUnlocked] = useState(initialUnlocked);
   const [albumUrl, setAlbumUrl] = useState<string | null>(initialAlbumUrl);
@@ -55,7 +57,9 @@ export function EventPhotoGalleryClient({
   const [error, setError] = useState<string | null>(null);
 
   const shareUrl = `https://godesi.com/events/${eventSlug}`;
-  const hashtagCaption = `Had an amazing time at ${eventTitle}! 📸 Official photos by ${OFFICIAL_PHOTOGRAPHER.name} on GoDesi.com — #GoDesi #DSPhotography ${shareUrl}`;
+  const hashtagCaption = creditOfficialPhotographer
+    ? `Had an amazing time at ${eventTitle}! 📸 Official photos by ${OFFICIAL_PHOTOGRAPHER.name} on GoDesi.com — #GoDesi #DSPhotography ${shareUrl}`
+    : `Had an amazing time at ${eventTitle}! 📸 Event photos on GoDesi.com — #GoDesi ${shareUrl}`;
 
   const copyCaption = async () => {
     try {
@@ -131,15 +135,17 @@ export function EventPhotoGalleryClient({
         <div>
           <h2 className="text-lg font-bold text-slate-900">{heading}</h2>
           {albumTitle ? <p className="text-sm text-slate-500">{albumTitle}</p> : null}
-          <p className="mt-1 text-xs text-slate-600">
-            📸 Official Photographer of GoDesi.com:{" "}
-            <Link
-              href={OFFICIAL_PHOTOGRAPHER.href}
-              className="font-semibold text-indigo-700 underline hover:text-indigo-900"
-            >
-              {OFFICIAL_PHOTOGRAPHER.name} →
-            </Link>
-          </p>
+          {creditOfficialPhotographer ? (
+            <p className="mt-1 text-xs text-slate-600">
+              📸 Official Photographer of GoDesi.com:{" "}
+              <Link
+                href={OFFICIAL_PHOTOGRAPHER.href}
+                className="font-semibold text-indigo-700 underline hover:text-indigo-900"
+              >
+                {OFFICIAL_PHOTOGRAPHER.name} →
+              </Link>
+            </p>
+          ) : null}
         </div>
 
         {unlocked && albumUrl ? (
@@ -199,12 +205,14 @@ export function EventPhotoGalleryClient({
             <span>
               Love your photos? Tag <strong className="text-slate-900">#GoDesi</strong> when you post!
             </span>
-            <Link
-              href={OFFICIAL_PHOTOGRAPHER.href}
-              className="font-semibold text-indigo-700 underline"
-            >
-              Book {OFFICIAL_PHOTOGRAPHER.name} →
-            </Link>
+            {creditOfficialPhotographer ? (
+              <Link
+                href={OFFICIAL_PHOTOGRAPHER.href}
+                className="font-semibold text-indigo-700 underline"
+              >
+                Book {OFFICIAL_PHOTOGRAPHER.name} →
+              </Link>
+            ) : null}
           </div>
         </div>
       ) : (
@@ -245,7 +253,9 @@ export function EventPhotoGalleryClient({
                   {/* Diagonal watermark */}
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-950/20">
                     <span className="-rotate-24 rounded bg-black/35 px-2 py-0.5 text-[10px] font-black tracking-wide text-white/90 sm:text-xs">
-                      GoDesi.com • {OFFICIAL_PHOTOGRAPHER.shortCredit}
+                      {creditOfficialPhotographer
+                        ? `GoDesi.com • ${OFFICIAL_PHOTOGRAPHER.shortCredit}`
+                        : "GoDesi.com"}
                     </span>
                   </div>
                   <span className="pointer-events-none absolute bottom-1.5 right-1.5 rounded-md bg-indigo-600/90 px-1.5 py-0.5 text-[10px] font-bold text-white">

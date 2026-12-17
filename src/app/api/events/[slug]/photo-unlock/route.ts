@@ -129,10 +129,13 @@ export async function POST(
     });
 
     if (method === "REVIEW" && rating !== null && comment) {
+      const parts = name.split(/\s+/).filter(Boolean);
+      const publicAuthorName =
+        parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0] || name;
       await tx.eventReview.create({
         data: {
           eventId: event.id,
-          authorName: name,
+          authorName: publicAuthorName,
           rating,
           comment,
           source: "GoDesi Photo Gallery",

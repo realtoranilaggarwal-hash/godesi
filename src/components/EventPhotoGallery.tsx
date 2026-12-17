@@ -15,6 +15,8 @@ export async function EventPhotoGallery({
   url,
   heading = "Event photos",
   limit = 9,
+  bypassGate = false,
+  creditOfficialPhotographer = false,
 }: {
   eventId: string;
   eventSlug: string;
@@ -22,12 +24,14 @@ export async function EventPhotoGallery({
   url: string | null;
   heading?: string;
   limit?: number;
+  bypassGate?: boolean;
+  creditOfficialPhotographer?: boolean;
 }) {
   if (!url || !isAlbumLink(url)) return null;
 
   const cookieStore = cookies();
   const unlockCookie = cookieStore.get(photoUnlockCookieName(eventId))?.value;
-  const isUnlocked = verifyPhotoUnlockToken(eventId, unlockCookie);
+  const isUnlocked = bypassGate || verifyPhotoUnlockToken(eventId, unlockCookie);
 
   const { images, title } = await albumPreview(url);
 
@@ -50,6 +54,7 @@ export async function EventPhotoGallery({
       initialUnlocked={isUnlocked}
       initialAlbumUrl={isUnlocked ? url : null}
       initialHdImages={unlockedImages}
+      creditOfficialPhotographer={creditOfficialPhotographer}
     />
   );
 }

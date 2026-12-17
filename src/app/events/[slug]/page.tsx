@@ -50,6 +50,7 @@ import { EventJumpTabs } from "@/components/EventJumpTabs";
 import { EventClaimPitch } from "@/components/EventClaimPitch";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { EventPhotoGallery } from "@/components/EventPhotoGallery";
+import { isOfficialPhotographer } from "@/lib/officialPartners";
 import { eventTheme } from "@/lib/eventTheme";
 import { EventPartnerProof } from "@/components/forms/EventPartnerProof";
 import { Alert, Badge, Card, LinkButton } from "@/components/ui";
@@ -1232,6 +1233,10 @@ export default async function EventPage({
                     eventTitle={event.title}
                     url={event.albumUrl}
                     heading="Event photos"
+                    bypassGate={isOwnerOrDesk}
+                    creditOfficialPhotographer={event.speakers.some((s) =>
+                      isOfficialPhotographer(s.business?.slug),
+                    )}
                   />
                 </div>
               </details>
