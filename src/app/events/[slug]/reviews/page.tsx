@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/format";
 import { EventPhotoGallery } from "@/components/EventPhotoGallery";
+import { isOfficialPhotographer } from "@/lib/officialPartners";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,11 @@ async function loadEvent(slug: string) {
       status: true,
       albumUrl: true,
       reviewsAlbumUrl: true,
+      speakers: {
+        select: {
+          business: { select: { slug: true } },
+        },
+      },
       reviews: {
         where: { hidden: false },
         orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
@@ -116,6 +122,9 @@ export default async function EventReviewsPage({ params }: { params: { slug: str
         eventTitle={event.title}
         url={event.albumUrl}
         heading="Party photos"
+        creditOfficialPhotographer={event.speakers.some((s) =>
+          isOfficialPhotographer(s.business?.slug),
+        )}
       />
     </div>
   );
