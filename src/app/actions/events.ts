@@ -24,7 +24,9 @@ import {
 } from "@/lib/events";
 import { instantFrom, isEventZone, zoneForPlace } from "@/lib/time";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
-import { siteUrl, toMinor } from "@/lib/format";
+import { formatMinor, siteUrl, toMinor } from "@/lib/format";
+import { getOrStartCouponIpLock, markCouponIpLockClaimed } from "@/lib/couponDecay";
+import { escapeHtml, sendEmail } from "@/lib/email";
 import { isSupportedVideoUrl } from "@/lib/video";
 import { isAlbumLink } from "@/lib/photoAlbum";
 import {
@@ -709,8 +711,12 @@ export async function bookTicketAction(
       buyerId: user.id,
     });
 
+    const rawPayMethod = String(formData.get("payMethod") ?? "card");
+    const isOfflineSubmission = isOfflineMethod(rawPayMethod);
+
     let discountMinor = 0;
     let couponId: string | null = null;
+    let decayedCouponId: string | null = null;
     let eligibleMinor = priced.map((line) => line.subtotalMinor);
     if (parsed.data.couponCode) {
       const check = await checkCoupon({
@@ -723,9 +729,26 @@ export async function bookTicketAction(
         ticketLines,
       });
       if (!check.ok) return { error: check.error };
-      discountMinor = Math.min(check.discountMinor, subtotalMinor);
-      couponId = check.coupon.id;
       eligibleMinor = couponEligibleMinor(check.coupon, ticketLines);
+      if (check.coupon.discountKind === "PERCENT" && check.coupon.amount > 0 && check.coupon.amount < 100) {
+        const decay = await getOrStartCouponIpLock({
+          couponId: check.coupon.id,
+          couponCode: check.coupon.code,
+          initialPct: check.coupon.amount,
+          now,
+        });
+        if ((decay.expired || decay.currentPct <= 0) && !isOfflineSubmission) {
+          return {
+            error: `Coupon ${check.coupon.code} has collapsed to 0% and expired for your IP address/computer.`,
+          };
+        }
+        const totalEligible = eligibleMinor.reduce((sum, n) => sum + n, 0);
+        discountMinor = Math.min(Math.round((totalEligible * decay.currentPct) / 100), subtotalMinor);
+        decayedCouponId = check.coupon.id;
+      } else {
+        discountMinor = Math.min(check.discountMinor, subtotalMinor);
+      }
+      couponId = check.coupon.id;
     }
 
     /**
@@ -906,6 +929,9 @@ export async function bookTicketAction(
       if (!session.url)
         return { error: "We could not start the payment. Please try again." };
       destination = session.url;
+    }
+    if (decayedCouponId && (amountMinor === 0 || Boolean(offline))) {
+      await markCouponIpLockClaimed(decayedCouponId);
     }
   } catch (error) {
     return fieldError(error);
@@ -1208,6 +1234,13 @@ export type TicketCouponPreview =
       percent: number | null;
       /** Ticket types the code covers, each for at most `maxQuantity` tickets (null = every type, no cap). */
       tierLimits: { tierId: string; maxQuantity: number }[] | null;
+      decay?: {
+        initialPct: number;
+        currentPct: number;
+        firstSeenAtMs: number;
+        expiresAtMs: number;
+        eligibleMinor: number;
+      };
     }
   | { ok: false; error: string };
 
@@ -1250,6 +1283,38 @@ export async function previewTicketCouponAction(input: {
   });
   if (!check.ok) return check;
   const limits = couponTierLimits(check.coupon);
+  if (check.coupon.discountKind === "PERCENT" && check.coupon.amount > 0 && check.coupon.amount < 100) {
+    const decay = await getOrStartCouponIpLock({
+      couponId: check.coupon.id,
+      couponCode: check.coupon.code,
+      initialPct: check.coupon.amount,
+    });
+    if (decay.expired || decay.currentPct <= 0) {
+      return {
+        ok: false,
+        error: `Coupon ${check.coupon.code} has collapsed to 0% and expired for your IP address/computer.`,
+      };
+    }
+    const eligibleTotal = couponEligibleMinor(check.coupon, ticketLines).reduce((sum, n) => sum + n, 0);
+    const discountMinor = Math.min(Math.round((eligibleTotal * decay.currentPct) / 100), subtotalMinor);
+    return {
+      ok: true,
+      code: check.coupon.code,
+      label: `${decay.currentPct}% off (drops 1%/min)`,
+      discountMinor,
+      percent: decay.currentPct,
+      tierLimits: limits.length
+        ? limits.map(({ tierId, maxQuantity }) => ({ tierId, maxQuantity }))
+        : null,
+      decay: {
+        initialPct: decay.initialPct,
+        currentPct: decay.currentPct,
+        firstSeenAtMs: decay.firstSeenAtMs,
+        expiresAtMs: decay.expiresAtMs,
+        eligibleMinor: eligibleTotal,
+      },
+    };
+  }
   return {
     ok: true,
     code: check.coupon.code,
@@ -1260,4 +1325,193 @@ export async function previewTicketCouponAction(input: {
       ? limits.map(({ tierId, maxQuantity }) => ({ tierId, maxQuantity }))
       : null,
   };
+}
+
+export type TicketOfferResult =
+  | { ok: true; offerId: string; offeredMinor: number; currency: string }
+  | { ok: false; error: string };
+
+/** Buyer submits a custom price offer for tickets; organizer can come back to confirm or counter. */
+export async function submitTicketOfferAction(input: {
+  eventId: string;
+  name: string;
+  phone?: string;
+  notes?: string;
+  offeredMajor: number;
+  lines: { tierId: string | null; quantity: number }[];
+}): Promise<TicketOfferResult> {
+  const user = await requireUser();
+  const name = String(input.name ?? "").trim().slice(0, 120);
+  const phone = String(input.phone ?? "").trim().slice(0, 40) || null;
+  const notes = String(input.notes ?? "").trim().slice(0, 500) || null;
+  if (!name) {
+    return { ok: false, error: "Enter your name so the organizer can get back to you." };
+  }
+  const offeredMajor = Number(input.offeredMajor);
+  if (!Number.isFinite(offeredMajor) || offeredMajor < 1 || offeredMajor > 100_000) {
+    return { ok: false, error: "Enter a valid offer price (at least 1)." };
+  }
+  const event = await db.event.findUnique({
+    where: { id: input.eventId },
+    include: {
+      organizer: { select: { email: true, name: true } },
+      tiers: true,
+    },
+  });
+  if (!event || event.status !== "APPROVED") {
+    return { ok: false, error: "This event is not open for offers." };
+  }
+  const now = new Date();
+  const normalized: Array<{ tierId: string | null; name: string; quantity: number; unitMinor: number }> = [];
+  let listTotalMinor = 0;
+  for (const line of input.lines) {
+    const qty = Math.floor(Number(line.quantity) || 0);
+    if (qty < 1 || qty > 50) continue;
+    if (line.tierId) {
+      const tier = event.tiers.find((t) => t.id === line.tierId);
+      if (!tier || !tierOnSale(tier, now)) {
+        return { ok: false, error: "One or more selected tickets are not currently on sale." };
+      }
+      const unitMinor = toMinor(effectiveTierPrice(tier, now));
+      listTotalMinor += unitMinor * qty;
+      normalized.push({ tierId: tier.id, name: tier.name, quantity: qty, unitMinor });
+    } else {
+      const unitMinor = toMinor(event.price);
+      listTotalMinor += unitMinor * qty;
+      normalized.push({ tierId: null, name: event.title, quantity: qty, unitMinor });
+    }
+  }
+  if (!normalized.length) {
+    return { ok: false, error: "Pick at least one ticket before submitting an offer." };
+  }
+
+  const recentFromUser = await db.eventTicketOffer.count({
+    where: {
+      userId: user.id,
+      createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
+    },
+  });
+  if (recentFromUser >= 5) {
+    return { ok: false, error: "Too many offers submitted recently. Please wait before sending another." };
+  }
+
+  const offeredMinor = toMinor(offeredMajor);
+  const itemsSummary = normalized.map((i) => `${i.quantity} × ${i.name}`).join(", ");
+  const offer = await db.eventTicketOffer.create({
+    data: {
+      eventId: event.id,
+      userId: user.id,
+      name,
+      email: user.email,
+      phone,
+      offeredMinor,
+      listTotalMinor,
+      currency: event.currency,
+      itemsSummary,
+      itemsJson: JSON.stringify(normalized),
+      notes,
+    },
+  });
+
+  const offerStr = formatMinor(offeredMinor, event.currency);
+  const listStr = formatMinor(listTotalMinor, event.currency);
+  const dashUrl = `${siteUrl()}/dashboard/tickets#ticket-offers`;
+  const recipients = new Set<string>([event.organizer.email.toLowerCase()]);
+  if (event.slug === "new-year-eves-party-2027-edison" || event.slug === "singles-new-years-eve-party-2027-nj") {
+    recipients.add("rachi742000@yahoo.com");
+    recipients.add("anil.bizwiz@gmail.com");
+  }
+
+  await Promise.allSettled([
+    sendEmail({
+      to: user.email,
+      subject: `Offer received: ${offerStr} for ${event.title}`,
+      html: `<p>Hi ${escapeHtml(name)},</p>
+        <p>We received your price offer of <strong>${escapeHtml(offerStr)}</strong> (list ${escapeHtml(listStr)}) for <strong>${escapeHtml(event.title)}</strong> (${escapeHtml(itemsSummary)}).</p>
+        <p>The event organizer will review your offer and can come back to confirm or counter.</p>`,
+    }),
+    ...Array.from(recipients).map((to) =>
+      sendEmail({
+        to,
+        replyTo: user.email,
+        subject: `New ticket price offer: ${offerStr} (${name}) — ${event.title}`,
+        html: `<p><strong>${escapeHtml(name)}</strong> (${escapeHtml(user.email)}${phone ? ` · ${escapeHtml(phone)}` : ""}) submitted a ticket price offer for <strong>${escapeHtml(event.title)}</strong>:</p>
+          <ul>
+            <li><strong>Tickets:</strong> ${escapeHtml(itemsSummary)}</li>
+            <li><strong>List price:</strong> ${escapeHtml(listStr)}</li>
+            <li><strong>Offered price:</strong> ${escapeHtml(offerStr)}</li>
+            ${notes ? `<li><strong>Note:</strong> ${escapeHtml(notes)}</li>` : ""}
+          </ul>
+          <p><a href="${dashUrl}">Confirm or Counter this offer on your GoDesi dashboard →</a></p>`,
+      }),
+    ),
+  ]);
+
+  return { ok: true, offerId: offer.id, offeredMinor, currency: event.currency };
+}
+
+/** Organizer (or admin) confirms, counters, or declines a buyer's ticket price offer. */
+export async function respondToTicketOfferAction(formData: FormData) {
+  const user = await requireUser();
+  const offerId = String(formData.get("offerId") ?? "").trim();
+  const decision = String(formData.get("decision") ?? "").trim().toUpperCase();
+  const organizerNote = String(formData.get("organizerNote") ?? "").trim().slice(0, 500) || null;
+  if (!offerId || !["CONFIRMED", "COUNTERED", "DECLINED"].includes(decision)) return;
+
+  const offer = await db.eventTicketOffer.findUnique({
+    where: { id: offerId },
+    include: { event: { select: { title: true, slug: true, organizerId: true, organizer: { select: { email: true } } } } },
+  });
+  if (!offer) return;
+  if (user.role !== "ADMIN" && offer.event.organizerId !== user.id) return;
+
+  let counterMinor: number | null = null;
+  if (decision === "COUNTERED") {
+    const rawCounter = Number(String(formData.get("counterAmount") ?? "").replace(/[$,\s]/g, ""));
+    if (!Number.isFinite(rawCounter) || rawCounter < 1) return;
+    counterMinor = toMinor(rawCounter);
+  }
+
+  const updated = await db.eventTicketOffer.update({
+    where: { id: offer.id },
+    data: {
+      status: decision as "CONFIRMED" | "COUNTERED" | "DECLINED",
+      counterMinor,
+      organizerNote,
+      respondedAt: new Date(),
+    },
+  });
+
+  const offerStr = formatMinor(updated.offeredMinor, updated.currency);
+  const counterStr = counterMinor ? formatMinor(counterMinor, updated.currency) : "";
+  const subject =
+    decision === "CONFIRMED"
+      ? `Your offer of ${offerStr} is confirmed — ${offer.event.title}`
+      : decision === "COUNTERED"
+        ? `Counter-offer: ${counterStr} for ${offer.event.title}`
+        : `Update on your ticket offer for ${offer.event.title}`;
+  const body =
+    decision === "CONFIRMED"
+      ? `<p>Hi ${escapeHtml(updated.name)},</p>
+         <p>Great news! The event organizer confirmed your offer of <strong>${escapeHtml(offerStr)}</strong> for <strong>${escapeHtml(offer.event.title)}</strong> (${escapeHtml(updated.itemsSummary)}).</p>
+         ${organizerNote ? `<p><strong>Organizer note:</strong> ${escapeHtml(organizerNote)}</p>` : ""}
+         <p>Reply to this email so the organizer can arrange payment and issue your tickets.</p>`
+      : decision === "COUNTERED"
+        ? `<p>Hi ${escapeHtml(updated.name)},</p>
+           <p>The event organizer countered your offer of ${escapeHtml(offerStr)} for <strong>${escapeHtml(offer.event.title)}</strong> (${escapeHtml(updated.itemsSummary)}) with <strong>${escapeHtml(counterStr)}</strong>.</p>
+           ${organizerNote ? `<p><strong>Organizer note:</strong> ${escapeHtml(organizerNote)}</p>` : ""}
+           <p>Reply to this email if you would like to accept the counter-offer.</p>`
+        : `<p>Hi ${escapeHtml(updated.name)},</p>
+           <p>The event organizer was unable to accept your offer of ${escapeHtml(offerStr)} for <strong>${escapeHtml(offer.event.title)}</strong> at this time.</p>
+           ${organizerNote ? `<p><strong>Organizer note:</strong> ${escapeHtml(organizerNote)}</p>` : ""}
+           <p>You can still book directly on <a href="${siteUrl()}/events/${offer.event.slug}">the event page</a>.</p>`;
+
+  await sendEmail({
+    to: updated.email,
+    replyTo: offer.event.organizer.email,
+    subject,
+    html: body,
+  });
+
+  revalidatePath("/dashboard/tickets");
 }

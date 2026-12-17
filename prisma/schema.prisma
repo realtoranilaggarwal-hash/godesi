@@ -370,6 +370,7 @@ model User {
   reviewDisputes    ReviewDispute[]
   events            Event[]
   tickets           Ticket[]
+  eventTicketOffers EventTicketOffer[]
   news              NewsItem[]
   banners           Banner[]
   wallBlocks        WallBlock[]
@@ -1452,6 +1453,7 @@ model Event {
   sessions         EventSession[]
   claims           EventClaim[]
   tickets          Ticket[]
+  ticketOffers     EventTicketOffer[]
   /// Optional Basic/Webinar/Premium tiers; without them the flat `price` applies.
   tiers            TicketTier[]
   coupons          Coupon[]
@@ -4027,4 +4029,53 @@ model PartnerPromoLock {
 
   @@unique([promoCode, ipHash])
   @@index([expiresAt])
+}
+
+/// Tracks the decaying 1%-per-minute window for percentage ticket coupons per visitor IP.
+model CouponIpLock {
+  id          String    @id @default(cuid())
+  couponId    String
+  couponCode  String
+  ipHash      String
+  initialPct  Int
+  firstSeenAt DateTime  @default(now())
+  expiresAt   DateTime
+  claimedAt   DateTime?
+
+  @@unique([couponId, ipHash])
+  @@index([expiresAt])
+}
+
+enum TicketOfferStatus {
+  PENDING
+  CONFIRMED
+  COUNTERED
+  DECLINED
+}
+
+/// Buyer-submitted price offer for event tickets; organizer can come back to confirm or counter.
+model EventTicketOffer {
+  id             String            @id @default(cuid())
+  eventId        String
+  event          Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId         String?
+  user           User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name           String
+  email          String
+  phone          String?
+  offeredMinor   Int
+  listTotalMinor Int
+  currency       String            @default("USD")
+  itemsSummary   String
+  itemsJson      String
+  notes          String?
+  status         TicketOfferStatus @default(PENDING)
+  counterMinor   Int?
+  organizerNote  String?
+  respondedAt    DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([eventId, createdAt])
+  @@index([userId])
 }
