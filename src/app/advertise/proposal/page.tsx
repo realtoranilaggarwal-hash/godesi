@@ -4,6 +4,10 @@ import Link from "next/link";
 import { PrintButton } from "@/components/PrintButton";
 import { SocialGrowthServices } from "@/components/social/SocialGrowthServices";
 import { OneTimePromoBanner } from "@/components/advertise/OneTimePromoBanner";
+import {
+  CollapsibleTierBody,
+  MobileBestDealScroll,
+} from "@/components/advertise/MobileProposalEnhancer";
 import { PartnerPackageForm } from "@/components/advertise/PartnerPackageForm";
 import { AD_PLACEMENTS, adPrice } from "@/lib/ads";
 import { NYE_PARTY_URL, NYE_SLUG, nyePrices } from "@/lib/nyePrices";
@@ -353,6 +357,7 @@ export default async function ProposalPage({
   return (
     <div id="partner-proposal" className="mx-auto max-w-5xl space-y-5">
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
+      {nye ? <MobileBestDealScroll targetId="best-yearly-deal" skip={Boolean(paidPackage)} /> : null}
 
       {paidPackage ? (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 print:hidden">
@@ -434,7 +439,10 @@ export default async function ProposalPage({
       </header>
 
       {nye ? (
-        <section className="break-inside-avoid rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-slate-50 to-blue-50/70 p-5 print:rounded-xl print:p-3">
+        <section
+          id="best-yearly-deal"
+          className="scroll-mt-3 break-inside-avoid rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-slate-50 to-blue-50/70 p-5 print:rounded-xl print:p-3"
+        >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-black text-blue-950 print:text-base">
               Powered by NewYearEvesParty.com + GoDesi.com — Our Best Yearly Deal
@@ -508,27 +516,32 @@ export default async function ProposalPage({
               </p>
             ) : null}
           </div>
-          <div className="flex flex-1 flex-col gap-4 p-5 print:gap-2 print:p-3">
+          <CollapsibleTierBody
+            label="Starter"
+            tone="blue"
+            cta={
+              <Link
+                href={`/advertise/proposal?${codeQuery}tier=${starter.tier}#pay`}
+                className="mt-auto block rounded-xl bg-blue-800 px-5 py-3 text-center text-base font-black text-white hover:bg-blue-900 print:hidden"
+              >
+                💳 Get Starter — {usd(starter.priceUsd)}
+              </Link>
+            }
+          >
             <Benefits items={STARTER_BENEFITS} tone="blue" />
             {nye ? (
-            <div className="flex items-center gap-3 rounded-2xl bg-amber-100 p-3">
-              <span aria-hidden className="text-3xl">🎟️</span>
-              <p className="min-w-0 text-sm text-slate-800">
-                <strong className="block text-base text-slate-900">
-                  2 Complimentary New Year&apos;s Eve Tickets
-                </strong>
-                as a valued partner —{" "}
-                <SeeLink href={NYE_TICKETS_URL}>see the party at NewYearEvesParty.com</SeeLink>
-              </p>
-            </div>
+              <div className="flex items-center gap-3 rounded-2xl bg-amber-100 p-3">
+                <span aria-hidden className="text-3xl">🎟️</span>
+                <p className="min-w-0 text-sm text-slate-800">
+                  <strong className="block text-base text-slate-900">
+                    2 Complimentary New Year&apos;s Eve Tickets
+                  </strong>
+                  as a valued partner —{" "}
+                  <SeeLink href={NYE_TICKETS_URL}>see the party at NewYearEvesParty.com</SeeLink>
+                </p>
+              </div>
             ) : null}
-            <Link
-              href={`/advertise/proposal?${codeQuery}tier=${starter.tier}#pay`}
-              className="mt-auto block rounded-xl bg-blue-800 px-5 py-3 text-center text-base font-black text-white hover:bg-blue-900 print:hidden"
-            >
-              💳 Get Starter — {usd(starter.priceUsd)}
-            </Link>
-          </div>
+          </CollapsibleTierBody>
         </section>
 
         <section className="flex min-w-0 break-inside-avoid flex-col overflow-hidden rounded-3xl border-4 border-amber-400 bg-white shadow-md print:rounded-xl print:shadow-none">
@@ -551,43 +564,48 @@ export default async function ProposalPage({
               </p>
             ) : null}
           </div>
-          <div className="flex flex-1 flex-col gap-4 p-5 print:gap-2 print:p-3">
+          <CollapsibleTierBody
+            label="Premium"
+            tone="red"
+            cta={
+              <Link
+                href={`/advertise/proposal?${codeQuery}tier=${premium.tier}#pay`}
+                className="mt-auto block rounded-xl bg-red-700 px-5 py-3 text-center text-base font-black text-white hover:bg-red-800 print:hidden"
+              >
+                💳 Get Premium — {usd(premium.priceUsd)}
+              </Link>
+            }
+          >
             {nye ? (
               <>
-            <p className="text-sm font-black text-red-700">
-              Everything in the{" "}
-              {starter.originalPriceUsd ? (
-                <>
-                  <span className="mr-1 font-semibold text-slate-400 line-through">
-                    {usd(starter.originalPriceUsd)}
-                  </span>
-                  {usd(starter.priceUsd)}
-                </>
-              ) : (
-                usd(starter.priceUsd)
-              )}{" "}
-              package, PLUS:
-            </p>
-            <Benefits items={PREMIUM_BENEFITS} tone="red" />
-            <div className="rounded-2xl bg-red-800 p-3 text-center text-white">
-              <p className="text-xs font-bold uppercase tracking-wide text-amber-300">
-                Total party guests
-              </p>
-              <p className="text-sm">
-                <span className="text-3xl font-black">12</span> (2 complimentary + 10 additional)
-              </p>
-            </div>
+                <p className="text-sm font-black text-red-700">
+                  Everything in the{" "}
+                  {starter.originalPriceUsd ? (
+                    <>
+                      <span className="mr-1 font-semibold text-slate-400 line-through">
+                        {usd(starter.originalPriceUsd)}
+                      </span>
+                      {usd(starter.priceUsd)}
+                    </>
+                  ) : (
+                    usd(starter.priceUsd)
+                  )}{" "}
+                  package, PLUS:
+                </p>
+                <Benefits items={PREMIUM_BENEFITS} tone="red" />
+                <div className="rounded-2xl bg-red-800 p-3 text-center text-white">
+                  <p className="text-xs font-bold uppercase tracking-wide text-amber-300">
+                    Total party guests
+                  </p>
+                  <p className="text-sm">
+                    <span className="text-3xl font-black">12</span> (2 complimentary + 10 additional)
+                  </p>
+                </div>
               </>
             ) : (
               <Benefits items={STARTER_BENEFITS} tone="red" />
             )}
-            <Link
-              href={`/advertise/proposal?${codeQuery}tier=${premium.tier}#pay`}
-              className="mt-auto block rounded-xl bg-red-700 px-5 py-3 text-center text-base font-black text-white hover:bg-red-800 print:hidden"
-            >
-              💳 Get Premium — {usd(premium.priceUsd)}
-            </Link>
-          </div>
+          </CollapsibleTierBody>
         </section>
       </div>
 
