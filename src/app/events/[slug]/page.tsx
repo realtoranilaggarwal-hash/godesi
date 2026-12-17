@@ -104,6 +104,8 @@ type SpeakerProfile = {
   headline: string | null;
   /** A GoDesi Elite profile rather than a member page. */
   elite: boolean;
+  /** A GoDesi Business listing (e.g. photographer, DJ company). */
+  business?: boolean;
 };
 
 type Organizer = {
@@ -124,7 +126,7 @@ type Organizer = {
  */
 async function withProfiles(speakers: SpeakerRow[], organizer: Organizer) {
   const unlinked = speakers
-    .filter((speaker) => !speaker.user && !speaker.eliteEntry)
+    .filter((speaker) => !speaker.user && !speaker.eliteEntry && !speaker.business)
     .map((speaker) => speaker.name);
   const byName = await matchProfilesByExactName(unlinked);
   const host =
@@ -148,6 +150,7 @@ async function withProfiles(speakers: SpeakerRow[], organizer: Organizer) {
     let profile: SpeakerProfile | null = null;
     const linked = speaker.user;
     const elite = speaker.eliteEntry;
+    const biz = speaker.business;
     if (
       linked?.username &&
       linked.emailVerifiedAt &&
@@ -159,6 +162,14 @@ async function withProfiles(speakers: SpeakerRow[], organizer: Organizer) {
         avatarUrl: linked.avatarUrl,
         headline: linked.headline,
         elite: false,
+      };
+    } else if (biz?.status === "APPROVED") {
+      profile = {
+        href: `/business/${biz.slug}`,
+        avatarUrl: biz.logoUrl,
+        headline: [biz.city, biz.state].filter(Boolean).join(", ") || null,
+        elite: false,
+        business: true,
       };
     } else if (elite?.status === "PUBLISHED") {
       profile = {
@@ -214,6 +225,15 @@ async function loadEvent(slug: string) {
               status: true,
               photoUrl: true,
               shortBio: true,
+            },
+          },
+          business: {
+            select: {
+              slug: true,
+              logoUrl: true,
+              city: true,
+              state: true,
+              status: true,
             },
           },
         },
@@ -1704,12 +1724,16 @@ export default async function EventPage({
                           className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
                             speaker.profile?.elite
                               ? "bg-amber-100 text-amber-900"
-                              : "bg-indigo-50 text-indigo-700"
+                              : speaker.profile?.business
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "bg-indigo-50 text-indigo-700"
                           }`}
                         >
                           {speaker.profile?.elite
                             ? "⭐ GoDesi Elite →"
-                            : "✓ GoDesi profile →"}
+                            : speaker.profile?.business
+                              ? "🏢 GoDesi business →"
+                              : "✓ GoDesi profile →"}
                         </Link>
                       ) : null}
                     </div>
