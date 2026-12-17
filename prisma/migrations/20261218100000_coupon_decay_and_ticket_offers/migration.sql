@@ -57,7 +57,7 @@ CREATE INDEX IF NOT EXISTS "EventTicketOffer_userId_idx" ON "EventTicketOffer"("
 
 -- AddForeignKey (idempotent)
 DO $$ BEGIN
-    ALTER TABLE "EventTicketOffer" ADD CONSTRAINT "EventTicketOffer_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "Event"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    ALTER TABLE "EventTicketOffer" ADD CONSTRAINT "EventTicketOffer_eventId_fkey" FOREIGN KEY ("eventId") REFERENCES "EventListing"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 EXCEPTION
     WHEN duplicate_object THEN null;
 END $$;
