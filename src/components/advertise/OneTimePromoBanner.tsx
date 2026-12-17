@@ -12,9 +12,30 @@ const usd = (amount: number) => `$${Math.round(amount).toLocaleString("en-US")}`
 
 function formatTimer(ms: number): string {
   const totalSec = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(totalSec / 60);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return h > 0
+    ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+    : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function ClockIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4 shrink-0 text-amber-300"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="12 7 12 12 15.5 14" />
+    </svg>
+  );
 }
 
 export function resolveEffectiveFirstSeenMs(
@@ -107,17 +128,31 @@ export function OneTimePromoBanner({
   const livePremiumUsd = Math.min(premiumRegularUsd, premiumBasePromoUsd + elapsedMin);
   const starterDiscountLeft = Math.max(0, starterRegularUsd - liveStarterUsd);
   const premiumDiscountLeft = Math.max(0, premiumRegularUsd - livePremiumUsd);
+  const starterFullPriceMs = Math.max(
+    0,
+    (starterRegularUsd - starterBasePromoUsd) * PROMO_STEP_MS - elapsedMs,
+  );
 
   return (
     <div className="break-inside-avoid rounded-2xl border-2 border-red-500 bg-gradient-to-r from-amber-100 via-yellow-50 to-red-50 px-4 py-3.5 text-sm text-slate-900 shadow-sm print:rounded-xl print:px-3 print:py-2 print:shadow-none">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-block rounded-md bg-red-700 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white">
               One-Time Lifetime Deal
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-slate-900 px-2.5 py-0.5 font-mono text-xs font-black text-amber-300 print:hidden">
-              +$1/min · Next +$1 in {formatTimer(nextRiseInMs)}
+            <span
+              role="timer"
+              aria-live="off"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1 font-mono text-sm font-black text-amber-300 shadow-sm ring-1 ring-amber-400/50 print:hidden"
+            >
+              <ClockIcon />
+              <span>Next +$1 in {formatTimer(nextRiseInMs)}</span>
+              {starterFullPriceMs > 0 ? (
+                <span className="border-l border-slate-700 pl-2 text-xs text-white">
+                  {formatTimer(starterFullPriceMs)} to {usd(starterRegularUsd)}
+                </span>
+              ) : null}
             </span>
           </div>
           <p className="font-bold">

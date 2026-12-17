@@ -4,6 +4,11 @@ import Link from "next/link";
 import { PrintButton } from "@/components/PrintButton";
 import { SocialGrowthServices } from "@/components/social/SocialGrowthServices";
 import { OneTimePromoBanner } from "@/components/advertise/OneTimePromoBanner";
+import {
+  CollapsibleAddOnSection,
+  CollapsibleTierBody,
+  MobileBestDealScroll,
+} from "@/components/advertise/MobileProposalEnhancer";
 import { PartnerPackageForm } from "@/components/advertise/PartnerPackageForm";
 import { AD_PLACEMENTS, adPrice } from "@/lib/ads";
 import { NYE_PARTY_URL, NYE_SLUG, nyePrices } from "@/lib/nyePrices";
@@ -353,6 +358,7 @@ export default async function ProposalPage({
   return (
     <div id="partner-proposal" className="mx-auto max-w-5xl space-y-5">
       <style dangerouslySetInnerHTML={{ __html: PRINT_CSS }} />
+      {nye ? <MobileBestDealScroll targetId="best-yearly-deal" skip={Boolean(paidPackage)} /> : null}
 
       {paidPackage ? (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 print:hidden">
@@ -372,22 +378,6 @@ export default async function ProposalPage({
           🖨️ Download / Print PDF
         </PrintButton>
       </div>
-
-      {showPromoBanner && promoLock ? (
-        <OneTimePromoBanner
-          promoCode={PARTNER_PROMO_CODE}
-          firstSeenAtMs={promoLock.firstSeenAt.getTime()}
-          serverNowMs={now.getTime()}
-          promoActive={promoActive}
-          starterBasePromoUsd={discountedPackages.starter.priceUsd}
-          starterRegularUsd={regularPackages.starter.priceUsd}
-          starterRetailUsd={starterRetailUsd}
-          premiumBasePromoUsd={discountedPackages.premium.priceUsd}
-          premiumRegularUsd={regularPackages.premium.priceUsd}
-          premiumRetailUsd={premiumRetailUsd}
-          promoLimit={PARTNER_PROMO_LIMIT}
-        />
-      ) : null}
 
       <header className="rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 p-6 text-white print:rounded-xl print:p-4 sm:p-8">
         <p className="text-xs font-bold uppercase tracking-widest text-amber-300">
@@ -434,7 +424,23 @@ export default async function ProposalPage({
       </header>
 
       {nye ? (
-        <section className="break-inside-avoid rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-slate-50 to-blue-50/70 p-5 print:rounded-xl print:p-3">
+        <div id="best-yearly-deal" className="scroll-mt-24 space-y-4">
+          {showPromoBanner && promoLock ? (
+            <OneTimePromoBanner
+              promoCode={PARTNER_PROMO_CODE}
+              firstSeenAtMs={promoLock.firstSeenAt.getTime()}
+              serverNowMs={now.getTime()}
+              promoActive={promoActive}
+              starterBasePromoUsd={discountedPackages.starter.priceUsd}
+              starterRegularUsd={regularPackages.starter.priceUsd}
+              starterRetailUsd={starterRetailUsd}
+              premiumBasePromoUsd={discountedPackages.premium.priceUsd}
+              premiumRegularUsd={regularPackages.premium.priceUsd}
+              premiumRetailUsd={premiumRetailUsd}
+              promoLimit={PARTNER_PROMO_LIMIT}
+            />
+          ) : null}
+          <section className="break-inside-avoid rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-slate-50 to-blue-50/70 p-5 print:rounded-xl print:p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-black text-blue-950 print:text-base">
               Powered by NewYearEvesParty.com + GoDesi.com — Our Best Yearly Deal
@@ -484,7 +490,8 @@ export default async function ProposalPage({
               </dd>
             </div>
           </dl>
-        </section>
+          </section>
+        </div>
       ) : null}
 
       <div className="grid gap-5 md:grid-cols-2 print:grid-cols-2">
@@ -508,27 +515,32 @@ export default async function ProposalPage({
               </p>
             ) : null}
           </div>
-          <div className="flex flex-1 flex-col gap-4 p-5 print:gap-2 print:p-3">
+          <CollapsibleTierBody
+            label="Starter"
+            tone="blue"
+            cta={
+              <Link
+                href={`/advertise/proposal?${codeQuery}tier=${starter.tier}#pay`}
+                className="mt-auto block rounded-xl bg-blue-800 px-5 py-3 text-center text-base font-black text-white hover:bg-blue-900 print:hidden"
+              >
+                💳 Get Starter — {usd(starter.priceUsd)}
+              </Link>
+            }
+          >
             <Benefits items={STARTER_BENEFITS} tone="blue" />
             {nye ? (
-            <div className="flex items-center gap-3 rounded-2xl bg-amber-100 p-3">
-              <span aria-hidden className="text-3xl">🎟️</span>
-              <p className="min-w-0 text-sm text-slate-800">
-                <strong className="block text-base text-slate-900">
-                  2 Complimentary New Year&apos;s Eve Tickets
-                </strong>
-                as a valued partner —{" "}
-                <SeeLink href={NYE_TICKETS_URL}>see the party at NewYearEvesParty.com</SeeLink>
-              </p>
-            </div>
+              <div className="flex items-center gap-3 rounded-2xl bg-amber-100 p-3">
+                <span aria-hidden className="text-3xl">🎟️</span>
+                <p className="min-w-0 text-sm text-slate-800">
+                  <strong className="block text-base text-slate-900">
+                    2 Complimentary New Year&apos;s Eve Tickets
+                  </strong>
+                  as a valued partner —{" "}
+                  <SeeLink href={NYE_TICKETS_URL}>see the party at NewYearEvesParty.com</SeeLink>
+                </p>
+              </div>
             ) : null}
-            <Link
-              href={`/advertise/proposal?${codeQuery}tier=${starter.tier}#pay`}
-              className="mt-auto block rounded-xl bg-blue-800 px-5 py-3 text-center text-base font-black text-white hover:bg-blue-900 print:hidden"
-            >
-              💳 Get Starter — {usd(starter.priceUsd)}
-            </Link>
-          </div>
+          </CollapsibleTierBody>
         </section>
 
         <section className="flex min-w-0 break-inside-avoid flex-col overflow-hidden rounded-3xl border-4 border-amber-400 bg-white shadow-md print:rounded-xl print:shadow-none">
@@ -551,43 +563,48 @@ export default async function ProposalPage({
               </p>
             ) : null}
           </div>
-          <div className="flex flex-1 flex-col gap-4 p-5 print:gap-2 print:p-3">
+          <CollapsibleTierBody
+            label="Premium"
+            tone="red"
+            cta={
+              <Link
+                href={`/advertise/proposal?${codeQuery}tier=${premium.tier}#pay`}
+                className="mt-auto block rounded-xl bg-red-700 px-5 py-3 text-center text-base font-black text-white hover:bg-red-800 print:hidden"
+              >
+                💳 Get Premium — {usd(premium.priceUsd)}
+              </Link>
+            }
+          >
             {nye ? (
               <>
-            <p className="text-sm font-black text-red-700">
-              Everything in the{" "}
-              {starter.originalPriceUsd ? (
-                <>
-                  <span className="mr-1 font-semibold text-slate-400 line-through">
-                    {usd(starter.originalPriceUsd)}
-                  </span>
-                  {usd(starter.priceUsd)}
-                </>
-              ) : (
-                usd(starter.priceUsd)
-              )}{" "}
-              package, PLUS:
-            </p>
-            <Benefits items={PREMIUM_BENEFITS} tone="red" />
-            <div className="rounded-2xl bg-red-800 p-3 text-center text-white">
-              <p className="text-xs font-bold uppercase tracking-wide text-amber-300">
-                Total party guests
-              </p>
-              <p className="text-sm">
-                <span className="text-3xl font-black">12</span> (2 complimentary + 10 additional)
-              </p>
-            </div>
+                <p className="text-sm font-black text-red-700">
+                  Everything in the{" "}
+                  {starter.originalPriceUsd ? (
+                    <>
+                      <span className="mr-1 font-semibold text-slate-400 line-through">
+                        {usd(starter.originalPriceUsd)}
+                      </span>
+                      {usd(starter.priceUsd)}
+                    </>
+                  ) : (
+                    usd(starter.priceUsd)
+                  )}{" "}
+                  package, PLUS:
+                </p>
+                <Benefits items={PREMIUM_BENEFITS} tone="red" />
+                <div className="rounded-2xl bg-red-800 p-3 text-center text-white">
+                  <p className="text-xs font-bold uppercase tracking-wide text-amber-300">
+                    Total party guests
+                  </p>
+                  <p className="text-sm">
+                    <span className="text-3xl font-black">12</span> (2 complimentary + 10 additional)
+                  </p>
+                </div>
               </>
             ) : (
               <Benefits items={STARTER_BENEFITS} tone="red" />
             )}
-            <Link
-              href={`/advertise/proposal?${codeQuery}tier=${premium.tier}#pay`}
-              className="mt-auto block rounded-xl bg-red-700 px-5 py-3 text-center text-base font-black text-white hover:bg-red-800 print:hidden"
-            >
-              💳 Get Premium — {usd(premium.priceUsd)}
-            </Link>
-          </div>
+          </CollapsibleTierBody>
         </section>
       </div>
 
@@ -663,36 +680,53 @@ export default async function ProposalPage({
         </p>
       </section>
 
-      <section id="add-ons" className="scroll-mt-24 space-y-2">
-        <h2 className="text-xl font-black text-slate-900">Add-ons: social media growth</h2>
-        <p className="text-sm text-slate-600">
-          Add followers, likes, views or shares to any partnership. Add-ons are ordered and paid
-          separately by Venmo, Zelle or phone.
-        </p>
-        <SocialGrowthServices source="proposal" />
-      </section>
+      <CollapsibleAddOnSection
+        id="add-ons"
+        title="Add-ons: social media growth"
+        summary="Optional followers, likes, views & shares — tap to expand"
+      >
+        <div className="space-y-2">
+          <h2 className="hidden text-xl font-black text-slate-900 md:block print:block">
+            Add-ons: social media growth
+          </h2>
+          <p className="text-sm text-slate-600">
+            Add followers, likes, views or shares to any partnership. Add-ons are ordered and paid
+            separately by Venmo, Zelle or phone.
+          </p>
+          <SocialGrowthServices source="proposal" />
+        </div>
+      </CollapsibleAddOnSection>
 
-      <section id="marketing-shop" className="scroll-mt-24 space-y-2 rounded-2xl border-2 border-orange-300 bg-orange-50 p-5 print:break-inside-avoid">
-        <h2 className="text-xl font-black text-slate-900">Add-ons: marketing items with your logo</h2>
-        <p className="text-sm text-slate-700">
-          Pick any items from the{" "}
-          <Link href={`/marketing-shop?coupon=${SHOP_NYE_COUPON}#order`} className="font-bold text-orange-700 underline">
-            GoDesi Marketing Shop
-          </Link>{" "}
-          (flags, car stickers, QR keychains, review stands and more) and use coupon code{" "}
-          <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-orange-700">{SHOP_NYE_COUPON}</strong> for
-          $50 off. We design each item with your logo and include it for New Year.
-        </p>
-        <p className="text-sm font-bold text-slate-900">
-          Only orders placed before Dec 15 are confirmed to get the banner and marketing flyers with your logo.
-        </p>
-        <Link
-          href={`/marketing-shop?coupon=${SHOP_NYE_COUPON}#order`}
-          className="inline-block rounded-xl bg-orange-500 px-4 py-2 text-sm font-black text-white hover:bg-orange-600 print:hidden"
-        >
-          Shop marketing items →
-        </Link>
-      </section>
+      <CollapsibleAddOnSection
+        id="marketing-shop"
+        title="Add-ons: marketing items with your logo"
+        summary={`Flags, stickers, QR keychains & more ($50 off with ${SHOP_NYE_COUPON}) — tap to expand`}
+        className="print:break-inside-avoid"
+      >
+        <div className="space-y-2 rounded-2xl border-2 border-orange-300 bg-orange-50 p-5">
+          <h2 className="hidden text-xl font-black text-slate-900 md:block print:block">
+            Add-ons: marketing items with your logo
+          </h2>
+          <p className="text-sm text-slate-700">
+            Pick any items from the{" "}
+            <Link href={`/marketing-shop?coupon=${SHOP_NYE_COUPON}#order`} className="font-bold text-orange-700 underline">
+              GoDesi Marketing Shop
+            </Link>{" "}
+            (flags, car stickers, QR keychains, review stands and more) and use coupon code{" "}
+            <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-orange-700">{SHOP_NYE_COUPON}</strong> for
+            $50 off. We design each item with your logo and include it for New Year.
+          </p>
+          <p className="text-sm font-bold text-slate-900">
+            Only orders placed before Dec 15 are confirmed to get the banner and marketing flyers with your logo.
+          </p>
+          <Link
+            href={`/marketing-shop?coupon=${SHOP_NYE_COUPON}#order`}
+            className="inline-block rounded-xl bg-orange-500 px-4 py-2 text-sm font-black text-white hover:bg-orange-600 print:hidden"
+          >
+            Shop marketing items →
+          </Link>
+        </div>
+      </CollapsibleAddOnSection>
 
       <section className="break-inside-avoid rounded-2xl border-2 border-amber-400 bg-amber-50/60 p-5 print:rounded-xl print:p-4">
         <h2 className="text-lg font-black text-slate-900">Want a customized sponsorship?</h2>
