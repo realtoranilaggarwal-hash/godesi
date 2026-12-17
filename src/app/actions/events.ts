@@ -1335,7 +1335,6 @@ export type TicketOfferResult =
 export async function submitTicketOfferAction(input: {
   eventId: string;
   name: string;
-  email: string;
   phone?: string;
   notes?: string;
   offeredMajor: number;
@@ -1343,11 +1342,10 @@ export async function submitTicketOfferAction(input: {
 }): Promise<TicketOfferResult> {
   const user = await requireUser();
   const name = String(input.name ?? "").trim().slice(0, 120);
-  const email = String(input.email ?? "").trim().slice(0, 180);
   const phone = String(input.phone ?? "").trim().slice(0, 40) || null;
   const notes = String(input.notes ?? "").trim().slice(0, 500) || null;
-  if (!name || !email || !email.includes("@")) {
-    return { ok: false, error: "Enter your name and a valid email so the organizer can get back to you." };
+  if (!name) {
+    return { ok: false, error: "Enter your name so the organizer can get back to you." };
   }
   const offeredMajor = Number(input.offeredMajor);
   if (!Number.isFinite(offeredMajor) || offeredMajor < 1 || offeredMajor > 100_000) {

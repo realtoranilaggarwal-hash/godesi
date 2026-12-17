@@ -408,7 +408,6 @@ export function TicketForm({
       const result = await submitTicketOfferAction({
         eventId,
         name: buyerName,
-        email,
         phone: buyerPhone || undefined,
         notes: offerNotes || undefined,
         offeredMajor,
@@ -888,7 +887,7 @@ export function TicketForm({
           <p className="font-bold text-slate-900">💬 Or offer your own price for these tickets</p>
           <p className="text-xs text-slate-700">
             Have a group or budget in mind? Enter your offer price below — the event organizer can come back to confirm
-            or counter your offer.
+            or counter your offer. Replies go to your signed-in account email ({defaultEmail}).
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             <div>
