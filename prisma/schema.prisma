@@ -3988,3 +3988,16 @@ model CouponSale {
   @@index([buyerId])
   @@index([status, paidAt])
 }
+
+/// Tracks the one-time 60-second NYE100 partner deal window per visitor IP.
+model PartnerPromoLock {
+  id          String    @id @default(cuid())
+  promoCode   String
+  ipHash      String
+  firstSeenAt DateTime  @default(now())
+  expiresAt   DateTime
+  claimedAt   DateTime?
+
+  @@unique([promoCode, ipHash])
+  @@index([expiresAt])
+}

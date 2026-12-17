@@ -13,6 +13,20 @@ export const PARTNER_PROMO_PRICES = {
   premium: 1500,
 } as const;
 
+/**
+ * 5-year GoDesi.com price lock: $100/year for GoDesi.com (Years 2–5 = +$400),
+ * with the remainder of Year 1 going toward discounted NewYearEvesParty.com marketing.
+ */
+export const PARTNER_GODESI_YEARLY_USD = 100;
+export const PARTNER_FIVE_YEAR_TOTAL_YEARS = 5;
+export const PARTNER_FIVE_YEAR_EXTRA_YEARS = 4;
+export const PARTNER_FIVE_YEAR_UPGRADE_USD =
+  PARTNER_FIVE_YEAR_EXTRA_YEARS * PARTNER_GODESI_YEARLY_USD;
+
+export function partnerNyeMarketingPortionUsd(priceUsd: number): number {
+  return Math.max(0, priceUsd - PARTNER_GODESI_YEARLY_USD);
+}
+
 export function isValidPartnerPromoCode(code?: string | null): boolean {
   return (code ?? "").trim().toUpperCase() === PARTNER_PROMO_CODE;
 }
@@ -188,9 +202,13 @@ export async function notifyPartnerPackagePaid(session: {
     meta.promoCode,
   );
   const email = session.customer_details?.email ?? session.customer_email ?? "";
+  const upgraded5Years = meta.upgrade5Years === "true";
   const rows = [
     ["Package", pkg.name],
     ...(meta.promoCode ? [["Promo code", meta.promoCode]] : []),
+    ...(upgraded5Years
+      ? [["Term", `5-year GoDesi.com lock ($${PARTNER_GODESI_YEARLY_USD}/yr × 5 yrs)`]]
+      : []),
     ["Business", meta.business],
     ["Name", meta.name],
     ["Phone", meta.phone],
@@ -218,7 +236,7 @@ export async function notifyPartnerPackagePaid(session: {
       subject: `Welcome to the ${pkg.name}`,
       html: shell(
         "Thank you — you're a GoDesi partner!",
-        `<p>We received your $${((session.amount_total ?? pkg.priceUsd * 100) / 100).toLocaleString("en-US")} payment for the ${escapeHtml(pkg.name)}.</p>
+        `<p>We received your $${((session.amount_total ?? pkg.priceUsd * 100) / 100).toLocaleString("en-US")} payment for the ${escapeHtml(pkg.name)}${upgraded5Years ? ` with the 5-Year GoDesi.com Lock ($${PARTNER_GODESI_YEARLY_USD}/yr locked for 5 years)` : ""}.</p>
         <p>${escapeHtml(pkg.description)}</p>
         <p>${escapeHtml(PARTNER_HOSTING_NOTE)}</p>
         <p>Our team will call you within 1–2 business days to collect your logo, photos and details. Questions? Call 732-877-8585 or reply to this email.</p>`,

@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { ActionState } from "@/lib/actions";
@@ -9,9 +9,19 @@ import {
   CHECKOUT_TIERS,
   NYE_PARTY_ENDS,
   PACKAGE_PAGES,
+  PARTNER_FIVE_YEAR_TOTAL_YEARS,
+  PARTNER_FIVE_YEAR_UPGRADE_USD,
+  PARTNER_GODESI_YEARLY_USD,
+  PARTNER_PROMO_CODE,
   PARTNER_REF_COOKIE,
   partnerPackageFor,
 } from "@/lib/partnerPackage";
+import {
+  claimPartnerPromoLock,
+  computeRisingPromoPriceUsd,
+  extractClientIp,
+  releasePartnerPromoLock,
+} from "@/lib/partnerPromoLock";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -24,6 +34,7 @@ const schema = z.object({
   phone: z.string().trim().min(7, "Enter a valid phone").max(30),
   website: z.string().trim().max(200).optional(),
   code: z.string().trim().max(40).optional(),
+  upgrade5Years: z.string().optional(),
 });
 
 /** Anyone with the proposal link can pay — no GoDesi account needed. */
@@ -40,9 +51,48 @@ export async function startPartnerPackageCheckout(
   }
   const data = parsed.data;
   const now = new Date();
-  const pkg = partnerPackageFor(data.tier, now, data.code);
+  const regularPkg = partnerPackageFor(data.tier, now);
+  let pkg = partnerPackageFor(data.tier, now, data.code);
+  let claimedIp: string | null = null;
+  if (pkg.promoCode === PARTNER_PROMO_CODE && pkg.originalPriceUsd) {
+    const maxDiscountMinutes = Math.max(0, regularPkg.priceUsd - pkg.priceUsd);
+    const ip = extractClientIp(headers());
+    const claim = await claimPartnerPromoLock(
+      PARTNER_PROMO_CODE,
+      ip,
+      maxDiscountMinutes,
+      now,
+    );
+    if (!claim.ok) {
+      return {
+        error:
+          "This NYE100 offer has already reached regular price or been used for your IP address. Clear the promo code to continue at regular partnership pricing.",
+      };
+    }
+    const risingPriceUsd = computeRisingPromoPriceUsd(
+      pkg.priceUsd,
+      regularPkg.priceUsd,
+      claim.elapsedMinutes,
+    );
+    if (risingPriceUsd >= regularPkg.priceUsd) {
+      await releasePartnerPromoLock(PARTNER_PROMO_CODE, ip);
+      return {
+        error:
+          "This NYE100 offer has reached regular price for your IP address. Clear the promo code to continue at regular partnership pricing.",
+      };
+    }
+    pkg = { ...pkg, priceUsd: risingPriceUsd };
+    claimedIp = ip;
+  }
+  const upgrade5Years =
+    data.upgrade5Years === "on" || data.upgrade5Years === "true";
+  const upgradeUsd = upgrade5Years ? PARTNER_FIVE_YEAR_UPGRADE_USD : 0;
+  const totalUsd = pkg.priceUsd + upgradeUsd;
   const page = PACKAGE_PAGES[data.tier];
   const promoSuffix = pkg.promoCode ? ` (promo ${pkg.promoCode})` : "";
+  const upgradeSuffix = upgrade5Years
+    ? ` + ${PARTNER_FIVE_YEAR_TOTAL_YEARS}-Year GoDesi Lock ($${PARTNER_GODESI_YEARLY_USD}/yr)`
+    : "";
   // Close holiday-priced checkouts at the NYE cutoff (Stripe allows 30 min to 24 h).
   const toCutoff = NYE_PARTY_ENDS.getTime() - now.getTime();
   const expiresAt =
@@ -50,38 +100,50 @@ export async function startPartnerPackageCheckout(
       ? Math.floor(Math.max(NYE_PARTY_ENDS.getTime(), now.getTime() + 31 * 60_000) / 1000)
       : undefined;
 
-  const session = await getStripe().checkout.sessions.create({
-    mode: "payment",
-    customer_email: data.email,
-    ...(expiresAt ? { expires_at: expiresAt } : {}),
-    metadata: {
-      kind: "partner-package",
-      tier: data.tier,
-      business: data.business,
-      name: data.name,
-      phone: data.phone,
-      website: data.website ?? "",
-      promoCode: pkg.promoCode ?? "",
-      followUpKey: cookies().get(PARTNER_REF_COOKIE)?.value.slice(0, 64) ?? "",
-    },
-    line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: "usd",
-          unit_amount: pkg.priceUsd * 100,
-          product_data: {
-            name: `${pkg.name}${promoSuffix} — ${data.business}`,
-            description: pkg.description,
+  let session;
+  try {
+    session = await getStripe().checkout.sessions.create({
+      mode: "payment",
+      customer_email: data.email,
+      ...(expiresAt ? { expires_at: expiresAt } : {}),
+      metadata: {
+        kind: "partner-package",
+        tier: data.tier,
+        business: data.business,
+        name: data.name,
+        phone: data.phone,
+        website: data.website ?? "",
+        promoCode: pkg.promoCode ?? "",
+        upgrade5Years: upgrade5Years ? "true" : "",
+        years: upgrade5Years ? String(PARTNER_FIVE_YEAR_TOTAL_YEARS) : "1",
+        followUpKey: cookies().get(PARTNER_REF_COOKIE)?.value.slice(0, 64) ?? "",
+      },
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: "usd",
+            unit_amount: totalUsd * 100,
+            product_data: {
+              name: `${pkg.name}${promoSuffix}${upgradeSuffix} — ${data.business}`,
+              description: upgrade5Years
+                ? `${pkg.description} Includes ${PARTNER_FIVE_YEAR_TOTAL_YEARS} years of GoDesi.com locked at $${PARTNER_GODESI_YEARLY_USD}/year.`
+                : pkg.description,
+            },
           },
         },
-      },
-    ],
-    success_url: `${siteUrl()}${page}?paid=${data.tier}`,
-    cancel_url: `${siteUrl()}${page}${pkg.promoCode ? `?code=${pkg.promoCode}` : ""}#pay`,
-  });
+      ],
+      success_url: `${siteUrl()}${page}?paid=${data.tier}`,
+      cancel_url: `${siteUrl()}${page}#pay`,
+    });
+  } catch (err) {
+    if (claimedIp) await releasePartnerPromoLock(PARTNER_PROMO_CODE, claimedIp);
+    throw err;
+  }
 
-  if (!session.url)
+  if (!session.url) {
+    if (claimedIp) await releasePartnerPromoLock(PARTNER_PROMO_CODE, claimedIp);
     return { error: "Could not start the payment. Please try again." };
+  }
   redirect(session.url);
 }
