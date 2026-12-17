@@ -26,6 +26,7 @@ const MAX_SPEAKERS = 12;
 export async function readSpeakers(
   formData: FormData,
   keepElite: Set<string> = new Set(),
+  keepBusinesses: Set<string> = new Set(),
 ): Promise<SpeakerInput[]> {
   const read = (field: string) =>
     formData.getAll(field).map((value) => String(value).trim());
@@ -50,7 +51,10 @@ export async function readSpeakers(
     if (!names[index]) continue;
     const userId = linkable.has(users[index]) ? users[index] : null;
     const businessId =
-      !userId && linkableBusinesses.has(businesses[index])
+      !userId &&
+      businesses[index] &&
+      (linkableBusinesses.has(businesses[index]) ||
+        keepBusinesses.has(businesses[index]))
         ? businesses[index]
         : null;
     const keptElite =

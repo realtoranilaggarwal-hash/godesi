@@ -936,7 +936,7 @@ async function saveEventEdits(
         mapsUrl: true,
         state: true,
         country: true,
-        speakers: { select: { eliteEntryId: true } },
+        speakers: { select: { eliteEntryId: true, businessId: true } },
       },
     });
     if (!existing) return { error: "Event not found." };
@@ -978,6 +978,11 @@ async function saveEventEdits(
             new Set(
               existing.speakers.flatMap((speaker) =>
                 speaker.eliteEntryId ? [speaker.eliteEntryId] : [],
+              ),
+            ),
+            new Set(
+              existing.speakers.flatMap((speaker) =>
+                speaker.businessId ? [speaker.businessId] : [],
               ),
             ),
           )

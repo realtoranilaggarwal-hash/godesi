@@ -23,15 +23,8 @@ import { LiveStreamFields } from "@/components/forms/LiveStreamFields";
 import { AskReferredByField } from "@/components/forms/AskReferredByField";
 import { SpeakerRow } from "@/components/forms/SpeakerRow";
 import type { SpeakerDefaults } from "@/lib/eventSpeakers";
-import { slugify } from "@/lib/slug";
 
 const OTHER_HALL = "__other__";
-
-function venueHallUrl(venue: VenueOption, hall: string): string {
-  const venueSegment = venue.slug ?? venue.id;
-  const hallSegment = slugify(hall) || "hall";
-  return `https://godesi.com/venues/${venueSegment}/halls/${hallSegment}`;
-}
 
 export type AdminEventValues = {
   id: string;
@@ -128,16 +121,6 @@ export function AdminEventForm({
     }
     setCustomHallMode(false);
     setHallName(value);
-    if (value && pickedVenue) {
-      const hallUrl = venueHallUrl(pickedVenue, value);
-      if (
-        !venueUrl.trim() ||
-        venueUrl.includes("/venues/") ||
-        venueUrl.trim() === (pickedVenue.website ?? "").trim()
-      ) {
-        setVenueUrl(hallUrl);
-      }
-    }
   };
   // Rows below event.speakers.length are the saved speakers; later ones are new.
   const [speakerRows, setSpeakerRows] = useState(() =>
@@ -255,7 +238,17 @@ export function AdminEventForm({
               <input
                 name="venue"
                 value={venue}
-                onChange={(e) => setVenue(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setVenue(next);
+                  if (
+                    pickedVenue &&
+                    next.trim().toLowerCase() !== pickedVenue.name.toLowerCase()
+                  ) {
+                    setPickedId("");
+                    setCustomHallMode(false);
+                  }
+                }}
                 required
                 className={inputClass}
               />
@@ -263,7 +256,7 @@ export function AdminEventForm({
             {pickedVenue?.halls.length ? (
               <Field
                 label="Hall / room"
-                hint={`Pick a saved hall at ${pickedVenue.name} (auto-fills its GoDesi hall page) or choose Other`}
+                hint={`Pick a saved hall at ${pickedVenue.name} or choose Other`}
               >
                 <select
                   value={customHallMode ? OTHER_HALL : (matchedHall ?? "")}
@@ -324,7 +317,17 @@ export function AdminEventForm({
               <input
                 name="city"
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setCity(next);
+                  if (
+                    pickedVenue &&
+                    next.trim().toLowerCase() !== pickedVenue.city.toLowerCase()
+                  ) {
+                    setPickedId("");
+                    setCustomHallMode(false);
+                  }
+                }}
                 required
                 className={inputClass}
               />
