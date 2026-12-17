@@ -76,3 +76,52 @@ export function CollapsibleTierBody({
     </div>
   );
 }
+
+/**
+ * Collapses an add-on section by default on mobile (<768px) while keeping it
+ * expanded on desktop (md+), in print/PDF output, or when linked directly by hash.
+ */
+export function CollapsibleAddOnSection({
+  id,
+  title,
+  summary,
+  className = "",
+  children,
+}: {
+  id: string;
+  title: string;
+  summary: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (window.location.hash === `#${id}`) {
+      setOpen(true);
+    }
+  }, [id]);
+
+  return (
+    <section id={id} className={`scroll-mt-24 ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-left shadow-sm transition hover:bg-slate-50 md:hidden print:hidden"
+      >
+        <span className="min-w-0">
+          <span className="block text-base font-black text-slate-900">{title}</span>
+          <span className="block text-xs text-slate-600">{summary}</span>
+        </span>
+        <span aria-hidden className="shrink-0 text-sm font-bold text-slate-700">
+          {open ? "Hide ▴" : "Show ▾"}
+        </span>
+      </button>
+
+      <div className={`${open ? "mt-2 block" : "hidden"} md:block print:block`}>
+        {children}
+      </div>
+    </section>
+  );
+}
