@@ -18,6 +18,7 @@ import {
 } from "@/lib/partnerPackage";
 import {
   claimPartnerPromoLock,
+  computeRisingPromoPriceUsd,
   extractClientIp,
   releasePartnerPromoLock,
 } from "@/lib/partnerPromoLock";
@@ -50,17 +51,37 @@ export async function startPartnerPackageCheckout(
   }
   const data = parsed.data;
   const now = new Date();
-  const pkg = partnerPackageFor(data.tier, now, data.code);
+  const regularPkg = partnerPackageFor(data.tier, now);
+  let pkg = partnerPackageFor(data.tier, now, data.code);
   let claimedIp: string | null = null;
-  if (pkg.promoCode === PARTNER_PROMO_CODE) {
+  if (pkg.promoCode === PARTNER_PROMO_CODE && pkg.originalPriceUsd) {
+    const maxDiscountMinutes = Math.max(0, regularPkg.priceUsd - pkg.priceUsd);
     const ip = extractClientIp(headers());
-    const allowed = await claimPartnerPromoLock(PARTNER_PROMO_CODE, ip, now);
-    if (!allowed) {
+    const claim = await claimPartnerPromoLock(
+      PARTNER_PROMO_CODE,
+      ip,
+      maxDiscountMinutes,
+      now,
+    );
+    if (!claim.ok) {
       return {
         error:
-          "This one-time 1-minute NYE100 offer has already expired for your IP address. Clear the promo code to continue at regular partnership pricing.",
+          "This NYE100 offer has already reached regular price or been used for your IP address. Clear the promo code to continue at regular partnership pricing.",
       };
     }
+    const risingPriceUsd = computeRisingPromoPriceUsd(
+      pkg.priceUsd,
+      regularPkg.priceUsd,
+      claim.elapsedMinutes,
+    );
+    if (risingPriceUsd >= regularPkg.priceUsd) {
+      await releasePartnerPromoLock(PARTNER_PROMO_CODE, ip);
+      return {
+        error:
+          "This NYE100 offer has reached regular price for your IP address. Clear the promo code to continue at regular partnership pricing.",
+      };
+    }
+    pkg = { ...pkg, priceUsd: risingPriceUsd };
     claimedIp = ip;
   }
   const upgrade5Years =

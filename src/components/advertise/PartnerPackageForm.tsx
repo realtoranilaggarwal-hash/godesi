@@ -13,7 +13,8 @@ import {
 } from "@/lib/partnerPackage";
 import {
   PROMO_EXPIRED_EVENT,
-  PROMO_LOCK_STORAGE_KEY,
+  PROMO_STEP_MS,
+  resolveEffectiveFirstSeenMs,
 } from "@/components/advertise/OneTimePromoBanner";
 import { Button, Field, inputClass } from "@/components/ui";
 import { FormError } from "@/components/forms/FormError";
@@ -60,14 +61,16 @@ export function PartnerPackageForm({
   defaultTier,
   defaultCode,
   promoCode,
-  promoExpiresAtMs,
+  promoFirstSeenAtMs,
+  serverNowMs,
   showFiveYearUpgrade = false,
 }: {
   tiers: PartnerTierOption[];
   defaultTier?: string;
   defaultCode?: string;
   promoCode?: string;
-  promoExpiresAtMs?: number;
+  promoFirstSeenAtMs?: number;
+  serverNowMs?: number;
   showFiveYearUpgrade?: boolean;
 }) {
   const [state, formAction] = useFormState(startPartnerPackageCheckout, emptyState);
@@ -76,55 +79,75 @@ export function PartnerPackageForm({
   );
   const [code, setCode] = useState(defaultCode ?? "");
   const [promoExpired, setPromoExpired] = useState(false);
+  const [elapsedMinutes, setElapsedMinutes] = useState(() =>
+    promoFirstSeenAtMs && serverNowMs
+      ? Math.floor(Math.max(0, serverNowMs - promoFirstSeenAtMs) / PROMO_STEP_MS)
+      : 0,
+  );
   const [upgrade5Years, setUpgrade5Years] = useState(false);
 
   useEffect(() => {
     setCode(promoCode && !promoExpired ? (defaultCode ?? "") : "");
   }, [defaultCode, promoCode, promoExpired]);
 
+  const maxPromoMinutes = tiers.reduce(
+    (max, option) =>
+      option.discountedPriceUsd !== undefined
+        ? Math.max(max, Math.max(0, option.priceUsd - option.discountedPriceUsd))
+        : max,
+    0,
+  );
+
   useEffect(() => {
-    if (!promoCode || !promoExpiresAtMs) return;
-    let targetExpiry = promoExpiresAtMs;
-    try {
-      const saved = Number(window.localStorage.getItem(PROMO_LOCK_STORAGE_KEY) || "0");
-      if (saved > 0) targetExpiry = Math.min(saved, promoExpiresAtMs);
-    } catch {
-      // Ignore storage errors.
-    }
+    if (!promoCode || !promoFirstSeenAtMs || !serverNowMs || maxPromoMinutes <= 0) return;
+    const effectiveStart = resolveEffectiveFirstSeenMs(promoFirstSeenAtMs, serverNowMs);
+
     const markExpired = () => {
       setPromoExpired(true);
       setCode("");
     };
-    if (Date.now() >= targetExpiry) {
-      markExpired();
-      return;
-    }
+
+    const tick = () => {
+      const mins = Math.floor(Math.max(0, Date.now() - effectiveStart) / PROMO_STEP_MS);
+      setElapsedMinutes(mins);
+      if (mins >= maxPromoMinutes) {
+        markExpired();
+        return true;
+      }
+      return false;
+    };
+
+    if (tick()) return;
+
     const onExpired = () => markExpired();
     window.addEventListener(PROMO_EXPIRED_EVENT, onExpired);
-    const timeoutId = window.setTimeout(
-      markExpired,
-      Math.max(0, targetExpiry - Date.now()),
-    );
+    const intervalId = window.setInterval(() => {
+      if (tick()) window.clearInterval(intervalId);
+    }, 1000);
     return () => {
       window.removeEventListener(PROMO_EXPIRED_EVENT, onExpired);
-      window.clearTimeout(timeoutId);
+      window.clearInterval(intervalId);
     };
-  }, [promoCode, promoExpiresAtMs]);
+  }, [promoCode, promoFirstSeenAtMs, serverNowMs, maxPromoMinutes]);
+
+  const liveDiscountedFor = (option: PartnerTierOption) => {
+    if (option.discountedPriceUsd === undefined) return option.priceUsd;
+    return Math.min(option.priceUsd, option.discountedPriceUsd + elapsedMinutes);
+  };
 
   const supportsPromo = Boolean(
     !promoExpired &&
       promoCode &&
-      tiers.some((option) => option.discountedPriceUsd !== undefined),
+      tiers.some((option) => liveDiscountedFor(option) < option.priceUsd),
   );
   const promoApplied = Boolean(
     supportsPromo && code.trim().toUpperCase() === promoCode!.toUpperCase(),
   );
-  const priceFor = (option: PartnerTierOption) =>
-    promoApplied &&
-    option.discountedPriceUsd !== undefined &&
-    option.discountedPriceUsd < option.priceUsd
-      ? option.discountedPriceUsd
-      : option.priceUsd;
+  const priceFor = (option: PartnerTierOption) => {
+    if (!promoApplied) return option.priceUsd;
+    const live = liveDiscountedFor(option);
+    return live < option.priceUsd ? live : option.priceUsd;
+  };
   const selected = tiers.find((option) => option.tier === tier) ?? tiers[0];
   const selectedPrice = priceFor(selected);
   const selectedSavings = selected.priceUsd - selectedPrice;

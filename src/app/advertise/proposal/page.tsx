@@ -16,6 +16,7 @@ import {
   partnerPackages,
 } from "@/lib/partnerPackage";
 import {
+  computeRisingPromoPriceUsd,
   extractClientIp,
   getOrStartPartnerPromoLock,
 } from "@/lib/partnerPromoLock";
@@ -261,9 +262,35 @@ export default async function ProposalPage({
   const promoLock = promoOffered
     ? await getOrStartPartnerPromoLock(PARTNER_PROMO_CODE, extractClientIp(headers()), now)
     : null;
-  const promoAvailable = Boolean(promoOffered && promoLock?.status === "active");
+  const elapsedPromoMinutes = promoLock?.elapsedMinutes ?? 0;
+  const liveStarterPromoUsd = computeRisingPromoPriceUsd(
+    discountedPackages.starter.priceUsd,
+    regularPackages.starter.priceUsd,
+    elapsedPromoMinutes,
+  );
+  const livePremiumPromoUsd = computeRisingPromoPriceUsd(
+    discountedPackages.premium.priceUsd,
+    regularPackages.premium.priceUsd,
+    elapsedPromoMinutes,
+  );
+  const liveDiscountedPackages = {
+    starter:
+      liveStarterPromoUsd < regularPackages.starter.priceUsd
+        ? { ...discountedPackages.starter, priceUsd: liveStarterPromoUsd }
+        : regularPackages.starter,
+    premium:
+      livePremiumPromoUsd < regularPackages.premium.priceUsd
+        ? { ...discountedPackages.premium, priceUsd: livePremiumPromoUsd }
+        : regularPackages.premium,
+  };
+  const promoAvailable = Boolean(
+    promoOffered &&
+      promoLock?.status === "active" &&
+      (liveStarterPromoUsd < regularPackages.starter.priceUsd ||
+        livePremiumPromoUsd < regularPackages.premium.priceUsd),
+  );
   const promoActive = promoAvailable && isValidPartnerPromoCode(searchParams.code);
-  const { starter, premium } = promoActive ? discountedPackages : regularPackages;
+  const { starter, premium } = promoActive ? liveDiscountedPackages : regularPackages;
   const showPromoBanner = promoAvailable;
   const codeQuery = promoActive ? `code=${PARTNER_PROMO_CODE}&` : "";
 
@@ -349,12 +376,13 @@ export default async function ProposalPage({
       {showPromoBanner && promoLock ? (
         <OneTimePromoBanner
           promoCode={PARTNER_PROMO_CODE}
-          expiresAtMs={promoLock.expiresAt.getTime()}
+          firstSeenAtMs={promoLock.firstSeenAt.getTime()}
+          serverNowMs={now.getTime()}
           promoActive={promoActive}
-          starterPriceUsd={discountedPackages.starter.priceUsd}
+          starterBasePromoUsd={discountedPackages.starter.priceUsd}
           starterRegularUsd={regularPackages.starter.priceUsd}
           starterRetailUsd={starterRetailUsd}
-          premiumPriceUsd={discountedPackages.premium.priceUsd}
+          premiumBasePromoUsd={discountedPackages.premium.priceUsd}
           premiumRegularUsd={regularPackages.premium.priceUsd}
           premiumRetailUsd={premiumRetailUsd}
           promoLimit={PARTNER_PROMO_LIMIT}
@@ -706,7 +734,8 @@ export default async function ProposalPage({
           defaultTier={searchParams.tier}
           defaultCode={promoActive ? PARTNER_PROMO_CODE : ""}
           promoCode={showPromoBanner ? PARTNER_PROMO_CODE : undefined}
-          promoExpiresAtMs={promoLock?.expiresAt.getTime()}
+          promoFirstSeenAtMs={promoLock?.firstSeenAt.getTime()}
+          serverNowMs={now.getTime()}
           showFiveYearUpgrade
         />
       </section>
