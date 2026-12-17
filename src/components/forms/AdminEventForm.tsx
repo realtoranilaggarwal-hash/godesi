@@ -26,7 +26,8 @@ import type { SpeakerDefaults } from "@/lib/eventSpeakers";
 import { slugify } from "@/lib/slug";
 
 const OTHER_HALL = "__other__";
-const HALL_PATH_RE = /\/venues\/[^/]+\/halls\//i;
+const GODESI_HALL_URL_RE =
+  /^(?:https?:\/\/(?:www\.)?godesi\.com)?\/venues\/[^/]+\/halls\//i;
 
 export type AdminEventValues = {
   id: string;
@@ -101,6 +102,9 @@ export function AdminEventForm({
   const [customHallMode, setCustomHallMode] = useState(
     Boolean(hallName.trim() && pickedVenue?.halls.length && !matchedHall),
   );
+  const [usesGodesiHallUrl] = useState(() =>
+    GODESI_HALL_URL_RE.test(event.venueUrl.trim()),
+  );
   const cities = Array.from(new Set(venues.map((item) => item.city))).sort();
   const pickVenue = (id: string) => {
     setPickedId(id);
@@ -116,15 +120,20 @@ export function AdminEventForm({
     }
   };
   const pickHall = (value: string) => {
+    const trimmedUrl = venueUrl.trim();
+    const isGodesiHallUrl = GODESI_HALL_URL_RE.test(trimmedUrl);
     if (value === OTHER_HALL) {
       setCustomHallMode(true);
       setHallName("");
-      if (HALL_PATH_RE.test(venueUrl)) setVenueUrl(pickedVenue?.website ?? "");
+      if (isGodesiHallUrl) setVenueUrl(pickedVenue?.website ?? "");
       return;
     }
     setCustomHallMode(false);
     setHallName(value);
-    if (HALL_PATH_RE.test(venueUrl)) {
+    const canRestoreHallUrl =
+      usesGodesiHallUrl &&
+      (!trimmedUrl || trimmedUrl === (pickedVenue?.website ?? "").trim());
+    if (isGodesiHallUrl || canRestoreHallUrl) {
       setVenueUrl(
         value && pickedVenue
           ? `https://godesi.com/venues/${pickedVenue.slug ?? pickedVenue.id}/halls/${slugify(value) || "hall"}`
