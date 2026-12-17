@@ -180,6 +180,8 @@ export type EbayFeaturedDeal = {
   url: string;
   /** ISO 3166-1 alpha-2 country codes where this eBay deal is shown. */
   countries: readonly string[];
+  /** Optional ISO timestamp after which a seasonal promo is automatically hidden. */
+  expiresAt?: string;
 };
 
 export const EBAY_FEATURED_DEALS: readonly EbayFeaturedDeal[] = [
@@ -200,6 +202,7 @@ export const EBAY_FEATURED_DEALS: readonly EbayFeaturedDeal[] = [
     blurb: "Fine jewelry, watches and holiday gift picks with eBay Authenticity Guarantee.",
     url: "https://www.ebay.com/e/fashion/jewelry-and-watches-december-gifting-sfc-121426?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
     countries: ["US"],
+    expiresAt: "2026-12-21T05:00:00Z",
   },
   {
     id: "womens-fashion",
@@ -209,6 +212,7 @@ export const EBAY_FEATURED_DEALS: readonly EbayFeaturedDeal[] = [
     blurb: "Handbags, dresses, winter essentials and designer gifts for her.",
     url: "https://www.ebay.com/e/fashion/womens-fashion-december-gifting-sfc-121426?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
     countries: ["US"],
+    expiresAt: "2026-12-21T05:00:00Z",
   },
   {
     id: "video-games-japan",
@@ -248,9 +252,12 @@ export const EBAY_FEATURED_DEALS: readonly EbayFeaturedDeal[] = [
   },
 ];
 
-/** Filter eBay affiliate deals by visitor ISO country code (defaults to US when header is absent in local dev). */
-export function ebayDealsForCountry(country?: string | null): EbayFeaturedDeal[] {
+/** Filter eBay affiliate deals by visitor ISO country code and optional expiry. */
+export function ebayDealsForCountry(country?: string | null, now = new Date()): EbayFeaturedDeal[] {
   const code = (country ?? "").trim().toUpperCase();
-  if (!code) return EBAY_FEATURED_DEALS.filter((d) => d.countries.includes("US"));
-  return EBAY_FEATURED_DEALS.filter((d) => d.countries.includes(code));
+  if (!code) return [];
+  const nowMs = now.getTime();
+  return EBAY_FEATURED_DEALS.filter(
+    (d) => d.countries.includes(code) && (!d.expiresAt || nowMs < Date.parse(d.expiresAt)),
+  );
 }
