@@ -37,18 +37,20 @@ async function main() {
       // Regular-priced tiers scheduled to start from Dec 16 / Dec 20 -> prevent price increase by closing window
       if (tier.salesStart && tier.salesStart.getTime() >= REGULAR_START_CUTOFF_MS) {
         const closedEnd = new Date(Math.min(now, REGULAR_START_CUTOFF_MS) - 60_000);
-        console.log(`[SKIP FUTURE PRICE JUMP] ${tier.name} ($${tier.price}): closing window so price does not increase`);
-        if (!DRY_RUN) {
-          await prisma.ticketTier.update({
-            where: { id: tier.id },
-            data: { salesStart: null, salesEnd: closedEnd },
-          });
+        if (!tier.salesEnd || tier.salesEnd.getTime() > closedEnd.getTime()) {
+          console.log(`[SKIP FUTURE PRICE JUMP] ${tier.name} ($${tier.price}): closing window so price does not increase`);
+          if (!DRY_RUN) {
+            await prisma.ticketTier.update({
+              where: { id: tier.id },
+              data: { salesEnd: closedEnd },
+            });
+          }
         }
         continue;
       }
 
-      // Active early tiers with a salesEnd -> clear salesEnd so price stays held
-      if (tier.salesEnd) {
+      // Active early tiers with a future salesEnd -> clear salesEnd so price stays held
+      if (tier.salesEnd && tier.salesEnd.getTime() > now) {
         console.log(`[HOLD PRICE] ${tier.name} ($${tier.price}): salesEnd ${tier.salesEnd.toISOString()} -> null`);
         if (!DRY_RUN) {
           await prisma.ticketTier.update({
