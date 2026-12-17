@@ -17,6 +17,7 @@ const EVENT_SLUGS = [
   "new-year-eves-party-2027-edison",
   "singles-new-years-eve-party-2027-nj",
 ];
+const EARLY_END_MIN_MS = Date.parse("2026-12-15T00:00:00.000Z");
 const REGULAR_START_CUTOFF_MS = Date.parse("2026-12-16T00:00:00.000Z");
 const DRY_RUN = process.argv.includes("--dry-run");
 
@@ -49,8 +50,8 @@ async function main() {
         continue;
       }
 
-      // Early tiers with a salesEnd -> clear salesEnd so price stays held even after scheduled cutoff
-      if (tier.salesEnd) {
+      // Early tiers scheduled to end on/after Dec 15 (skip retired tiers closed earlier) -> clear salesEnd so price stays held
+      if (tier.salesEnd && tier.salesEnd.getTime() >= EARLY_END_MIN_MS) {
         console.log(`[HOLD PRICE] ${tier.name} ($${tier.price}): salesEnd ${tier.salesEnd.toISOString()} -> null`);
         if (!DRY_RUN) {
           await prisma.ticketTier.update({
