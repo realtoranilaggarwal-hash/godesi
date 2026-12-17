@@ -14,27 +14,12 @@ export type EarlyExtensionInfo = {
 };
 
 /**
- * Dec 16–25, 2026 (America/New_York): NYE early-bird sale extended daily on
- * public demand with a +$2/day increase until regular pricing starts Dec 26.
+ * Daily extension bump disabled — NYE 2027 uses flat Early pricing till Dec 19
+ * and Regular pricing from Dec 20 per the updated flyer.
  */
-export function earlyExtensionInfo(now = new Date()): EarlyExtensionInfo | null {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(now);
-  const year = Number(parts.find((p) => p.type === "year")?.value);
-  const month = Number(parts.find((p) => p.type === "month")?.value);
-  const day = Number(parts.find((p) => p.type === "day")?.value);
-  if (year !== 2026 || month !== 12 || day < 16 || day > 25) return null;
-  const dayNumber = day - 15;
-  return {
-    dayNumber,
-    bumpDollars: dayNumber * DAILY_BUMP_DOLLARS,
-    todayLabel: `Dec ${day}`,
-    isLastDay: day === 25,
-  };
+export function earlyExtensionInfo(now?: Date): EarlyExtensionInfo | null {
+  void now;
+  return null;
 }
 
 export function isExtendedEarlyTier(
