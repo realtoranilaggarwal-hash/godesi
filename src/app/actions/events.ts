@@ -711,6 +711,9 @@ export async function bookTicketAction(
       buyerId: user.id,
     });
 
+    const rawPayMethod = String(formData.get("payMethod") ?? "card");
+    const isOfflineSubmission = isOfflineMethod(rawPayMethod);
+
     let discountMinor = 0;
     let couponId: string | null = null;
     let decayedCouponId: string | null = null;
@@ -734,7 +737,7 @@ export async function bookTicketAction(
           initialPct: check.coupon.amount,
           now,
         });
-        if (decay.expired || decay.currentPct <= 0) {
+        if ((decay.expired || decay.currentPct <= 0) && !isOfflineSubmission) {
           return {
             error: `Coupon ${check.coupon.code} has collapsed to 0% and expired for your IP address/computer.`,
           };
@@ -927,7 +930,7 @@ export async function bookTicketAction(
         return { error: "We could not start the payment. Please try again." };
       destination = session.url;
     }
-    if (decayedCouponId) {
+    if (decayedCouponId && (amountMinor === 0 || Boolean(offline))) {
       await markCouponIpLockClaimed(decayedCouponId);
     }
   } catch (error) {
@@ -1384,6 +1387,16 @@ export async function submitTicketOfferAction(input: {
     return { ok: false, error: "Pick at least one ticket before submitting an offer." };
   }
 
+  const recentFromUser = await db.eventTicketOffer.count({
+    where: {
+      userId: user.id,
+      createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
+    },
+  });
+  if (recentFromUser >= 5) {
+    return { ok: false, error: "Too many offers submitted recently. Please wait before sending another." };
+  }
+
   const offeredMinor = toMinor(offeredMajor);
   const itemsSummary = normalized.map((i) => `${i.quantity} × ${i.name}`).join(", ");
   const offer = await db.eventTicketOffer.create({
@@ -1391,7 +1404,7 @@ export async function submitTicketOfferAction(input: {
       eventId: event.id,
       userId: user.id,
       name,
-      email,
+      email: user.email,
       phone,
       offeredMinor,
       listTotalMinor,
@@ -1413,7 +1426,7 @@ export async function submitTicketOfferAction(input: {
 
   await Promise.allSettled([
     sendEmail({
-      to: email,
+      to: user.email,
       subject: `Offer received: ${offerStr} for ${event.title}`,
       html: `<p>Hi ${escapeHtml(name)},</p>
         <p>We received your price offer of <strong>${escapeHtml(offerStr)}</strong> (list ${escapeHtml(listStr)}) for <strong>${escapeHtml(event.title)}</strong> (${escapeHtml(itemsSummary)}).</p>
@@ -1422,9 +1435,9 @@ export async function submitTicketOfferAction(input: {
     ...Array.from(recipients).map((to) =>
       sendEmail({
         to,
-        replyTo: email,
+        replyTo: user.email,
         subject: `New ticket price offer: ${offerStr} (${name}) — ${event.title}`,
-        html: `<p><strong>${escapeHtml(name)}</strong> (${escapeHtml(email)}${phone ? ` · ${escapeHtml(phone)}` : ""}) submitted a ticket price offer for <strong>${escapeHtml(event.title)}</strong>:</p>
+        html: `<p><strong>${escapeHtml(name)}</strong> (${escapeHtml(user.email)}${phone ? ` · ${escapeHtml(phone)}` : ""}) submitted a ticket price offer for <strong>${escapeHtml(event.title)}</strong>:</p>
           <ul>
             <li><strong>Tickets:</strong> ${escapeHtml(itemsSummary)}</li>
             <li><strong>List price:</strong> ${escapeHtml(listStr)}</li>
