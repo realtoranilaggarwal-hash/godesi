@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/format";
-import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
+import { EventPhotoGallery } from "@/components/EventPhotoGallery";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +11,7 @@ async function loadEvent(slug: string) {
   return db.event.findUnique({
     where: { slug },
     select: {
+      id: true,
       slug: true,
       title: true,
       status: true,
@@ -109,7 +110,13 @@ export default async function EventReviewsPage({ params }: { params: { slug: str
         <p className="text-slate-600">No reviews yet.</p>
       )}
 
-      <PhotoAlbumGallery url={event.albumUrl} heading="Party photos" />
+      <EventPhotoGallery
+        eventId={event.id}
+        eventSlug={event.slug}
+        eventTitle={event.title}
+        url={event.albumUrl}
+        heading="Party photos"
+      />
     </div>
   );
 }

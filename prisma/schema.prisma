@@ -1456,6 +1456,7 @@ model Event {
   tiers            TicketTier[]
   coupons          Coupon[]
   reviews          EventReview[]
+  photoUnlocks     EventPhotoUnlock[]
   sponsors         EventSponsor[]
   ambassadorPromos AmbassadorPromoEvent[]
   chatterPosts     ChatterPost[]
@@ -2169,6 +2170,25 @@ model EventReview {
   createdAt  DateTime @default(now())
 
   @@index([eventId, hidden])
+}
+
+/// Captures each verified unlock of an event's HD photo album (via GoDesi review or #GoDesi share).
+model EventPhotoUnlock {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  /// "REVIEW" or "SHARE"
+  method    String
+  name      String
+  email     String?
+  phone     String?
+  rating    Int?
+  comment   String?
+  postUrl   String?
+  ipHash    String?
+  createdAt DateTime @default(now())
+
+  @@index([eventId, createdAt])
 }
 
 enum CouponScope {

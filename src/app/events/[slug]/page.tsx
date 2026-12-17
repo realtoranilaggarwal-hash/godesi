@@ -49,7 +49,7 @@ import { EventEmbed } from "@/components/EventEmbed";
 import { EventJumpTabs } from "@/components/EventJumpTabs";
 import { EventClaimPitch } from "@/components/EventClaimPitch";
 import { VideoEmbed } from "@/components/VideoEmbed";
-import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
+import { EventPhotoGallery } from "@/components/EventPhotoGallery";
 import { eventTheme } from "@/lib/eventTheme";
 import { EventPartnerProof } from "@/components/forms/EventPartnerProof";
 import { Alert, Badge, Card, LinkButton } from "@/components/ui";
@@ -1226,7 +1226,13 @@ export default async function EventPage({
                 </summary>
                 <div className="mt-3 space-y-4">
                   <VideoEmbed url={event.videoUrl} title={event.title} />
-                  <PhotoAlbumGallery url={event.albumUrl} heading="Event photos" />
+                  <EventPhotoGallery
+                    eventId={event.id}
+                    eventSlug={event.slug}
+                    eventTitle={event.title}
+                    url={event.albumUrl}
+                    heading="Event photos"
+                  />
                 </div>
               </details>
             ) : null}

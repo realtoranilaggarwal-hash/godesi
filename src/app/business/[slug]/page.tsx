@@ -43,6 +43,7 @@ import { ClaimSteps } from "@/components/ClaimSteps";
 import { ClaimBusinessForm } from "@/components/forms/ClaimBusinessForm";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
+import { isOfficialPhotographer, OFFICIAL_PHOTOGRAPHER } from "@/lib/officialPartners";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
 import { InlineBanner, SidebarBanners, SmallBanners } from "@/components/Banners";
 import { TrustindexBanner } from "@/components/TrustindexBanner";
@@ -578,6 +579,11 @@ export default async function BusinessProfilePage({
                 />
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
+                {isOfficialPhotographer(business.slug) ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-gradient-to-r from-amber-50 to-indigo-50 px-3 py-0.5 text-xs font-extrabold text-indigo-900 shadow-sm">
+                    📸 {OFFICIAL_PHOTOGRAPHER.title}
+                  </span>
+                ) : null}
                 {(() => {
                   // "#VendorName" → /trending shows every mention of the business.
                   const tag = business.name
