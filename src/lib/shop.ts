@@ -170,3 +170,94 @@ export function ebaySearchUrl(query: string, campaignId: string) {
   url.searchParams.set("mkevt", "1");
   return url.toString();
 }
+
+export type EbayFeaturedDeal = {
+  id: string;
+  category: "Fashion" | "Electronics" | "Motors";
+  emoji: string;
+  title: string;
+  blurb: string;
+  url: string;
+  /** ISO 3166-1 alpha-2 country codes where this eBay deal is shown. */
+  countries: readonly string[];
+  /** Optional ISO timestamp after which a seasonal promo is automatically hidden. */
+  expiresAt?: string;
+};
+
+export const EBAY_FEATURED_DEALS: readonly EbayFeaturedDeal[] = [
+  {
+    id: "ny-fashion",
+    category: "Fashion",
+    emoji: "✨",
+    title: "New Year, New You Fashion",
+    blurb: "Fresh wardrobe picks, sneakers, coats and accessories for the new year on eBay.",
+    url: "https://www.ebay.com/e/fashion/new-year-new-you-fashion-sfc-122826-total?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
+    countries: ["US"],
+  },
+  {
+    id: "jewelry-watches",
+    category: "Fashion",
+    emoji: "💎",
+    title: "Jewelry & Watches Gifting",
+    blurb: "Fine jewelry, watches and holiday gift picks with eBay Authenticity Guarantee.",
+    url: "https://www.ebay.com/e/fashion/jewelry-and-watches-december-gifting-sfc-121426?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
+    countries: ["US"],
+    expiresAt: "2026-12-21T05:00:00Z",
+  },
+  {
+    id: "womens-fashion",
+    category: "Fashion",
+    emoji: "👗",
+    title: "Women's Fashion Gifting",
+    blurb: "Handbags, dresses, winter essentials and designer gifts for her.",
+    url: "https://www.ebay.com/e/fashion/womens-fashion-december-gifting-sfc-121426?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
+    countries: ["US"],
+    expiresAt: "2026-12-21T05:00:00Z",
+  },
+  {
+    id: "video-games-japan",
+    category: "Electronics",
+    emoji: "🎮",
+    title: "Video Games from Japan",
+    blurb: "Classic consoles, collector editions and rare Japanese gaming imports.",
+    url: "https://www.ebay.com/e/_electronics/26-us-video-games-from-japan?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
+    countries: ["US"],
+  },
+  {
+    id: "meta-tech",
+    category: "Electronics",
+    emoji: "🥽",
+    title: "Meta VR & Smart Tech Deals",
+    blurb: "Headsets, accessories and smart-tech offers curated on eBay.",
+    url: "https://www.ebay.com/e/_electronics/bro-meta?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
+    countries: ["US"],
+  },
+  {
+    id: "featured-electronics",
+    category: "Electronics",
+    emoji: "📱",
+    title: "Featured Electronics Deals",
+    blurb: "Limited-time savings on trending gadgets, audio and home tech.",
+    url: "https://www.ebay.com/e/_electronics/shruti-dynamic-event-playground?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
+    countries: ["US"],
+  },
+  {
+    id: "motors-refurbished",
+    category: "Motors",
+    emoji: "🚗",
+    title: "eBay Motors Refurbished Deals",
+    blurb: "Certified refurbished auto gear, tools and accessories with warranty coverage.",
+    url: "https://www.ebay.com/e/motors/buyrefurbished-ps-custom-non-laptop-listings?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217570&toolid=20014&customid=&mkevt=1",
+    countries: ["US"],
+  },
+];
+
+/** Filter eBay affiliate deals by visitor ISO country code and optional expiry. */
+export function ebayDealsForCountry(country?: string | null, now = new Date()): EbayFeaturedDeal[] {
+  const code = (country ?? "").trim().toUpperCase();
+  if (!code) return [];
+  const nowMs = now.getTime();
+  return EBAY_FEATURED_DEALS.filter(
+    (d) => d.countries.includes(code) && (!d.expiresAt || nowMs < Date.parse(d.expiresAt)),
+  );
+}
