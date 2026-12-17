@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { formatMinor } from "@/lib/format";
 import { formatEventDate, seatsLeft } from "@/lib/events";
-import { cancelEventAction } from "@/app/actions/events";
+import { cancelEventAction, respondToTicketOfferAction } from "@/app/actions/events";
 import { Alert, Badge, Card, EmptyState, LinkButton } from "@/components/ui";
 import { TicketTypesForm } from "@/components/forms/TicketTypesForm";
 import {
@@ -30,7 +30,7 @@ export default async function MyTicketsPage({
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/tickets");
 
-  const [tickets, events, offlineClaims] = await Promise.all([
+  const [tickets, events, offlineClaims, pendingOffers, recentOffers] = await Promise.all([
     db.ticket.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "desc" },
@@ -67,7 +67,26 @@ export default async function MyTicketsPage({
         event: { select: { title: true } },
       },
     }),
+    db.eventTicketOffer.findMany({
+      where: {
+        status: "PENDING",
+        ...(user.role === "ADMIN" ? {} : { event: { organizerId: user.id } }),
+      },
+      orderBy: { createdAt: "asc" },
+      take: 100,
+      include: { event: { select: { title: true, slug: true } } },
+    }),
+    db.eventTicketOffer.findMany({
+      where: {
+        status: { not: "PENDING" },
+        ...(user.role === "ADMIN" ? {} : { event: { organizerId: user.id } }),
+      },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: { event: { select: { title: true, slug: true } } },
+    }),
   ]);
+  const ticketOffers = [...pendingOffers, ...recentOffers];
   const claimGroups = Array.from(
     offlineClaims
       .reduce((groups, ticket) => {
@@ -340,6 +359,101 @@ export default async function MyTicketsPage({
         ticketsPanel={ticketsPanel}
         eventsPanel={eventsPanel}
       />
+
+      {ticketOffers.length ? (
+        <Card>
+          <h2 id="ticket-offers" className="scroll-mt-36 text-lg font-bold">
+            Ticket price offers ({pendingOffers.length} pending)
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Buyers can submit their own price offer on your event page. Confirm, counter with a new amount, or decline —
+            the buyer is emailed automatically.
+          </p>
+          <ul className="mt-3 divide-y divide-slate-100">
+            {ticketOffers.map((offer) => (
+              <li key={offer.id} className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="font-semibold text-slate-900">
+                    {offer.name}{" "}
+                    <span className="font-normal text-slate-500">
+                      ({offer.email}
+                      {offer.phone ? ` · ${offer.phone}` : ""})
+                    </span>
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    <Link href={`/events/${offer.event.slug}`} className="font-semibold text-indigo-600 hover:underline">
+                      {offer.event.title}
+                    </Link>{" "}
+                    · {offer.itemsSummary}
+                  </p>
+                  <p className="text-xs text-slate-700">
+                    List: <span className="line-through">{formatMinor(offer.listTotalMinor, offer.currency)}</span> ·{" "}
+                    <strong>Offered: {formatMinor(offer.offeredMinor, offer.currency)}</strong>
+                    {offer.counterMinor ? (
+                      <> · <strong className="text-indigo-700">Counter: {formatMinor(offer.counterMinor, offer.currency)}</strong></>
+                    ) : null}
+                  </p>
+                  {offer.notes ? <p className="text-xs italic text-slate-500">&ldquo;{offer.notes}&rdquo;</p> : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    tone={
+                      offer.status === "CONFIRMED"
+                        ? "green"
+                        : offer.status === "COUNTERED"
+                          ? "amber"
+                          : offer.status === "DECLINED"
+                            ? "red"
+                            : "slate"
+                    }
+                  >
+                    {offer.status}
+                  </Badge>
+                  <form action={respondToTicketOfferAction}>
+                    <input type="hidden" name="offerId" value={offer.id} />
+                    <input type="hidden" name="decision" value="CONFIRMED" />
+                    <button
+                      type="submit"
+                      className="rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                    >
+                      Confirm
+                    </button>
+                  </form>
+                  <form action={respondToTicketOfferAction} className="flex items-center gap-1">
+                    <input type="hidden" name="offerId" value={offer.id} />
+                    <input type="hidden" name="decision" value="COUNTERED" />
+                    <input
+                      type="number"
+                      name="counterAmount"
+                      min="1"
+                      step="1"
+                      required
+                      placeholder="Counter $"
+                      className="w-24 rounded-lg border border-slate-300 px-2 py-1 text-xs"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-lg border border-indigo-600 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                    >
+                      Counter
+                    </button>
+                  </form>
+                  <form action={respondToTicketOfferAction}>
+                    <input type="hidden" name="offerId" value={offer.id} />
+                    <input type="hidden" name="decision" value="DECLINED" />
+                    <button
+                      type="submit"
+                      className="rounded-lg border border-rose-300 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                    >
+                      Decline
+                    </button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
     </div>
   );
 }

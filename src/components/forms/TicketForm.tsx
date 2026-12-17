@@ -5,6 +5,7 @@ import { useFormState } from "react-dom";
 import {
   bookTicketAction,
   previewTicketCouponAction,
+  submitTicketOfferAction,
   type TicketCouponPreview,
 } from "@/app/actions/events";
 import { emptyState } from "@/lib/actions";
@@ -25,6 +26,34 @@ export type TicketTierOption = {
 
 const SELECT_TIER_EVENT = "godesi:select-tier";
 const tierStorageKey = (eventId: string) => `godesi:tier:${eventId}`;
+const COUPON_DECAY_STEP_MS = 60_000;
+const couponLockKey = (eventId: string, code: string) =>
+  `godesi_coupon_decay_v1:${eventId}:${code.trim().toUpperCase()}`;
+
+function readLocalCouponExpiry(eventId: string, code: string): number {
+  try {
+    return Number(window.localStorage.getItem(couponLockKey(eventId, code)) || "0");
+  } catch {
+    return 0;
+  }
+}
+
+function writeLocalCouponExpiry(eventId: string, code: string, expiresAtMs: number) {
+  try {
+    const existing = readLocalCouponExpiry(eventId, code);
+    const earliest = existing > 0 ? Math.min(existing, expiresAtMs) : expiresAtMs;
+    window.localStorage.setItem(couponLockKey(eventId, code), String(earliest));
+  } catch {
+    // Ignore storage errors in private browsing.
+  }
+}
+
+function formatCountdown(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 /** Anchor link to #tickets that also pre-selects the clicked tier in TicketForm. */
 export function TicketTierLink({
@@ -204,7 +233,9 @@ export function TicketForm({
     initialCounts ?? (bookable[0] ? { [bookable[0].id]: 1 } : {}),
   );
   const [quantity, setQuantity] = useState(1);
+  const [buyerName, setBuyerName] = useState(defaultName ?? "");
   const [email, setEmail] = useState(defaultEmail ?? "");
+  const [buyerPhone, setBuyerPhone] = useState("");
   const [payMethod, setPayMethod] = useState<"card" | "zelle" | "venmo">("card");
   const [couponInput, setCouponInput] = useState(initialCoupon ?? "");
   const [couponCode, setCouponCode] = useState(normalizeCode(initialCoupon ?? ""));
@@ -212,6 +243,12 @@ export function TicketForm({
   const [coupon, setCoupon] = useState<Extract<TicketCouponPreview, { ok: true }> | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [checkingCoupon, setCheckingCoupon] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [offerPrice, setOfferPrice] = useState("");
+  const [offerNotes, setOfferNotes] = useState("");
+  const [offerSubmitting, setOfferSubmitting] = useState(false);
+  const [offerError, setOfferError] = useState<string | null>(null);
+  const [offerSuccess, setOfferSuccess] = useState<string | null>(null);
 
   const bookableKey = bookable.map((tier) => tier.id).join(",");
   const hasInitialCounts = Boolean(initialCounts);
@@ -274,11 +311,23 @@ export function TicketForm({
       setCheckingCoupon(false);
       return;
     }
+    const localExpiry = readLocalCouponExpiry(eventId, couponCode);
+    if (localExpiry > 0 && Date.now() >= localExpiry) {
+      setCoupon(null);
+      setCouponError(
+        `Coupon ${couponCode} has collapsed to 0% and expired for your IP address/computer. Once gone, it cannot be used again here.`,
+      );
+      setCheckingCoupon(false);
+      return;
+    }
     let cancelled = false;
     setCheckingCoupon(true);
     previewTicketCouponAction({ eventId, code: couponCode, lines: JSON.parse(couponLinesKey) })
       .then((result) => {
         if (cancelled) return;
+        if (result.ok && result.decay) {
+          writeLocalCouponExpiry(eventId, result.code, result.decay.expiresAtMs);
+        }
         setCoupon(result.ok ? result : null);
         setCouponError(result.ok ? null : result.error);
       })
@@ -295,18 +344,92 @@ export function TicketForm({
     };
   }, [couponCode, couponLinesKey, couponNonce, eventId, paid]);
 
-  const discount = coupon ? coupon.discountMinor / 100 : 0;
+  useEffect(() => {
+    if (!coupon?.decay) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      setNowMs(now);
+      if (now >= coupon.decay!.expiresAtMs) {
+        writeLocalCouponExpiry(eventId, coupon.code, coupon.decay!.expiresAtMs);
+        setCoupon(null);
+        setCouponError(
+          `Coupon ${coupon.code} has collapsed to 0% and expired for your IP address/computer. Once gone, it cannot be used again here.`,
+        );
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [coupon, eventId]);
+
+  const liveDecay = (() => {
+    if (!coupon?.decay) return null;
+    const { initialPct, firstSeenAtMs, expiresAtMs, eligibleMinor } = coupon.decay;
+    const elapsedMs = Math.max(0, nowMs - firstSeenAtMs);
+    const elapsedMinutes = Math.floor(elapsedMs / COUPON_DECAY_STEP_MS);
+    const currentPct = Math.max(0, initialPct - elapsedMinutes);
+    const remainingMs = Math.max(0, expiresAtMs - nowMs);
+    const nextDropInMs =
+      currentPct <= 0 || remainingMs <= 0
+        ? 0
+        : COUPON_DECAY_STEP_MS - (elapsedMs % COUPON_DECAY_STEP_MS);
+    const discountMinor = Math.min(Math.round((eligibleMinor * currentPct) / 100), toMinor(total));
+    return { currentPct, remainingMs, nextDropInMs, discountMinor };
+  })();
+
+  const activePercent = liveDecay ? liveDecay.currentPct : (coupon?.percent ?? null);
+  const discount = liveDecay ? liveDecay.discountMinor / 100 : coupon ? coupon.discountMinor / 100 : 0;
   const net = Math.max(0, Math.round((total - discount) * 100) / 100);
   /** A percent code's price per ticket, for the struck-through stub; regular price once a capped code runs out. */
   function couponPrice(tierId: string | null, unit: number, quantity: number) {
-    if (!coupon?.percent || !unit) return null;
-    if (coupon.tierLimits) {
+    if (!activePercent || !unit) return null;
+    if (coupon?.tierLimits) {
       const limit = tierId
         ? coupon.tierLimits.find((item) => item.tierId === tierId)
         : null;
       if (!limit || quantity > limit.maxQuantity) return null;
     }
-    return Math.round(unit * (100 - coupon.percent)) / 100;
+    return Math.round(unit * (100 - activePercent)) / 100;
+  }
+
+  async function submitOffer() {
+    setOfferError(null);
+    setOfferSuccess(null);
+    if (count < 1) {
+      setOfferError("Pick at least one ticket first.");
+      return;
+    }
+    const offeredMajor = Number(offerPrice.replace(/[$,\s]/g, ""));
+    if (!Number.isFinite(offeredMajor) || offeredMajor < 1) {
+      setOfferError("Enter a valid offer price (e.g. 150).");
+      return;
+    }
+    setOfferSubmitting(true);
+    try {
+      const result = await submitTicketOfferAction({
+        eventId,
+        name: buyerName,
+        email,
+        phone: buyerPhone || undefined,
+        notes: offerNotes || undefined,
+        offeredMajor,
+        lines: tiered
+          ? lines.map((line) => ({ tierId: line.tier.id, quantity: line.count }))
+          : [{ tierId: null, quantity: single }],
+      });
+      if (!result.ok) {
+        setOfferError(result.error);
+      } else {
+        setOfferSuccess(
+          `Offer of ${formatMoneyExact(result.offeredMinor / 100, result.currency)} sent! The event organizer can come back to confirm or counter your offer.`,
+        );
+        setOfferPrice("");
+        setOfferNotes("");
+      }
+    } catch {
+      setOfferError("Could not send your offer. Please try again.");
+    } finally {
+      setOfferSubmitting(false);
+    }
   }
   const ticketWord = `ticket${count === 1 ? "" : "s"}`;
   const hasOffline = Boolean(offlinePay?.zelleTo || offlinePay?.venmoHandle);
@@ -450,7 +573,8 @@ export function TicketForm({
             <input
               name="buyerName"
               required
-              defaultValue={defaultName ?? ""}
+              value={buyerName}
+              onChange={(event) => setBuyerName(event.target.value)}
               className={inputClass}
             />
           </Field>
@@ -465,7 +589,12 @@ export function TicketForm({
             />
           </Field>
           <Field label="Phone" hint="Optional">
-            <input name="buyerPhone" className={inputClass} />
+            <input
+              name="buyerPhone"
+              value={buyerPhone}
+              onChange={(event) => setBuyerPhone(event.target.value)}
+              className={inputClass}
+            />
           </Field>
           {askReferredBy ? (
             <Field
@@ -544,10 +673,18 @@ export function TicketForm({
               {couponError ? (
                 <p className="mt-1 text-xs font-semibold text-rose-700">{couponError}</p>
               ) : coupon ? (
-                <p className="mt-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                  ✓ {coupon.code} applied ({coupon.label})
-                  {discount ? ` — you save ${formatMoneyExact(discount, currency)}` : ""}
-                </p>
+                <div className="mt-1 space-y-1">
+                  <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+                    ✓ {coupon.code} applied ({liveDecay ? `${liveDecay.currentPct}% off` : coupon.label})
+                    {discount ? ` — you save ${formatMoneyExact(discount, currency)}` : ""}
+                  </p>
+                  {liveDecay ? (
+                    <p className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
+                      ⏳ Discount drops 1% every minute — next drop in {formatCountdown(liveDecay.nextDropInMs)} ·{" "}
+                      {formatCountdown(liveDecay.remainingMs)} left before it expires for your IP/computer.
+                    </p>
+                  ) : null}
+                </div>
               ) : couponInput.trim() && !checkingCoupon ? (
                 <p className="mt-1 text-xs text-slate-500">Tap Apply to see your discount.</p>
               ) : null}
@@ -745,6 +882,58 @@ export function TicketForm({
           ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoneyExact(net + cardFee, currency)}`
           : `🎟️ Get ${count} free ${ticketWord}`}
       </SubmitButton>
+
+      {paid ? (
+        <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50/70 p-3 text-sm">
+          <p className="font-bold text-slate-900">💬 Or offer your own price for these tickets</p>
+          <p className="text-xs text-slate-700">
+            Have a group or budget in mind? Enter your offer price below — the event organizer can come back to confirm
+            or counter your offer.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`offer-price-${eventId}`} className="block text-xs font-semibold text-slate-700">
+                Your offer price ({currency})
+              </label>
+              <input
+                id={`offer-price-${eventId}`}
+                type="number"
+                min="1"
+                step="1"
+                inputMode="decimal"
+                value={offerPrice}
+                onChange={(event) => setOfferPrice(event.target.value)}
+                placeholder={total > 0 ? `e.g. ${Math.max(1, Math.round(total * 0.85))}` : "e.g. 150"}
+                className={`${inputClass} mt-1`}
+              />
+            </div>
+            <div>
+              <label htmlFor={`offer-note-${eventId}`} className="block text-xs font-semibold text-slate-700">
+                Note for organizer (optional)
+              </label>
+              <input
+                id={`offer-note-${eventId}`}
+                type="text"
+                maxLength={500}
+                value={offerNotes}
+                onChange={(event) => setOfferNotes(event.target.value)}
+                placeholder="Group size, seating, timing…"
+                className={`${inputClass} mt-1`}
+              />
+            </div>
+          </div>
+          {offerError ? <p className="text-xs font-semibold text-rose-700">{offerError}</p> : null}
+          {offerSuccess ? <p className="text-xs font-semibold text-emerald-800">{offerSuccess}</p> : null}
+          <button
+            type="button"
+            onClick={submitOffer}
+            disabled={offerSubmitting}
+            className="w-full rounded-xl border-2 border-amber-600 bg-white px-4 py-2 text-sm font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-40"
+          >
+            {offerSubmitting ? "Sending offer…" : "Submit price offer"}
+          </button>
+        </div>
+      ) : null}
 
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
         <p className="font-bold">What you get</p>
