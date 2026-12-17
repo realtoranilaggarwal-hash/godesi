@@ -1010,7 +1010,8 @@ model Business {
   /// The business's advertised booking price, in minor units of `country`'s currency.
   bookingPriceMinor Int     @default(0)
   /// Share of the price taken as the deposit at booking time.
-  bookingDepositPct Int     @default(20)
+  bookingDepositPct  Int            @default(20)
+  speakerAppearances EventSpeaker[]
 
   /// "Sponsor local events" opt-in: the card is offered to organisers nearby.
   sponsorsEvents Boolean        @default(false)
@@ -1622,9 +1623,15 @@ model EventSpeaker {
   eliteEntryId String?
   eliteEntry   EliteEntry? @relation(fields: [eliteEntryId], references: [id], onDelete: SetNull)
 
+  /// GoDesi Business listing (e.g. photographer, DJ company, caterer) linked
+  /// as an event speaker/guest/partner.
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
   @@index([eventId])
   @@index([userId])
   @@index([eliteEntryId])
+  @@index([businessId])
 }
 
 /// A permanent group — a karaoke circle, cricket team, book club — that puts

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { inputClass } from "@/components/ui";
 import { ImageField } from "@/components/forms/ImageField";
-import type { ProfileMatch } from "@/lib/peopleLookup";
+import type { BusinessMatch, ProfileMatch } from "@/lib/peopleLookup";
 import type { FamousMatch } from "@/lib/famousPeople";
 
 const INVITE_PATH = "/claim";
@@ -21,6 +21,7 @@ export function SpeakerRow({
   defaultPhotoUrl = "",
   defaultUserId = "",
   defaultProfile = null,
+  defaultBusiness = null,
   defaultEliteEntryId = "",
   onRemove,
 }: {
@@ -30,14 +31,21 @@ export function SpeakerRow({
   defaultUserId?: string;
   /** The GoDesi profile an existing speaker is already linked to. */
   defaultProfile?: ProfileMatch | null;
+  /** The GoDesi business listing an existing speaker/partner is already linked to. */
+  defaultBusiness?: BusinessMatch | null;
   /** The Elite profile an existing speaker is already linked to. */
   defaultEliteEntryId?: string;
   onRemove?: () => void;
 }) {
   const [name, setName] = useState(defaultName);
   const [matches, setMatches] = useState<ProfileMatch[]>([]);
+  const [businesses, setBusinesses] = useState<BusinessMatch[]>([]);
   const [picked, setPicked] = useState<ProfileMatch | null>(defaultProfile);
+  const [pickedBusiness, setPickedBusiness] = useState<BusinessMatch | null>(
+    defaultBusiness,
+  );
   const [userId, setUserId] = useState(defaultProfile?.id ?? defaultUserId);
+  const [businessId, setBusinessId] = useState(defaultBusiness?.id ?? "");
   const [eliteId, setEliteId] = useState(defaultEliteEntryId);
   const [searched, setSearched] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -45,7 +53,7 @@ export function SpeakerRow({
   const [pickedFamous, setPickedFamous] = useState<FamousMatch | null>(null);
 
   useEffect(() => {
-    if (picked || pickedFamous) return;
+    if (picked || pickedBusiness || pickedFamous) return;
     const query = name.trim();
     if (query.replace(/\s/g, "").length < 4) {
       setFamous([]);
@@ -69,13 +77,14 @@ export function SpeakerRow({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [name, picked, pickedFamous]);
+  }, [name, picked, pickedBusiness, pickedFamous]);
 
   useEffect(() => {
-    if (picked) return;
+    if (picked || pickedBusiness) return;
     const query = name.trim();
     if (query.length < 3) {
       setMatches([]);
+      setBusinesses([]);
       setSearched(false);
       return;
     }
@@ -87,8 +96,12 @@ export function SpeakerRow({
           { signal: controller.signal },
         );
         if (!response.ok) return;
-        const data = (await response.json()) as { matches: ProfileMatch[] };
-        setMatches(data.matches);
+        const data = (await response.json()) as {
+          matches: ProfileMatch[];
+          businesses?: BusinessMatch[];
+        };
+        setMatches(data.matches ?? []);
+        setBusinesses(data.businesses ?? []);
         setSearched(true);
       } catch {
         /* typing on, or offline — nothing to show */
@@ -98,32 +111,53 @@ export function SpeakerRow({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [name, picked]);
+  }, [name, picked, pickedBusiness]);
 
   const choose = (match: ProfileMatch) => {
     setPicked(match);
+    setPickedBusiness(null);
     setPickedFamous(null);
     setUserId(match.id);
+    setBusinessId("");
     setEliteId("");
     setName(match.name);
     setMatches([]);
+    setBusinesses([]);
+    setFamous([]);
+  };
+
+  const chooseBusiness = (match: BusinessMatch) => {
+    setPickedBusiness(match);
+    setPicked(null);
+    setPickedFamous(null);
+    setBusinessId(match.id);
+    setUserId("");
+    setEliteId("");
+    setName(match.name);
+    setMatches([]);
+    setBusinesses([]);
     setFamous([]);
   };
 
   const chooseFamous = (match: FamousMatch) => {
     setPickedFamous(match);
     setPicked(null);
+    setPickedBusiness(null);
     setUserId("");
+    setBusinessId("");
     setEliteId("");
     setName(match.name);
     setMatches([]);
+    setBusinesses([]);
     setFamous([]);
   };
 
   const unlink = () => {
     setPicked(null);
+    setPickedBusiness(null);
     setPickedFamous(null);
     setUserId("");
+    setBusinessId("");
     setEliteId("");
   };
 
@@ -141,6 +175,7 @@ export function SpeakerRow({
   return (
     <div className="grid gap-2 rounded-xl bg-slate-50 p-3">
       <input type="hidden" name="speakerUser" value={userId} />
+      <input type="hidden" name="speakerBusiness" value={businessId} />
       <input type="hidden" name="speakerElite" value={eliteId} />
       <input
         type="hidden"
@@ -153,9 +188,9 @@ export function SpeakerRow({
           value={name}
           onChange={(event) => {
             setName(event.target.value);
-            if (picked || pickedFamous || eliteId) unlink();
+            if (picked || pickedBusiness || pickedFamous || eliteId) unlink();
           }}
-          placeholder="Name — e.g. Dr. Meera Iyer"
+          placeholder="Name or business — e.g. Dr. Meera Iyer, DS Photography"
           className={inputClass}
           aria-label="Speaker name"
           autoComplete="off"
@@ -207,7 +242,7 @@ export function SpeakerRow({
         </div>
       ) : null}
 
-      {!picked && !pickedFamous && famous.length ? (
+      {!picked && !pickedBusiness && !pickedFamous && famous.length ? (
         <div className="rounded-lg border border-amber-300 bg-white p-2 text-sm">
           <p className="px-1 pb-1 text-xs font-bold uppercase tracking-wide text-amber-700">
             ⭐ Well-known person? Pick them for a GoDesi Elite profile
@@ -249,7 +284,31 @@ export function SpeakerRow({
         </div>
       ) : null}
 
-      {pickedFamous ? null : picked ? (
+      {pickedFamous ? null : pickedBusiness ? (
+        <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
+          <BusinessAvatar match={pickedBusiness} />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-emerald-900">
+              ✓ Linked to GoDesi business
+            </p>
+            <a
+              href={`/business/${pickedBusiness.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className="block truncate text-emerald-800 underline"
+            >
+              godesi.com/business/{pickedBusiness.slug}
+            </a>
+          </div>
+          <button
+            type="button"
+            onClick={unlink}
+            className="text-xs font-semibold text-slate-500 hover:underline"
+          >
+            Unlink
+          </button>
+        </div>
+      ) : picked ? (
         <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
           <Avatar match={picked} />
           <div className="min-w-0 flex-1">
@@ -273,46 +332,91 @@ export function SpeakerRow({
             Unlink
           </button>
         </div>
-      ) : matches.length ? (
-        <div className="rounded-lg border border-indigo-200 bg-white p-2 text-sm">
-          <p className="px-1 pb-1 text-xs font-bold uppercase tracking-wide text-indigo-700">
-            Already on GoDesi? Pick their profile
-          </p>
-          <ul className="divide-y divide-slate-100">
-            {matches.map((match) => (
-              <li
-                key={match.id}
-                className="flex items-center gap-3 px-1 py-1.5"
-              >
-                <Avatar match={match} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold text-slate-900">
-                    {match.name}
-                  </p>
-                  <p className="truncate text-xs text-slate-500">
-                    {[match.headline, match.location]
-                      .filter(Boolean)
-                      .join(" · ") || `godesi.com/${match.username}`}
-                  </p>
-                </div>
-                <a
-                  href={`/${match.username}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs font-semibold text-slate-500 hover:underline"
-                >
-                  View
-                </a>
-                <button
-                  type="button"
-                  onClick={() => choose(match)}
-                  className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-700"
-                >
-                  Use this profile
-                </button>
-              </li>
-            ))}
-          </ul>
+      ) : matches.length || businesses.length ? (
+        <div className="space-y-2">
+          {matches.length ? (
+            <div className="rounded-lg border border-indigo-200 bg-white p-2 text-sm">
+              <p className="px-1 pb-1 text-xs font-bold uppercase tracking-wide text-indigo-700">
+                Already on GoDesi? Pick their profile
+              </p>
+              <ul className="divide-y divide-slate-100">
+                {matches.map((match) => (
+                  <li
+                    key={match.id}
+                    className="flex items-center gap-3 px-1 py-1.5"
+                  >
+                    <Avatar match={match} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-slate-900">
+                        {match.name}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {[match.headline, match.location]
+                          .filter(Boolean)
+                          .join(" · ") || `godesi.com/${match.username}`}
+                      </p>
+                    </div>
+                    <a
+                      href={`/${match.username}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-semibold text-slate-500 hover:underline"
+                    >
+                      View
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => choose(match)}
+                      className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-700"
+                    >
+                      Use this profile
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {businesses.length ? (
+            <div className="rounded-lg border border-emerald-200 bg-white p-2 text-sm">
+              <p className="px-1 pb-1 text-xs font-bold uppercase tracking-wide text-emerald-700">
+                GoDesi business listing? Pick the business
+              </p>
+              <ul className="divide-y divide-slate-100">
+                {businesses.map((biz) => (
+                  <li
+                    key={biz.id}
+                    className="flex items-center gap-3 px-1 py-1.5"
+                  >
+                    <BusinessAvatar match={biz} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-slate-900">
+                        {biz.name}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {[biz.city, biz.state].filter(Boolean).join(", ") ||
+                          `godesi.com/business/${biz.slug}`}
+                      </p>
+                    </div>
+                    <a
+                      href={`/business/${biz.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-semibold text-slate-500 hover:underline"
+                    >
+                      View
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => chooseBusiness(biz)}
+                      className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white hover:bg-emerald-700"
+                    >
+                      Use this business
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </div>
       ) : searched && !famous.length ? (
         <p className="text-xs text-slate-600">
@@ -342,9 +446,11 @@ export function SpeakerRow({
         label={
           picked
             ? "Photo (optional — their profile photo is used)"
-            : pickedFamous
-              ? "Photo (optional — their Elite photo is used)"
-              : "Photo"
+            : pickedBusiness
+              ? "Photo (optional — their business logo is used)"
+              : pickedFamous
+                ? "Photo (optional — their Elite photo is used)"
+                : "Photo"
         }
         purpose="avatar"
         defaultValue={defaultPhotoUrl}
@@ -365,6 +471,21 @@ function Avatar({ match }: { match: ProfileMatch }) {
     />
   ) : (
     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-sm font-black text-white">
+      {match.name.slice(0, 1).toUpperCase()}
+    </div>
+  );
+}
+
+function BusinessAvatar({ match }: { match: BusinessMatch }) {
+  return match.logoUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={match.logoUrl}
+      alt=""
+      className="h-9 w-9 shrink-0 rounded-full object-cover"
+    />
+  ) : (
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-sm font-black text-white">
       {match.name.slice(0, 1).toUpperCase()}
     </div>
   );

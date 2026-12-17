@@ -1,5 +1,10 @@
 import type { Prisma } from "@prisma/client";
-import { publicProfileIds, type ProfileMatch } from "@/lib/peopleLookup";
+import {
+  publicBusinessIds,
+  publicProfileIds,
+  type BusinessMatch,
+  type ProfileMatch,
+} from "@/lib/peopleLookup";
 import { eliteForFamousSpeaker } from "@/lib/famousPeople";
 
 export type SpeakerInput = {
@@ -8,6 +13,7 @@ export type SpeakerInput = {
   photoUrl: string | null;
   userId: string | null;
   eliteEntryId: string | null;
+  businessId: string | null;
 };
 
 const MAX_SPEAKERS = 12;
@@ -20,6 +26,7 @@ const MAX_SPEAKERS = 12;
 export async function readSpeakers(
   formData: FormData,
   keepElite: Set<string> = new Set(),
+  keepBusinesses: Set<string> = new Set(),
 ): Promise<SpeakerInput[]> {
   const read = (field: string) =>
     formData.getAll(field).map((value) => String(value).trim());
@@ -29,7 +36,11 @@ export async function readSpeakers(
   const users = read("speakerUser");
   const famous = read("speakerWiki");
   const elite = read("speakerElite");
-  const linkable = await publicProfileIds(users);
+  const businesses = read("speakerBusiness");
+  const [linkable, linkableBusinesses] = await Promise.all([
+    publicProfileIds(users),
+    publicBusinessIds(businesses),
+  ]);
 
   const speakers: SpeakerInput[] = [];
   for (
@@ -39,6 +50,13 @@ export async function readSpeakers(
   ) {
     if (!names[index]) continue;
     const userId = linkable.has(users[index]) ? users[index] : null;
+    const businessId =
+      !userId &&
+      businesses[index] &&
+      (linkableBusinesses.has(businesses[index]) ||
+        keepBusinesses.has(businesses[index]))
+        ? businesses[index]
+        : null;
     const keptElite =
       elite[index] && keepElite.has(elite[index]) ? elite[index] : null;
     speakers.push({
@@ -46,11 +64,13 @@ export async function readSpeakers(
       bio: bios[index]?.slice(0, 600) || null,
       photoUrl: photos[index] || null,
       userId,
-      eliteEntryId: userId
-        ? null
-        : famous[index]
-          ? await eliteForFamousSpeaker(famous[index]).catch(() => null)
-          : keptElite,
+      businessId,
+      eliteEntryId:
+        userId || businessId
+          ? null
+          : famous[index]
+            ? await eliteForFamousSpeaker(famous[index]).catch(() => null)
+            : keptElite,
     });
   }
   return speakers;
@@ -74,6 +94,16 @@ export const EDIT_SPEAKERS = {
         location: true,
       },
     },
+    business: {
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        city: true,
+        state: true,
+        logoUrl: true,
+      },
+    },
   },
 } satisfies Prisma.EventSpeakerFindManyArgs;
 
@@ -83,6 +113,7 @@ export type SpeakerDefaults = {
   photoUrl: string;
   eliteEntryId: string;
   profile: ProfileMatch | null;
+  business: BusinessMatch | null;
 };
 
 export function speakerDefaults(
@@ -96,5 +127,6 @@ export function speakerDefaults(
     photoUrl: row.photoUrl ?? "",
     eliteEntryId: row.eliteEntryId ?? "",
     profile: row.user?.username ? row.user : null,
+    business: row.business ?? null,
   }));
 }

@@ -111,3 +111,66 @@ export async function publicProfileIds(ids: string[]): Promise<Set<string>> {
   });
   return new Set(users.map((user) => user.id));
 }
+
+const BUSINESS_MATCH_FIELDS = {
+  id: true,
+  name: true,
+  slug: true,
+  city: true,
+  state: true,
+  logoUrl: true,
+} as const;
+
+export type BusinessMatch = Prisma.BusinessGetPayload<{
+  select: typeof BUSINESS_MATCH_FIELDS;
+}>;
+
+/** Approved GoDesi businesses matching the typed name/slug, for speaker/guest pickers. */
+export async function findBusinessesByName(
+  query: string,
+  take = 5,
+): Promise<BusinessMatch[]> {
+  const words = query.trim().split(/\s+/).filter(Boolean).slice(0, 4);
+  if (!words.length || words.join("").length < 3) return [];
+  const key = nameKey(query);
+  const squashed =
+    key.length >= 3
+      ? (
+          await db.$queryRaw<{ id: string }[]>`
+            SELECT id FROM "Business"
+            WHERE status = 'APPROVED'
+              AND (
+                regexp_replace(lower(name), '[^[:alnum:]]', '', 'g') LIKE ${`%${key}%`}
+                OR regexp_replace(lower(slug), '[^[:alnum:]]', '', 'g') LIKE ${`%${key}%`}
+              )
+            LIMIT 30`
+        ).map((row) => row.id)
+      : [];
+  return db.business.findMany({
+    where: {
+      status: "APPROVED",
+      OR: [
+        {
+          AND: words.map((word) => ({
+            name: { contains: word, mode: "insensitive" as const },
+          })),
+        },
+        ...(squashed.length ? [{ id: { in: squashed } }] : []),
+      ],
+    },
+    select: BUSINESS_MATCH_FIELDS,
+    orderBy: [{ featuredRank: "desc" }, { createdAt: "asc" }],
+    take,
+  });
+}
+
+/** Confirms a picked business id points at an approved GoDesi business. */
+export async function publicBusinessIds(ids: string[]): Promise<Set<string>> {
+  const unique = Array.from(new Set(ids.filter(Boolean)));
+  if (!unique.length) return new Set();
+  const rows = await db.business.findMany({
+    where: { status: "APPROVED", id: { in: unique } },
+    select: { id: true },
+  });
+  return new Set(rows.map((row) => row.id));
+}

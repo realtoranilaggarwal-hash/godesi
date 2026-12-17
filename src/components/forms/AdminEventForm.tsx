@@ -24,6 +24,8 @@ import { AskReferredByField } from "@/components/forms/AskReferredByField";
 import { SpeakerRow } from "@/components/forms/SpeakerRow";
 import type { SpeakerDefaults } from "@/lib/eventSpeakers";
 
+const OTHER_HALL = "__other__";
+
 export type AdminEventValues = {
   id: string;
   title: string;
@@ -90,6 +92,13 @@ export function AdminEventForm({
         item.city.toLowerCase() === event.city.trim().toLowerCase(),
     )?.id ?? "",
   );
+  const pickedVenue = venues.find((item) => item.id === pickedId);
+  const matchedHall = pickedVenue?.halls.find(
+    (h) => h.toLowerCase() === hallName.trim().toLowerCase(),
+  );
+  const [customHallMode, setCustomHallMode] = useState(
+    Boolean(hallName.trim() && pickedVenue?.halls.length && !matchedHall),
+  );
   const cities = Array.from(new Set(venues.map((item) => item.city))).sort();
   const pickVenue = (id: string) => {
     setPickedId(id);
@@ -99,7 +108,19 @@ export function AdminEventForm({
     setCity(picked.city);
     setVenueUrl(picked.website ?? "");
     // The hall belonged to the previous venue.
-    if (id !== pickedId) setHallName("");
+    if (id !== pickedId) {
+      setHallName("");
+      setCustomHallMode(false);
+    }
+  };
+  const pickHall = (value: string) => {
+    if (value === OTHER_HALL) {
+      setCustomHallMode(true);
+      setHallName("");
+      return;
+    }
+    setCustomHallMode(false);
+    setHallName(value);
   };
   // Rows below event.speakers.length are the saved speakers; later ones are new.
   const [speakerRows, setSpeakerRows] = useState(() =>
@@ -109,7 +130,14 @@ export function AdminEventForm({
   return (
     <form action={formAction} className="space-y-4">
       <input type="hidden" name="id" value={event.id} />
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5">
+        <span className="text-xs font-semibold text-slate-600">
+          Make your changes below and save anytime.
+        </span>
+        <SubmitButton>Save event</SubmitButton>
+      </div>
       <FormError>{state.error}</FormError>
+      <FormSuccess>{state.success}</FormSuccess>
 
       <Field label="Event title">
         <input name="title" defaultValue={event.title} required className={inputClass} />
@@ -210,19 +238,63 @@ export function AdminEventForm({
               <input
                 name="venue"
                 value={venue}
-                onChange={(e) => setVenue(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setVenue(next);
+                  if (
+                    pickedVenue &&
+                    next.trim().toLowerCase() !== pickedVenue.name.toLowerCase()
+                  ) {
+                    setPickedId("");
+                    setCustomHallMode(false);
+                  }
+                }}
                 required
                 className={inputClass}
               />
             </Field>
-            <Field label="Hall / room" hint="Which hall inside the venue, e.g. Crystal Hall">
-              <input
-                name="hallName"
-                value={hallName}
-                onChange={(e) => setHallName(e.target.value)}
-                className={inputClass}
-              />
-            </Field>
+            {pickedVenue?.halls.length ? (
+              <Field
+                label="Hall / room"
+                hint={`Pick a saved hall at ${pickedVenue.name} or choose Other`}
+              >
+                <select
+                  value={customHallMode ? OTHER_HALL : (matchedHall ?? "")}
+                  onChange={(e) => pickHall(e.target.value)}
+                  className={inputClass}
+                  aria-label="Hall / room"
+                >
+                  <option value="">Choose a hall…</option>
+                  {pickedVenue.halls.map((h) => (
+                    <option key={h} value={h}>
+                      {h}
+                    </option>
+                  ))}
+                  <option value={OTHER_HALL}>Other hall (type custom)</option>
+                </select>
+                {customHallMode ? (
+                  <input
+                    name="hallName"
+                    value={hallName}
+                    onChange={(e) => setHallName(e.target.value)}
+                    placeholder="Hall name"
+                    aria-label="Other hall name"
+                    className={`${inputClass} mt-2`}
+                  />
+                ) : (
+                  <input type="hidden" name="hallName" value={hallName} />
+                )}
+              </Field>
+            ) : (
+              <Field label="Hall / room" hint="Which hall inside the venue, e.g. Crystal Hall">
+                <input
+                  name="hallName"
+                  value={hallName}
+                  onChange={(e) => setHallName(e.target.value)}
+                  className={inputClass}
+                />
+              </Field>
+            )}
             <Field label="Hall capacity" hint="How many people it holds — leave blank if unknown">
               <input
                 name="hallCapacity"
@@ -245,7 +317,17 @@ export function AdminEventForm({
               <input
                 name="city"
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setCity(next);
+                  if (
+                    pickedVenue &&
+                    next.trim().toLowerCase() !== pickedVenue.city.toLowerCase()
+                  ) {
+                    setPickedId("");
+                    setCustomHallMode(false);
+                  }
+                }}
                 required
                 className={inputClass}
               />
@@ -405,9 +487,9 @@ export function AdminEventForm({
         </legend>
         <input type="hidden" name="speakersEdited" value="1" />
         <p className="text-xs text-slate-500">
-          Type a name and we check whether they already have a godesi.com
-          profile, so the event links to the real person. Clear a name or press
-          Remove to take a speaker off.
+          Type a person or GoDesi business name (e.g. photographer, DJ, singer)
+          to link their godesi.com profile or business page. Clear a name or
+          press Remove to take them off.
         </p>
         {speakerRows.map((row) => {
           const saved = event.speakers[row];
@@ -418,6 +500,7 @@ export function AdminEventForm({
               defaultBio={saved?.bio}
               defaultPhotoUrl={saved?.photoUrl}
               defaultProfile={saved?.profile ?? null}
+              defaultBusiness={saved?.business ?? null}
               defaultEliteEntryId={saved?.eliteEntryId}
               onRemove={() =>
                 setSpeakerRows((rows) => rows.filter((item) => item !== row))
@@ -439,8 +522,18 @@ export function AdminEventForm({
         </button>
       </fieldset>
 
-      <FormSuccess>{state.success}</FormSuccess>
-      <SubmitButton>Save event</SubmitButton>
+      <div className="sticky bottom-3 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+        <div className="min-w-0 flex-1">
+          <FormError>{state.error}</FormError>
+          <FormSuccess>{state.success}</FormSuccess>
+          {!state.error && !state.success ? (
+            <span className="text-xs font-medium text-slate-600">
+              Changes to event details &amp; speakers save here.
+            </span>
+          ) : null}
+        </div>
+        <SubmitButton>Save event</SubmitButton>
+      </div>
     </form>
   );
 }
