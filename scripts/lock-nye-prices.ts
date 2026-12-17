@@ -49,8 +49,8 @@ async function main() {
         continue;
       }
 
-      // Active early tiers with a future salesEnd -> clear salesEnd so price stays held
-      if (tier.salesEnd && tier.salesEnd.getTime() > now) {
+      // Early tiers with a salesEnd -> clear salesEnd so price stays held even after scheduled cutoff
+      if (tier.salesEnd) {
         console.log(`[HOLD PRICE] ${tier.name} ($${tier.price}): salesEnd ${tier.salesEnd.toISOString()} -> null`);
         if (!DRY_RUN) {
           await prisma.ticketTier.update({
