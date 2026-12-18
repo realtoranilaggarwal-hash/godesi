@@ -3,7 +3,7 @@
  *
  *   DATABASE_URL=... npx tsx scripts/create-chic10.ts
  */
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 const db = new PrismaClient();
 
@@ -18,7 +18,9 @@ async function main() {
       amount: 10,
       currency: null,
       active: true,
+      createdById: null,
       eventId: null,
+      tierLimits: Prisma.JsonNull,
       maxRedemptions: null,
       expiresAt: null,
     },
