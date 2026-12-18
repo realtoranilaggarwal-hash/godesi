@@ -815,6 +815,14 @@ export default async function EventPage({
               ...(event.description.trim()
                 ? [{ href: "#about", label: "📖 About" }]
                 : []),
+              ...(sponsors.length
+                ? [
+                    {
+                      href: "#sponsors",
+                      label: `🤝 Our sponsors & ticket discounts (${sponsors.length})`,
+                    },
+                  ]
+                : []),
               ...(event.reviews.length
                 ? [
                     {
@@ -1242,7 +1250,7 @@ export default async function EventPage({
               </details>
             ) : null}
             {sponsors.length ? (
-              <details className={foldBox}>
+              <details id="sponsors" className={`${foldBox} scroll-mt-44`}>
                 <summary className={foldSummary}>
                   🤝 Our sponsors &amp; ticket discounts ({sponsors.length})
                 </summary>
@@ -1250,6 +1258,7 @@ export default async function EventPage({
                   <EventSponsors
                     sponsors={sponsors}
                     rewardOpen={event.startsAt > new Date()}
+                    withAnchor={false}
                   />
                 </div>
               </details>

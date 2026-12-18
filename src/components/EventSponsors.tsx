@@ -23,14 +23,20 @@ function initials(name: string) {
 export function EventSponsors({
   sponsors,
   rewardOpen,
+  withAnchor = true,
 }: {
   sponsors: EventSponsorRow[];
   /** False once the event has started: reviews no longer earn a ticket code. */
   rewardOpen: boolean;
+  /** Set false when an outer wrapper (e.g. <details id="sponsors">) owns the anchor. */
+  withAnchor?: boolean;
 }) {
   if (!sponsors.length) return null;
   return (
-    <section id="sponsors" className="scroll-mt-24 space-y-3">
+    <section
+      id={withAnchor ? "sponsors" : undefined}
+      className="scroll-mt-24 space-y-3"
+    >
       <h2 className="font-bold">🤝 Our sponsors &amp; ticket discounts</h2>
       {rewardOpen ? (
         <p className="text-sm text-slate-600">
