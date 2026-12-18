@@ -4,9 +4,25 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-export const PROMO_LOCK_STORAGE_KEY = "gd_nye100_lock_v2";
+export const PROMO_LOCK_STORAGE_KEY = "gd_nye100_lock_v3";
 export const PROMO_EXPIRED_EVENT = "gd-nye100-expired";
-export const PROMO_STEP_MS = 60_000;
+export const PROMO_STEP_MS = 60 * 60 * 1000;
+export const PROMO_WINDOW_HOURS = 24;
+export const PROMO_RISE_PCT_PER_HOUR = 1;
+
+export function hourlyRiseUsd(regularPriceUsd: number): number {
+  return Math.max(1, Math.round((regularPriceUsd * PROMO_RISE_PCT_PER_HOUR) / 100));
+}
+
+export function computeClientPromoPriceUsd(
+  basePromoPriceUsd: number,
+  regularPriceUsd: number,
+  elapsedHours: number,
+): number {
+  const hours = Math.max(0, Math.floor(elapsedHours));
+  if (hours >= PROMO_WINDOW_HOURS) return regularPriceUsd;
+  return Math.min(regularPriceUsd, basePromoPriceUsd + hours * hourlyRiseUsd(regularPriceUsd));
+}
 
 const usd = (amount: number) => `$${Math.round(amount).toLocaleString("en-US")}`;
 
@@ -87,10 +103,7 @@ export function OneTimePromoBanner({
   const [nowMs, setNowMs] = useState<number>(() => serverNowMs);
   const [expired, setExpired] = useState(false);
 
-  const maxMinutes = Math.max(
-    starterRegularUsd - starterBasePromoUsd,
-    premiumRegularUsd - premiumBasePromoUsd,
-  );
+  const windowMs = PROMO_WINDOW_HOURS * PROMO_STEP_MS;
 
   useEffect(() => {
     const effectiveStart = resolveEffectiveFirstSeenMs(firstSeenAtMs, serverNowMs);
@@ -99,8 +112,8 @@ export function OneTimePromoBanner({
     const check = () => {
       const current = Date.now();
       setNowMs(current);
-      const elapsedMin = Math.floor(Math.max(0, current - effectiveStart) / PROMO_STEP_MS);
-      if (elapsedMin >= maxMinutes) {
+      const elapsedHours = Math.floor(Math.max(0, current - effectiveStart) / PROMO_STEP_MS);
+      if (elapsedHours >= PROMO_WINDOW_HOURS) {
         setExpired(true);
         window.dispatchEvent(new Event(PROMO_EXPIRED_EVENT));
         if (promoActive) router.refresh();
@@ -116,22 +129,21 @@ export function OneTimePromoBanner({
     }, 1000);
 
     return () => window.clearInterval(timer);
-  }, [firstSeenAtMs, serverNowMs, maxMinutes, promoActive, router]);
+  }, [firstSeenAtMs, serverNowMs, promoActive, router]);
 
   if (expired) return null;
 
   const elapsedMs = Math.max(0, nowMs - anchorMs);
-  const elapsedMin = Math.floor(elapsedMs / PROMO_STEP_MS);
+  const elapsedHours = Math.floor(elapsedMs / PROMO_STEP_MS);
   const nextRiseInMs = PROMO_STEP_MS - (elapsedMs % PROMO_STEP_MS);
+  const windowRemainingMs = Math.max(0, windowMs - elapsedMs);
 
-  const liveStarterUsd = Math.min(starterRegularUsd, starterBasePromoUsd + elapsedMin);
-  const livePremiumUsd = Math.min(premiumRegularUsd, premiumBasePromoUsd + elapsedMin);
+  const starterStepUsd = hourlyRiseUsd(starterRegularUsd);
+  const premiumStepUsd = hourlyRiseUsd(premiumRegularUsd);
+  const liveStarterUsd = computeClientPromoPriceUsd(starterBasePromoUsd, starterRegularUsd, elapsedHours);
+  const livePremiumUsd = computeClientPromoPriceUsd(premiumBasePromoUsd, premiumRegularUsd, elapsedHours);
   const starterDiscountLeft = Math.max(0, starterRegularUsd - liveStarterUsd);
   const premiumDiscountLeft = Math.max(0, premiumRegularUsd - livePremiumUsd);
-  const starterFullPriceMs = Math.max(
-    0,
-    (starterRegularUsd - starterBasePromoUsd) * PROMO_STEP_MS - elapsedMs,
-  );
 
   return (
     <div className="break-inside-avoid rounded-2xl border-2 border-red-500 bg-gradient-to-r from-amber-100 via-yellow-50 to-red-50 px-4 py-3.5 text-sm text-slate-900 shadow-sm print:rounded-xl print:px-3 print:py-2 print:shadow-none">
@@ -139,7 +151,7 @@ export function OneTimePromoBanner({
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-block rounded-md bg-red-700 px-2 py-0.5 text-xs font-black uppercase tracking-wide text-white">
-              One-Time Lifetime Deal
+              24-Hour IP-Locked Deal
             </span>
             <span
               role="timer"
@@ -147,10 +159,10 @@ export function OneTimePromoBanner({
               className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1 font-mono text-sm font-black text-amber-300 shadow-sm ring-1 ring-amber-400/50 print:hidden"
             >
               <ClockIcon />
-              <span>Next +$1 in {formatTimer(nextRiseInMs)}</span>
-              {starterFullPriceMs > 0 ? (
+              <span>Next +1% in {formatTimer(nextRiseInMs)}</span>
+              {windowRemainingMs > 0 ? (
                 <span className="border-l border-slate-700 pl-2 text-xs text-white">
-                  {formatTimer(starterFullPriceMs)} to {usd(starterRegularUsd)}
+                  {formatTimer(windowRemainingMs)} left
                 </span>
               ) : null}
             </span>
@@ -166,7 +178,7 @@ export function OneTimePromoBanner({
                 Starter{" "}
                 <strong className="text-red-700">{usd(liveStarterUsd)}</strong>{" "}
                 <span className="text-xs font-semibold text-slate-600">
-                  (reg. {usd(starterRegularUsd)}, rises $1/min to {usd(starterRegularUsd)})
+                  (reg. {usd(starterRegularUsd)}, rises 1% / {usd(starterStepUsd)} per hour)
                 </span>
               </>
             ) : (
@@ -178,7 +190,7 @@ export function OneTimePromoBanner({
                 Premium{" "}
                 <strong className="text-red-700">{usd(livePremiumUsd)}</strong>{" "}
                 <span className="text-xs font-semibold text-slate-600">
-                  (reg. {usd(premiumRegularUsd)}, rises $1/min)
+                  (reg. {usd(premiumRegularUsd)}, rises 1% / {usd(premiumStepUsd)} per hour)
                 </span>
               </>
             ) : (
@@ -191,11 +203,11 @@ export function OneTimePromoBanner({
             {usd(premiumRetailUsd)}+ value on Premium.
           </p>
           <p className="text-xs text-red-900">
-            <strong>Locked to your IP address &amp; computer:</strong> price goes up{" "}
-            <strong>$1 every minute</strong> until it reaches full price ({usd(starterRegularUsd)}{" "}
-            Starter / {usd(premiumRegularUsd)} Premium). Once it reaches full price or you claim it,
-            this deal will not show up again on this computer or IP. Limited to the first{" "}
-            {promoLimit} partners.
+            <strong>Locked to your IP address &amp; computer for {PROMO_WINDOW_HOURS} hours:</strong>{" "}
+            discount drops <strong>1% every hour</strong> ({usd(starterStepUsd)}/hr Starter ·{" "}
+            {usd(premiumStepUsd)}/hr Premium) and expires after {PROMO_WINDOW_HOURS} hours. Once it
+            expires or you claim it, this deal will not show up again on this computer or IP.
+            Limited to the first {promoLimit} partners.
           </p>
         </div>
 

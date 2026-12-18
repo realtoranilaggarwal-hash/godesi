@@ -1,26 +1,25 @@
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 
-/** NYE100 price increases by $1 every 60 seconds until it hits regular price ($500 Starter / $2,000 Premium). */
-export const PARTNER_PROMO_STEP_MS = 60_000;
-export const PARTNER_PROMO_RISE_USD_PER_MIN = 1;
-/** Maximum promo window: 500 minutes (Premium's $500 discount rising $1/min to $2,000; Starter reaches $500 at 200 min). */
-export const PARTNER_PROMO_MAX_MINUTES = 500;
-export const PARTNER_PROMO_WINDOW_MS = PARTNER_PROMO_MAX_MINUTES * PARTNER_PROMO_STEP_MS;
+/** Partner promo discount drops 1% of regular price every hour ($5/hr Starter, $20/hr Premium) and expires after 24 hours. */
+export const PARTNER_PROMO_STEP_MS = 60 * 60 * 1000;
+export const PARTNER_PROMO_RISE_PCT_PER_HOUR = 1;
+export const PARTNER_PROMO_WINDOW_HOURS = 24;
+export const PARTNER_PROMO_WINDOW_MS = PARTNER_PROMO_WINDOW_HOURS * PARTNER_PROMO_STEP_MS;
 
 export type PartnerPromoLockStatus =
   | {
       status: "active";
       firstSeenAt: Date;
       expiresAt: Date;
-      elapsedMinutes: number;
+      elapsedHours: number;
       remainingMs: number;
     }
   | {
       status: "expired" | "claimed";
       firstSeenAt: Date;
       expiresAt: Date;
-      elapsedMinutes: number;
+      elapsedHours: number;
       remainingMs: 0;
     };
 
@@ -39,28 +38,33 @@ export function hashPromoIp(ip: string): string {
     .digest("hex");
 }
 
+export function hourlyPromoRiseUsd(regularPriceUsd: number): number {
+  return Math.max(1, Math.round((regularPriceUsd * PARTNER_PROMO_RISE_PCT_PER_HOUR) / 100));
+}
+
 /**
- * Computes the live NYE100 price after rising $1/min from `basePromoPriceUsd`
- * until it caps at `regularPriceUsd` (e.g. $300 -> $500 over 200 minutes for Starter,
- * $1,500 -> $2,000 over 500 minutes for Premium).
+ * Computes the live partner promo price after rising 1% of regular price per hour
+ * ($5/hr on $500 Starter, $20/hr on $2,000 Premium) until the 24-hour window expires.
  */
 export function computeRisingPromoPriceUsd(
   basePromoPriceUsd: number,
   regularPriceUsd: number,
-  elapsedMinutes: number,
+  elapsedHours: number,
 ): number {
-  const rise = Math.max(0, Math.floor(elapsedMinutes)) * PARTNER_PROMO_RISE_USD_PER_MIN;
+  const hours = Math.max(0, Math.floor(elapsedHours));
+  if (hours >= PARTNER_PROMO_WINDOW_HOURS) return regularPriceUsd;
+  const rise = hours * hourlyPromoRiseUsd(regularPriceUsd);
   return Math.min(regularPriceUsd, basePromoPriceUsd + rise);
 }
 
-export function computeElapsedPromoMinutes(firstSeenAtMs: number, nowMs: number): number {
+export function computeElapsedPromoHours(firstSeenAtMs: number, nowMs: number): number {
   return Math.floor(Math.max(0, nowMs - firstSeenAtMs) / PARTNER_PROMO_STEP_MS);
 }
 
 /**
- * Starts (on first visit) or inspects the rising $1/min IP promo lock for a
- * visitor's IP address. Once claimed or once all discounts reach regular price,
- * it never becomes active again for that IP.
+ * Starts (on first visit) or inspects the 24-hour IP promo lock for a
+ * visitor's IP address. Once claimed or after 24 hours, it never becomes
+ * active again for that IP.
  */
 export async function getOrStartPartnerPromoLock(
   promoCode: string,
@@ -98,12 +102,12 @@ export async function getOrStartPartnerPromoLock(
       status: "active",
       firstSeenAt: now,
       expiresAt: fallbackExpiry,
-      elapsedMinutes: 0,
+      elapsedHours: 0,
       remainingMs: PARTNER_PROMO_WINDOW_MS,
     };
   }
 
-  const elapsedMinutes = computeElapsedPromoMinutes(lock.firstSeenAt.getTime(), now.getTime());
+  const elapsedHours = computeElapsedPromoHours(lock.firstSeenAt.getTime(), now.getTime());
   const computedExpiry = new Date(lock.firstSeenAt.getTime() + PARTNER_PROMO_WINDOW_MS);
 
   if (lock.claimedAt) {
@@ -111,18 +115,18 @@ export async function getOrStartPartnerPromoLock(
       status: "claimed",
       firstSeenAt: lock.firstSeenAt,
       expiresAt: computedExpiry,
-      elapsedMinutes,
+      elapsedHours,
       remainingMs: 0,
     };
   }
 
   const remainingMs = computedExpiry.getTime() - now.getTime();
-  if (remainingMs <= 0 || elapsedMinutes >= PARTNER_PROMO_MAX_MINUTES) {
+  if (remainingMs <= 0 || elapsedHours >= PARTNER_PROMO_WINDOW_HOURS) {
     return {
       status: "expired",
       firstSeenAt: lock.firstSeenAt,
       expiresAt: computedExpiry,
-      elapsedMinutes,
+      elapsedHours,
       remainingMs: 0,
     };
   }
@@ -131,22 +135,21 @@ export async function getOrStartPartnerPromoLock(
     status: "active",
     firstSeenAt: lock.firstSeenAt,
     expiresAt: computedExpiry,
-    elapsedMinutes,
+    elapsedHours,
     remainingMs,
   };
 }
 
 /**
- * Validates and consumes the rising-price IP promo lock during checkout submission.
- * Returns the elapsed minutes so checkout charges the exact live +$1/min price,
- * or null if the lock was already claimed or expired for that tier's discount.
+ * Validates and consumes the 24-hour IP promo lock during checkout submission.
+ * Returns the elapsed hours so checkout charges the exact live +1%/hr price,
+ * or ok: false if the lock was already claimed or expired.
  */
 export async function claimPartnerPromoLock(
   promoCode: string,
   ip: string,
-  maxDiscountMinutes: number,
   now = new Date(),
-): Promise<{ ok: true; elapsedMinutes: number } | { ok: false }> {
+): Promise<{ ok: true; elapsedHours: number } | { ok: false }> {
   const code = promoCode.trim().toUpperCase();
   const ipHash = hashPromoIp(ip);
 
@@ -165,15 +168,15 @@ export async function claimPartnerPromoLock(
           claimedAt: now,
         },
       });
-      return { ok: true, elapsedMinutes: 0 };
+      return { ok: true, elapsedHours: 0 };
     } catch {
       return { ok: false };
     }
   }
 
   if (lock.claimedAt) return { ok: false };
-  const elapsedMinutes = computeElapsedPromoMinutes(lock.firstSeenAt.getTime(), now.getTime());
-  if (elapsedMinutes >= maxDiscountMinutes) {
+  const elapsedHours = computeElapsedPromoHours(lock.firstSeenAt.getTime(), now.getTime());
+  if (elapsedHours >= PARTNER_PROMO_WINDOW_HOURS) {
     return { ok: false };
   }
 
@@ -181,7 +184,7 @@ export async function claimPartnerPromoLock(
     where: { id: lock.id, claimedAt: null },
     data: { claimedAt: now },
   });
-  return updated.count > 0 ? { ok: true, elapsedMinutes } : { ok: false };
+  return updated.count > 0 ? { ok: true, elapsedHours } : { ok: false };
 }
 
 /** Releases a claimed promo lock if Stripe checkout session creation fails. */

@@ -7,6 +7,7 @@ import type { ActionState } from "@/lib/actions";
 import { siteUrl } from "@/lib/format";
 import {
   CHECKOUT_TIERS,
+  isValidPartnerPromoCode,
   NYE_PARTY_ENDS,
   PACKAGE_PAGES,
   PARTNER_FIVE_YEAR_TOTAL_YEARS,
@@ -54,31 +55,25 @@ export async function startPartnerPackageCheckout(
   const regularPkg = partnerPackageFor(data.tier, now);
   let pkg = partnerPackageFor(data.tier, now, data.code);
   let claimedIp: string | null = null;
-  if (pkg.promoCode === PARTNER_PROMO_CODE && pkg.originalPriceUsd) {
-    const maxDiscountMinutes = Math.max(0, regularPkg.priceUsd - pkg.priceUsd);
+  if (pkg.promoCode && isValidPartnerPromoCode(pkg.promoCode) && pkg.originalPriceUsd) {
     const ip = extractClientIp(headers());
-    const claim = await claimPartnerPromoLock(
-      PARTNER_PROMO_CODE,
-      ip,
-      maxDiscountMinutes,
-      now,
-    );
+    const claim = await claimPartnerPromoLock(PARTNER_PROMO_CODE, ip, now);
     if (!claim.ok) {
       return {
         error:
-          "This NYE100 offer has already reached regular price or been used for your IP address. Clear the promo code to continue at regular partnership pricing.",
+          `This ${pkg.promoCode} offer has already expired (24-hour window) or been used for your IP address. Clear the promo code to continue at regular partnership pricing.`,
       };
     }
     const risingPriceUsd = computeRisingPromoPriceUsd(
       pkg.priceUsd,
       regularPkg.priceUsd,
-      claim.elapsedMinutes,
+      claim.elapsedHours,
     );
     if (risingPriceUsd >= regularPkg.priceUsd) {
       await releasePartnerPromoLock(PARTNER_PROMO_CODE, ip);
       return {
         error:
-          "This NYE100 offer has reached regular price for your IP address. Clear the promo code to continue at regular partnership pricing.",
+          `This ${pkg.promoCode} offer has expired for your IP address. Clear the promo code to continue at regular partnership pricing.`,
       };
     }
     pkg = { ...pkg, priceUsd: risingPriceUsd };

@@ -12,8 +12,10 @@ import {
   partnerNyeMarketingPortionUsd,
 } from "@/lib/partnerPackage";
 import {
+  computeClientPromoPriceUsd,
   PROMO_EXPIRED_EVENT,
   PROMO_STEP_MS,
+  PROMO_WINDOW_HOURS,
   resolveEffectiveFirstSeenMs,
 } from "@/components/advertise/OneTimePromoBanner";
 import { Button, Field, inputClass } from "@/components/ui";
@@ -61,6 +63,7 @@ export function PartnerPackageForm({
   defaultTier,
   defaultCode,
   promoCode,
+  validPromoCodes,
   promoFirstSeenAtMs,
   serverNowMs,
   showFiveYearUpgrade = false,
@@ -69,6 +72,7 @@ export function PartnerPackageForm({
   defaultTier?: string;
   defaultCode?: string;
   promoCode?: string;
+  validPromoCodes?: readonly string[];
   promoFirstSeenAtMs?: number;
   serverNowMs?: number;
   showFiveYearUpgrade?: boolean;
@@ -79,7 +83,7 @@ export function PartnerPackageForm({
   );
   const [code, setCode] = useState(defaultCode ?? "");
   const [promoExpired, setPromoExpired] = useState(false);
-  const [elapsedMinutes, setElapsedMinutes] = useState(() =>
+  const [elapsedHours, setElapsedHours] = useState(() =>
     promoFirstSeenAtMs && serverNowMs
       ? Math.floor(Math.max(0, serverNowMs - promoFirstSeenAtMs) / PROMO_STEP_MS)
       : 0,
@@ -90,16 +94,8 @@ export function PartnerPackageForm({
     setCode(promoCode && !promoExpired ? (defaultCode ?? "") : "");
   }, [defaultCode, promoCode, promoExpired]);
 
-  const maxPromoMinutes = tiers.reduce(
-    (max, option) =>
-      option.discountedPriceUsd !== undefined
-        ? Math.max(max, Math.max(0, option.priceUsd - option.discountedPriceUsd))
-        : max,
-    0,
-  );
-
   useEffect(() => {
-    if (!promoCode || !promoFirstSeenAtMs || !serverNowMs || maxPromoMinutes <= 0) return;
+    if (!promoCode || !promoFirstSeenAtMs || !serverNowMs) return;
     const effectiveStart = resolveEffectiveFirstSeenMs(promoFirstSeenAtMs, serverNowMs);
 
     const markExpired = () => {
@@ -108,9 +104,9 @@ export function PartnerPackageForm({
     };
 
     const tick = () => {
-      const mins = Math.floor(Math.max(0, Date.now() - effectiveStart) / PROMO_STEP_MS);
-      setElapsedMinutes(mins);
-      if (mins >= maxPromoMinutes) {
+      const hrs = Math.floor(Math.max(0, Date.now() - effectiveStart) / PROMO_STEP_MS);
+      setElapsedHours(hrs);
+      if (hrs >= PROMO_WINDOW_HOURS) {
         markExpired();
         return true;
       }
@@ -128,21 +124,28 @@ export function PartnerPackageForm({
       window.removeEventListener(PROMO_EXPIRED_EVENT, onExpired);
       window.clearInterval(intervalId);
     };
-  }, [promoCode, promoFirstSeenAtMs, serverNowMs, maxPromoMinutes]);
+  }, [promoCode, promoFirstSeenAtMs, serverNowMs]);
 
   const liveDiscountedFor = (option: PartnerTierOption) => {
     if (option.discountedPriceUsd === undefined) return option.priceUsd;
-    return Math.min(option.priceUsd, option.discountedPriceUsd + elapsedMinutes);
+    return computeClientPromoPriceUsd(option.discountedPriceUsd, option.priceUsd, elapsedHours);
   };
+
+  const acceptedCodes = (
+    validPromoCodes && validPromoCodes.length > 0
+      ? validPromoCodes
+      : promoCode
+        ? [promoCode]
+        : []
+  ).map((c) => c.trim().toUpperCase());
 
   const supportsPromo = Boolean(
     !promoExpired &&
-      promoCode &&
+      acceptedCodes.length > 0 &&
       tiers.some((option) => liveDiscountedFor(option) < option.priceUsd),
   );
-  const promoApplied = Boolean(
-    supportsPromo && code.trim().toUpperCase() === promoCode!.toUpperCase(),
-  );
+  const normalizedInputCode = code.trim().toUpperCase();
+  const promoApplied = Boolean(supportsPromo && acceptedCodes.includes(normalizedInputCode));
   const priceFor = (option: PartnerTierOption) => {
     if (!promoApplied) return option.priceUsd;
     const live = liveDiscountedFor(option);
@@ -226,12 +229,12 @@ export function PartnerPackageForm({
             label="Promo code"
             hint={
               promoApplied && selectedSavings > 0
-                ? `Code ${promoCode} applied — you save $${selectedSavings.toLocaleString("en-US")}!`
+                ? `Code ${normalizedInputCode} applied — you save $${selectedSavings.toLocaleString("en-US")}!`
                 : promoApplied
                   ? "This tier has reached regular price — regular price applies here."
                   : code.trim()
                     ? "Code not recognized — regular price applies."
-                    : `Optional — enter ${promoCode} (price rises $1/min until regular price).`
+                    : `Optional — enter ${promoCode} (discount drops 1%/hr over 24 hrs).`
             }
           >
             <input

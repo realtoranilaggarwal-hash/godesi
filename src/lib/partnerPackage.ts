@@ -5,8 +5,10 @@ import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 /** `WebsiteProject.includedIn` for a site that came with the Partner Package. */
 export const PARTNER_PACKAGE_KEY = "partner-package";
 
-/** New Year's Eve promo code — limited to the first 100 partners. */
+/** New Year's Eve promo codes — limited to the first 100 partners. */
 export const PARTNER_PROMO_CODE = "NYE100";
+export const PARTNER_PROMO_CODES = [PARTNER_PROMO_CODE, "SNTRAVEL"] as const;
+export type PartnerPromoCode = (typeof PARTNER_PROMO_CODES)[number];
 export const PARTNER_PROMO_LIMIT = 100;
 export const PARTNER_PROMO_PRICES = {
   starter: 300,
@@ -27,15 +29,23 @@ export function partnerNyeMarketingPortionUsd(priceUsd: number): number {
   return Math.max(0, priceUsd - PARTNER_GODESI_YEARLY_USD);
 }
 
+export function normalizePartnerPromoCode(code?: string | null): PartnerPromoCode | null {
+  const normalized = (code ?? "").trim().toUpperCase();
+  return (PARTNER_PROMO_CODES as readonly string[]).includes(normalized)
+    ? (normalized as PartnerPromoCode)
+    : null;
+}
+
 export function isValidPartnerPromoCode(code?: string | null): boolean {
-  return (code ?? "").trim().toUpperCase() === PARTNER_PROMO_CODE;
+  return normalizePartnerPromoCode(code) !== null;
 }
 
 function applyPartnerPromo<T extends { tier: string; priceUsd: number; includesNye: boolean }>(
   pkg: T,
   promoCode?: string | null,
 ): T & { originalPriceUsd?: number; promoCode?: string } {
-  if (!pkg.includesNye || !isValidPartnerPromoCode(promoCode)) return pkg;
+  const normalizedCode = normalizePartnerPromoCode(promoCode);
+  if (!pkg.includesNye || !normalizedCode) return pkg;
   const discounted =
     PARTNER_PROMO_PRICES[pkg.tier as keyof typeof PARTNER_PROMO_PRICES];
   if (discounted === undefined || discounted >= pkg.priceUsd) return pkg;
@@ -43,7 +53,7 @@ function applyPartnerPromo<T extends { tier: string; priceUsd: number; includesN
     ...pkg,
     priceUsd: discounted,
     originalPriceUsd: pkg.priceUsd,
-    promoCode: PARTNER_PROMO_CODE,
+    promoCode: normalizedCode,
   };
 }
 
