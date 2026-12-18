@@ -118,7 +118,12 @@ const NEW_BUSINESSES: NewBusiness[] = [
   },
 ];
 
-const SPONSORS: Array<{ slug: string; offer: string; sortOrder: number }> = [
+const SPONSORS: Array<{
+  slug: string;
+  ownerEmail?: string;
+  offer: string;
+  sortOrder: number;
+}> = [
   {
     slug: "vdorental-iselin",
     offer: "Supporter & Sponsor · Smart property & rental management for landlords",
@@ -191,11 +196,13 @@ const SPONSORS: Array<{ slug: string; offer: string; sortOrder: number }> = [
   },
   {
     slug: "md-events",
+    ownerEmail: "mdevents720@gmail.com",
     offer: "Entertainment Partner · Desi DJs, live Dhol & sound for NYE 2027",
     sortOrder: 24,
   },
   {
     slug: "dj-shubh",
+    ownerEmail: "djshubhent@gmail.com",
     offer: "Entertainment Partner · Bollywood, Punjabi & Top 40 DJ (M&D Events)",
     sortOrder: 25,
   },
@@ -325,10 +332,19 @@ async function main() {
 
   const now = new Date();
   for (const entry of SPONSORS) {
-    const business = await db.business.findUniqueOrThrow({
+    let business = await db.business.findUnique({
       where: { slug: entry.slug },
-      select: { id: true, name: true },
+      select: { id: true, name: true, slug: true },
     });
+    if (!business && entry.ownerEmail) {
+      business = await db.business.findFirst({
+        where: { owner: { email: entry.ownerEmail } },
+        select: { id: true, name: true, slug: true },
+      });
+    }
+    if (!business) {
+      throw new Error(`Sponsor business not found for slug "${entry.slug}"`);
+    }
     const existing = await db.eventSponsor.findUnique({
       where: {
         eventId_businessId: { eventId: event.id, businessId: business.id },
