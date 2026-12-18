@@ -52,6 +52,24 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
     ],
   },
   {
+    slug: "what-is-godesi-pass",
+    buttonLabel: "What Is the $75 GoDesi Pass?",
+    badge: "Pass & Perks Guide",
+    title: "What Is the $75 GoDesi Pass? Club-Style Balcony Ticket + 1-Year VIP Community Access",
+    excerpt:
+      "Seeing the $75 GoDesi Pass and wondering what the deal is? Here is everything included on New Year's Eve — plus how every ticket buyer gets 1 year of first-preference invites, negotiated discounts, and shared artist passes.",
+    image: "/flyers/nye-2027-singles.jpg",
+    ctaLabel: "Read Full GoDesi Pass Guide",
+    ctaHref: "/blog/what-is-godesi-pass",
+    publishedAt: "2026-12-18",
+    paragraphs: [
+      "If you spotted the $75 GoDesi Pass for our Grand New Year's Eve 2027 Party at Royal Albert's Palace and wondered what the deal is — here is the full story. It is our introductory club-style balcony ticket created for guests who love the club vibe: dancing, enjoying the DJ, mingling with the crowd, and making new friends.",
+      "With the balcony pass, there are chairs in the balcony area on a first-come, first-served basis so you and your friends can sit together. The only thing not guaranteed is a reserved dining table (you may or may not have a dining table — there is no promise), while you still enjoy everything else: the premium open bar (unlimited liquor until 12 AM), all 35 food items plus live food stations, live entertainment, DJ Sandy, and full dance floor access.",
+      "Why is it $75 right now? Venues, food stations, open bar, and production are expensive, so these tickets will go up in price ($100 regular price, and higher at future events). We kept this introductory price accessible so as many people as possible can experience GoDesi's first flagship New Year's Eve celebration.",
+      "What is the 1-year GoDesi Pass membership? It is our way of bringing together a community of like-minded, energetic party-goers. Every ticket buyer for NYE 2027 automatically gets a free 1-year GoDesi Pass — which means first preference and first invites to upcoming events, discounted tickets we negotiate directly with event organizers, unused complimentary passes from singers and celebrities shared with pass holders first, and 1 year of free entry to GoDesi.com-hosted/promoted events (or discounted tickets per organizer agreement).",
+    ],
+  },
+  {
     slug: "prakash-parmar-live-singer-nye-2027",
     buttonLabel: "Prakash Parmar (Live Singer)",
     badge: "Live Singer Spotlight",

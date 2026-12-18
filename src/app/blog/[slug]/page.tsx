@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { blogBlocks, blogSummary } from "@/lib/blog";
+import { blogBlocks, blogSummary, getStaticBlogPost } from "@/lib/blog";
 import { Card } from "@/components/ui";
 import { InArticleAd } from "@/components/InArticleAd";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -16,10 +16,11 @@ import { metaDescription, pageTitle } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 
 async function loadPost(slug: string) {
-  return db.blogPost.findFirst({
+  const dbPost = await db.blogPost.findFirst({
     where: { slug, published: true },
     include: { author: { select: { name: true } } },
   });
+  return dbPost ?? getStaticBlogPost(slug);
 }
 
 export async function generateMetadata({
