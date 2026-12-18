@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { STATIC_BLOG_POSTS } from "@/lib/blog";
 import { CONTENT_TTL, cachedQuery } from "@/lib/cache";
 import { chatterExcerpt } from "@/lib/chatter";
 import { properName } from "@/lib/names";
@@ -272,12 +273,25 @@ async function search(query: string) {
       ...item,
       publishedAt: item.publishedAt.toISOString(),
     })),
-    posts: posts.map(({ slug, title, excerpt, publishedAt }) => ({
-      slug,
-      title,
-      excerpt,
-      publishedAt: publishedAt.toISOString(),
-    })),
+    posts: (() => {
+      const dbSlugs = new Set(posts.map((p) => p.slug));
+      const matchedStatic = STATIC_BLOG_POSTS.filter((p) => {
+        if (dbSlugs.has(p.slug)) return false;
+        const tagHit = p.tags.some((t) => tagTerms.includes(t.toLowerCase()));
+        const haystack = `${p.title} ${p.excerpt} ${p.body}`.toLowerCase();
+        const wordHit = words.some((w) => haystack.includes(w.toLowerCase()));
+        return tagHit || wordHit;
+      });
+      return [...matchedStatic, ...posts]
+        .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+        .slice(0, 8)
+        .map(({ slug, title, excerpt, publishedAt }) => ({
+          slug,
+          title,
+          excerpt,
+          publishedAt: publishedAt.toISOString(),
+        }));
+    })(),
     chatter: chatter.map((post) => ({
       id: post.id,
       excerpt: chatterExcerpt(post.body, 140),

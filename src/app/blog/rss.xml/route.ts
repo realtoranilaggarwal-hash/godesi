@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { blogSummary } from "@/lib/blog";
+import { blogSummary, STATIC_BLOG_POSTS } from "@/lib/blog";
 import { siteUrl } from "@/lib/format";
 import { cachedFeed } from "@/lib/rss";
 
@@ -19,11 +19,18 @@ export async function GET() {
 
 async function build() {
   const base = siteUrl();
-  const posts = await db.blogPost.findMany({
+  const dbPosts = await db.blogPost.findMany({
     where: { published: true },
     orderBy: { publishedAt: "desc" },
     take: 30,
   });
+  const dbSlugs = new Set(dbPosts.map((p) => p.slug));
+  const posts = [
+    ...STATIC_BLOG_POSTS.filter((p) => !dbSlugs.has(p.slug)),
+    ...dbPosts,
+  ]
+    .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
+    .slice(0, 30);
 
   const items = posts
     .map(
