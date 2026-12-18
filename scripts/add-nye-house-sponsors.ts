@@ -102,9 +102,9 @@ const NEW_BUSINESSES: NewBusiness[] = [
   {
     slug: "royal-albert-palace-fords",
     name: "Royal Albert Palace",
-    category: "Banquet Halls",
+    category: "Banquet Halls & Venues",
     categorySlug: "events-wedding",
-    subcategorySlug: "events-wedding-banquet-halls",
+    subcategorySlug: "events-wedding-banquet-halls-and-venues",
     city: "Fords",
     state: "NJ",
     country: "USA",
