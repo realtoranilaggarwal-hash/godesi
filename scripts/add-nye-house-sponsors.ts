@@ -35,7 +35,7 @@ const NEW_BUSINESSES: NewBusiness[] = [
     name: "VDO Rental",
     category: "Property Management",
     categorySlug: "real-estate",
-    subcategorySlug: "real-estate-property-dealers",
+    subcategorySlug: "real-estate-property-management",
     city: "Iselin",
     state: "NJ",
     country: "USA",
