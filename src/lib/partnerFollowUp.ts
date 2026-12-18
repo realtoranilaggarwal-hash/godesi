@@ -114,7 +114,7 @@ export function followUpEmail(followUp: FollowUp, now = new Date()) {
       <p><b>Your partnership:</b> see everything included and choose your package:</p>
       <p>${button(followUpLink(followUp.key), "See your partnership & pay →")}</p>
       <p>Two packages: <b>$${packages.starter.priceUsd.toLocaleString("en-US")} Starter</b> or
-      <b>$${packages.premium.priceUsd.toLocaleString("en-US")} Premium</b>${packages.premium.includesNye ? " (adds a VIP New Year's Eve table for 12)" : ""}.</p>
+      <b>$${packages.premium.priceUsd.toLocaleString("en-US")} Premium</b>${packages.premium.includesNye ? " (adds a VIP New Year's Eve table for 10)" : ""}.</p>
       <p><b>The sooner you pay, the sooner Anil and his team can start promoting you.</b></p>
       ${urgency}
       ${scratchCardsHtml()}
