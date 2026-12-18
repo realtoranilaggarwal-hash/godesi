@@ -255,38 +255,72 @@ async function main() {
     }
   }
 
-  // Populate Sharad Agarwal's self-created 2nd profile (sharad-agarwal-2) from sntravel.net
+  // Populate blank fields on Sharad Agarwal's self-created 2nd profile (sharad-agarwal-2)
+  // from sntravel.net without overwriting edits he makes later.
   const sharadUser = await db.user.findUnique({
     where: { username: "sharad-agarwal-2" },
-    select: { id: true },
+    select: {
+      id: true,
+      name: true,
+      headline: true,
+      bio: true,
+      location: true,
+      websiteUrl: true,
+      whatsappNumber: true,
+      experience: true,
+      skills: true,
+    },
   });
   if (sharadUser) {
-    await db.user.update({
-      where: { id: sharadUser.id },
-      data: {
-        name: "Sharad Agarwal — SN Travels & Tours",
-        headline: "SN Travel & Tours, Inc. — Airline Ticketing, Cruises, Vacations, Visa, OCI & Passport Services",
-        bio: "Welcome to S N Travel & Tours, Inc. We offer full-service travel planning including airline ticketing, vacation packages (Kailash Mansarovar, Amarnath Yatra, Goa, Rajasthan), cruises, travel insurance, notary, passport, OCI, and home visa services — with offices in Jackson Heights, NY (718-639-9700) and Oak Tree Road / Iselin, NJ (732-283-0566).",
-        location: "290 Benjamin Avenue, Iselin, NJ 08830 & 37-11 74th St Suite 206, Jackson Heights, NY 11372",
-        websiteUrl: "https://www.sntravel.net/",
-        whatsappNumber: "+17322830566",
-        experience:
-          "Airline Ticketing, Visa Service, Cruises, Vacation Packages, Travel Insurance, Notary Service, Passport Service, OCI, Home Visa Services, Passport Photo",
-        skills: [
-          "Airline Ticketing",
-          "Visa Service",
-          "Cruises",
-          "Vacation Packages",
-          "Travel Insurance",
-          "Notary Service",
-          "Passport Service",
-          "OCI",
-          "Home Visa Services",
-          "Passport Photo",
-        ],
-      },
-    });
-    console.log("updated user profile /sharad-agarwal-2 from sntravel.net");
+    const patch: Record<string, unknown> = {};
+    if (!sharadUser.name || sharadUser.name.trim().toLowerCase() === "sharad agarwal") {
+      patch.name = "Sharad Agarwal — SN Travels & Tours";
+    }
+    if (!sharadUser.headline) {
+      patch.headline =
+        "SN Travel & Tours, Inc. — Airline Ticketing, Cruises, Vacations, Visa, OCI & Passport Services";
+    }
+    if (!sharadUser.bio) {
+      patch.bio =
+        "Welcome to S N Travel & Tours, Inc. We offer full-service travel planning including airline ticketing, vacation packages (Kailash Mansarovar, Amarnath Yatra, Goa, Rajasthan), cruises, travel insurance, notary, passport, OCI, and home visa services — with offices in Jackson Heights, NY (718-639-9700) and Oak Tree Road / Iselin, NJ (732-283-0566).";
+    }
+    if (!sharadUser.location) {
+      patch.location =
+        "290 Benjamin Avenue, Iselin, NJ 08830 & 37-11 74th St Suite 206, Jackson Heights, NY 11372";
+    }
+    if (!sharadUser.websiteUrl) {
+      patch.websiteUrl = "https://www.sntravel.net/";
+    }
+    if (!sharadUser.whatsappNumber) {
+      patch.whatsappNumber = "+17322830566";
+    }
+    if (!sharadUser.experience) {
+      patch.experience =
+        "Airline Ticketing, Visa Service, Cruises, Vacation Packages, Travel Insurance, Notary Service, Passport Service, OCI, Home Visa Services, Passport Photo";
+    }
+    if (!sharadUser.skills.length) {
+      patch.skills = [
+        "Airline Ticketing",
+        "Visa Service",
+        "Cruises",
+        "Vacation Packages",
+        "Travel Insurance",
+        "Notary Service",
+        "Passport Service",
+        "OCI",
+        "Home Visa Services",
+        "Passport Photo",
+      ];
+    }
+    if (Object.keys(patch).length > 0) {
+      await db.user.update({
+        where: { id: sharadUser.id },
+        data: patch,
+      });
+      console.log("updated blank fields on /sharad-agarwal-2 from sntravel.net");
+    } else {
+      console.log("user profile /sharad-agarwal-2 already populated");
+    }
   }
 
   const now = new Date();
