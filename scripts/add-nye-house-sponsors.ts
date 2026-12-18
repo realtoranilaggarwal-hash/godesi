@@ -1,11 +1,12 @@
 import { PrismaClient } from "@prisma/client";
 
 /**
- * Adds Anil's six companies (VDO Rental, MatchDesi, Brewhous, IntensiveCareIndia,
- * Future Finance Planning LLC, NJFind.com) as approved supporters & sponsors on
- * the GoDesi New Year's Eve 2027 party (`new-year-eves-party-2027-edison`).
- * Creates missing GoDesi business pages for VDO Rental and MatchDesi first.
- * Re-runnable.
+ * Adds 12 companies (VDO Rental, MatchDesi, Brewhous, IntensiveCareIndia,
+ * Future Finance Planning LLC, NJFind.com, SocialDada.com, FlipPurchase.com,
+ * RefiYourLoans, GarmentsSourcing.com, VsellHome, Royal Albert Palace) as
+ * approved supporters & sponsors on the GoDesi New Year's Eve 2027 party
+ * (`new-year-eves-party-2027-edison`). Creates missing GoDesi business pages
+ * unclaimed (`ownerId: null`) first. Re-runnable.
  *
  *   DATABASE_URL=... npx tsx scripts/add-nye-house-sponsors.ts
  */
@@ -64,6 +65,57 @@ const NEW_BUSINESSES: NewBusiness[] = [
     seoDescription:
       "Connect with South Asians near you on MatchDesi for friendship, hobbies, learning, and local social activities.",
   },
+  {
+    slug: "garmentssourcing-iselin",
+    name: "GarmentsSourcing.com",
+    category: "Garments & Textiles",
+    categorySlug: "trade-sourcing",
+    subcategorySlug: "trade-sourcing-garments-and-textiles",
+    city: "Iselin",
+    state: "NJ",
+    country: "USA",
+    websiteUrl: "https://garmentssourcing.com/",
+    logoUrl: `${SITE}/images/business/house-garmentssourcing-logo.png`,
+    description:
+      "GarmentsSourcing.com is a global B2B garment sourcing platform connecting fashion brands, retailers, and buyers directly with vetted apparel manufacturers and textile suppliers.",
+    seoTitle: "GarmentsSourcing.com — Global B2B Garment Sourcing Platform",
+    seoDescription:
+      "Source apparel and textiles globally on GarmentsSourcing.com — connect directly with vetted garment manufacturers and wholesale suppliers.",
+  },
+  {
+    slug: "vsellhome-iselin",
+    name: "VsellHome",
+    category: "Flats for Sale",
+    categorySlug: "real-estate",
+    subcategorySlug: "real-estate-flats-for-sale",
+    city: "Iselin",
+    state: "NJ",
+    country: "USA",
+    websiteUrl: "https://vsellhome.com/",
+    logoUrl: `${SITE}/images/business/house-vsellhome-logo.png`,
+    description:
+      "VsellHome lets homeowners sell smart and pay what they think is fair — flexible home selling options designed to maximize your net proceeds.",
+    seoTitle: "VsellHome — Sell Smart. Pay What You Think Is Fair.",
+    seoDescription:
+      "Sell your home smart with VsellHome — transparent, flexible home selling options where you pay what you think is fair.",
+  },
+  {
+    slug: "royal-albert-palace-fords",
+    name: "Royal Albert Palace",
+    category: "Banquet Halls",
+    categorySlug: "events-wedding",
+    subcategorySlug: "events-wedding-banquet-halls",
+    city: "Fords",
+    state: "NJ",
+    country: "USA",
+    websiteUrl: "https://www.royalalbertspalace.com/",
+    logoUrl: `${SITE}/images/business/house-royalalbertpalace-logo.png`,
+    description:
+      "Royal Albert's Palace in Fords/Edison, NJ is a premier South Asian banquet hall and grand ballroom venue hosting weddings, receptions, galas, and New Year's Eve celebrations.",
+    seoTitle: "Royal Albert Palace — Premier Banquet Halls & Grand Ballroom in NJ",
+    seoDescription:
+      "Host weddings, receptions, and grand celebrations at Royal Albert's Palace in Fords/Edison, NJ — premier banquet halls and catering.",
+  },
 ];
 
 const SPONSORS: Array<{ slug: string; offer: string; sortOrder: number }> = [
@@ -96,6 +148,36 @@ const SPONSORS: Array<{ slug: string; offer: string; sortOrder: number }> = [
     slug: "njfind-iselin",
     offer: "Supporter & Sponsor · Real Estate, Mortgage, Insurance & Ventures Hub",
     sortOrder: 15,
+  },
+  {
+    slug: "socialdada",
+    offer: "Supporter & Sponsor · Find the perfect web professional for your business",
+    sortOrder: 16,
+  },
+  {
+    slug: "flippurchasecom-edison",
+    offer: "Supporter & Sponsor · Sell your home fast for cash or list for 1%",
+    sortOrder: 17,
+  },
+  {
+    slug: "refiyourloans",
+    offer: "Supporter & Sponsor · Your home finance decision engine",
+    sortOrder: 18,
+  },
+  {
+    slug: "garmentssourcing-iselin",
+    offer: "Supporter & Sponsor · Global B2B garment sourcing platform",
+    sortOrder: 19,
+  },
+  {
+    slug: "vsellhome-iselin",
+    offer: "Supporter & Sponsor · Sell smart. Pay what you think is fair.",
+    sortOrder: 20,
+  },
+  {
+    slug: "royal-albert-palace-fords",
+    offer: "Venue Partner & Sponsor · Premier banquet halls in Edison/Fords, NJ",
+    sortOrder: 21,
   },
 ];
 
