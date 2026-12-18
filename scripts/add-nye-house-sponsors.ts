@@ -12,7 +12,6 @@ import { PrismaClient } from "@prisma/client";
 const db = new PrismaClient();
 const SITE = "https://godesi.com";
 const EVENT_SLUG = "new-year-eves-party-2027-edison";
-const OWNER_EMAIL = "anilsellshomenj@gmail.com";
 
 type NewBusiness = {
   slug: string;
@@ -105,10 +104,6 @@ async function main() {
     where: { slug: EVENT_SLUG },
     select: { id: true, title: true },
   });
-  const owner = await db.user.findFirstOrThrow({
-    where: { email: OWNER_EMAIL },
-    select: { id: true },
-  });
 
   for (const data of NEW_BUSINESSES) {
     const existing = await db.business.findUnique({
@@ -122,7 +117,6 @@ async function main() {
     await db.business.create({
       data: {
         ...data,
-        ownerId: owner.id,
         status: "APPROVED",
       },
     });
