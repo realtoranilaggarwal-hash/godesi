@@ -74,7 +74,7 @@ export const PREMIUM_PARTNER_PACKAGE = {
   priceUsd: 2000,
   name: "GoDesi Premium Partnership — Complete Elite + VIP Sponsorship",
   description:
-    "Everything in the $500 Starter Partnership, plus a VIP table for 12 guests (10 additional VIP seats, 12 total guests including the 2 complimentary tickets), your company logo, picture and website on the New Year's Eve supporters banner, a personalized placard on your table, a personalized 10% ticket discount code for your clients and additional event sponsor recognition.",
+    "Everything in the $500 Starter Partnership, plus a VIP table for 10 guests (8 additional VIP seats, 10 total guests including the 2 complimentary tickets), your company logo, picture and website on the New Year's Eve supporters banner, a personalized placard on your table, a personalized 10% ticket discount code for your clients and additional event sponsor recognition.",
   hostingAfterYearUsd: WEBSITE_OFFER.monthlyUsd,
 };
 

@@ -51,7 +51,7 @@ export function generateMetadata({
   return starter.includesNye
     ? {
         title: `GoDesi Elite Partnership + New Year's Eve Sponsorship — ${prices}`,
-        description: `One partnership, multiple opportunities: the $${starter.priceUsd} Starter Partnership (Elite interview, membership, DesiWho'sWho.com listing, 10-second video, 320×100 banner for 12 months, AI website, 2 New Year's Eve tickets) and the $${premium.priceUsd.toLocaleString("en-US")} Premium Partnership (everything in Starter plus a VIP table for 12 guests and sponsor recognition at Royal Albert Palace).${promoNote}`,
+        description: `One partnership, multiple opportunities: the $${starter.priceUsd} Starter Partnership (Elite interview, membership, DesiWho'sWho.com listing, 10-second video, 320×100 banner for 12 months, AI website, 2 New Year's Eve tickets) and the $${premium.priceUsd.toLocaleString("en-US")} Premium Partnership (everything in Starter plus a VIP table for 10 guests and sponsor recognition at Royal Albert Palace).${promoNote}`,
       }
     : {
         title: `GoDesi Elite Partnership — ${prices}`,
@@ -126,7 +126,7 @@ const STARTER_BENEFITS: React.ReactNode[] = [
 
 const PREMIUM_BENEFITS: React.ReactNode[] = [
   <>
-    <strong>VIP table for 12 guests</strong> — 10 additional VIP seats (12 total guests including
+    <strong>VIP table for 10 guests</strong> — 8 additional VIP seats (10 total guests including
     the 2 complimentary tickets) — <SeeLink href={NYE_TICKETS_URL}>see the party</SeeLink>
   </>,
   <>
@@ -134,7 +134,7 @@ const PREMIUM_BENEFITS: React.ReactNode[] = [
     <SeeLink href={`${NYE_PARTY_URL}/sponsors`}>see sponsors</SeeLink>
   </>,
   "Personalized company placard displayed on your sponsored table",
-  "VIP seating for 12 guests",
+  "VIP seating for 10 guests",
   "Personalized 10% ticket discount code for your clients and business associates",
   "Additional event sponsor recognition",
 ];
@@ -325,8 +325,8 @@ export default async function ProposalPage({
         ...starterServices,
         {
           item: vipEarly
-            ? `VIP table for 12 guests (your 2 complimentary tickets + 10 additional VIP seats) — till Dec 15, then ${usd(VIP_TABLE_VALUE.regular)}`
-            : "VIP table for 12 guests (your 2 complimentary tickets + 10 additional VIP seats)",
+            ? `VIP table for 10 guests (your 2 complimentary tickets + 8 additional VIP seats) — till Dec 15, then ${usd(VIP_TABLE_VALUE.regular)}`
+            : "VIP table for 10 guests (your 2 complimentary tickets + 8 additional VIP seats)",
           value: vipEarly ? VIP_TABLE_VALUE.early : VIP_TABLE_VALUE.regular,
         },
         { item: "Logo, picture & website on the event supporters banner", value: SUPPORTERS_BANNER_VALUE },
@@ -601,7 +601,7 @@ export default async function ProposalPage({
                     Total party guests
                   </p>
                   <p className="text-sm">
-                    <span className="text-3xl font-black">12</span> (2 complimentary + 10 additional)
+                    <span className="text-3xl font-black">10</span> (2 complimentary + 8 additional)
                   </p>
                 </div>
               </>
