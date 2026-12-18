@@ -179,6 +179,42 @@ const SPONSORS: Array<{ slug: string; offer: string; sortOrder: number }> = [
     offer: "Venue Partner & Sponsor · Premier banquet halls in Edison/Fords, NJ",
     sortOrder: 21,
   },
+  {
+    slug: "sn-travels-tours-iselin",
+    offer: "Supporter & Sponsor · Airline ticketing, vacations, visa, OCI & passport services",
+    sortOrder: 22,
+  },
+  {
+    slug: "chic-shagun-iselin",
+    offer: "Supporter & Sponsor · One-stop wedding & gift store in Iselin, NJ",
+    sortOrder: 23,
+  },
+  {
+    slug: "md-events",
+    offer: "Entertainment Partner · Desi DJs, live Dhol & sound for NYE 2027",
+    sortOrder: 24,
+  },
+  {
+    slug: "dj-shubh",
+    offer: "Entertainment Partner · Bollywood, Punjabi & Top 40 DJ (M&D Events)",
+    sortOrder: 25,
+  },
+  {
+    slug: "nyc-dj-dev",
+    offer: "Entertainment Partner · NY/NJ Bollywood & open-format DJ (M&D Events)",
+    sortOrder: 26,
+  },
+];
+
+const LOGO_BACKFILLS: Array<{ slug: string; logoUrl: string }> = [
+  {
+    slug: "sn-travels-tours-iselin",
+    logoUrl: `${SITE}/images/business/house-sntravel-logo.png`,
+  },
+  {
+    slug: "chic-shagun-iselin",
+    logoUrl: `${SITE}/images/business/house-chicshagun-logo.png`,
+  },
 ];
 
 async function main() {
@@ -203,6 +239,54 @@ async function main() {
       },
     });
     console.log(`created /business/${data.slug}`);
+  }
+
+  for (const item of LOGO_BACKFILLS) {
+    const biz = await db.business.findUnique({
+      where: { slug: item.slug },
+      select: { id: true, logoUrl: true },
+    });
+    if (biz && !biz.logoUrl) {
+      await db.business.update({
+        where: { id: biz.id },
+        data: { logoUrl: item.logoUrl },
+      });
+      console.log(`updated logoUrl on /business/${item.slug}`);
+    }
+  }
+
+  // Populate Sharad Agarwal's self-created 2nd profile (sharad-agarwal-2) from sntravel.net
+  const sharadUser = await db.user.findUnique({
+    where: { username: "sharad-agarwal-2" },
+    select: { id: true },
+  });
+  if (sharadUser) {
+    await db.user.update({
+      where: { id: sharadUser.id },
+      data: {
+        name: "Sharad Agarwal — SN Travels & Tours",
+        headline: "SN Travel & Tours, Inc. — Airline Ticketing, Cruises, Vacations, Visa, OCI & Passport Services",
+        bio: "Welcome to S N Travel & Tours, Inc. We offer full-service travel planning including airline ticketing, vacation packages (Kailash Mansarovar, Amarnath Yatra, Goa, Rajasthan), cruises, travel insurance, notary, passport, OCI, and home visa services — with offices in Jackson Heights, NY (718-639-9700) and Oak Tree Road / Iselin, NJ (732-283-0566).",
+        location: "290 Benjamin Avenue, Iselin, NJ 08830 & 37-11 74th St Suite 206, Jackson Heights, NY 11372",
+        websiteUrl: "https://www.sntravel.net/",
+        whatsappNumber: "+17322830566",
+        experience:
+          "Airline Ticketing, Visa Service, Cruises, Vacation Packages, Travel Insurance, Notary Service, Passport Service, OCI, Home Visa Services, Passport Photo",
+        skills: [
+          "Airline Ticketing",
+          "Visa Service",
+          "Cruises",
+          "Vacation Packages",
+          "Travel Insurance",
+          "Notary Service",
+          "Passport Service",
+          "OCI",
+          "Home Visa Services",
+          "Passport Photo",
+        ],
+      },
+    });
+    console.log("updated user profile /sharad-agarwal-2 from sntravel.net");
   }
 
   const now = new Date();
