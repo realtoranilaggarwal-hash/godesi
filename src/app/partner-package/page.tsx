@@ -5,7 +5,7 @@ import { WEBSITE_OFFER } from "@/lib/websiteOffer";
 export const metadata: Metadata = {
   title: "GoDesi.com × New Year's Eve Gala — Exclusive Partner Packages",
   description:
-    "Partner with GoDesi.com and the New Year's Eve Gala in Edison, NJ (~250 families): the $2,000 Platinum Partner package with a VIP table for 12, AI website and Wall of Fame bricks, the $500 Gold Partner package, and add-ons you can pick.",
+    "Partner with GoDesi.com and the New Year's Eve Gala in Edison, NJ (~250 families): the $2,000 Platinum Partner package with a VIP table for 10, AI website and Wall of Fame bricks, the $500 Gold Partner package, and add-ons you can pick.",
   alternates: { canonical: "/partner-package" },
 };
 
@@ -33,7 +33,7 @@ const PRINT_CSS = `
 
 const PLATINUM: React.ReactNode[] = [
   <>
-    <strong>VIP table for 12 guests</strong> ($1,500 value till Dec 15, then $2,500)
+    <strong>VIP table for 10 guests</strong> ($1,500 value till Dec 15, then $2,500)
   </>,
   "Featured GoDesi business profile for 12 months, with video playlist",
   "320×100 side banner on GoDesi.com for 12 months",
