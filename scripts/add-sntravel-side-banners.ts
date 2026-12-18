@@ -2,7 +2,8 @@ import { PrismaClient, type BannerSlot } from "@prisma/client";
 
 const db = new PrismaClient();
 
-const LINK_URL = "https://godesi.com/business/sn-travels-tours-iselin";
+const SITE = "https://godesi.com";
+const LINK_URL = `${SITE}/business/sn-travels-tours-iselin`;
 const TITLE_PREFIX = "SN Travels & Tours — Flights, Cruises, Visa, OCI & Passport (Iselin NJ & Jackson Heights NY)";
 
 const SIDE_BANNERS: Array<{ slot: BannerSlot; size: string }> = [
@@ -19,10 +20,11 @@ async function main() {
   });
 
   for (const { slot, size } of SIDE_BANNERS) {
-    const imageUrl = `/banners/sntravel/sntravel-${size}.png`;
+    const relativePath = `/banners/sntravel/sntravel-${size}.png`;
+    const imageUrl = `${SITE}${relativePath}`;
     const title = `${TITLE_PREFIX} (${size})`;
     const existing = await db.banner.findFirst({
-      where: { slot, imageUrl },
+      where: { slot, imageUrl: { in: [imageUrl, relativePath] } },
       select: { id: true },
     });
     if (existing) {
@@ -30,6 +32,7 @@ async function main() {
         where: { id: existing.id },
         data: {
           title,
+          imageUrl,
           linkUrl: LINK_URL,
           active: true,
           status: "ACTIVE",
