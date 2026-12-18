@@ -730,7 +730,12 @@ export async function bookTicketAction(
       });
       if (!check.ok) return { error: check.error };
       eligibleMinor = couponEligibleMinor(check.coupon, ticketLines);
-      if (check.coupon.discountKind === "PERCENT" && check.coupon.amount > 0 && check.coupon.amount < 100) {
+      if (
+        check.coupon.discountKind === "PERCENT" &&
+        check.coupon.amount > 0 &&
+        check.coupon.amount < 100 &&
+        check.coupon.code !== "CHIC10"
+      ) {
         const decay = await getOrStartCouponIpLock({
           couponId: check.coupon.id,
           couponCode: check.coupon.code,
@@ -1283,7 +1288,12 @@ export async function previewTicketCouponAction(input: {
   });
   if (!check.ok) return check;
   const limits = couponTierLimits(check.coupon);
-  if (check.coupon.discountKind === "PERCENT" && check.coupon.amount > 0 && check.coupon.amount < 100) {
+  if (
+    check.coupon.discountKind === "PERCENT" &&
+    check.coupon.amount > 0 &&
+    check.coupon.amount < 100 &&
+    check.coupon.code !== "CHIC10"
+  ) {
     const decay = await getOrStartCouponIpLock({
       couponId: check.coupon.id,
       couponCode: check.coupon.code,

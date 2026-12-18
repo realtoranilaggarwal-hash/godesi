@@ -27,10 +27,12 @@ export type TicketTierOption = {
 const SELECT_TIER_EVENT = "godesi:select-tier";
 const tierStorageKey = (eventId: string) => `godesi:tier:${eventId}`;
 const COUPON_DECAY_STEP_MS = 60_000;
+const NO_DECAY_COUPONS = new Set(["CHIC10"]);
 const couponLockKey = (eventId: string, code: string) =>
   `godesi_coupon_decay_v1:${eventId}:${code.trim().toUpperCase()}`;
 
 function readLocalCouponExpiry(eventId: string, code: string): number {
+  if (NO_DECAY_COUPONS.has(code.trim().toUpperCase())) return 0;
   try {
     return Number(window.localStorage.getItem(couponLockKey(eventId, code)) || "0");
   } catch {
