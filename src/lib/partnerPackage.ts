@@ -7,7 +7,7 @@ export const PARTNER_PACKAGE_KEY = "partner-package";
 
 /** New Year's Eve promo codes — limited to the first 100 partners. */
 export const PARTNER_PROMO_CODE = "NYE100";
-export const PARTNER_PROMO_CODES = [PARTNER_PROMO_CODE, "SNTRAVEL"] as const;
+export const PARTNER_PROMO_CODES = [PARTNER_PROMO_CODE] as const;
 export type PartnerPromoCode = (typeof PARTNER_PROMO_CODES)[number];
 export const PARTNER_PROMO_LIMIT = 100;
 export const PARTNER_PROMO_PRICES = {
