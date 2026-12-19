@@ -27,7 +27,7 @@ const DESCRIPTION = [
   "Grand New Year's Eve Party 2027 in the Big Ball Room at Royal Albert Palace — Thursday, December 31st, 2026, 8:00 PM to 1:00 AM. Hosted by NewYearEvesParty.com, celebrating since 2018.",
   "35 food items and an elegant seated dining experience, with an exclusive Plaza Hall of live food stations — dosa, jalebi, golgappa and more. Premium open bar until midnight and a midnight champagne toast.",
   "Live DJ Sandy of M&D Events, a live belly dance performance, the New York ball drop on live TV, multiple photo booths and a free prize drawing. Police / security and free valet parking. Hotel rooms available.",
-  "Till Dec 15: Couple $180, Adult (18+) $95, Big Kid (9–17) $80, Small Kid (0–8) $65. From Dec 16: Couple $250, Adult (18+) $150, Big Kid (9–17) $90, Small Kid (0–8) $75. VIP Table for 10 — one reserved VIP table, seats 10 (kept away from speakers), with a bottle of champagne on the table (only 5 tables): $1200 till Dec 15, $2000 from Dec 16. Every seated ticket includes the elegant seated dining experience, 35 food items in the Plaza Hall and premium open bar until midnight. Balcony guests can choose $75 unassigned admission with no seat or an exact $85 assigned upstairs seat at one of 10 tables, A through J. Both include dance floor and DJ access, 35 food items plus live food stations, and premium open bar until midnight. Every ticket includes a free 1-year GoDesi Pass.",
+  "Till Dec 15: Couple $180, Adult (18+) $95, Big Kid (9–17) $80, Small Kid (0–8) $65. From Dec 16: Couple $250, Adult (18+) $150, Big Kid (9–17) $90, Small Kid (0–8) $75. VIP Table for 10 — one reserved VIP table, seats 10 (kept away from speakers), with a bottle of champagne on the table (only 5 tables): $1200 till Dec 15, $2000 from Dec 16. Every seated ticket includes the elegant seated dining experience, 35 food items in the Plaza Hall and premium open bar until midnight. $75 unassigned balcony admission is sold out — only the new addition of 10 balcony tables (Tables A–J, 10 seats each) at $85 per assigned seat is available, first come first served. Includes dance floor and DJ access, 35 food items plus live food stations, and premium open bar until midnight. Every ticket includes a free 1-year GoDesi Pass.",
   "Call for tickets & info: Rachna 908-421-1685 · Anil 732-983-7958 · Ashok 732-921-5606. Book online at NewYearEvesParty.com or GoDesi.com/9227.",
   "Sponsors welcome: Bronze ($1,500), Silver ($2,500) and Grand ($5,000) LED-screen sponsor packages, plus single add-ons — GoDesi.com/sponsor2027.",
 ].join("\n\n");
@@ -66,7 +66,7 @@ const BANNER_YEAR = "320×100 banner on GoDesi.com for 1 year";
 const HALL_TICKETS = 450;
 
 const BALCONY_NOTE =
-  "Adults · unassigned balcony admission with no seat · open bar till midnight, 35 food items + live stations, dance floor access · includes 1-year GoDesi Pass";
+  "Sold out · Only the new 10 balcony tables (Tables A–J, $85 assigned seats, first come first served) are available";
 
 /** GoDesi business pages listed as sponsors of the party. */
 const SPONSOR_BUSINESSES: string[] = [];
@@ -88,7 +88,7 @@ const TIERS: TierSpec[] = [
     ],
     note: BALCONY_NOTE,
     price: 75,
-    seats: 50,
+    seats: 0,
   },
   { name: "Couple", match: ["Couple"], note: "Admits 2", price: 250, seats: 10, salesStart: LATE_START, admits: 2 },
   { name: "Adult (18+)", match: ["Adults (18+)"], price: 150, seats: 60, salesStart: LATE_START },
