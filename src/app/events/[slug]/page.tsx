@@ -1166,7 +1166,7 @@ export default async function EventPage({
                               Assigned Balcony Seat (Tables A–J)
                             </span>
                             <span className="block break-words text-xs text-slate-600">
-                              10 upstairs tables · 10 seats per table · pick your exact seat below
+                              New addition · 10 upstairs tables · 10 seats per table · first come, first served · pick your exact seat below
                             </span>
                             {!hideCounts ? (
                               <span className="block text-xs text-slate-500">
