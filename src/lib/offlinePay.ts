@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import { db } from "@/lib/db";
 import { confirmTicket, pooledSeatsLeft, seatsLeft, tierSeatsLeft } from "@/lib/events";
+import { parseAssignedBalconySeat } from "@/lib/balconySeats";
 import { emailEnabled, escapeHtml, sendEmail, shell } from "@/lib/email";
 import { formatMinor, siteUrl } from "@/lib/format";
 
@@ -135,7 +136,7 @@ export async function approveOfflineGroup(payGroup: string) {
       seatsBooked: true,
       sourceId: true,
       tiers: {
-        select: { id: true, kind: true, seatsTotal: true, seatsBooked: true, stockGroup: true },
+        select: { id: true, name: true, kind: true, seatsTotal: true, seatsBooked: true, stockGroup: true },
       },
     },
   });
@@ -144,6 +145,7 @@ export async function approveOfflineGroup(payGroup: string) {
   let pooled = 0;
   for (const ticket of tickets) {
     const tier = event.tiers.find((candidate) => candidate.id === ticket.tierId);
+    if (tier && parseAssignedBalconySeat(tier.name)) continue;
     if (tier) perTier.set(tier.id, (perTier.get(tier.id) ?? 0) + ticket.quantity);
     else untiered += ticket.quantity;
     if (tier?.kind !== "SPONSOR") pooled += ticket.quantity;
