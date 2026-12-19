@@ -235,7 +235,7 @@ export async function confirmTicket({
   return { alreadyProcessed: false as const, ticket };
 }
 
-/** Releases exact balcony seats when their 30-minute Stripe checkout expires unpaid. */
+/** Releases exact balcony seats when their checkout expires or is rejected unpaid. */
 export async function releaseAssignedBalconyReservations(ticketIds: string[]) {
   if (!ticketIds.length) return;
   await db.$transaction(async (tx) => {
@@ -247,24 +247,25 @@ export async function releaseAssignedBalconyReservations(ticketIds: string[]) {
       (ticket) => ticket.tier && parseAssignedBalconySeat(ticket.tier.name),
     );
     if (!assigned.length) return;
+    let released = 0;
     for (const ticket of assigned) {
+      const claimed = await tx.ticket.updateMany({
+        where: { id: ticket.id, status: "PENDING" },
+        data: { status: "CANCELLED" },
+      });
+      if (claimed.count !== 1) continue;
       await tx.ticketTier.update({
         where: { id: ticket.tier!.id },
         data: { seatsBooked: { decrement: ticket.quantity } },
       });
+      released += ticket.quantity;
     }
-    await tx.event.update({
-      where: { id: assigned[0].eventId },
-      data: {
-        seatsBooked: {
-          decrement: assigned.reduce((sum, ticket) => sum + ticket.quantity, 0),
-        },
-      },
-    });
-    await tx.ticket.updateMany({
-      where: { id: { in: assigned.map((ticket) => ticket.id) }, status: "PENDING" },
-      data: { status: "CANCELLED" },
-    });
+    if (released > 0) {
+      await tx.event.update({
+        where: { id: assigned[0].eventId },
+        data: { seatsBooked: { decrement: released } },
+      });
+    }
   });
 }
 
