@@ -39,3 +39,64 @@ export function blogBlocks(body: string) {
 export function blogSummary(post: { excerpt: string | null; body: string }) {
   return post.excerpt ?? `${post.body.replace(/\s+/g, " ").slice(0, 157)}…`;
 }
+
+export type StaticBlogPost = {
+  id: string;
+  slug: string;
+  kind: "POST" | "UPDATE";
+  title: string;
+  excerpt: string;
+  body: string;
+  coverUrl: string | null;
+  tags: string[];
+  publishedAt: Date;
+  author: { name: string };
+};
+
+export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
+  {
+    id: "static-what-is-godesi-pass",
+    slug: "what-is-godesi-pass",
+    kind: "POST",
+    title: "What Is the $75 GoDesi Pass? Club-Style Balcony Ticket + 1-Year VIP Community Access",
+    excerpt:
+      "Seeing the $75 GoDesi Pass and wondering what the deal is? Here is everything included on New Year's Eve — plus how every ticket buyer gets 1 year of first-preference invites, negotiated discounts, and shared artist passes.",
+    coverUrl: "/flyers/nye-2027-singles.jpg",
+    tags: ["godesi-pass", "nye-2027", "events", "edison-nj"],
+    publishedAt: new Date("2026-12-18T16:00:00Z"),
+    author: { name: "GoDesi Team" },
+    body: `If you spotted the $75 GoDesi Pass for our Grand New Year's Eve 2027 Party at Royal Albert's Palace and wondered, "Wait — what is this deal?" — here is the full story. No catch: it is our introductory club-style ticket designed to bring together fun, energetic, like-minded party-goers and give you a real feel for GoDesi events.
+
+1. Built for people who love the club vibe
+
+The $75 GoDesi Pass is made for guests who come to dance, enjoy the DJ, mingle with the crowd, and make new friends rather than sitting at a formal dining table all night.
+
+- Balcony seating (first come, first served): There are chairs in the balcony area so you and your friends can sit together as you arrive.
+- The only thing not guaranteed is a reserved dining table: You may have access to a table or you may not — we don't promise a reserved dining table with this tier.
+- Full access to everything else: Premium open bar (unlimited liquor until 12 AM), all 35 food items plus live food stations, live entertainment, DJ Sandy, and full dance floor access in the Big Ball Room.
+
+2. Why is it $75 right now?
+
+Venues, live food stations, open bar, and production are expensive — so these tickets will go up in price ($100 regular price, and higher at future events). We kept this introductory price as accessible as possible so as many people as possible can experience GoDesi's very first flagship New Year's Eve celebration.
+
+3. What is the 1-year GoDesi Pass membership?
+
+The GoDesi Pass is bigger than one night. It is our way of building a community of like-minded, motivated people who love great Desi parties and live events — and every single ticket buyer for NYE 2027 automatically receives a free 1-year GoDesi Pass (whether you buy the $75 balcony pass, seated dining tickets, or a VIP table).
+
+- First preference & first invites: Because this is GoDesi's first flagship event, our founding pass holders are always first on the invite list whenever a new event drops.
+- 1 year of free or discounted event entry: Enjoy free entry to events hosted or promoted by https://godesi.com — or discounted tickets where GoDesi and the organizer have an agreement.
+- We negotiate & haggle for you: We work directly with event organizers to lock in discounted tickets for GoDesi Pass members.
+- Unused singer & celebrity passes: Singers, performers, and celebrity guests often receive complimentary passes they don't use — we share those extra passes with our GoDesi Pass members first.
+
+Which ticket should you pick?
+
+- Pick the $75 GoDesi Pass (Balcony) if you want the club-style experience — open bar, 35 food items + live stations, dancing, mingling, and first-come balcony chairs at the lowest introductory price.
+- Pick a Seated Ballroom Ticket or VIP Table for 10 if you are coming with family or a group that wants a guaranteed reserved dining table in the Big Ball Room — and remember, every ticket still includes the free 1-year GoDesi Pass.
+
+Book your NYE 2027 tickets on GoDesi at https://godesi.com/events/new-year-eves-party-2027-edison or on https://www.newyearevesparty.com — or call/text Anil at 732-983-7958 or Rachna at 908-421-1685 with any questions.`,
+  },
+];
+
+export function getStaticBlogPost(slug: string): StaticBlogPost | null {
+  return STATIC_BLOG_POSTS.find((p) => p.slug === slug) ?? null;
+}

@@ -8,6 +8,7 @@ type Turn = { role: "user" | "assistant"; content: string };
 type Source = { name: string; url: string };
 
 const SUGGESTIONS = [
+  "What is GoDesi Pass?",
   "Find me an electrician in Pune",
   "Which caterers are listed?",
   "What events are coming up?",

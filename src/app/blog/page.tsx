@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { db } from "@/lib/db";
 import { getCurrentUser, isStaff } from "@/lib/auth";
-import { blogSummary } from "@/lib/blog";
+import { blogSummary, STATIC_BLOG_POSTS } from "@/lib/blog";
 import { Card, EmptyState } from "@/components/ui";
 import { SidebarBanners } from "@/components/Banners";
 import { CategoryTreeCard } from "@/components/CategoryTreeCard";
@@ -27,7 +27,7 @@ function postDate(value: Date) {
 
 export default async function BlogPage() {
   const user = await getCurrentUser();
-  const [posts, updates] = await Promise.all([
+  const [dbPosts, updates] = await Promise.all([
     db.blogPost.findMany({
       where: { published: true, kind: "POST" },
       orderBy: { publishedAt: "desc" },
@@ -39,6 +39,11 @@ export default async function BlogPage() {
       take: 20,
     }),
   ]);
+  const dbSlugs = new Set(dbPosts.map((p) => p.slug));
+  const staticPosts = STATIC_BLOG_POSTS.filter(
+    (p) => p.kind === "POST" && !dbSlugs.has(p.slug),
+  );
+  const posts = [...staticPosts, ...dbPosts];
 
   return (
     <div className="flex gap-6">
