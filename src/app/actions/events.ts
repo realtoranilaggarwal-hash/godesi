@@ -900,7 +900,7 @@ export async function bookTicketAction(
       const cardFee = cardFeeMinor(amountMinor, event.currency);
       const session = await getStripe().checkout.sessions.create({
         mode: "payment",
-        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
+        expires_at: Math.floor(Date.now() / 1000) + 35 * 60,
         customer_email: parsed.data.buyerEmail,
         client_reference_id: user.id,
         metadata: {
