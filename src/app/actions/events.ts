@@ -63,6 +63,7 @@ import { clubIsPremium } from "@/lib/clubs";
 import { BRING_OPTIONS, PARTICIPATE_OPTIONS } from "@/lib/clubs";
 import { isClubOrganizer } from "@/lib/clubAccess";
 import { isFoodChoice } from "@/lib/academy";
+import { parseAssignedBalconySeat } from "@/lib/balconySeats";
 
 /** Seat types per event, e.g. Early bird / Couple / Online / VIP. */
 const MAX_TIERS = 8;
@@ -801,9 +802,32 @@ export async function bookTicketAction(
         };
     }
 
-    const tickets = await db.$transaction(
-      orderLines.map((line) =>
-        db.ticket.create({
+    const tickets = await db.$transaction(async (tx) => {
+      const assignedQuantity = orderLines
+        .filter((line) => line.tier && parseAssignedBalconySeat(line.tier.name))
+        .reduce((sum, line) => sum + line.quantity, 0);
+      for (const line of orderLines) {
+        if (!line.tier || !parseAssignedBalconySeat(line.tier.name)) continue;
+        const claimed = await tx.ticketTier.updateMany({
+          where: {
+            id: line.tier.id,
+            seatsBooked: { lte: line.tier.seatsTotal - line.quantity },
+          },
+          data: { seatsBooked: { increment: line.quantity } },
+        });
+        if (claimed.count !== 1) {
+          throw new Error(`${line.tier.name} was just selected by another guest. Pick another seat.`);
+        }
+      }
+      if (assignedQuantity) {
+        await tx.event.update({
+          where: { id: event.id },
+          data: { seatsBooked: { increment: assignedQuantity } },
+        });
+      }
+      return Promise.all(
+        orderLines.map((line) =>
+          tx.ticket.create({
           data: {
             code: ticketCode(),
             eventId: event.id,
@@ -826,9 +850,10 @@ export async function bookTicketAction(
             platformFeeMinor: line.feeMinor,
             provider: amountMinor === 0 ? "free" : offline ?? "stripe",
           },
-        }),
-      ),
-    );
+          }),
+        ),
+      );
+    });
     if (offline) {
       const payGroup = tickets[0].id;
       await db.$transaction([
@@ -875,6 +900,7 @@ export async function bookTicketAction(
       const cardFee = cardFeeMinor(amountMinor, event.currency);
       const session = await getStripe().checkout.sessions.create({
         mode: "payment",
+        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
         customer_email: parsed.data.buyerEmail,
         client_reference_id: user.id,
         metadata: {

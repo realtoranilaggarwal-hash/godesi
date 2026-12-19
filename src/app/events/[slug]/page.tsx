@@ -91,6 +91,7 @@ import {
   tierWindowLabel,
 } from "@/lib/ticketTiers";
 import { venmoPayUrl, venmoQrDataUrl, zelleQrDataUrl } from "@/lib/offlinePay";
+import { ASSIGNED_BALCONY_PRICE, parseAssignedBalconySeat } from "@/lib/balconySeats";
 
 type SpeakerRow =
   Awaited<ReturnType<typeof loadEvent>> extends infer E
@@ -438,6 +439,14 @@ export default async function EventPage({
         })
       : 0;
   const ticketTiers = event.tiers.filter((tier) => tier.kind !== "SPONSOR");
+  const regularTicketTiers = ticketTiers.filter(
+    (tier) => !parseAssignedBalconySeat(tier.name),
+  );
+  const assignedBalconyTiers = ticketTiers.filter((tier) =>
+    Boolean(parseAssignedBalconySeat(tier.name)),
+  );
+  const displayTierCount =
+    regularTicketTiers.length + (assignedBalconyTiers.length ? 1 : 0);
   // Pulled in with GoDesi Push and still selling only on the original page.
   const pushedOnly =
     !imported &&
@@ -982,14 +991,14 @@ export default async function EventPage({
                 🎫{" "}
                 {event.price ? (
                   <>
-                    {ticketTiers.length
-                      ? `${ticketTiers.length} ticket types from `
+                    {displayTierCount
+                      ? `${displayTierCount} ticket types from `
                       : null}
                     <Money value={event.price} currency={event.currency} />
-                    {ticketTiers.length ? null : " per seat"}
+                    {displayTierCount ? null : " per seat"}
                   </>
-                ) : ticketTiers.length ? (
-                  `${ticketTiers.length} ticket types from free`
+                ) : displayTierCount ? (
+                  `${displayTierCount} ticket types from free`
                 ) : imported ? (
                   "Entry terms: see the organiser"
                 ) : pushedOnly ? (
@@ -1071,7 +1080,7 @@ export default async function EventPage({
                 })()}
                 {ticketTiers.length ? (
                   <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {ticketTiers.map((tier) => {
+                    {regularTicketTiers.map((tier) => {
                       const onSale = tierOnSale(tier);
                       const available = onSale && ticketSeatsLeft(tier) > 0;
                       const livePrice = effectiveTierPrice(tier);
@@ -1146,6 +1155,35 @@ export default async function EventPage({
                         </li>
                       );
                     })}
+                    {assignedBalconyTiers.length ? (
+                      <li className="min-w-0">
+                        <a
+                          href="#tickets"
+                          className="flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl border border-dashed border-amber-400 bg-amber-50/70 px-3 py-2 transition hover:border-amber-500 hover:bg-amber-50 hover:shadow-sm"
+                        >
+                          <span className="min-w-0">
+                            <span className="block break-words font-semibold text-slate-900">
+                              Assigned Balcony Seat (Tables A–J)
+                            </span>
+                            <span className="block break-words text-xs text-slate-600">
+                              10 upstairs tables · 10 seats per table · pick your exact seat below
+                            </span>
+                            {!hideCounts ? (
+                              <span className="block text-xs text-slate-500">
+                                {assignedBalconyTiers.reduce(
+                                  (sum, tier) => sum + ticketSeatsLeft(tier),
+                                  0,
+                                )}{" "}
+                                left
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="shrink-0 font-black text-indigo-700">
+                            {formatMoney(ASSIGNED_BALCONY_PRICE, event.currency)}
+                          </span>
+                        </a>
+                      </li>
+                    ) : null}
                   </ul>
                 ) : null}
                 <a
