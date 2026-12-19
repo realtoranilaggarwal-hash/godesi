@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { can, requireUser } from "@/lib/auth";
 import { approveOfflineGroup } from "@/lib/offlinePay";
+import { releaseAssignedBalconyReservations } from "@/lib/events";
 
 /**
  * Door check-in by the event organiser or an admin. Only the first scan sets
@@ -62,6 +63,11 @@ export async function approveOfflinePaymentAction(formData: FormData) {
 /** The money never arrived: cancel the pending tickets so they don't hold the order open. */
 export async function rejectOfflinePaymentAction(formData: FormData) {
   const payGroup = await organiserPayGroup(formData);
+  const pending = await db.ticket.findMany({
+    where: { payGroup, status: "PENDING" },
+    select: { id: true },
+  });
+  await releaseAssignedBalconyReservations(pending.map((ticket) => ticket.id));
   await db.ticket.updateMany({
     where: { payGroup, status: "PENDING" },
     data: { status: "CANCELLED" },

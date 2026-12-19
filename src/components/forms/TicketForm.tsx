@@ -16,6 +16,7 @@ import { FOOD_CHOICES } from "@/lib/academy";
 import { Field, inputClass } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormError } from "@/components/forms/FormError";
+import { BALCONY_TABLES, parseAssignedBalconySeat } from "@/lib/balconySeats";
 
 export type TicketTierOption = {
   id: string;
@@ -230,9 +231,17 @@ export function TicketForm({
 }) {
   const [state, formAction] = useFormState(bookTicketAction, emptyState);
   const bookable = tiers.filter((tier) => tier.seatsLeft > 0);
+  const assignedSeatTiers = tiers
+    .map((tier) => ({ tier, seat: parseAssignedBalconySeat(tier.name) }))
+    .filter(
+      (row): row is { tier: TicketTierOption; seat: { table: string; seat: number } } =>
+        Boolean(row.seat),
+    );
+  const regularBookable = bookable.filter((tier) => !parseAssignedBalconySeat(tier.name));
   const tiered = bookable.length > 0;
+  const defaultTier = regularBookable[0] ?? bookable[0];
   const [counts, setCounts] = useState<Record<string, number>>(
-    initialCounts ?? (bookable[0] ? { [bookable[0].id]: 1 } : {}),
+    initialCounts ?? (defaultTier ? { [defaultTier.id]: 1 } : {}),
   );
   const [quantity, setQuantity] = useState(1);
   const [buyerName, setBuyerName] = useState(defaultName ?? "");
@@ -457,13 +466,20 @@ export function TicketForm({
             1. How many of each ticket?
           </legend>
           <input type="hidden" name="quantity" value={count} />
-          {bookable.map((tier) => {
+          {bookable.map((tier) => (
+            <input
+              key={`quantity-${tier.id}`}
+              type="hidden"
+              name={`qty_${tier.id}`}
+              value={counts[tier.id] ?? 0}
+            />
+          ))}
+          {regularBookable.map((tier) => {
             const value = counts[tier.id] ?? 0;
             const others = count - value;
             const cap = Math.min(tier.seatsLeft, maxPerBooking - others);
             return (
               <div key={tier.id}>
-                <input type="hidden" name={`qty_${tier.id}`} value={value} />
                 <TicketStub
                   name={tier.name}
                   price={couponPrice(tier.id, tier.price, value) ?? tier.price}
@@ -504,6 +520,66 @@ export function TicketForm({
               </div>
             );
           })}
+          {assignedSeatTiers.length ? (
+            <div className="mt-5 rounded-2xl border border-amber-300/45 bg-amber-50/40 p-4">
+              <h3 className="text-lg font-black text-slate-900">$85 assigned balcony seats</h3>
+              <p className="mb-4 mt-1 text-sm text-slate-600">
+                Upstairs balcony · 10 tables · 10 seats per table. Pick the exact seats you want.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {BALCONY_TABLES.map((table) => {
+                  const tableSeats = assignedSeatTiers
+                    .filter((row) => row.seat.table === table)
+                    .sort((a, b) => a.seat.seat - b.seat.seat);
+                  return (
+                    <div key={table} className="rounded-2xl border border-slate-200 bg-white p-3">
+                      <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 border-amber-400 bg-amber-50 text-center text-sm font-black text-amber-900 shadow-sm">
+                        Table
+                        <br />
+                        {table}
+                      </div>
+                      <div className="grid grid-cols-5 gap-2">
+                        {tableSeats.map(({ tier, seat }) => {
+                          const selected = (counts[tier.id] ?? 0) > 0;
+                          const unavailable = tier.seatsLeft <= 0;
+                          return (
+                            <button
+                              key={tier.id}
+                              type="button"
+                              disabled={unavailable}
+                              aria-pressed={selected}
+                              aria-label={`Table ${table}, seat ${seat.seat}${unavailable ? ", sold" : ""}`}
+                              onClick={() => setTierCount(tier, selected ? 0 : 1)}
+                              className={`aspect-square rounded-full border text-xs font-bold transition ${
+                                unavailable
+                                  ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 line-through"
+                                  : selected
+                                    ? "border-amber-500 bg-amber-400 text-slate-950 shadow-md"
+                                    : "border-amber-400/70 bg-white text-slate-700 hover:bg-amber-50"
+                              }`}
+                            >
+                              {seat.seat}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-500">
+                <span>
+                  <b className="text-amber-700">Gold</b> = selected
+                </span>
+                <span>
+                  <b className="text-slate-700">Outlined</b> = available
+                </span>
+                <span>
+                  <b className="text-slate-400 line-through">Crossed out</b> = sold
+                </span>
+              </div>
+            </div>
+          ) : null}
           <p className="text-xs text-slate-500">
             Mix ticket types in one order, up to {maxPerBooking} tickets.
           </p>

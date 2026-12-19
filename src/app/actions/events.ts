@@ -17,6 +17,7 @@ import {
   confirmTicket,
   pooledSeatsLeft,
   hidesSeatsLeft,
+  releaseAssignedBalconyReservations,
   tierSeatsLeft,
   seatsLeft,
   ticketCode,
@@ -63,6 +64,7 @@ import { clubIsPremium } from "@/lib/clubs";
 import { BRING_OPTIONS, PARTICIPATE_OPTIONS } from "@/lib/clubs";
 import { isClubOrganizer } from "@/lib/clubAccess";
 import { isFoodChoice } from "@/lib/academy";
+import { parseAssignedBalconySeat } from "@/lib/balconySeats";
 
 /** Seat types per event, e.g. Early bird / Couple / Online / VIP. */
 const MAX_TIERS = 8;
@@ -801,9 +803,32 @@ export async function bookTicketAction(
         };
     }
 
-    const tickets = await db.$transaction(
-      orderLines.map((line) =>
-        db.ticket.create({
+    const tickets = await db.$transaction(async (tx) => {
+      const assignedQuantity = orderLines
+        .filter((line) => line.tier && parseAssignedBalconySeat(line.tier.name))
+        .reduce((sum, line) => sum + line.quantity, 0);
+      for (const line of orderLines) {
+        if (!line.tier || !parseAssignedBalconySeat(line.tier.name)) continue;
+        const claimed = await tx.ticketTier.updateMany({
+          where: {
+            id: line.tier.id,
+            seatsBooked: { lte: line.tier.seatsTotal - line.quantity },
+          },
+          data: { seatsBooked: { increment: line.quantity } },
+        });
+        if (claimed.count !== 1) {
+          throw new Error(`${line.tier.name} was just selected by another guest. Pick another seat.`);
+        }
+      }
+      if (assignedQuantity) {
+        await tx.event.update({
+          where: { id: event.id },
+          data: { seatsBooked: { increment: assignedQuantity } },
+        });
+      }
+      return Promise.all(
+        orderLines.map((line) =>
+          tx.ticket.create({
           data: {
             code: ticketCode(),
             eventId: event.id,
@@ -826,9 +851,10 @@ export async function bookTicketAction(
             platformFeeMinor: line.feeMinor,
             provider: amountMinor === 0 ? "free" : offline ?? "stripe",
           },
-        }),
-      ),
-    );
+          }),
+        ),
+      );
+    });
     if (offline) {
       const payGroup = tickets[0].id;
       await db.$transaction([
@@ -857,7 +883,9 @@ export async function bookTicketAction(
     } else if (offline) {
       destination = `/tickets/${tickets[0].code}?offline=1`;
     } else {
+      const ticketIds = tickets.map((ticket) => ticket.id);
       if (!stripeEnabled()) {
+        await releaseAssignedBalconyReservations(ticketIds);
         return {
           error: "Ticket payments are not configured yet. Please try later.",
         };
@@ -873,66 +901,75 @@ export async function bookTicketAction(
        */
       const destinationAccount = payoutAccount(event.organizer);
       const cardFee = cardFeeMinor(amountMinor, event.currency);
-      const session = await getStripe().checkout.sessions.create({
-        mode: "payment",
-        customer_email: parsed.data.buyerEmail,
-        client_reference_id: user.id,
-        metadata: {
-          kind: "ticket",
-          ticketId: tickets[0].id,
-          ticketIds: tickets.map((ticket) => ticket.id).join(","),
-          eventId: event.id,
-          ...(cardFee ? { cardFeeMinor: String(cardFee) } : {}),
-        },
-        ...(destinationAccount
-          ? {
-              payment_intent_data: {
-                /** The platform pays Stripe on destination charges, so it keeps the card surcharge too. */
-                ...(feeMinor + cardFee > 0
-                  ? { application_fee_amount: feeMinor + cardFee }
-                  : {}),
-                transfer_data: { destination: destinationAccount },
-              },
-            }
-          : {}),
-        line_items: [
-          {
-            quantity: 1,
-            price_data: {
-              currency: event.currency.toLowerCase(),
-              /** Charged as one line so a coupon discount is reflected exactly. */
-              unit_amount: amountMinor,
-              product_data: {
-                name: `${event.title} — ${summary} seat(s)`,
-                description: `${event.venue}, ${event.city}${
-                  discountMinor ? " · coupon applied" : ""
-                }`,
+      let session;
+      try {
+        session = await getStripe().checkout.sessions.create({
+          mode: "payment",
+          expires_at: Math.floor(Date.now() / 1000) + 35 * 60,
+          customer_email: parsed.data.buyerEmail,
+          client_reference_id: user.id,
+          metadata: {
+            kind: "ticket",
+            ticketId: tickets[0].id,
+            ticketIds: ticketIds.join(","),
+            eventId: event.id,
+            ...(cardFee ? { cardFeeMinor: String(cardFee) } : {}),
+          },
+          ...(destinationAccount
+            ? {
+                payment_intent_data: {
+                  /** The platform pays Stripe on destination charges, so it keeps the card surcharge too. */
+                  ...(feeMinor + cardFee > 0
+                    ? { application_fee_amount: feeMinor + cardFee }
+                    : {}),
+                  transfer_data: { destination: destinationAccount },
+                },
+              }
+            : {}),
+          line_items: [
+            {
+              quantity: 1,
+              price_data: {
+                currency: event.currency.toLowerCase(),
+                /** Charged as one line so a coupon discount is reflected exactly. */
+                unit_amount: amountMinor,
+                product_data: {
+                  name: `${event.title} — ${summary} seat(s)`,
+                  description: `${event.venue}, ${event.city}${
+                    discountMinor ? " · coupon applied" : ""
+                  }`,
+                },
               },
             },
-          },
-          ...(cardFee
-            ? [
-                {
-                  quantity: 1,
-                  price_data: {
-                    currency: event.currency.toLowerCase(),
-                    unit_amount: cardFee,
-                    product_data: {
-                      name: `Card processing fee (${CARD_FEE_LABEL})`,
-                      description:
-                        "Charged by the payment gateway (Stripe), not by GoDesi.com or the organiser. Pay by Zelle or Venmo to skip it.",
+            ...(cardFee
+              ? [
+                  {
+                    quantity: 1,
+                    price_data: {
+                      currency: event.currency.toLowerCase(),
+                      unit_amount: cardFee,
+                      product_data: {
+                        name: `Card processing fee (${CARD_FEE_LABEL})`,
+                        description:
+                          "Charged by the payment gateway (Stripe), not by GoDesi.com or the organiser. Pay by Zelle or Venmo to skip it.",
+                      },
                     },
                   },
-                },
-              ]
-            : []),
-        ],
-        success_url: `${siteUrl()}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${siteUrl()}/events/${event.slug}?error=cancelled`,
-      });
+                ]
+              : []),
+          ],
+          success_url: `${siteUrl()}/tickets/success?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${siteUrl()}/events/${event.slug}?error=cancelled`,
+        });
+      } catch (stripeError) {
+        await releaseAssignedBalconyReservations(ticketIds);
+        throw stripeError;
+      }
 
-      if (!session.url)
+      if (!session.url) {
+        await releaseAssignedBalconyReservations(ticketIds);
         return { error: "We could not start the payment. Please try again." };
+      }
       destination = session.url;
     }
     if (decayedCouponId && (amountMinor === 0 || Boolean(offline))) {

@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { activatePlan, assertPaidPlan, grantBundle } from "@/lib/billing";
-import { confirmTicketOrder, orderTicketIds } from "@/lib/events";
+import {
+  confirmTicketOrder,
+  orderTicketIds,
+  releaseAssignedBalconyReservations,
+} from "@/lib/events";
 import { confirmAdOrder } from "@/lib/adOrders";
 import { confirmResourceOrder } from "@/lib/resourceOrders";
 import { confirmEliteOrder } from "@/lib/eliteOrders";
@@ -230,6 +234,13 @@ export async function POST(request: Request) {
           reference: session.id,
         });
       }
+    }
+  }
+
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object;
+    if (session.metadata?.kind === "ticket") {
+      await releaseAssignedBalconyReservations(orderTicketIds(session.metadata));
     }
   }
 

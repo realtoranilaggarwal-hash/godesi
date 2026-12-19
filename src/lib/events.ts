@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import { db } from "@/lib/db";
+import { parseAssignedBalconySeat } from "@/lib/balconySeats";
 import { slugify } from "@/lib/slug";
 import { emailEnabled, sendEmail, ticketEmail } from "@/lib/email";
 import { recordCouponUse } from "@/lib/coupons";
@@ -184,17 +185,21 @@ export async function confirmTicket({
     }
 
     const tier = current.tierId
-      ? await tx.ticketTier.findUnique({ where: { id: current.tierId }, select: { kind: true } })
+      ? await tx.ticketTier.findUnique({
+          where: { id: current.tierId },
+          select: { kind: true, name: true },
+        })
       : null;
+    const inventoryReserved = Boolean(tier && parseAssignedBalconySeat(tier.name));
     /** Sponsor packages count against their own slots, not the event's seats. */
-    if (tier?.kind !== "SPONSOR") {
+    if (tier?.kind !== "SPONSOR" && !inventoryReserved) {
       await tx.event.update({
         where: { id: current.eventId },
         data: { seatsBooked: { increment: current.quantity } },
       });
     }
 
-    if (current.tierId) {
+    if (current.tierId && !inventoryReserved) {
       await tx.ticketTier.update({
         where: { id: current.tierId },
         data: { seatsBooked: { increment: current.quantity } },
@@ -228,6 +233,40 @@ export async function confirmTicket({
     await sendSalesListAlert([ticket.id]);
   }
   return { alreadyProcessed: false as const, ticket };
+}
+
+/** Releases exact balcony seats when their checkout expires or is rejected unpaid. */
+export async function releaseAssignedBalconyReservations(ticketIds: string[]) {
+  if (!ticketIds.length) return;
+  await db.$transaction(async (tx) => {
+    const tickets = await tx.ticket.findMany({
+      where: { id: { in: ticketIds }, status: "PENDING" },
+      include: { tier: { select: { id: true, name: true } } },
+    });
+    const assigned = tickets.filter(
+      (ticket) => ticket.tier && parseAssignedBalconySeat(ticket.tier.name),
+    );
+    if (!assigned.length) return;
+    let released = 0;
+    for (const ticket of assigned) {
+      const claimed = await tx.ticket.updateMany({
+        where: { id: ticket.id, status: "PENDING" },
+        data: { status: "CANCELLED" },
+      });
+      if (claimed.count !== 1) continue;
+      await tx.ticketTier.update({
+        where: { id: ticket.tier!.id },
+        data: { seatsBooked: { decrement: ticket.quantity } },
+      });
+      released += ticket.quantity;
+    }
+    if (released > 0) {
+      await tx.event.update({
+        where: { id: assigned[0].eventId },
+        data: { seatsBooked: { decrement: released } },
+      });
+    }
+  });
 }
 
 /** Code for the n-th free banner of a sponsor booking; stable so re-runs reuse it. */
