@@ -71,9 +71,17 @@ export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
 
 The $75 GoDesi Pass is made for guests who come to dance, enjoy the DJ, mingle with the crowd, and make new friends rather than sitting at a formal dining table all night.
 
+![Royal Albert's Palace Big Ball Room — central dance floor, grand chandeliers, dining tables below, and the wrap-around balcony overlooking the party](/venue/big-ball-room/big-ball-room-1.jpg)
+
 - Balcony seating (first come, first served): There are chairs in the balcony area so you and your friends can sit together as you arrive.
 - The only thing not guaranteed is a reserved dining table: You may have access to a table or you may not — we don't promise a reserved dining table with this tier.
 - Full access to everything else: Premium open bar (unlimited liquor until 12 AM), all 35 food items plus live food stations, live entertainment, DJ Sandy, and full dance floor access in the Big Ball Room.
+
+Venue & seating arrangement
+
+Here is how the Big Ball Room at Royal Albert's Palace is laid out: reserved round dining tables and VIP tables for 10 surround the central dance floor on the main level, while the elevated wrap-around balcony overlooks the entire dance floor and stage.
+
+![Seating arrangement in the Big Ball Room: reserved dining & VIP tables around the dance floor, plus the upper balcony overlooking the entire ballroom](/venue/big-ball-room/big-ball-room-5.jpg)
 
 2. Why is it $75 right now?
 
