@@ -1,7 +1,7 @@
 /**
  * Brings the NYE 2027 Edison listing in line with the organiser's flyer: 8 PM start,
- * flyer image, ticket prices, $75 unassigned balcony admission, 100 selectable
- * assigned balcony seats at $85, and guest reviews typed out from the WhatsApp review album (first names only).
+ * flyer image, ticket prices, $75 GoDesi Pass assigned balcony tickets (till Dec 20), 100 selectable
+ * assigned balcony seats at $85 (Tables A–J), and guest reviews typed out from the WhatsApp review album (first names only).
  * Safe to re-run: tiers are matched by name, reviews are replaced. Ticket tiers no longer in
  * TIERS are deleted when unsold (checkouts older than Stripe's 24h expiry just lose their tier),
  * or closed for sale when someone paid for one or may still be paying.
@@ -18,16 +18,16 @@ const SLUG = NYE_2027_EVENT_SLUG;
 const FLYER = "https://godesi.com/flyers/nye-2027-grand-party.jpg";
 const REVIEWS_ALBUM = "https://photos.app.goo.gl/nQrusW5e5pojmj7P7";
 
-/** Windows are in New York time; salesEnd is exclusive, so early tickets sell through Dec 15. */
+/** Windows are in New York time; salesEnd is exclusive, so GoDesi Pass sells through Dec 19 (till Dec 20). */
 const CHECKOUT_EXPIRY_CUTOFF = new Date(Date.now() - 24 * 60 * 60 * 1000);
 const LATE_START = new Date("2026-12-16T00:00:00-05:00");
-const EARLY_END = LATE_START;
+const BALCONY_END = new Date("2026-12-20T00:00:00-05:00");
 
 const DESCRIPTION = [
   "Grand New Year's Eve Party 2027 in the Big Ball Room at Royal Albert Palace — Thursday, December 31st, 2026, 8:00 PM to 1:00 AM. Hosted by NewYearEvesParty.com, celebrating since 2018.",
   "35 food items and an elegant seated dining experience, with an exclusive Plaza Hall of live food stations — dosa, jalebi, golgappa and more. Premium open bar until midnight and a midnight champagne toast.",
   "Live DJ Sandy of M&D Events, a live belly dance performance, the New York ball drop on live TV, multiple photo booths and a free prize drawing. Police / security and free valet parking. Hotel rooms available.",
-  "Till Dec 15: Couple $180, Adult (18+) $95, Big Kid (9–17) $80, Small Kid (0–8) $65. From Dec 16: Couple $250, Adult (18+) $150, Big Kid (9–17) $90, Small Kid (0–8) $75. VIP Table for 10 — one reserved VIP table, seats 10 (kept away from speakers), with a bottle of champagne on the table (only 5 tables): $1200 till Dec 15, $2000 from Dec 16. Every seated ticket includes the elegant seated dining experience, 35 food items in the Plaza Hall and premium open bar until midnight. $75 unassigned balcony admission is sold out — only the new addition of 10 balcony tables (Tables A–J, 10 seats each) at $85 per assigned seat is available, first come first served. Includes dance floor and DJ access, 35 food items plus live food stations, and premium open bar until midnight. Every ticket includes a free 1-year GoDesi Pass.",
+  "Available tickets: Big Kid (9–17) $90, Small Kid (0–8) $75, GoDesi Pass — Balcony (assigned seat) $75 (on sale till Dec 20), and Assigned Balcony Seats at Tables A–J (10 upstairs tables, 10 seats each) at $85 per exact seat. GoDesi Pass balcony tickets now include assigned upstairs balcony seats at Tables A–J, along with dance floor and DJ access, 35 food items plus live food stations, and premium open bar until midnight. Every ticket includes a free 1-year GoDesi Pass.",
   "Call for tickets & info: Rachna 908-421-1685 · Anil 732-983-7958 · Ashok 732-921-5606. Book online at NewYearEvesParty.com or GoDesi.com/9227.",
   "Sponsors welcome: Bronze ($1,500), Silver ($2,500) and Grand ($5,000) LED-screen sponsor packages, plus single add-ons — GoDesi.com/sponsor2027.",
 ].join("\n\n");
@@ -66,20 +66,18 @@ const BANNER_YEAR = "320×100 banner on GoDesi.com for 1 year";
 const HALL_TICKETS = 450;
 
 const BALCONY_NOTE =
-  "Sold out · Only the new 10 balcony tables (Tables A–J, $85 assigned seats, first come first served) are available";
+  "On sale till Dec 20 · Now includes an assigned upstairs balcony seat · open bar till midnight, 35 food items plus live stations, DJ and dance floor access · includes 1-year GoDesi Pass";
 
 /** GoDesi business pages listed as sponsors of the party. */
 const SPONSOR_BUSINESSES: string[] = [];
 
 const TIERS: TierSpec[] = [
-  { name: "Couple — Early", match: ["Couple — Early bird"], note: "Till Dec 15 · admits 2", price: 180, seats: 40, salesEnd: EARLY_END, admits: 2 },
-  { name: "Adult (18+) — Early", match: ["Adults (18+) — Early"], note: "Till Dec 15", price: 95, seats: 120, salesEnd: EARLY_END },
-  { name: "Big Kid (9–17) — Early", match: ["Kids (9–17) — Early"], note: "Till Dec 15", price: 80, seats: 25, salesEnd: EARLY_END },
-  { name: "Small Kid (0–8) — Early", match: ["Kids (0–8) — Early"], note: "Till Dec 15", price: 65, seats: 25, salesEnd: EARLY_END },
-  { name: "VIP Table for 10 with champagne — Early", match: ["VIP Table for 12 with champagne — Early"], note: "Till Dec 15 · 10 seats at a reserved VIP table (kept away from speakers), bottle of champagne on the table · only 5 tables", price: 1200, seats: 5, salesEnd: EARLY_END, admits: 10, stockGroup: "vip-table" },
+  { name: "Big Kid (9–17)", match: ["Kids (9–17)"], price: 90, seats: 10, salesStart: LATE_START },
+  { name: "Small Kid (0–8)", match: ["Kids (0–8)"], price: 75, seats: 10, salesStart: LATE_START },
   {
-    name: "GoDesi Pass — Balcony (unassigned, no seat)",
+    name: "GoDesi Pass — Balcony (assigned seat)",
     match: [
+      "GoDesi Pass — Balcony (unassigned, no seat)",
       "Balcony — Early · first come, first served, no table seating",
       "Singles — Balcony (chair only, all inclusive)",
       "Balcony seat — first come, first served",
@@ -88,13 +86,9 @@ const TIERS: TierSpec[] = [
     ],
     note: BALCONY_NOTE,
     price: 75,
-    seats: 0,
+    seats: 50,
+    salesEnd: BALCONY_END,
   },
-  { name: "Couple", match: ["Couple"], note: "Admits 2", price: 250, seats: 10, salesStart: LATE_START, admits: 2 },
-  { name: "Adult (18+)", match: ["Adults (18+)"], price: 150, seats: 60, salesStart: LATE_START },
-  { name: "Big Kid (9–17)", match: ["Kids (9–17)"], price: 90, seats: 10, salesStart: LATE_START },
-  { name: "Small Kid (0–8)", match: ["Kids (0–8)"], price: 75, seats: 10, salesStart: LATE_START },
-  { name: "VIP Table for 10 with champagne", match: ["VIP Table for 12 with champagne"], note: "10 seats at a reserved VIP table (kept away from speakers), bottle of champagne on the table · only 5 tables", price: 2000, seats: 5, salesStart: LATE_START, admits: 10, stockGroup: "vip-table" },
   ...ASSIGNED_BALCONY_TIERS,
   {
     kind: "SPONSOR",
