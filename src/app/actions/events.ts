@@ -1083,13 +1083,18 @@ export async function cancelEventAction(formData: FormData) {
 /** Keeps the event's own seat and price columns in step with its ticket types. */
 async function syncEventFromTiers(eventId: string) {
   const tiers = await db.ticketTier.findMany({ where: { eventId } });
-  if (!tiers.length) return;
+  const active = tiers.filter((tier) => tier.kind !== "ARCHIVED");
+  if (!active.length) return;
+  const archivedBooked = tiers
+    .filter((tier) => tier.kind === "ARCHIVED")
+    .reduce((sum, tier) => sum + tier.seatsBooked, 0);
   await db.event.update({
     where: { id: eventId },
     data: {
-      seatsTotal: tiers.reduce((sum, tier) => sum + tier.seatsTotal, 0),
+      seatsTotal:
+        active.reduce((sum, tier) => sum + tier.seatsTotal, 0) + archivedBooked,
       seatsBooked: tiers.reduce((sum, tier) => sum + tier.seatsBooked, 0),
-      price: Math.min(...tiers.map((tier) => tier.price)),
+      price: Math.min(...active.map((tier) => tier.price)),
     },
   });
 }
@@ -1113,7 +1118,7 @@ async function ownedEvent(id: string) {
 }
 
 const tierSchema = z.object({
-  name: z.string().trim().min(1, "Name the ticket type.").max(40),
+  name: z.string().trim().min(1, "Name the ticket type.").max(80),
   price: z.coerce
     .number()
     .min(0, "A price cannot be negative.")
@@ -1160,6 +1165,7 @@ export async function saveTicketTypeAction(
   const clash = await db.ticketTier.findFirst({
     where: {
       eventId: event.id,
+      kind: { not: "ARCHIVED" },
       name: { equals: parsed.data.name, mode: "insensitive" },
       ...(tierId ? { id: { not: tierId } } : {}),
     },
@@ -1181,7 +1187,9 @@ export async function saveTicketTypeAction(
     }
     await db.ticketTier.update({ where: { id: tierId }, data: parsed.data });
   } else {
-    const count = await db.ticketTier.count({ where: { eventId: event.id } });
+    const count = await db.ticketTier.count({
+      where: { eventId: event.id, kind: { not: "ARCHIVED" } },
+    });
     if (count >= MAX_TIERS) {
       return { error: `An event can have ${MAX_TIERS} ticket types.` };
     }
@@ -1203,7 +1211,7 @@ export async function saveTicketTypeAction(
   return { success: `Saved ${parsed.data.name}.` };
 }
 
-/** Removes a ticket type, provided nobody has booked one of its seats. */
+/** Removes a ticket type; archives it if bookings exist so buyers keep their tickets. */
 export async function removeTicketTypeAction(
   _state: ActionState,
   formData: FormData,
@@ -1219,9 +1227,18 @@ export async function removeTicketTypeAction(
   });
   if (!tier || tier.eventId !== event.id)
     return { error: "Ticket type not found." };
-  if (tier.seatsBooked > 0) {
+  const ticketRows = await db.ticket.count({ where: { tierId: tier.id } });
+  if (tier.seatsBooked > 0 || ticketRows > 0) {
+    await db.ticketTier.update({
+      where: { id: tier.id },
+      data: { kind: "ARCHIVED" },
+    });
+    await syncEventFromTiers(event.id);
+    revalidatePath(`/events/${event.slug}`);
+    revalidatePath("/dashboard/tickets");
+    revalidatePath(`/admin/events/${event.id}`);
     return {
-      error: `${tier.name} has ${tier.seatsBooked} booking(s), so it cannot be deleted. Set its seats to the number sold instead.`,
+      success: `${tier.name} removed from the event page (${tier.seatsBooked} sold ticket(s) kept intact).`,
     };
   }
   await db.ticketTier.delete({ where: { id: tier.id } });
