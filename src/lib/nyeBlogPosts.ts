@@ -170,6 +170,70 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
       "Expect high-energy Bollywood, Bhangra, Garba fusion, and Top-40 countdown mixes from start to finish!",
     ],
   },
+  {
+    slug: "broker-anil-aggarwal-anilsellsnj-nye-2027-silver-supporter",
+    buttonLabel: "Broker Anil Aggarwal (anilsellsnj.com)",
+    badge: "Silver Supporter",
+    title: "Thank You Broker Anil Aggarwal (anilsellsnj.com) — Silver Supporter of NYE 2027",
+    excerpt:
+      "Thank you to licensed New Jersey real estate broker Anil Aggarwal (anilsellsnj.com) for supporting the Grand New Year's Eve 2027 celebration as a Silver Supporter.",
+    image: "/banners/suhag/suhag-320x100.png",
+    ctaLabel: "Visit anilsellsnj.com",
+    ctaHref: "https://anilsellsnj.com/",
+    publishedAt: "2026-12-20",
+    paragraphs: [
+      "We are proud to thank Broker Anil Aggarwal (anilsellsnj.com) for supporting the Grand New Year's Eve 2027 Party at Royal Albert's Palace as a Silver Supporter.",
+      "Serving home buyers, sellers, and real estate investors across New Jersey, Anil Aggarwal provides hands-on brokerage guidance, home selling options, and local NJ market insights at anilsellsnj.com.",
+    ],
+  },
+  {
+    slug: "refiyourloans-nye-2027-silver-supporter",
+    buttonLabel: "RefiYourLoans.com",
+    badge: "Silver Supporter",
+    title: "Thank You RefiYourLoans.com — Silver Supporter of NYE 2027",
+    excerpt:
+      "Thank you to RefiYourLoans.com for standing with our community as a Silver Supporter of the Grand New Year's Eve 2027 celebration.",
+    image: "/banners/suhag/suhag-320x100.png",
+    ctaLabel: "Visit RefiYourLoans.com",
+    ctaHref: "https://refiyourloans.com/",
+    publishedAt: "2026-12-20",
+    paragraphs: [
+      "A warm thank you to RefiYourLoans.com for supporting the Grand New Year's Eve 2027 Party in Edison, NJ as a Silver Supporter.",
+      "Explore mortgage refinancing and home loan options designed to help homeowners compare rates and plan smarter financing at refiyourloans.com.",
+    ],
+  },
+  {
+    slug: "futurefinanceplanning-nye-2027-silver-supporter",
+    buttonLabel: "FutureFinancePlanning.com",
+    badge: "Silver Supporter",
+    title: "Thank You FutureFinancePlanning.com — Silver Supporter of NYE 2027",
+    excerpt:
+      "Thank you to FutureFinancePlanning.com for supporting the Grand New Year's Eve 2027 celebration as a Silver Supporter.",
+    image: "/banners/suhag/suhag-320x100.png",
+    ctaLabel: "Visit FutureFinancePlanning.com",
+    ctaHref: "https://futurefinanceplanning.com/",
+    publishedAt: "2026-12-20",
+    paragraphs: [
+      "We extend a sincere thank you to FutureFinancePlanning.com for supporting our Grand New Year's Eve 2027 celebration as a Silver Supporter.",
+      "FutureFinancePlanning.com shares practical personal finance and long-term planning guidance to help families prepare confidently for the years ahead.",
+    ],
+  },
+  {
+    slug: "njfind-nye-2027-silver-supporter",
+    buttonLabel: "NJFind.com",
+    badge: "Silver Supporter",
+    title: "Thank You NJFind.com — Silver Supporter of NYE 2027",
+    excerpt:
+      "Thank you to NJFind.com for supporting our New Jersey community as a Silver Supporter of the Grand New Year's Eve 2027 celebration.",
+    image: "/banners/suhag/suhag-320x100.png",
+    ctaLabel: "Visit NJFind.com",
+    ctaHref: "https://njfind.com/",
+    publishedAt: "2026-12-20",
+    paragraphs: [
+      "Thank you to NJFind.com for supporting the Grand New Year's Eve 2027 Party at Royal Albert's Palace as a Silver Supporter.",
+      "Discover local New Jersey services, listings, and community resources at njfind.com.",
+    ],
+  },
 ];
 
 export function getNyeMiniBlogBySlug(postSlug: string) {
