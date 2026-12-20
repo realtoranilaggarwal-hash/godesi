@@ -30,7 +30,7 @@ const DESCRIPTION = [
   "Grand New Year's Eve Party 2027 in the Big Ball Room at Royal Albert Palace — Thursday, December 31st, 2026, 8:00 PM to 1:00 AM. Hosted by NewYearEvesParty.com, celebrating since 2018.",
   "35 food items and an elegant seated dining experience, with an exclusive Plaza Hall of live food stations — dosa, jalebi, golgappa and more. Premium open bar until midnight and a midnight champagne toast.",
   "Live DJ Sandy of M&D Events, a live belly dance performance, the New York ball drop on live TV, multiple photo booths and a free prize drawing. Police / security and free valet parking. Hotel rooms available.",
-  "Available tickets — Till Dec 15: Couple — Early $180, Adult (18+) — Early $95, Table of 12 seats — Early $1,200. Dec 20 – Dec 30: Couple $225, Adult (18+) $125. Dec 31: Couple $250, Adult (18+) $150. Table of 12 seats $2,000 (one reserved table of 12 seats, kept away from speakers, only 5 tables). Assigned Balcony Seats at Tables A–J (10 upstairs tables, 10 seats each): $75 through Dec 20, then $85 from Dec 21. Every seated and balcony ticket includes dance floor and DJ access, 35 food items plus live food stations, premium open bar until midnight, and a free 1-year GoDesi Pass.",
+  "Available tickets — Till Dec 15: Couple — Early $180, Adult (18+) — Early $95, Table of 12 seats — Early $1,200. Dec 20 – Dec 30: Couple $225, Adult (18+) $125. Dec 31: Couple $250, Adult (18+) $150. Table of 12 seats $1,200 (one reserved table of 12 seats, kept away from speakers, only 5 tables). Assigned Balcony Seats at Tables A–J (10 upstairs tables, 10 seats each): $75 through Dec 20, then $85 from Dec 21. Every seated and balcony ticket includes dance floor and DJ access, 35 food items plus live food stations, premium open bar until midnight, and a free 1-year GoDesi Pass.",
   "Call for tickets & info: Rachna 908-421-1685 · Anil 732-983-7958 · Ashok 732-921-5606. Book online at NewYearEvesParty.com or GoDesi.com/9227.",
   "Sponsors welcome: Bronze ($1,500), Silver ($2,500) and Grand ($5,000) LED-screen sponsor packages, plus single add-ons — GoDesi.com/sponsor2027.",
 ].join("\n\n");
@@ -139,7 +139,7 @@ const TIERS: TierSpec[] = [
     name: "Table of 12 seats",
     match: ["VIP Table for 10 with champagne", "VIP Table for 12 with champagne"],
     note: "12 seats at a reserved table (kept away from speakers) · only 5 tables",
-    price: 2000,
+    price: 1200,
     seats: 5,
     salesStart: LATE_START,
     admits: 12,
