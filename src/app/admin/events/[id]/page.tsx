@@ -81,6 +81,8 @@ export default async function AdminEditEventPage({
         <AdminEventForm
           categories={categories}
           venues={venues}
+          ticketTypeCount={event.tiers.length}
+          ticketTypesHref="#ticket-types"
           event={{
             id: event.id,
             title: event.title,
@@ -121,20 +123,22 @@ export default async function AdminEditEventPage({
         />
       </Card>
 
-      <Card>
-        <h2 className="font-bold">🎟️ Ticket types</h2>
-        <p className="text-sm text-slate-600">
-          Early bird, couple pass, online seat — each with its own price and
-          seats. Price a type at 0 and it becomes a free RSVP. With no types at
-          all, the single price and seat count above are used.
-        </p>
-        <TicketTypesForm
-          eventId={event.id}
-          currency={event.currency}
-          needsPayoutTerms={!event.payoutTermsAt}
-          tiers={event.tiers}
-        />
-      </Card>
+      <div id="ticket-types" className="scroll-mt-24">
+        <Card>
+          <h2 className="font-bold">🎟️ Ticket types</h2>
+          <p className="text-sm text-slate-600">
+            Early bird, couple pass, online seat — each with its own price and
+            seats. Price a type at 0 and it becomes a free RSVP. With no types at
+            all, the single price and seat count above are used.
+          </p>
+          <TicketTypesForm
+            eventId={event.id}
+            currency={event.currency}
+            needsPayoutTerms={!event.payoutTermsAt}
+            tiers={event.tiers}
+          />
+        </Card>
+      </div>
 
       {event.partnerStatus === "NONE" ? null : (
         <Card>

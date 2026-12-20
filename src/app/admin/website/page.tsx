@@ -23,27 +23,44 @@ const TONE: Record<string, "slate" | "indigo" | "amber" | "green" | "red"> = {
   CANCELLED: "red",
 };
 
-export default async function AdminWebsitePage() {
+export default async function AdminWebsitePage({
+  searchParams,
+}: {
+  searchParams?: { q?: string };
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin/website");
   if (!isStaff(user)) redirect(deskFallback(user, "Websites"));
 
+  const q = (searchParams?.q ?? "").trim();
+  const like = { mode: "insensitive" as const };
+  const searchWhere = q
+    ? {
+        OR: [
+          { businessName: { contains: q, ...like } },
+          { city: { contains: q, ...like } },
+          { category: { contains: q, ...like } },
+          { domain: { contains: q, ...like } },
+        ],
+      }
+    : {};
+
   const include = { user: { select: { name: true, email: true } } };
   const [toLaunch, funnel, live, powerUps] = await Promise.all([
     db.websiteProject.findMany({
-      where: { status: "PAID" },
+      where: { status: "PAID", ...searchWhere },
       orderBy: { paidAt: "desc" },
       take: 100,
       include,
     }),
     db.websiteProject.findMany({
-      where: { status: { in: ["DRAFT", "PREVIEW", "APPROVED"] } },
+      where: { status: { in: ["DRAFT", "PREVIEW", "APPROVED"] }, ...searchWhere },
       orderBy: { updatedAt: "desc" },
       take: 100,
       include,
     }),
     db.websiteProject.findMany({
-      where: { status: "LIVE" },
+      where: { status: "LIVE", ...searchWhere },
       orderBy: { updatedAt: "desc" },
       take: 50,
       include,
@@ -80,7 +97,27 @@ export default async function AdminWebsitePage() {
         <h1 className="text-2xl font-bold">Websites</h1>
         <p className="text-sm text-slate-600">
           {toLaunch.length} paid and waiting to launch · {funnel.length} in the funnel · {live.length} live
+          {q ? ` matching "${q}"` : ""}
         </p>
+        <form className="mt-3 flex flex-wrap items-center gap-2">
+          <input
+            name="q"
+            defaultValue={q}
+            placeholder="Search by hall, business name, city, or domain…"
+            className={`${inputClass} max-w-sm`}
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            Search
+          </button>
+          {q ? (
+            <Link href="/admin/website" className="text-sm font-semibold text-slate-600 hover:underline">
+              Clear
+            </Link>
+          ) : null}
+        </form>
       </div>
 
       <Card>

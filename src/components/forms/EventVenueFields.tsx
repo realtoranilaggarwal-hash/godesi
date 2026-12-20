@@ -257,6 +257,21 @@ export function EventVenueFields({
               placeholder="https://royalalbertspalace.com"
               className={inputClass}
             />
+            <a
+              href={`/venues${
+                picked?.name
+                  ? `?${new URLSearchParams({
+                      q: picked.name,
+                      ...(picked.city ? { city: picked.city } : {}),
+                    }).toString()}`
+                  : ""
+              }`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1.5 inline-block text-xs font-semibold text-indigo-600 hover:underline"
+            >
+              🔍 Search venue pages on Godesi ↗
+            </a>
           </Field>
         </>
       )}

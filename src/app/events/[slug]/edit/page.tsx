@@ -33,6 +33,7 @@ export default async function EditOwnEventPage({
     include: {
       category: { select: { slug: true, parentSlug: true } },
       speakers: EDIT_SPEAKERS,
+      tiers: { where: { kind: { not: "SPONSOR" } }, select: { id: true } },
     },
   });
   if (!event || event.sourceId) notFound();
@@ -74,6 +75,8 @@ export default async function EditOwnEventPage({
           staff={false}
           categories={categories}
           venues={venues}
+          ticketTypeCount={event.tiers.length}
+          ticketTypesHref="/dashboard/tickets"
           event={{
             id: event.id,
             title: event.title,

@@ -56,32 +56,44 @@ export function TicketTypesForm({
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
 
       {tiers.map((tier) => (
-        <div key={tier.id} className="flex flex-wrap items-end gap-2">
+        <div
+          key={tier.id}
+          className="flex flex-wrap items-end gap-2 rounded-xl border border-slate-200/80 bg-white p-2.5"
+        >
           <form action={save} className="flex flex-wrap items-end gap-2">
             <input type="hidden" name="eventId" value={eventId} />
             <input type="hidden" name="tierId" value={tier.id} />
-            <input
-              name="name"
-              defaultValue={tier.name}
-              aria-label="Ticket type name"
-              className={`${inputClass} w-40`}
-            />
-            <input
-              name="price"
-              type="number"
-              min={0}
-              defaultValue={tier.price}
-              aria-label="Price"
-              className={`${inputClass} w-24`}
-            />
-            <input
-              name="seatsTotal"
-              type="number"
-              min={1}
-              defaultValue={tier.seatsTotal}
-              aria-label="Seats"
-              className={`${inputClass} w-24`}
-            />
+            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+              <span>Ticket name</span>
+              <input
+                name="name"
+                defaultValue={tier.name}
+                aria-label="Ticket type name"
+                className={`${inputClass} w-44`}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+              <span>Price ({currency})</span>
+              <input
+                name="price"
+                type="number"
+                min={0}
+                defaultValue={tier.price}
+                aria-label="Price"
+                className={`${inputClass} w-28`}
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+              <span>Number of seats</span>
+              <input
+                name="seatsTotal"
+                type="number"
+                min={1}
+                defaultValue={tier.seatsTotal}
+                aria-label="Number of seats"
+                className={`${inputClass} w-28`}
+              />
+            </label>
             <button
               type="submit"
               className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50"
@@ -111,31 +123,40 @@ export function TicketTypesForm({
       <form
         action={save}
         key={saved.success ?? "new"}
-        className="flex flex-wrap items-end gap-2"
+        className="flex flex-wrap items-end gap-2 rounded-xl border border-dashed border-slate-300 bg-white p-2.5"
       >
         <input type="hidden" name="eventId" value={eventId} />
-        <input
-          name="name"
-          placeholder="New type — e.g. Online seat"
-          aria-label="New ticket type name"
-          className={`${inputClass} w-40`}
-        />
-        <input
-          name="price"
-          type="number"
-          min={0}
-          placeholder="Price"
-          aria-label="New ticket type price"
-          className={`${inputClass} w-24`}
-        />
-        <input
-          name="seatsTotal"
-          type="number"
-          min={1}
-          placeholder="Seats"
-          aria-label="New ticket type seats"
-          className={`${inputClass} w-24`}
-        />
+        <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+          <span>New ticket name</span>
+          <input
+            name="name"
+            placeholder="e.g. Online seat"
+            aria-label="New ticket type name"
+            className={`${inputClass} w-44`}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+          <span>Price ({currency})</span>
+          <input
+            name="price"
+            type="number"
+            min={0}
+            placeholder="0"
+            aria-label="New ticket type price"
+            className={`${inputClass} w-28`}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+          <span>Number of seats</span>
+          <input
+            name="seatsTotal"
+            type="number"
+            min={1}
+            placeholder="50"
+            aria-label="New ticket type seats"
+            className={`${inputClass} w-28`}
+          />
+        </label>
         <button
           type="submit"
           className="rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800"
