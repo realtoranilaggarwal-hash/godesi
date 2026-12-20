@@ -50,8 +50,22 @@ export function effectiveTierPrice(
   return ext ? tier.price + ext.bumpDollars : tier.price;
 }
 
+export const ARCHIVED_TIER_KINDS = ["ARCHIVED", "ARCHIVED_SPONSOR"] as const;
+
+export function isArchivedTier(tier: { kind?: string | null }): boolean {
+  return tier.kind === "ARCHIVED" || tier.kind === "ARCHIVED_SPONSOR";
+}
+
+export function isSponsorTier(tier: { kind?: string | null } | null | undefined): boolean {
+  return tier?.kind === "SPONSOR" || tier?.kind === "ARCHIVED_SPONSOR";
+}
+
 /** A tier with no window is always on sale; otherwise only between its start and end. */
-export function tierOnSale(tier: Windowed, now = new Date()) {
+export function tierOnSale(
+  tier: Windowed & { kind?: string | null },
+  now = new Date(),
+) {
+  if (isArchivedTier(tier)) return false;
   const start = toDate(tier.salesStart);
   const end = toDate(tier.salesEnd);
   return (!start || start <= now) && (!end || end > now);

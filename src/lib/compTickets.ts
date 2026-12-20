@@ -49,7 +49,12 @@ export function compTicketEventOptions(
       .map((event) => ({
         ...event,
         tiers: event.tiers
-          .filter((tier) => tier.kind !== "SPONSOR")
+          .filter(
+            (tier) =>
+              tier.kind !== "SPONSOR" &&
+              tier.kind !== "ARCHIVED" &&
+              tier.kind !== "ARCHIVED_SPONSOR",
+          )
           .map((tier) => ({
             id: tier.id,
             name: tier.name,

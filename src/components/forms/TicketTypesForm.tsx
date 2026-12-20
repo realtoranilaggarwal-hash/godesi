@@ -55,70 +55,88 @@ export function TicketTypesForm({
       {state.error ? <Alert tone="error">{state.error}</Alert> : null}
       {state.success ? <Alert tone="success">{state.success}</Alert> : null}
 
-      {tiers.map((tier) => (
-        <div
-          key={tier.id}
-          className="flex flex-wrap items-end gap-2 rounded-xl border border-slate-200/80 bg-white p-2.5"
-        >
-          <form action={save} className="flex flex-wrap items-end gap-2">
-            <input type="hidden" name="eventId" value={eventId} />
-            <input type="hidden" name="tierId" value={tier.id} />
-            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
-              <span>Ticket name</span>
-              <input
-                name="name"
-                defaultValue={tier.name}
-                aria-label="Ticket type name"
-                className={`${inputClass} w-44`}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
-              <span>Price ({currency})</span>
-              <input
-                name="price"
-                type="number"
-                min={0}
-                defaultValue={tier.price}
-                aria-label="Price"
-                className={`${inputClass} w-28`}
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
-              <span>Number of seats</span>
-              <input
-                name="seatsTotal"
-                type="number"
-                min={1}
-                defaultValue={tier.seatsTotal}
-                aria-label="Number of seats"
-                className={`${inputClass} w-28`}
-              />
-            </label>
-            <button
-              type="submit"
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50"
-            >
-              Save
-            </button>
-            {payoutTerms}
-          </form>
-          <span className="text-xs text-slate-500">
-            {tier.seatsBooked}/{tier.seatsTotal} booked
-          </span>
-          {tier.seatsBooked === 0 ? (
+      {tiers.map((tier) => {
+        const seatsAvailable = Math.max(0, tier.seatsTotal - tier.seatsBooked);
+        return (
+          <div
+            key={tier.id}
+            className="flex flex-wrap items-end gap-2 rounded-xl border border-slate-200/80 bg-white p-2.5"
+          >
+            <form action={save} className="flex flex-wrap items-end gap-2">
+              <input type="hidden" name="eventId" value={eventId} />
+              <input type="hidden" name="tierId" value={tier.id} />
+              <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                <span>Ticket name</span>
+                <input
+                  name="name"
+                  defaultValue={tier.name}
+                  aria-label="Ticket type name"
+                  className={`${inputClass} w-44`}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                <span>Price ({currency})</span>
+                <input
+                  name="price"
+                  type="number"
+                  min={0}
+                  defaultValue={tier.price}
+                  aria-label="Price"
+                  className={`${inputClass} w-28`}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                <span>Total seats</span>
+                <input
+                  name="seatsTotal"
+                  type="number"
+                  min={Math.max(1, tier.seatsBooked)}
+                  defaultValue={tier.seatsTotal}
+                  aria-label="Total seats"
+                  title="Increase this number and click Save to add more seats"
+                  className={`${inputClass} w-28`}
+                />
+              </label>
+              <button
+                type="submit"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50"
+              >
+                Save
+              </button>
+              {payoutTerms}
+            </form>
+            <div className="flex flex-wrap items-center gap-2 py-1 text-xs">
+              <span className="rounded-lg bg-slate-100 px-2 py-1 font-semibold text-slate-700">
+                {tier.seatsBooked} sold
+              </span>
+              <span
+                className={`rounded-lg px-2 py-1 font-semibold ${
+                  seatsAvailable > 0
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-amber-50 text-amber-700"
+                }`}
+              >
+                {seatsAvailable} available
+              </span>
+            </div>
             <form action={remove}>
               <input type="hidden" name="eventId" value={eventId} />
               <input type="hidden" name="tierId" value={tier.id} />
               <button
                 type="submit"
-                className="text-xs font-semibold text-rose-600 hover:underline"
+                title={
+                  tier.seatsBooked > 0
+                    ? "Removes this ticket type from the event page while keeping existing buyers' tickets"
+                    : "Delete this ticket type"
+                }
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
               >
                 Remove
               </button>
             </form>
-          ) : null}
-        </div>
-      ))}
+          </div>
+        );
+      })}
 
       <form
         action={save}

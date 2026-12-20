@@ -35,6 +35,7 @@ export default async function AdminEditEventPage({
         organizer: { select: { email: true, name: true } },
         category: { select: { slug: true, parentSlug: true } },
         tiers: {
+          where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
           orderBy: [{ sortOrder: "asc" }, { price: "asc" }],
           select: {
             id: true,

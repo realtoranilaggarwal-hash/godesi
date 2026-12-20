@@ -305,7 +305,10 @@ const relatedEvents = cachedQuery(
       take: 8,
       include: {
         category: { select: { name: true, icon: true, color: true } },
-        tiers: { select: { price: true } },
+        tiers: {
+          where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
+          select: { price: true },
+        },
       },
     }),
 );
@@ -438,7 +441,12 @@ export default async function EventPage({
           },
         })
       : 0;
-  const ticketTiers = event.tiers.filter((tier) => tier.kind !== "SPONSOR");
+  const ticketTiers = event.tiers.filter(
+    (tier) =>
+      tier.kind !== "SPONSOR" &&
+      tier.kind !== "ARCHIVED" &&
+      tier.kind !== "ARCHIVED_SPONSOR",
+  );
   const regularTicketTiers = ticketTiers.filter(
     (tier) => !parseAssignedBalconySeat(tier.name),
   );

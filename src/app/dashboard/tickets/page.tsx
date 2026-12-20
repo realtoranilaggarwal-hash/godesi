@@ -52,7 +52,7 @@ export default async function MyTicketsPage({
       orderBy: { startsAt: "desc" },
       include: {
         _count: { select: { tickets: true } },
-        tiers: { orderBy: { sortOrder: "asc" } },
+        tiers: { where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } }, orderBy: { sortOrder: "asc" } },
       },
     }),
     db.ticket.findMany({

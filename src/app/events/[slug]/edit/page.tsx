@@ -33,7 +33,7 @@ export default async function EditOwnEventPage({
     include: {
       category: { select: { slug: true, parentSlug: true } },
       speakers: EDIT_SPEAKERS,
-      tiers: { where: { kind: { not: "SPONSOR" } }, select: { id: true } },
+      tiers: { where: { kind: { notIn: ["SPONSOR", "ARCHIVED", "ARCHIVED_SPONSOR"] } }, select: { id: true } },
     },
   });
   if (!event || event.sourceId) notFound();

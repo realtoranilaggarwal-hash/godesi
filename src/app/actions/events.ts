@@ -635,14 +635,17 @@ export async function bookTicketAction(
       if (blocker) return { error: blocker };
     }
 
-    /** One line per ticket type: the form sends `qty_<tierId>` for each type it shows. */
-    const requested = event.tiers.length
-      ? event.tiers.some((tier) => formData.has(`qty_${tier.id}`))
-        ? event.tiers.map((tier) => ({
+    /** One line per active ticket type: archived types do not block generic checkout. */
+    const activeTiers = event.tiers.filter(
+      (tier) => tier.kind !== "ARCHIVED" && tier.kind !== "ARCHIVED_SPONSOR",
+    );
+    const requested = activeTiers.length
+      ? activeTiers.some((tier) => formData.has(`qty_${tier.id}`))
+        ? activeTiers.map((tier) => ({
             tier,
             quantity: Number(formData.get(`qty_${tier.id}`) || 0),
           }))
-        : event.tiers
+        : activeTiers
             .filter((tier) => tier.id === parsed.data.tierId)
             .map((tier) => ({ tier, quantity: parsed.data.quantity }))
       : [{ tier: undefined, quantity: parsed.data.quantity }];
@@ -652,7 +655,7 @@ export async function bookTicketAction(
     const totalQuantity = lines.reduce((sum, line) => sum + line.quantity, 0);
     if (!totalQuantity)
       return {
-        error: event.tiers.length
+        error: activeTiers.length
           ? "Pick at least one ticket."
           : "Book at least 1 seat",
       };
@@ -669,7 +672,7 @@ export async function bookTicketAction(
       return { error: `Maximum ${maxTickets} tickets per booking.` };
 
     const eventLeft = seatsLeft(event);
-    if (!event.tiers.length && event.sourceId === null && eventLeft < totalQuantity)
+    if (!activeTiers.length && event.sourceId === null && eventLeft < totalQuantity)
       return { error: `Only ${eventLeft} seat(s) left for this event.` };
     const now = new Date();
     for (const line of lines) {
@@ -1081,15 +1084,34 @@ export async function cancelEventAction(formData: FormData) {
 }
 
 /** Keeps the event's own seat and price columns in step with its ticket types. */
-async function syncEventFromTiers(eventId: string) {
-  const tiers = await db.ticketTier.findMany({ where: { eventId } });
-  if (!tiers.length) return;
+async function syncEventFromTiers(
+  eventId: string,
+  options?: { preservePoolCap?: boolean },
+) {
+  const [event, tiers] = await Promise.all([
+    db.event.findUnique({ where: { id: eventId }, select: { seatsTotal: true } }),
+    db.ticketTier.findMany({ where: { eventId } }),
+  ]);
+  const isArchived = (kind: string) =>
+    kind === "ARCHIVED" || kind === "ARCHIVED_SPONSOR";
+  const active = tiers.filter((tier) => !isArchived(tier.kind));
+  if (!active.length) return;
+  const archivedBooked = tiers
+    .filter((tier) => isArchived(tier.kind))
+    .reduce((sum, tier) => sum + tier.seatsBooked, 0);
+  const computedTotal =
+    active.reduce((sum, tier) => sum + tier.seatsTotal, 0) + archivedBooked;
+  const seatsBooked = tiers.reduce((sum, tier) => sum + tier.seatsBooked, 0);
+  const seatsTotal =
+    options?.preservePoolCap && event && event.seatsTotal < computedTotal
+      ? Math.max(event.seatsTotal, seatsBooked)
+      : computedTotal;
   await db.event.update({
     where: { id: eventId },
     data: {
-      seatsTotal: tiers.reduce((sum, tier) => sum + tier.seatsTotal, 0),
-      seatsBooked: tiers.reduce((sum, tier) => sum + tier.seatsBooked, 0),
-      price: Math.min(...tiers.map((tier) => tier.price)),
+      seatsTotal,
+      seatsBooked,
+      price: Math.min(...active.map((tier) => tier.price)),
     },
   });
 }
@@ -1113,7 +1135,7 @@ async function ownedEvent(id: string) {
 }
 
 const tierSchema = z.object({
-  name: z.string().trim().min(1, "Name the ticket type.").max(40),
+  name: z.string().trim().min(1, "Name the ticket type.").max(80),
   price: z.coerce
     .number()
     .min(0, "A price cannot be negative.")
@@ -1160,6 +1182,7 @@ export async function saveTicketTypeAction(
   const clash = await db.ticketTier.findFirst({
     where: {
       eventId: event.id,
+      kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] },
       name: { equals: parsed.data.name, mode: "insensitive" },
       ...(tierId ? { id: { not: tierId } } : {}),
     },
@@ -1181,7 +1204,9 @@ export async function saveTicketTypeAction(
     }
     await db.ticketTier.update({ where: { id: tierId }, data: parsed.data });
   } else {
-    const count = await db.ticketTier.count({ where: { eventId: event.id } });
+    const count = await db.ticketTier.count({
+      where: { eventId: event.id, kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
+    });
     if (count >= MAX_TIERS) {
       return { error: `An event can have ${MAX_TIERS} ticket types.` };
     }
@@ -1203,7 +1228,7 @@ export async function saveTicketTypeAction(
   return { success: `Saved ${parsed.data.name}.` };
 }
 
-/** Removes a ticket type, provided nobody has booked one of its seats. */
+/** Removes a ticket type; archives it if bookings exist so buyers keep their tickets. */
 export async function removeTicketTypeAction(
   _state: ActionState,
   formData: FormData,
@@ -1219,13 +1244,24 @@ export async function removeTicketTypeAction(
   });
   if (!tier || tier.eventId !== event.id)
     return { error: "Ticket type not found." };
-  if (tier.seatsBooked > 0) {
+  const ticketRows = await db.ticket.count({ where: { tierId: tier.id } });
+  if (tier.seatsBooked > 0 || ticketRows > 0) {
+    await db.ticketTier.update({
+      where: { id: tier.id },
+      data: {
+        kind: tier.kind === "SPONSOR" ? "ARCHIVED_SPONSOR" : "ARCHIVED",
+      },
+    });
+    await syncEventFromTiers(event.id, { preservePoolCap: true });
+    revalidatePath(`/events/${event.slug}`);
+    revalidatePath("/dashboard/tickets");
+    revalidatePath(`/admin/events/${event.id}`);
     return {
-      error: `${tier.name} has ${tier.seatsBooked} booking(s), so it cannot be deleted. Set its seats to the number sold instead.`,
+      success: `${tier.name} removed from the event page (${tier.seatsBooked} sold ticket(s) kept intact).`,
     };
   }
   await db.ticketTier.delete({ where: { id: tier.id } });
-  await syncEventFromTiers(event.id);
+  await syncEventFromTiers(event.id, { preservePoolCap: true });
   revalidatePath(`/events/${event.slug}`);
   revalidatePath("/dashboard/tickets");
   revalidatePath(`/admin/events/${event.id}`);

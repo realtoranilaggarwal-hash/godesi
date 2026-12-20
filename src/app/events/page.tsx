@@ -347,7 +347,7 @@ export default async function EventsPage({
     take: 48,
     include: {
       category: { select: { name: true, icon: true, color: true } },
-      tiers: { select: { price: true } },
+      tiers: { where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } }, select: { price: true } },
       organizer: { select: { plan: true } },
     },
   });
