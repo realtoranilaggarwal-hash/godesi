@@ -1168,7 +1168,7 @@ export async function saveTicketTypeAction(
   const clash = await db.ticketTier.findFirst({
     where: {
       eventId: event.id,
-      kind: { not: "ARCHIVED" },
+      kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] },
       name: { equals: parsed.data.name, mode: "insensitive" },
       ...(tierId ? { id: { not: tierId } } : {}),
     },
@@ -1191,7 +1191,7 @@ export async function saveTicketTypeAction(
     await db.ticketTier.update({ where: { id: tierId }, data: parsed.data });
   } else {
     const count = await db.ticketTier.count({
-      where: { eventId: event.id, kind: { not: "ARCHIVED" } },
+      where: { eventId: event.id, kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
     });
     if (count >= MAX_TIERS) {
       return { error: `An event can have ${MAX_TIERS} ticket types.` };
@@ -1234,7 +1234,9 @@ export async function removeTicketTypeAction(
   if (tier.seatsBooked > 0 || ticketRows > 0) {
     await db.ticketTier.update({
       where: { id: tier.id },
-      data: { kind: "ARCHIVED" },
+      data: {
+        kind: tier.kind === "SPONSOR" ? "ARCHIVED_SPONSOR" : "ARCHIVED",
+      },
     });
     await syncEventFromTiers(event.id);
     revalidatePath(`/events/${event.slug}`);

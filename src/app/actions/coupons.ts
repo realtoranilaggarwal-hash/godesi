@@ -251,7 +251,7 @@ export async function sendCompTicketsAction(
         organizerId: true,
         sourceId: true,
         tiers: {
-          where: { kind: { notIn: ["SPONSOR", "ARCHIVED"] } },
+          where: { kind: { notIn: ["SPONSOR", "ARCHIVED", "ARCHIVED_SPONSOR"] } },
           orderBy: { sortOrder: "asc" },
           select: { id: true, name: true, price: true, salesStart: true, salesEnd: true, kind: true },
         },

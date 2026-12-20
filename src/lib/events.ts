@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { db } from "@/lib/db";
 import { parseAssignedBalconySeat } from "@/lib/balconySeats";
+import { isSponsorTier } from "@/lib/ticketTiers";
 import { slugify } from "@/lib/slug";
 import { emailEnabled, sendEmail, ticketEmail } from "@/lib/email";
 import { recordCouponUse } from "@/lib/coupons";
@@ -60,7 +61,7 @@ export function pooledSeatsLeft(
   tiers: { kind: string; seatsTotal: number }[],
 ) {
   const tierSeats = tiers
-    .filter((tier) => tier.kind !== "SPONSOR")
+    .filter((tier) => !isSponsorTier(tier))
     .reduce((sum, tier) => sum + tier.seatsTotal, 0);
   return tierSeats > event.seatsTotal ? seatsLeft(event) : null;
 }
@@ -192,7 +193,7 @@ export async function confirmTicket({
       : null;
     const inventoryReserved = Boolean(tier && parseAssignedBalconySeat(tier.name));
     /** Sponsor packages count against their own slots, not the event's seats. */
-    if (tier?.kind !== "SPONSOR" && !inventoryReserved) {
+    if (!isSponsorTier(tier) && !inventoryReserved) {
       await tx.event.update({
         where: { id: current.eventId },
         data: { seatsBooked: { increment: current.quantity } },
@@ -286,7 +287,7 @@ async function issueSponsorBannerCodes(ticketId: string) {
       event: { select: { organizerId: true } },
     },
   });
-  const months = ticket?.tier?.kind === "SPONSOR" ? ticket.tier.bannerMonths : null;
+  const months = isSponsorTier(ticket?.tier) ? ticket?.tier?.bannerMonths : null;
   if (!ticket || !months) return;
   for (let index = 0; index < ticket.quantity; index += 1) {
     const code = sponsorBannerCode(ticket.code, index);
@@ -313,7 +314,7 @@ async function linkSponsorBusiness(ticketId: string) {
     where: { id: ticketId },
     select: { eventId: true, userId: true, tier: { select: { kind: true } } },
   });
-  if (ticket?.tier?.kind !== "SPONSOR" || !ticket.userId) return;
+  if (!isSponsorTier(ticket?.tier) || !ticket?.userId) return;
   const business = await db.business.findFirst({
     where: { ownerId: ticket.userId },
     select: { id: true },
@@ -424,7 +425,7 @@ async function sendTicketConfirmation(ticketId: string) {
     },
   });
   if (!ticket?.buyerEmail) return;
-  const sponsor = ticket.tier?.kind === "SPONSOR";
+  const sponsor = isSponsorTier(ticket.tier);
 
   const { subject, html } = ticketEmail({
     eventTitle: ticket.event.title,
