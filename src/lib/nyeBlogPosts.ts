@@ -29,6 +29,7 @@ export const NYE_2027_SUPPORTER_NAMES: string[] = [
   "Anil Dhotre",
   "Ravi Kumar Rudramuniswamy",
   "Pandit Lakshman Ji",
+  "Realtor Anil Aggarwal, Broker Manager (anilsellsnj.com · refiyourloans.com · futurefinanceplanning.com · 4iul.com)",
 ];
 
 export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
@@ -139,19 +140,24 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
     ],
   },
   {
-    slug: "agrawal-samaj-usa-nye-2027",
-    buttonLabel: "Agrawal Samaj USA",
-    badge: "Community Partner",
-    title: "Thank You Agrawal Samaj USA — Community Partner for NYE 2027",
+    slug: "realtor-anil-aggarwal-broker-manager-nye-2027",
+    buttonLabel: "Realtor Anil Aggarwal",
+    badge: "Broker Manager & Supporter",
+    title: "Realtor Anil Aggarwal — Broker Manager & NYE 2027 Supporter",
     excerpt:
-      "We are proud to recognize Agrawal Samaj USA for supporting our New Year's Eve 2027 family celebration in Edison, NJ.",
-    image: "/banners/suhag/suhag-320x100.png",
-    ctaLabel: "View Event Details",
-    ctaHref: "/events/new-year-eves-party-2027-edison",
-    publishedAt: "2026-12-15",
+      "Thank you to Realtor Anil Aggarwal, Broker Manager, and his real estate, mortgage, and financial planning businesses supporting NYE 2027: anilsellsnj.com, refiyourloans.com, futurefinanceplanning.com, and 4iul.com.",
+    image: "/flyers/nye-2027-grand-party.jpg",
+    ctaLabel: "Visit AnilSellsNJ.com",
+    ctaHref: "https://anilsellsnj.com/",
+    publishedAt: "2026-12-20",
     paragraphs: [
-      "A sincere thank you to Agrawal Samaj USA for standing with us as a community partner for the Grand New Year's Eve 2027 celebration.",
-      "Together, we are bringing families, friends, and local leaders together for a joyful start to 2027.",
+      "A warm thank you to Realtor Anil Aggarwal, Broker Manager, for supporting and organizing our Grand New Year's Eve 2027 celebration at Royal Albert's Palace in Fords/Edison, NJ.",
+      "Explore Realtor Anil Aggarwal's supporting businesses:",
+      "• anilsellsnj.com — NJ Real Estate & Broker Manager services",
+      "• refiyourloans.com — Home Mortgage & Refinancing",
+      "• futurefinanceplanning.com — Financial & Retirement Planning",
+      "• 4iul.com — Indexed Universal Life (IUL) Insurance",
+      "Need help with New Jersey real estate, refinancing, or future financial planning in 2027? Call Realtor Anil Aggarwal at 732-983-7958.",
     ],
   },
   {
