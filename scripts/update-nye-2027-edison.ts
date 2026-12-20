@@ -19,11 +19,10 @@ const SLUG = NYE_2027_EVENT_SLUG;
 const FLYER = "https://godesi.com/flyers/nye-2027-grand-party.jpg";
 const REVIEWS_ALBUM = "https://photos.app.goo.gl/nQrusW5e5pojmj7P7";
 
-/** Windows are in New York time; salesEnd is exclusive, so early sells through Dec 15, GoDesi Pass through Dec 20, and Dec 20–30 tiers through Dec 30. */
+/** Windows are in New York time; salesEnd is exclusive, so early sells through Dec 15 and Dec 20–30 tiers through Dec 30. */
 const CHECKOUT_EXPIRY_CUTOFF = new Date(Date.now() - 24 * 60 * 60 * 1000);
 const LATE_START = new Date("2026-12-16T00:00:00-05:00");
 const EARLY_END = LATE_START;
-const BALCONY_END = new Date("2026-12-21T00:00:00-05:00");
 const HOLIDAY_START = new Date("2026-12-20T00:00:00-05:00");
 const DEC_31_START = new Date("2026-12-31T00:00:00-05:00");
 
@@ -31,7 +30,7 @@ const DESCRIPTION = [
   "Grand New Year's Eve Party 2027 in the Big Ball Room at Royal Albert Palace — Thursday, December 31st, 2026, 8:00 PM to 1:00 AM. Hosted by NewYearEvesParty.com, celebrating since 2018.",
   "35 food items and an elegant seated dining experience, with an exclusive Plaza Hall of live food stations — dosa, jalebi, golgappa and more. Premium open bar until midnight and a midnight champagne toast.",
   "Live DJ Sandy of M&D Events, a live belly dance performance, the New York ball drop on live TV, multiple photo booths and a free prize drawing. Police / security and free valet parking. Hotel rooms available.",
-  "Available tickets — Till Dec 15: Couple — Early $180, Adult (18+) — Early $95, Table of 12 seats — Early $1,200. Dec 20 – Dec 30: Couple $225, Adult (18+) $125. Dec 31: Couple $250, Adult (18+) $150. Table of 12 seats $2,000 (one reserved table of 12 seats, kept away from speakers, only 5 tables). GoDesi Pass — Balcony (assigned seat) $75 (on sale till Dec 20 — assigned seat now included, seats available), and Assigned Balcony Seats at Tables A–J (10 upstairs tables, 10 seats each) at $85 per exact seat. Every seated and balcony ticket includes dance floor and DJ access, 35 food items plus live food stations, premium open bar until midnight, and a free 1-year GoDesi Pass.",
+  "Available tickets — Till Dec 15: Couple — Early $180, Adult (18+) — Early $95, Table of 12 seats — Early $1,200. Dec 20 – Dec 30: Couple $225, Adult (18+) $125. Dec 31: Couple $250, Adult (18+) $150. Table of 12 seats $2,000 (one reserved table of 12 seats, kept away from speakers, only 5 tables). Assigned Balcony Seats at Tables A–J (10 upstairs tables, 10 seats each): $75 through Dec 20, then $85 from Dec 21. Every seated and balcony ticket includes dance floor and DJ access, 35 food items plus live food stations, premium open bar until midnight, and a free 1-year GoDesi Pass.",
   "Call for tickets & info: Rachna 908-421-1685 · Anil 732-983-7958 · Ashok 732-921-5606. Book online at NewYearEvesParty.com or GoDesi.com/9227.",
   "Sponsors welcome: Bronze ($1,500), Silver ($2,500) and Grand ($5,000) LED-screen sponsor packages, plus single add-ons — GoDesi.com/sponsor2027.",
 ].join("\n\n");
@@ -71,9 +70,6 @@ const BANNER_YEAR = "320×100 banner on GoDesi.com for 1 year";
  */
 const HALL_TICKETS = 450;
 
-const BALCONY_NOTE =
-  "GoDesi.com Pass — assigned seat now, seats available · on sale till Dec 20 · open bar till midnight, 35 food items plus live stations, DJ and dance floor access · includes 1-year GoDesi Pass";
-
 /** GoDesi business pages listed as sponsors of the party. */
 const SPONSOR_BUSINESSES: string[] = [];
 
@@ -104,21 +100,6 @@ const TIERS: TierSpec[] = [
     salesEnd: EARLY_END,
     admits: 12,
     stockGroup: "reserved-table",
-  },
-  {
-    name: "GoDesi Pass — Balcony (assigned seat)",
-    match: [
-      "GoDesi Pass — Balcony (unassigned, no seat)",
-      "Balcony — Early · first come, first served, no table seating",
-      "Singles — Balcony (chair only, all inclusive)",
-      "Balcony seat — first come, first served",
-      "Special balcony seat",
-      "GoDesi Pass — Balcony (first come, first served) — Early",
-    ],
-    note: BALCONY_NOTE,
-    price: 75,
-    seats: 50,
-    salesEnd: BALCONY_END,
   },
   {
     name: "Couple (Dec 20 – Dec 30)",
