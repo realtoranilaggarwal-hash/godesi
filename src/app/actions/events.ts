@@ -635,14 +635,17 @@ export async function bookTicketAction(
       if (blocker) return { error: blocker };
     }
 
-    /** One line per ticket type: the form sends `qty_<tierId>` for each type it shows. */
-    const requested = event.tiers.length
-      ? event.tiers.some((tier) => formData.has(`qty_${tier.id}`))
-        ? event.tiers.map((tier) => ({
+    /** One line per active ticket type: archived types do not block generic checkout. */
+    const activeTiers = event.tiers.filter(
+      (tier) => tier.kind !== "ARCHIVED" && tier.kind !== "ARCHIVED_SPONSOR",
+    );
+    const requested = activeTiers.length
+      ? activeTiers.some((tier) => formData.has(`qty_${tier.id}`))
+        ? activeTiers.map((tier) => ({
             tier,
             quantity: Number(formData.get(`qty_${tier.id}`) || 0),
           }))
-        : event.tiers
+        : activeTiers
             .filter((tier) => tier.id === parsed.data.tierId)
             .map((tier) => ({ tier, quantity: parsed.data.quantity }))
       : [{ tier: undefined, quantity: parsed.data.quantity }];
@@ -652,7 +655,7 @@ export async function bookTicketAction(
     const totalQuantity = lines.reduce((sum, line) => sum + line.quantity, 0);
     if (!totalQuantity)
       return {
-        error: event.tiers.length
+        error: activeTiers.length
           ? "Pick at least one ticket."
           : "Book at least 1 seat",
       };
@@ -669,7 +672,7 @@ export async function bookTicketAction(
       return { error: `Maximum ${maxTickets} tickets per booking.` };
 
     const eventLeft = seatsLeft(event);
-    if (!event.tiers.length && event.sourceId === null && eventLeft < totalQuantity)
+    if (!activeTiers.length && event.sourceId === null && eventLeft < totalQuantity)
       return { error: `Only ${eventLeft} seat(s) left for this event.` };
     const now = new Date();
     for (const line of lines) {
