@@ -1,7 +1,8 @@
 /**
- * Brings the NYE 2027 Edison listing in line with the organiser's flyer: 8 PM start,
- * flyer image, ticket prices, $75 GoDesi Pass assigned balcony tickets (till Dec 20), 100 selectable
- * assigned balcony seats at $85 (Tables A–J), and guest reviews typed out from the WhatsApp review album (first names only).
+ * Brings the NYE 2027 Edison listing in line with the organiser's current lineup: 8 PM start,
+ * flyer image, Couple / Adult (18+) / Table of 12 seats tiers (early + regular, no kid or VIP/champagne tiers),
+ * $75 GoDesi Pass assigned balcony tickets (till Dec 20), 100 selectable assigned balcony seats at $85 (Tables A–J),
+ * and guest reviews typed out from the WhatsApp review album (first names only).
  * Safe to re-run: tiers are matched by name, reviews are replaced. Ticket tiers no longer in
  * TIERS are deleted when unsold (checkouts older than Stripe's 24h expiry just lose their tier),
  * or closed for sale when someone paid for one or may still be paying.
@@ -18,24 +19,27 @@ const SLUG = NYE_2027_EVENT_SLUG;
 const FLYER = "https://godesi.com/flyers/nye-2027-grand-party.jpg";
 const REVIEWS_ALBUM = "https://photos.app.goo.gl/nQrusW5e5pojmj7P7";
 
-/** Windows are in New York time; salesEnd is exclusive, so GoDesi Pass sells through Dec 19 (till Dec 20). */
+/** Windows are in New York time; salesEnd is exclusive, so early sells through Dec 15 and GoDesi Pass sells through Dec 20. */
 const CHECKOUT_EXPIRY_CUTOFF = new Date(Date.now() - 24 * 60 * 60 * 1000);
 const LATE_START = new Date("2026-12-16T00:00:00-05:00");
-const BALCONY_END = new Date("2026-12-20T00:00:00-05:00");
+const EARLY_END = LATE_START;
+const BALCONY_END = new Date("2026-12-21T00:00:00-05:00");
 
 const DESCRIPTION = [
   "Grand New Year's Eve Party 2027 in the Big Ball Room at Royal Albert Palace — Thursday, December 31st, 2026, 8:00 PM to 1:00 AM. Hosted by NewYearEvesParty.com, celebrating since 2018.",
   "35 food items and an elegant seated dining experience, with an exclusive Plaza Hall of live food stations — dosa, jalebi, golgappa and more. Premium open bar until midnight and a midnight champagne toast.",
   "Live DJ Sandy of M&D Events, a live belly dance performance, the New York ball drop on live TV, multiple photo booths and a free prize drawing. Police / security and free valet parking. Hotel rooms available.",
-  "Available tickets: Big Kid (9–17) $90, Small Kid (0–8) $75, GoDesi Pass — Balcony (assigned seat) $75 (on sale till Dec 20), and Assigned Balcony Seats at Tables A–J (10 upstairs tables, 10 seats each) at $85 per exact seat. GoDesi Pass balcony tickets now include assigned upstairs balcony seats at Tables A–J, along with dance floor and DJ access, 35 food items plus live food stations, and premium open bar until midnight. Every ticket includes a free 1-year GoDesi Pass.",
+  "Available tickets — Till Dec 15: Couple — Early $180, Adult (18+) — Early $95, Table of 12 seats — Early $1,200. From Dec 16: Couple $250, Adult (18+) $150, Table of 12 seats $2,000 (one reserved table of 12 seats, kept away from speakers, only 5 tables). GoDesi Pass — Balcony (assigned seat) $75 (on sale till Dec 20 — assigned seat now included, seats available), and Assigned Balcony Seats at Tables A–J (10 upstairs tables, 10 seats each) at $85 per exact seat. Every seated and balcony ticket includes dance floor and DJ access, 35 food items plus live food stations, premium open bar until midnight, and a free 1-year GoDesi Pass.",
   "Call for tickets & info: Rachna 908-421-1685 · Anil 732-983-7958 · Ashok 732-921-5606. Book online at NewYearEvesParty.com or GoDesi.com/9227.",
   "Sponsors welcome: Bronze ($1,500), Silver ($2,500) and Grand ($5,000) LED-screen sponsor packages, plus single add-ons — GoDesi.com/sponsor2027.",
 ].join("\n\n");
 
 /**
- * The hall holds 400 people, so entry tiers add up to 400, counting a couple as 2:
- * early 40×2 + 120 + 25 + 25 = 250, Balcony 50, late 10×2 + 60 + 10 + 10 = 100.
- * Balcony's early and late tiers share their 50 seats (stockGroup "balcony").
+ * Entry ticket seat allocations (counting a couple as 2 and a reserved table as 12):
+ * early 40×2 + 120 = 200, regular 10×2 + 60 = 80, reserved tables 5×12 = 60 (shared
+ * across early/regular Table of 12 seats and Grand/Silver/Bronze sponsors via stockGroup
+ * "reserved-table"), GoDesi Pass balcony 50, plus 100 assigned balcony seats (Tables A–J).
+ * HALL_TICKETS caps total tickets sold across all windows (lib/events pooledSeatsLeft).
  * `match` lists old names of the same ticket so bookings are kept when a tier is relabelled.
  * Sponsor packages are listed separately; the 2-pass ones add up to 18 more people.
  */
@@ -66,14 +70,39 @@ const BANNER_YEAR = "320×100 banner on GoDesi.com for 1 year";
 const HALL_TICKETS = 450;
 
 const BALCONY_NOTE =
-  "On sale till Dec 20 · Now includes an assigned upstairs balcony seat · open bar till midnight, 35 food items plus live stations, DJ and dance floor access · includes 1-year GoDesi Pass";
+  "GoDesi.com Pass — assigned seat now, seats available · on sale till Dec 20 · open bar till midnight, 35 food items plus live stations, DJ and dance floor access · includes 1-year GoDesi Pass";
 
 /** GoDesi business pages listed as sponsors of the party. */
 const SPONSOR_BUSINESSES: string[] = [];
 
 const TIERS: TierSpec[] = [
-  { name: "Big Kid (9–17)", match: ["Kids (9–17)"], price: 90, seats: 10, salesStart: LATE_START },
-  { name: "Small Kid (0–8)", match: ["Kids (0–8)"], price: 75, seats: 10, salesStart: LATE_START },
+  {
+    name: "Couple — Early",
+    match: ["Couple — Early", "Couple — Early bird"],
+    note: "Till Dec 15 · admits 2",
+    price: 180,
+    seats: 40,
+    salesEnd: EARLY_END,
+    admits: 2,
+  },
+  {
+    name: "Adult (18+) — Early",
+    match: ["Adult (18+) — Early", "Adults (18+) — Early"],
+    note: "Till Dec 15",
+    price: 95,
+    seats: 120,
+    salesEnd: EARLY_END,
+  },
+  {
+    name: "Table of 12 seats — Early",
+    match: ["VIP Table for 10 with champagne — Early", "VIP Table for 12 with champagne — Early"],
+    note: "Till Dec 15 · 12 seats at a reserved table (kept away from speakers) · only 5 tables",
+    price: 1200,
+    seats: 5,
+    salesEnd: EARLY_END,
+    admits: 12,
+    stockGroup: "reserved-table",
+  },
   {
     name: "GoDesi Pass — Balcony (assigned seat)",
     match: [
@@ -89,6 +118,32 @@ const TIERS: TierSpec[] = [
     seats: 50,
     salesEnd: BALCONY_END,
   },
+  {
+    name: "Couple",
+    match: ["Couple"],
+    note: "Admits 2",
+    price: 250,
+    seats: 10,
+    salesStart: LATE_START,
+    admits: 2,
+  },
+  {
+    name: "Adult (18+)",
+    match: ["Adult (18+)", "Adults (18+)"],
+    price: 150,
+    seats: 60,
+    salesStart: LATE_START,
+  },
+  {
+    name: "Table of 12 seats",
+    match: ["VIP Table for 10 with champagne", "VIP Table for 12 with champagne"],
+    note: "12 seats at a reserved table (kept away from speakers) · only 5 tables",
+    price: 2000,
+    seats: 5,
+    salesStart: LATE_START,
+    admits: 12,
+    stockGroup: "reserved-table",
+  },
   ...ASSIGNED_BALCONY_TIERS,
   {
     kind: "SPONSOR",
@@ -97,12 +152,12 @@ const TIERS: TierSpec[] = [
     seats: 5,
     admits: 10,
     bannerMonths: 12,
-    stockGroup: "vip-table",
+    stockGroup: "reserved-table",
     perks: [
       "Brand/logo on the DJ-booth LED screen every 10 minutes",
       "DJ thank-you announcement during the party",
       '"Table sponsored by" markers on all tables',
-      "One reserved VIP table of 10 seats (kept away from speakers)",
+      "One reserved table of 12 seats (kept away from speakers)",
       "Two standees beside the DJ booth/stage — order now and the two standees are included free",
       "Includes everything in the $2,000 Premium Partnership (GoDesi Elite marketing, supporters banner, placard & 10% client discount code)",
     ],
@@ -114,10 +169,10 @@ const TIERS: TierSpec[] = [
     seats: 5,
     admits: 10,
     bannerMonths: 12,
-    stockGroup: "vip-table",
+    stockGroup: "reserved-table",
     perks: [
       "Logo on the DJ-booth LED screen every 20 minutes",
-      "One reserved VIP table of 10 seats (kept away from speakers)",
+      "One reserved table of 12 seats (kept away from speakers)",
       "Includes everything in the $2,000 Premium Partnership (GoDesi Elite marketing, supporters banner, placard & 10% client discount code)",
     ],
   },
@@ -128,17 +183,17 @@ const TIERS: TierSpec[] = [
     seats: 5,
     admits: 10,
     bannerMonths: 12,
-    stockGroup: "vip-table",
+    stockGroup: "reserved-table",
     perks: [
       "Logo on the DJ-booth LED screen every 30 minutes",
-      "One reserved VIP table of 10 seats (kept away from speakers)",
+      "One reserved table of 12 seats (kept away from speakers)",
       "Includes everything in the $2,000 Premium Partnership (GoDesi Elite marketing, supporters banner, placard & 10% client discount code)",
     ],
   },
   { kind: "SPONSOR", name: "Standee sponsor", price: 350, seats: 2, admits: 2, bannerMonths: 12, perks: ["Your standee at the entrance", "2 tickets included", BANNER_YEAR] },
   { kind: "SPONSOR", name: "Banner inside the hall", price: 300, seats: 4, admits: 2, bannerMonths: 12, perks: ["Your banner inside the Big Ball Room", "2 tickets included", BANNER_YEAR] },
   { kind: "SPONSOR", name: "LED screen logo or clip", price: 500, seats: 3, admits: 2, bannerMonths: 12, perks: ["Your logo or video clip on the LED screen", "2 tickets included", BANNER_YEAR] },
-  { kind: "SPONSOR", name: "Table sponsor", price: 1500, seats: 10, admits: 0, bannerMonths: 12, perks: ["Bottle of champagne on the table", "Table marker: \"Table sponsored by <your business>\"", BANNER_YEAR] },
+  { kind: "SPONSOR", name: "Table sponsor", price: 1500, seats: 10, admits: 0, bannerMonths: 12, perks: ["Table marker: \"Table sponsored by <your business>\"", BANNER_YEAR] },
   { kind: "SPONSOR", name: "Belly dancer sponsor", price: 600, seats: 1, admits: 0, perks: ["Belly dance performance presented by your business"] },
   { kind: "SPONSOR", name: "Photo booth sponsor", price: 900, seats: 1, admits: 0, perks: ["Your logo on every photo booth photo"] },
   { kind: "SPONSOR", name: "Dhol sponsor", price: 400, seats: 1, admits: 0, perks: ["Dhol performance with your business name"] },
