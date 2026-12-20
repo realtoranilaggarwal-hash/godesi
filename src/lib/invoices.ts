@@ -55,6 +55,16 @@ export const JEWELER_5YR: [string, string, string, string][] = [
 
 export const INVOICES: Invoice[] = [
   {
+    key: "harbor-air-8588dd77a6fa",
+    client: "Harbor Air LLC — Laurence Harbor NJ",
+    email: "harborairllc@yahoo.com",
+    title: "GoDesi Premium listing — $150 a year, renews automatically",
+    description:
+      "Featured Premium GoDesi business page for Harbor Air LLC (Laurence Harbor, NJ) and owner profile for Roman Plaksiy with top placement in Home Services / AC Repair, plus a sidebar banner ad shown to GoDesi visitors. Renews every year until you cancel.",
+    amountMinor: 15000,
+    renewsYearly: true,
+  },
+  {
     key: "bangle-house-5yr-dbc3bd8d8603",
     client: "Bangle House — Iselin NJ",
     email: "banglehousenj@gmail.com",
