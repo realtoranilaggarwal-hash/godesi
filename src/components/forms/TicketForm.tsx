@@ -237,24 +237,43 @@ export function TicketForm({
       (row): row is { tier: TicketTierOption; seat: { table: string; seat: number } } =>
         Boolean(row.seat),
     );
-  const balconyTableSummaries = BALCONY_TABLES.map((table) => {
-    const seats = assignedSeatTiers
-      .filter((row) => row.seat.table === table)
-      .sort((a, b) => a.seat.seat - b.seat.seat);
-    const availableCount = seats.filter(({ tier }) => tier.seatsLeft > 0).length;
-    return { table, seats, availableCount };
-  });
-  const [selectedBalconyTable, setSelectedBalconyTable] = useState<string>(
-    () => balconyTableSummaries.find((t) => t.availableCount > 0)?.table ?? "",
+  const [balconyOpen, setBalconyOpen] = useState<boolean>(() =>
+    Boolean(
+      initialCounts &&
+        assignedSeatTiers.some(({ tier }) => (initialCounts[tier.id] ?? 0) > 0),
+    ),
   );
   const [selectedBalconySeatId, setSelectedBalconySeatId] = useState<string>("");
-  const activeBalconyTable = balconyTableSummaries.find((t) => t.table === selectedBalconyTable);
   const regularBookable = bookable.filter((tier) => !parseAssignedBalconySeat(tier.name));
   const tiered = bookable.length > 0;
   const defaultTier = regularBookable[0] ?? bookable[0];
   const [counts, setCounts] = useState<Record<string, number>>(
     initialCounts ?? (defaultTier ? { [defaultTier.id]: 1 } : {}),
   );
+  const balconyTableSummaries = BALCONY_TABLES.map((table) => {
+    const seats = assignedSeatTiers
+      .filter((row) => row.seat.table === table)
+      .sort((a, b) => a.seat.seat - b.seat.seat);
+    const availableCount = seats.filter(({ tier }) => tier.seatsLeft > 0).length;
+    const openCount = seats.filter(
+      ({ tier }) => tier.seatsLeft > 0 && (counts[tier.id] ?? 0) === 0,
+    ).length;
+    return { table, seats, availableCount, openCount };
+  });
+  const totalBalconyAvailable = balconyTableSummaries.reduce(
+    (sum, t) => sum + t.availableCount,
+    0,
+  );
+  const activeBalconyTable =
+    balconyTableSummaries.find((t) => t.openCount > 0) ??
+    balconyTableSummaries.find((t) => t.availableCount > 0) ??
+    null;
+  const activeBalconySeatId =
+    activeBalconyTable?.seats.some(({ tier }) => tier.id === selectedBalconySeatId)
+      ? selectedBalconySeatId
+      : "";
+  const balconyPrice =
+    activeBalconyTable?.seats[0]?.tier.price ?? assignedSeatTiers[0]?.tier.price ?? 0;
   const [quantity, setQuantity] = useState(1);
   const [buyerName, setBuyerName] = useState(defaultName ?? "");
   const [email, setEmail] = useState(defaultEmail ?? "");
@@ -470,8 +489,8 @@ export function TicketForm({
   }
 
   function addSelectedBalconySeat() {
-    if (!selectedBalconySeatId || atMaxTickets) return;
-    const match = assignedSeatTiers.find(({ tier }) => tier.id === selectedBalconySeatId);
+    if (!activeBalconySeatId || atMaxTickets) return;
+    const match = assignedSeatTiers.find(({ tier }) => tier.id === activeBalconySeatId);
     if (!match || match.tier.seatsLeft <= 0) return;
     setTierCount(match.tier, 1);
     setSelectedBalconySeatId("");
@@ -546,97 +565,115 @@ export function TicketForm({
             );
           })}
           {assignedSeatTiers.length ? (
-            <div className="mt-5 rounded-2xl border border-amber-300/45 bg-amber-50/40 p-4">
-              <h3 className="text-lg font-black text-slate-900">
-                {formatMoney(assignedSeatTiers[0].tier.price, currency)} assigned balcony seats
-              </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                Upstairs balcony · 10 tables · 10 seats per table · $75 till Dec 20, $85 from Dec 21
-              </p>
-              <p className="mb-4 mt-0.5 text-xs text-slate-500">
-                Pick a table, then pick your seats.
-              </p>
-              <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div
+              className={`mt-4 rounded-2xl border p-4 ${
+                totalBalconyAvailable <= 0
+                  ? "border-slate-200 bg-slate-50 opacity-60"
+                  : balconyOpen || chosenBalconySeats.length
+                    ? "border-amber-400 bg-amber-50/50"
+                    : "border-slate-200 bg-white"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <label
-                    htmlFor="balcony-table"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-700"
-                  >
-                    Table
-                  </label>
-                  <select
-                    id="balcony-table"
-                    className={inputClass}
-                    value={selectedBalconyTable}
-                    onChange={(event) => {
-                      setSelectedBalconyTable(event.target.value);
-                      setSelectedBalconySeatId("");
-                    }}
-                  >
-                    <option value="">Select a table…</option>
-                    {balconyTableSummaries.map(({ table, availableCount }) => (
-                      <option key={table} value={table} disabled={availableCount === 0}>
-                        {availableCount === 0
-                          ? `Table ${table} — sold out`
-                          : hideSeatsLeft
-                            ? `Table ${table}`
-                            : `Table ${table} — ${availableCount} ${availableCount === 1 ? "seat" : "seats"} left`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label
-                    htmlFor="balcony-seat"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-700"
-                  >
-                    Seat
-                  </label>
-                  <select
-                    id="balcony-seat"
-                    className={`${inputClass} disabled:opacity-50`}
-                    disabled={!activeBalconyTable || activeBalconyTable.availableCount === 0}
-                    value={selectedBalconySeatId}
-                    onChange={(event) => setSelectedBalconySeatId(event.target.value)}
-                  >
-                    <option value="">
-                      {activeBalconyTable ? "Select a seat (1–10)…" : "Pick a table first"}
-                    </option>
-                    {activeBalconyTable?.seats.map(({ tier, seat }) => {
-                      const unavailable = tier.seatsLeft <= 0;
-                      const alreadyChosen = (counts[tier.id] ?? 0) > 0;
-                      return (
-                        <option
-                          key={tier.id}
-                          value={tier.id}
-                          disabled={unavailable || alreadyChosen}
-                        >
-                          {unavailable
-                            ? `Seat ${seat.seat} — sold`
-                            : alreadyChosen
-                              ? `Seat ${seat.seat} — added`
-                              : `Seat ${seat.seat} — ${formatMoney(tier.price, currency)}`}
-                        </option>
-                      );
-                    })}
-                  </select>
+                  <h3 className="text-base font-black text-slate-900">
+                    Assigned Balcony Seat
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    $75 till Dec 20 · $85 from Dec 21 · All-inclusive food, open bar till midnight, DJ &amp; dance floor.
+                  </p>
+                  <p className="mt-1.5 text-sm font-bold text-amber-800">
+                    {formatMoney(balconyPrice, currency)}
+                    {chosenBalconySeats.length ? (
+                      <span className="ml-2 text-xs font-semibold text-slate-600">
+                        · {chosenBalconySeats.length}{" "}
+                        {chosenBalconySeats.length === 1 ? "seat" : "seats"} selected
+                      </span>
+                    ) : null}
+                  </p>
                 </div>
                 <button
                   type="button"
-                  disabled={!selectedBalconySeatId || atMaxTickets}
-                  onClick={addSelectedBalconySeat}
-                  className="h-10 rounded-lg bg-amber-500 px-4 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+                  disabled={totalBalconyAvailable <= 0}
+                  aria-expanded={balconyOpen}
+                  onClick={() => setBalconyOpen((open) => !open)}
+                  className="shrink-0 rounded-lg border border-amber-500 bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Add seat
+                  {totalBalconyAvailable <= 0
+                    ? "Sold out"
+                    : balconyOpen
+                      ? "Hide seats"
+                      : "Select seats"}
                 </button>
               </div>
+              {balconyOpen && activeBalconyTable ? (
+                <div className="mt-3 rounded-xl border border-amber-200 bg-white p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-slate-900">
+                      Table {activeBalconyTable.table}
+                    </p>
+                    {!hideSeatsLeft ? (
+                      <span className="text-xs text-slate-500">
+                        {activeBalconyTable.openCount}{" "}
+                        {activeBalconyTable.openCount === 1 ? "seat" : "seats"} left
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+                    <div>
+                      <label
+                        htmlFor="balcony-seat"
+                        className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-700"
+                      >
+                        Seat
+                      </label>
+                      <select
+                        id="balcony-seat"
+                        className={`${inputClass} disabled:opacity-50`}
+                        disabled={activeBalconyTable.openCount === 0}
+                        value={activeBalconySeatId}
+                        onChange={(event) => setSelectedBalconySeatId(event.target.value)}
+                      >
+                        <option value="">
+                          Select a seat at Table {activeBalconyTable.table}…
+                        </option>
+                        {activeBalconyTable.seats.map(({ tier, seat }) => {
+                          const unavailable = tier.seatsLeft <= 0;
+                          const alreadyChosen = (counts[tier.id] ?? 0) > 0;
+                          return (
+                            <option
+                              key={tier.id}
+                              value={tier.id}
+                              disabled={unavailable || alreadyChosen}
+                            >
+                              {unavailable
+                                ? `Seat ${seat.seat} — sold`
+                                : alreadyChosen
+                                  ? `Seat ${seat.seat} — added`
+                                  : `Seat ${seat.seat} — ${formatMoney(tier.price, currency)}`}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!activeBalconySeatId || atMaxTickets}
+                      onClick={addSelectedBalconySeat}
+                      className="h-10 rounded-lg bg-amber-500 px-4 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Add seat
+                    </button>
+                  </div>
+                </div>
+              ) : null}
               {atMaxTickets ? (
                 <p className="mt-2 text-xs font-medium text-amber-800">
                   Maximum {maxPerBooking} tickets per order reached. Remove a ticket to add another seat.
                 </p>
               ) : null}
               {chosenBalconySeats.length ? (
-                <ul className="mt-4 space-y-2 border-t border-amber-200/80 pt-3">
+                <ul className="mt-3 space-y-2 border-t border-amber-200/80 pt-3">
                   {chosenBalconySeats.map(({ tier, seat }) => (
                     <li
                       key={tier.id}

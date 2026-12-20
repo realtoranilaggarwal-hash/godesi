@@ -460,6 +460,15 @@ export default async function EventPage({
   const poolLeft = pooledSeatsLeft(event, event.tiers);
   const ticketSeatsLeft = (tier: (typeof ticketTiers)[number]) =>
     Math.min(tierSeatsLeft(tier, event.tiers), poolLeft ?? Infinity);
+  const availableTicketTiers = ticketTiers.filter(
+    (tier) => ticketSeatsLeft(tier) > 0,
+  );
+  const pricedTiers = availableTicketTiers.length
+    ? availableTicketTiers
+    : ticketTiers;
+  const displayFromPrice = pricedTiers.length
+    ? Math.min(...pricedTiers.map((tier) => effectiveTierPrice(tier)))
+    : event.price;
   const theme = eventTheme(
     event.title,
     event.category?.icon,
@@ -989,12 +998,12 @@ export default async function EventPage({
               ) : null}
               <p>
                 🎫{" "}
-                {event.price ? (
+                {displayFromPrice ? (
                   <>
                     {displayTierCount
                       ? `${displayTierCount} ticket types from `
                       : null}
-                    <Money value={event.price} currency={event.currency} />
+                    <Money value={displayFromPrice} currency={event.currency} />
                     {displayTierCount ? null : " per seat"}
                   </>
                 ) : displayTierCount ? (
@@ -1163,10 +1172,10 @@ export default async function EventPage({
                         >
                           <span className="min-w-0">
                             <span className="block break-words font-semibold text-slate-900">
-                              Assigned Balcony Seat (Tables A–J)
+                              Assigned Balcony Seat
                             </span>
                             <span className="block break-words text-xs text-slate-600">
-                              10 upstairs tables · 10 seats per table · $75 till Dec 20, $85 from Dec 21 · pick your exact seat below
+                              $75 till Dec 20 · $85 from Dec 21 · Upstairs balcony seat · pick your seat below
                             </span>
                             {!hideCounts ? (
                               <span className="block text-xs text-slate-500">
@@ -1390,8 +1399,8 @@ export default async function EventPage({
                             .join(", ")
                     }
                     price={
-                      event.price
-                        ? `From ${formatMoney(event.price, event.currency)}`
+                      displayFromPrice
+                        ? `From ${formatMoney(displayFromPrice, event.currency)}`
                         : event.tiers.length
                           ? "Tickets from free"
                           : imported || pushedOnly
