@@ -1084,19 +1084,33 @@ export async function cancelEventAction(formData: FormData) {
 }
 
 /** Keeps the event's own seat and price columns in step with its ticket types. */
-async function syncEventFromTiers(eventId: string) {
-  const tiers = await db.ticketTier.findMany({ where: { eventId } });
-  const active = tiers.filter((tier) => tier.kind !== "ARCHIVED");
+async function syncEventFromTiers(
+  eventId: string,
+  options?: { preservePoolCap?: boolean },
+) {
+  const [event, tiers] = await Promise.all([
+    db.event.findUnique({ where: { id: eventId }, select: { seatsTotal: true } }),
+    db.ticketTier.findMany({ where: { eventId } }),
+  ]);
+  const isArchived = (kind: string) =>
+    kind === "ARCHIVED" || kind === "ARCHIVED_SPONSOR";
+  const active = tiers.filter((tier) => !isArchived(tier.kind));
   if (!active.length) return;
   const archivedBooked = tiers
-    .filter((tier) => tier.kind === "ARCHIVED")
+    .filter((tier) => isArchived(tier.kind))
     .reduce((sum, tier) => sum + tier.seatsBooked, 0);
+  const computedTotal =
+    active.reduce((sum, tier) => sum + tier.seatsTotal, 0) + archivedBooked;
+  const seatsBooked = tiers.reduce((sum, tier) => sum + tier.seatsBooked, 0);
+  const seatsTotal =
+    options?.preservePoolCap && event && event.seatsTotal < computedTotal
+      ? Math.max(event.seatsTotal, seatsBooked)
+      : computedTotal;
   await db.event.update({
     where: { id: eventId },
     data: {
-      seatsTotal:
-        active.reduce((sum, tier) => sum + tier.seatsTotal, 0) + archivedBooked,
-      seatsBooked: tiers.reduce((sum, tier) => sum + tier.seatsBooked, 0),
+      seatsTotal,
+      seatsBooked,
       price: Math.min(...active.map((tier) => tier.price)),
     },
   });
@@ -1238,7 +1252,7 @@ export async function removeTicketTypeAction(
         kind: tier.kind === "SPONSOR" ? "ARCHIVED_SPONSOR" : "ARCHIVED",
       },
     });
-    await syncEventFromTiers(event.id);
+    await syncEventFromTiers(event.id, { preservePoolCap: true });
     revalidatePath(`/events/${event.slug}`);
     revalidatePath("/dashboard/tickets");
     revalidatePath(`/admin/events/${event.id}`);
@@ -1247,7 +1261,7 @@ export async function removeTicketTypeAction(
     };
   }
   await db.ticketTier.delete({ where: { id: tier.id } });
-  await syncEventFromTiers(event.id);
+  await syncEventFromTiers(event.id, { preservePoolCap: true });
   revalidatePath(`/events/${event.slug}`);
   revalidatePath("/dashboard/tickets");
   revalidatePath(`/admin/events/${event.id}`);
