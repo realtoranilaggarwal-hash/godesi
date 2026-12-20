@@ -447,9 +447,6 @@ export default async function EventPage({
   );
   const displayTierCount =
     regularTicketTiers.length + (assignedBalconyTiers.length ? 1 : 0);
-  const displayFromPrice = ticketTiers.length
-    ? Math.min(...ticketTiers.map((tier) => effectiveTierPrice(tier)))
-    : event.price;
   // Pulled in with GoDesi Push and still selling only on the original page.
   const pushedOnly =
     !imported &&
@@ -463,6 +460,15 @@ export default async function EventPage({
   const poolLeft = pooledSeatsLeft(event, event.tiers);
   const ticketSeatsLeft = (tier: (typeof ticketTiers)[number]) =>
     Math.min(tierSeatsLeft(tier, event.tiers), poolLeft ?? Infinity);
+  const availableTicketTiers = ticketTiers.filter(
+    (tier) => ticketSeatsLeft(tier) > 0,
+  );
+  const pricedTiers = availableTicketTiers.length
+    ? availableTicketTiers
+    : ticketTiers;
+  const displayFromPrice = pricedTiers.length
+    ? Math.min(...pricedTiers.map((tier) => effectiveTierPrice(tier)))
+    : event.price;
   const theme = eventTheme(
     event.title,
     event.category?.icon,
@@ -1393,8 +1399,8 @@ export default async function EventPage({
                             .join(", ")
                     }
                     price={
-                      event.price
-                        ? `From ${formatMoney(event.price, event.currency)}`
+                      displayFromPrice
+                        ? `From ${formatMoney(displayFromPrice, event.currency)}`
                         : event.tiers.length
                           ? "Tickets from free"
                           : imported || pushedOnly
