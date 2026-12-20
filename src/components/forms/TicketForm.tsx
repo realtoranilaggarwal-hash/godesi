@@ -576,7 +576,9 @@ export function TicketForm({
                       <option key={table} value={table} disabled={availableCount === 0}>
                         {availableCount === 0
                           ? `Table ${table} — sold out`
-                          : `Table ${table} — ${availableCount} ${availableCount === 1 ? "seat" : "seats"} left`}
+                          : hideSeatsLeft
+                            ? `Table ${table}`
+                            : `Table ${table} — ${availableCount} ${availableCount === 1 ? "seat" : "seats"} left`}
                       </option>
                     ))}
                   </select>
