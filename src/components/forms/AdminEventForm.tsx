@@ -333,18 +333,32 @@ export function AdminEventForm({
                   🔍 Search venue pages ↗
                 </a>
                 {staff ? (
-                  <a
-                    href={`/admin/website${
-                      venue.trim() || hallName.trim()
-                        ? `?q=${encodeURIComponent(venue.trim() || hallName.trim())}`
-                        : ""
-                    }`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:underline"
-                  >
-                    🌐 Search built websites ↗
-                  </a>
+                  <>
+                    <a
+                      href={`/admin/website${
+                        venue.trim() || hallName.trim()
+                          ? `?q=${encodeURIComponent(venue.trim() || hallName.trim())}`
+                          : ""
+                      }`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      🌐 Search built websites ↗
+                    </a>
+                    {venue.trim() &&
+                    hallName.trim() &&
+                    hallName.trim().toLowerCase() !== venue.trim().toLowerCase() ? (
+                      <a
+                        href={`/admin/website?q=${encodeURIComponent(hallName.trim())}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:underline"
+                      >
+                        🏛️ Search hall website ↗
+                      </a>
+                    ) : null}
+                  </>
                 ) : null}
               </div>
             </Field>
@@ -440,14 +454,16 @@ export function AdminEventForm({
             className={inputClass}
           />
         </Field>
-        {ticketTypeCount > 1 ? (
+        {ticketTypeCount > 0 ? (
           <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-sm text-slate-700">
             <input type="hidden" name="price" value={event.price} />
             <p className="font-semibold text-slate-900">
-              Ticket pricing ({ticketTypeCount} ticket types)
+              Ticket pricing ({ticketTypeCount}{" "}
+              {ticketTypeCount === 1 ? "ticket type" : "ticket types"})
             </p>
             <p className="mt-0.5 text-xs text-slate-600">
-              This event has more than 1 ticket type, so single-ticket pricing is hidden here.{" "}
+              Checkout uses the ticket {ticketTypeCount === 1 ? "type" : "types"} below instead of
+              this single price box.{" "}
               <a
                 href={ticketTypesHref}
                 className="font-semibold text-indigo-700 underline hover:text-indigo-900"

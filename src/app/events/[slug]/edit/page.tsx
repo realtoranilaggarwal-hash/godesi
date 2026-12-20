@@ -76,7 +76,7 @@ export default async function EditOwnEventPage({
           categories={categories}
           venues={venues}
           ticketTypeCount={event.tiers.length}
-          ticketTypesHref="/dashboard/tickets"
+          ticketTypesHref="/dashboard/tickets?tab=events"
           event={{
             id: event.id,
             title: event.title,
