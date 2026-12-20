@@ -1163,10 +1163,10 @@ export default async function EventPage({
                         >
                           <span className="min-w-0">
                             <span className="block break-words font-semibold text-slate-900">
-                              Assigned Balcony Seat (Tables A–J)
+                              Assigned Balcony Seat
                             </span>
                             <span className="block break-words text-xs text-slate-600">
-                              10 upstairs tables · 10 seats per table · $75 till Dec 20, $85 from Dec 21 · pick your exact seat below
+                              $75 till Dec 20 · $85 from Dec 21 · Upstairs balcony seat · pick your seat below
                             </span>
                             {!hideCounts ? (
                               <span className="block text-xs text-slate-500">
