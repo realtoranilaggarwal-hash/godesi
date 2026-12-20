@@ -69,12 +69,18 @@ export function AdminEventForm({
   categories,
   venues,
   staff = true,
+  ticketTypeCount = 0,
+  ticketTypesHref = "#ticket-types",
 }: {
   event: AdminEventValues;
   categories: CategoryOption[];
   venues: VenueOption[];
   /** Off for the organiser's own edit page: no featured or status controls. */
   staff?: boolean;
+  /** Number of non-sponsor ticket tiers on this event. */
+  ticketTypeCount?: number;
+  /** Link to the Ticket types editor below (or /dashboard/tickets for organisers). */
+  ticketTypesHref?: string;
 }) {
   const [state, formAction] = useFormState(
     staff ? adminUpdateEventAction : organiserUpdateEventAction,
@@ -312,6 +318,49 @@ export function AdminEventForm({
                 placeholder="https://royalalbertspalace.com"
                 className={inputClass}
               />
+              <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-indigo-600">
+                <a
+                  href={`/venues?${new URLSearchParams({
+                    ...(venue.trim() || hallName.trim()
+                      ? { q: venue.trim() || hallName.trim() }
+                      : {}),
+                    ...(city.trim() ? { city: city.trim() } : {}),
+                  }).toString()}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
+                >
+                  🔍 Search venue pages ↗
+                </a>
+                {staff ? (
+                  <>
+                    <a
+                      href={`/admin/website${
+                        venue.trim() || hallName.trim()
+                          ? `?q=${encodeURIComponent(venue.trim() || hallName.trim())}`
+                          : ""
+                      }`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline"
+                    >
+                      🌐 Search built websites ↗
+                    </a>
+                    {venue.trim() &&
+                    hallName.trim() &&
+                    hallName.trim().toLowerCase() !== venue.trim().toLowerCase() ? (
+                      <a
+                        href={`/admin/website?q=${encodeURIComponent(hallName.trim())}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:underline"
+                      >
+                        🏛️ Search hall website ↗
+                      </a>
+                    ) : null}
+                  </>
+                ) : null}
+              </div>
             </Field>
             <Field label="City">
               <input
@@ -405,15 +454,44 @@ export function AdminEventForm({
             className={inputClass}
           />
         </Field>
-        <Field label="Ticket price" hint="0 for a free event">
-          <input
-            name="price"
-            type="number"
-            min={0}
-            defaultValue={event.price}
-            className={inputClass}
-          />
-        </Field>
+        {ticketTypeCount > 0 ? (
+          <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-sm text-slate-700">
+            <input type="hidden" name="price" value={event.price} />
+            <p className="font-semibold text-slate-900">
+              Ticket pricing ({ticketTypeCount}{" "}
+              {ticketTypeCount === 1 ? "ticket type" : "ticket types"})
+            </p>
+            <p className="mt-0.5 text-xs text-slate-600">
+              Checkout uses the ticket {ticketTypeCount === 1 ? "type" : "types"} below instead of
+              this single price box.{" "}
+              <a
+                href={ticketTypesHref}
+                className="font-semibold text-indigo-700 underline hover:text-indigo-900"
+              >
+                Manage ticket types &amp; prices →
+              </a>
+            </p>
+          </div>
+        ) : (
+          <Field
+            label="Ticket price (single ticket only)"
+            hint="Use this only if you have 1 ticket (0 = free). Have more than 1 ticket type? Add them in Ticket types below."
+          >
+            <input
+              name="price"
+              type="number"
+              min={0}
+              defaultValue={event.price}
+              className={inputClass}
+            />
+            <a
+              href={ticketTypesHref}
+              className="mt-1 inline-block text-xs font-semibold text-indigo-600 hover:underline"
+            >
+              Add multiple ticket types →
+            </a>
+          </Field>
+        )}
         <CurrencySelect defaultValue={event.currency} />
         <Field label="Seats available" hint={`${event.seatsBooked} already booked`}>
           <input
