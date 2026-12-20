@@ -1,3 +1,5 @@
+import { assignedBalconyPrice, parseAssignedBalconySeat } from "@/lib/balconySeats";
+
 type Windowed = { salesStart: Date | string | null; salesEnd: Date | string | null };
 
 const toDate = (value: Date | string | null) => (value ? new Date(value) : null);
@@ -40,6 +42,9 @@ export function effectiveTierPrice(
   tier: Windowed & { price: number; kind?: string | null; name?: string | null },
   now = new Date(),
 ): number {
+  if (tier.name && parseAssignedBalconySeat(tier.name)) {
+    return assignedBalconyPrice(now);
+  }
   if (!isExtendedEarlyTier(tier) || isPriceFrozenTier(tier)) return tier.price;
   const ext = earlyExtensionInfo(now);
   return ext ? tier.price + ext.bumpDollars : tier.price;

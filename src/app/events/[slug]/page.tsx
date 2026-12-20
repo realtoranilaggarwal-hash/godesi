@@ -91,7 +91,7 @@ import {
   tierWindowLabel,
 } from "@/lib/ticketTiers";
 import { venmoPayUrl, venmoQrDataUrl, zelleQrDataUrl } from "@/lib/offlinePay";
-import { ASSIGNED_BALCONY_PRICE, parseAssignedBalconySeat } from "@/lib/balconySeats";
+import { assignedBalconyPrice, parseAssignedBalconySeat } from "@/lib/balconySeats";
 
 type SpeakerRow =
   Awaited<ReturnType<typeof loadEvent>> extends infer E
@@ -1166,7 +1166,7 @@ export default async function EventPage({
                               Assigned Balcony Seat (Tables A–J)
                             </span>
                             <span className="block break-words text-xs text-slate-600">
-                              New addition · 10 upstairs tables · 10 seats per table · first come, first served · pick your exact seat below
+                              10 upstairs tables · 10 seats per table · $75 till Dec 20, $85 from Dec 21 · pick your exact seat below
                             </span>
                             {!hideCounts ? (
                               <span className="block text-xs text-slate-500">
@@ -1179,7 +1179,7 @@ export default async function EventPage({
                             ) : null}
                           </span>
                           <span className="shrink-0 font-black text-indigo-700">
-                            {formatMoney(ASSIGNED_BALCONY_PRICE, event.currency)}
+                            {formatMoney(assignedBalconyPrice(), event.currency)}
                           </span>
                         </a>
                       </li>

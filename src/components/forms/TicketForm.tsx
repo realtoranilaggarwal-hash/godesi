@@ -547,9 +547,11 @@ export function TicketForm({
           })}
           {assignedSeatTiers.length ? (
             <div className="mt-5 rounded-2xl border border-amber-300/45 bg-amber-50/40 p-4">
-              <h3 className="text-lg font-black text-slate-900">$85 assigned balcony seats</h3>
+              <h3 className="text-lg font-black text-slate-900">
+                {formatMoney(assignedSeatTiers[0].tier.price, currency)} assigned balcony seats
+              </h3>
               <p className="mt-1 text-sm text-slate-600">
-                Upstairs balcony · 10 tables · 10 seats per table
+                Upstairs balcony · 10 tables · 10 seats per table · $75 till Dec 20, $85 from Dec 21
               </p>
               <p className="mb-4 mt-0.5 text-xs text-slate-500">
                 Pick a table, then pick your seats.
