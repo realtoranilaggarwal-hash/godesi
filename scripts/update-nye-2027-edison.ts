@@ -150,7 +150,7 @@ const TIERS: TierSpec[] = [
     name: "Grand sponsor",
     price: 5000,
     seats: 5,
-    admits: 10,
+    admits: 12,
     bannerMonths: 12,
     stockGroup: "reserved-table",
     perks: [
@@ -167,7 +167,7 @@ const TIERS: TierSpec[] = [
     name: "Silver sponsor",
     price: 2500,
     seats: 5,
-    admits: 10,
+    admits: 12,
     bannerMonths: 12,
     stockGroup: "reserved-table",
     perks: [
@@ -181,7 +181,7 @@ const TIERS: TierSpec[] = [
     name: "Bronze sponsor",
     price: 1500,
     seats: 5,
-    admits: 10,
+    admits: 12,
     bannerMonths: 12,
     stockGroup: "reserved-table",
     perks: [
