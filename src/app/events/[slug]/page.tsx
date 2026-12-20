@@ -447,6 +447,9 @@ export default async function EventPage({
   );
   const displayTierCount =
     regularTicketTiers.length + (assignedBalconyTiers.length ? 1 : 0);
+  const displayFromPrice = ticketTiers.length
+    ? Math.min(...ticketTiers.map((tier) => effectiveTierPrice(tier)))
+    : event.price;
   // Pulled in with GoDesi Push and still selling only on the original page.
   const pushedOnly =
     !imported &&
@@ -989,12 +992,12 @@ export default async function EventPage({
               ) : null}
               <p>
                 🎫{" "}
-                {event.price ? (
+                {displayFromPrice ? (
                   <>
                     {displayTierCount
                       ? `${displayTierCount} ticket types from `
                       : null}
-                    <Money value={event.price} currency={event.currency} />
+                    <Money value={displayFromPrice} currency={event.currency} />
                     {displayTierCount ? null : " per seat"}
                   </>
                 ) : displayTierCount ? (
