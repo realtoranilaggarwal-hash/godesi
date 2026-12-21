@@ -6,6 +6,8 @@ import { CATEGORY_TREE } from "@/lib/categories";
 import { WEDDING_SLUG } from "@/lib/wedding";
 import type { ServiceGroup } from "@/components/forms/ServicePicker";
 import { LeadForm } from "@/components/forms/LeadForm";
+import { GuestLeadForm } from "@/components/forms/GuestLeadForm";
+import Link from "next/link";
 import type { RequirementOptionSet } from "@/components/forms/RequirementOptions";
 import { specialtySet } from "@/lib/specialties";
 import { Card } from "@/components/ui";
@@ -45,15 +47,6 @@ export default async function NewLeadPage({
   if (searchParams.category === WEDDING_SLUG) redirect("/wedding/requirements/new");
 
   const user = await getCurrentUser();
-  if (!user) {
-    const back = new URLSearchParams(
-      Object.entries(searchParams).filter(
-        (entry): entry is [string, string] => typeof entry[1] === "string",
-      ),
-    ).toString();
-    const next = back ? `/leads/new?${back}` : "/leads/new";
-    redirect(`/signup?role=CLIENT&next=${encodeURIComponent(next)}`);
-  }
 
   const city = searchParams.city?.trim().slice(0, 80) || undefined;
   const agentRequest =
@@ -65,6 +58,46 @@ export default async function NewLeadPage({
   const category = searchParams.category
     ? await getCategory(searchParams.category)
     : null;
+
+  if (!user) {
+    const baseCategoryNames = CATEGORY_TREE.map((entry) => entry.name);
+    const categoryNames =
+      category && !baseCategoryNames.includes(category.name)
+        ? [category.name, ...baseCategoryNames]
+        : baseCategoryNames;
+    return (
+      <div className="mx-auto max-w-2xl space-y-4">
+        <div>
+          <h1 className="text-2xl font-bold">Request a service or find a seller</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Tell us what you need — Indian sweet shops that ship nationwide,
+            event catering, local Desi services, or custom quotes. No account
+            creation or CAPTCHA required.
+          </p>
+          <p className="mt-1.5 text-xs font-semibold text-slate-600">
+            Concierge hours: Mon–Sun, 9:00 AM – 8:00 PM ET · Replies within 1
+            business day. Already have a GoDesi account?{" "}
+            <Link
+              href={`/login?next=${encodeURIComponent("/leads/new")}`}
+              className="text-indigo-600 underline"
+            >
+              Sign in
+            </Link>{" "}
+            to manage requirements in your dashboard.
+          </p>
+        </div>
+        <Card>
+          <GuestLeadForm
+            defaultCategory={category?.name}
+            defaultTitle={agentRequest ? agentRequest.title(city) : undefined}
+            defaultDescription={agentRequest?.description}
+            defaultCity={city}
+            categories={categoryNames}
+          />
+        </Card>
+      </div>
+    );
+  }
 
   const groups: ServiceGroup[] = category
     ? [{ title: category.name, icon: category.icon, items: category.children.map((child) => child.name) }]

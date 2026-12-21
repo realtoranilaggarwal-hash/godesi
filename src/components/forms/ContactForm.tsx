@@ -2,7 +2,7 @@
 
 import { useFormState } from "react-dom";
 import { sendContactMessageAction } from "@/app/actions/contact";
-import { CONTACT_TOPICS } from "@/lib/contact";
+import { CONTACT_TOPICS, SUPPORT_WINDOWS } from "@/lib/contact";
 import { emptyState } from "@/lib/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Field, inputClass } from "@/components/ui";
@@ -10,8 +10,6 @@ import { FormError } from "@/components/forms/FormError";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { DIAL_CODE_HINT } from "@/lib/dialCodes";
 import { FormSuccess } from "@/components/forms/FormSuccess";
-import { CaptchaField } from "@/components/forms/CaptchaField";
-import { RECAPTCHA_SITE_KEY } from "@/lib/recaptcha";
 
 export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
   const [state, formAction] = useFormState(
@@ -22,6 +20,13 @@ export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
   return (
     <form action={formAction} className="space-y-3">
       <FormError>{state.error}</FormError>
+
+      <div aria-hidden="true" className="absolute left-[-10000px] h-px w-px overflow-hidden">
+        <label>
+          Leave this empty
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Your name">
@@ -50,6 +55,18 @@ export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
             ))}
           </select>
         </Field>
+        <Field
+          label="Preferred reply or callback window (ET)"
+          hint="Support hours: Mon–Sun, 9:00 AM – 8:00 PM ET"
+        >
+          <select name="preferredTime" defaultValue={SUPPORT_WINDOWS[4]} className={inputClass}>
+            {SUPPORT_WINDOWS.map((slot) => (
+              <option key={slot} value={slot}>
+                {slot}
+              </option>
+            ))}
+          </select>
+        </Field>
       </div>
 
       <Field label="Your message">
@@ -58,12 +75,11 @@ export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
           required
           rows={6}
           maxLength={2000}
-          placeholder="Tell us what you need — include your listing name or link if it helps."
+          placeholder="Tell us what you need — e.g. looking for Indian sweet shops that ship nationwide, bulk event catering, or help with a listing."
           className={inputClass}
         />
       </Field>
 
-      <CaptchaField siteKey={RECAPTCHA_SITE_KEY} />
       <FormSuccess>{state.success}</FormSuccess>
       <SubmitButton pendingLabel="Sending...">Send message</SubmitButton>
     </form>

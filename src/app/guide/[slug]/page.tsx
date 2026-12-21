@@ -22,29 +22,40 @@ export function generateStaticParams() {
 async function loadGuide(slug: string) {
   const guide = guideBySlug(slug);
   if (!guide) return null;
+  const hasCities = guide.cities.length > 0;
   const [perCity, category, events] = await Promise.all([
-    Promise.all(
-      guide.cities.map((city) =>
-        searchBusinesses(
-          guide.subcategories.length
-            ? { categorySlugs: guide.subcategories, city, take: 200 }
-            : { category: guide.category, city, take: 200 },
-        ),
-      ),
-    ),
+    hasCities
+      ? Promise.all(
+          guide.cities.map((city) =>
+            searchBusinesses(
+              guide.subcategories.length
+                ? { categorySlugs: guide.subcategories, city, take: 200 }
+                : { category: guide.category, city, take: 200 },
+            ),
+          ),
+        )
+      : Promise.all([
+          searchBusinesses(
+            guide.subcategories.length
+              ? { categorySlugs: guide.subcategories, take: 200 }
+              : { category: guide.category, take: 200 },
+          ),
+        ]),
     getCategory(guide.category),
-    db.event.findMany({
-      where: {
-        status: "APPROVED",
-        startsAt: { gte: new Date() },
-        OR: guide.cities.map((city) => ({
-          city: { contains: city, mode: "insensitive" as const },
-        })),
-      },
-      orderBy: { startsAt: "asc" },
-      take: 6,
-      select: { slug: true, title: true, startsAt: true, venue: true },
-    }),
+    hasCities
+      ? db.event.findMany({
+          where: {
+            status: "APPROVED",
+            startsAt: { gte: new Date() },
+            OR: guide.cities.map((city) => ({
+              city: { contains: city, mode: "insensitive" as const },
+            })),
+          },
+          orderBy: { startsAt: "asc" },
+          take: 6,
+          select: { slug: true, title: true, startsAt: true, venue: true },
+        })
+      : Promise.resolve([]),
   ]);
   const seen = new Set<string>();
   const businesses = perCity
@@ -67,7 +78,7 @@ export async function generateMetadata({
       guide.description,
       `${businesses.length} listed on GoDesi — free cards with WhatsApp, photos, menus and reviews. Owners can claim and update theirs.`,
     ),
-    robots: robotsFor(resultsAreThin(businesses.length)),
+    robots: robotsFor(guide.cities.length > 0 && resultsAreThin(businesses.length)),
     alternates: { canonical: `${siteUrl()}/guide/${guide.slug}` },
   };
 }

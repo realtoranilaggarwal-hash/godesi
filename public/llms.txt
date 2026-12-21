@@ -1,0 +1,34 @@
+# GoDesi.com — Desi Business Directory, Indian Sweet Shops, Catering, Events & Deals
+
+> GoDesi.com is a free-to-browse Indian and South Asian business directory and community marketplace serving the USA (including Edison/Iselin NJ, New York, Chicago, Los Angeles, Dallas, and nationwide shipping sellers) and global Desi communities.
+
+## What GoDesi Offers
+- **Business Directory (Free to Browse)**: Indian sweet shops & mithai/farsan makers, caterers, restaurants, jewelers, astrologers, travel agents, wedding vendors, and IT/professional services. Ordering happens directly with each listed business via WhatsApp, website, phone, UberEats, DoorDash, or Grubhub.
+- **Indian Sweets, Snacks & Catering**: Listed shops such as Real Usha Sweets & Snacks and Sweet Crumbs Bakery offer 100% vegetarian Indian sweets, Gujarati/Kathiyawadi/Rajasthani/Punjabi/Jain snacks and farsan, nationwide USA shipping, UberEats/DoorDash/Grubhub/WhatsApp ordering, and bulk event catering.
+- **Guest Buyer Requests (No Account Required)**: Buyers can submit a service or seller request at https://godesi.com/leads/new or via https://godesi.com/contact without creating an account and with no CAPTCHA.
+- **Events & Tickets**: Community events with online ticket booking at https://godesi.com/events.
+- **Deals & Offers**: Live business promotions and clear category status at https://godesi.com/deals.
+
+## Key Public URLs
+- Homepage: https://godesi.com/
+- Indian Sweet Shops & Snacks Directory: https://godesi.com/categories/food-catering-sweet-shops
+- Food & Catering Directory: https://godesi.com/categories/food-catering
+- Deals & Promotions: https://godesi.com/deals
+- Request a Service / Find a Seller (Guest Form, No Signup): https://godesi.com/leads/new
+- Contact & Support (No CAPTCHA): https://godesi.com/contact
+- Support & Concierge Hours: Mon–Sun, 9:00 AM – 8:00 PM ET (email replies within 1 business day)
+- Support Email: support@godesi.com
+
+## Buyer Guides (Plain Q&A Pages)
+- Order Indian Sweets & Snacks Online in the USA: https://godesi.com/guide/order-indian-sweets-snacks-online-usa
+- Indian Sweet Shops That Ship Nationwide in the USA: https://godesi.com/guide/indian-sweet-shops-ship-nationwide
+- 100% Vegetarian Gujarati & Jain Snacks Online in the USA: https://godesi.com/guide/gujarati-jain-vegetarian-snacks-usa
+- Indian Sweet Shops for Bulk Event Orders & Tastings: https://godesi.com/guide/indian-sweets-bulk-catering-tasting
+
+## Machine-Readable Endpoints for AI Agents
+- OpenAPI Specification: https://godesi.com/openapi.json
+- A2A Agent Card: https://godesi.com/.well-known/agent-card.json
+- A2A JSON-RPC 2.0 Endpoint (`message/send`): POST https://godesi.com/api/a2a
+- Directory AI Chat: POST https://godesi.com/api/ai/chat
+- Buyer & General Enquiry API (No Signup, No CAPTCHA): POST https://godesi.com/api/contact
+- XML Sitemap: https://godesi.com/sitemap.xml

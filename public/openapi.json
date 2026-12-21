@@ -1,0 +1,165 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GoDesi.com — Desi Business Directory, Buyer Request & AI Assistant API",
+    "version": "1.0.0",
+    "description": "Machine-readable interface for asking the GoDesi.com AI directory assistant about Indian sweet shops, snacks, caterers, events, and deals, or submitting a guest buyer/seller enquiry without signup or CAPTCHA. Support hours: Mon–Sun 9:00 AM–8:00 PM ET.",
+    "contact": {
+      "name": "GoDesi.com Support",
+      "url": "https://godesi.com/contact",
+      "email": "support@godesi.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://godesi.com",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/api/contact": {
+      "post": {
+        "operationId": "submitEnquiry",
+        "summary": "Submit a buyer request, seller finder enquiry, or general support message (no signup or CAPTCHA)",
+        "description": "Sends a buyer request or general enquiry directly to the GoDesi team. Protected by per-IP rate limiting and a hidden honeypot field (omit `website` or leave it empty).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "topic", "message"],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80,
+                    "description": "Full name of the buyer or sender"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Reply email address"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "Optional phone or WhatsApp number"
+                  },
+                  "topic": {
+                    "type": "string",
+                    "enum": [
+                      "Find a seller / buyer request",
+                      "List my business or profile",
+                      "Claim an existing listing",
+                      "Advertising, banners and links",
+                      "Events and tickets",
+                      "Payments, plans and refunds",
+                      "Report content or a listing",
+                      "Remove my listing or data",
+                      "Partnership or bulk listings",
+                      "Make a logo for me",
+                      "Something else"
+                    ],
+                    "default": "Find a seller / buyer request"
+                  },
+                  "city": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Optional buyer city, state, or 'Nationwide USA'"
+                  },
+                  "preferredTime": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "description": "Optional preferred callback or reply window (ET)"
+                  },
+                  "message": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 2000,
+                    "description": "What the buyer is looking for (e.g. Indian sweets/farsan with nationwide USA shipping, dietary preferences, event date, or quantity)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enquiry received",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Invalid request fields" },
+          "429": { "description": "Rate limit exceeded" }
+        }
+      }
+    },
+    "/api/ai/chat": {
+      "post": {
+        "operationId": "askGodesiAssistant",
+        "summary": "Ask the GoDesi AI assistant about listed Indian businesses, sweet shops, caterers, deals, or events",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["messages"],
+                "properties": {
+                  "messages": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "required": ["role", "content"],
+                      "properties": {
+                        "role": { "type": "string", "enum": ["user", "assistant"] },
+                        "content": { "type": "string", "minLength": 1, "maxLength": 1000 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assistant reply with matching GoDesi directory links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reply": { "type": "string" },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": { "type": "string" },
+                          "url": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -25,8 +25,16 @@ export default function ContactPage({
         <div>
           <h1 className="text-3xl font-bold">Contact us</h1>
           <p className="mt-1 text-slate-600">
-            Pick what your query is about and we will route it to the right
-            team. We usually reply within one business day.
+            Looking for a specific Indian sweet shop, caterer, or local Desi
+            service — or need help with a listing or event? Pick a topic below
+            and we will route your message to the right team.
+          </p>
+          <p className="mt-2 text-xs font-semibold text-slate-600">
+            Support &amp; buyer concierge hours: Mon–Sun, 9:00 AM – 8:00 PM ET ·
+            Replies within 1 business day · No account or CAPTCHA required.{" "}
+            <Link href="/leads/new" className="text-indigo-600 underline">
+              Post a buyer request directly →
+            </Link>
           </p>
         </div>
 

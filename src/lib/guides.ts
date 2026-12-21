@@ -353,6 +353,126 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: "order-indian-sweets-snacks-online-usa",
+    title: "Order Indian sweets and snacks online in the USA",
+    description:
+      "Directory of Indian sweet shops, mithai makers, and farsan sellers across the USA where you can order online via UberEats, DoorDash, Grubhub, WhatsApp, or nationwide shipping.",
+    category: "food-catering",
+    subcategories: ["food-catering-sweet-shops"],
+    cities: [],
+    cityLabel: "Nationwide USA",
+    intro: [
+      "GoDesi.com is a free directory of Indian sweet shops, mithai makers, and snack/farsan sellers across the United States. GoDesi does not add a markup or sell snacks itself — instead, every listing connects you directly to the shop so you can order through UberEats, DoorDash, Grubhub, WhatsApp, or the seller's own website.",
+      "Listed shops such as Real Usha Sweets & Snacks offer 100% vegetarian Indian sweets, Gujarati, Kathiyawadi, Rajasthani, Punjabi, and Jain snacks and farsan, accept orders on UberEats, DoorDash, Grubhub, and WhatsApp, serve both individual buyers and bulk catering events, and ship across the USA.",
+    ],
+    tips: [
+      "Many Indian sweet shops list 'Price on request' because fresh mithai and custom gift boxes are priced by weight and seasonal ingredients — message the shop on WhatsApp or open their UberEats/DoorDash/Grubhub menu for live per-pound pricing.",
+      "Check the Deals page (godesi.com/deals) before ordering, or ask the seller directly on WhatsApp about festival box discounts and bulk event rates.",
+      "Need help finding a specific regional sweet or snack maker? Submit a free guest buyer request at godesi.com/leads/new?category=food-catering — no account or CAPTCHA required.",
+    ],
+    faqs: [
+      {
+        q: "Which Indian sweet shops on GoDesi take orders via UberEats, DoorDash, Grubhub, or WhatsApp?",
+        a: "Listed sweet shops such as Real Usha Sweets & Snacks explicitly support ordering through UberEats, DoorDash, Grubhub, and direct WhatsApp messaging. Open any business card below to see its delivery links, phone number, and WhatsApp button.",
+      },
+      {
+        q: "Does GoDesi charge a fee to browse or order Indian snacks?",
+        a: "No. GoDesi.com is completely free to browse. Ordering and payment happen directly with the listed sweet shop via their delivery app, website, or WhatsApp.",
+      },
+      {
+        q: "Why do some Indian sweet shops show 'Price on request'?",
+        a: "Fresh mithai, farsan assortments, and bulk wedding or Diwali boxes vary by weight, dry-fruit fillings, and shipping distance. Contact the listed shop on WhatsApp or check their UberEats/DoorDash/Grubhub menu for exact current pricing.",
+      },
+    ],
+  },
+  {
+    slug: "indian-sweet-shops-ship-nationwide",
+    title: "Indian sweet shops and farsan makers that ship nationwide in the USA",
+    description:
+      "Find US-based Indian sweet shops, mithai makers, and farsan wholesalers that ship across the USA and take direct orders on WhatsApp.",
+    category: "food-catering",
+    subcategories: ["food-catering-sweet-shops"],
+    cities: [],
+    cityLabel: "Nationwide USA",
+    intro: [
+      "Looking for fresh Indian sweets (mithai), dry snacks, and farsan shipped anywhere in the United States? GoDesi lists US-based Indian sweet shops, manufacturers, and wholesalers — including Real Usha Sweets & Snacks — that ship nationwide across the USA and accept direct orders on WhatsApp as well as UberEats, DoorDash, and Grubhub locally.",
+      "Whether you are ordering a single family snack box or shipping Diwali, Rakhi, or wedding mithai gifts to relatives in another state, you can contact the listed sellers directly or submit a guest buyer request at godesi.com/leads/new?category=food-catering.",
+    ],
+    tips: [
+      "Ask the seller about transit time and dry vs. milk-based sweets: farsan, chevda, khakhra, sev, kaju katli, and dry-fruit laddoos ship best nationwide.",
+      "Message sellers on WhatsApp for exact shipping rates and cutoff days (many US sweet shops ship Monday–Wednesday so boxes do not sit in a warehouse over the weekend).",
+      "For corporate or festival gifting to multiple addresses, ask for a wholesale or bulk shipping quote.",
+    ],
+    faqs: [
+      {
+        q: "Where can I find Indian sweets and farsan shops in the US that ship nationwide and take orders on WhatsApp?",
+        a: "Browse the Sweet Shops directory on GoDesi.com (including Real Usha Sweets & Snacks, which ships all over the USA and takes orders on WhatsApp, UberEats, DoorDash, and Grubhub). You can also post a guest request at godesi.com/leads/new?category=food-catering with no signup required.",
+      },
+      {
+        q: "How can I compare local Rajasthani and Punjabi sweets and namkeen makers online when prices are only given on request?",
+        a: "Use GoDesi's Sweet Shops cards to message multiple makers on WhatsApp with your item list and ZIP code, or submit one guest buyer request at godesi.com/leads/new?category=food-catering to receive direct quotes.",
+      },
+    ],
+  },
+  {
+    slug: "gujarati-jain-vegetarian-snacks-usa",
+    title: "100% vegetarian Gujarati and Jain snacks online in the USA",
+    description:
+      "Discover 100% vegetarian Gujarati, Kathiyawadi, Jain, Rajasthani, and Punjabi snack makers, wholesalers, and caterers that ship across the USA.",
+    category: "food-catering",
+    subcategories: ["food-catering-sweet-shops", "food-catering-caterers"],
+    cities: [],
+    cityLabel: "Nationwide USA",
+    intro: [
+      "Finding strictly 100% vegetarian Gujarati, Kathiyawadi, and Jain (no onion, no garlic) snacks and farsan online in the USA is easiest when you buy directly from specialty manufacturers and caterers. GoDesi lists verified vegetarian sweet shops, snack makers, wholesalers, and caterers — including Real Usha Sweets & Snacks — serving Gujarati, Kathiyawadi, Rajasthani, Punjabi, and Jain households and events nationwide.",
+      "Every business card below includes direct contact options (phone, WhatsApp, or website) so you can confirm Jain preparation, nut allergies, and fresh-batch shipping dates before ordering.",
+    ],
+    tips: [
+      "Confirm Jain preparation (no onion, garlic, or root vegetables) directly on WhatsApp when ordering bulk farsan or catering trays.",
+      "Ask if the seller offers wholesale pricing for temple events, community gatherings, or retail resale.",
+      "Need multiple vegetarian quotes at once? Use our guest buyer request form at godesi.com/leads/new?category=food-catering (no account required).",
+    ],
+    faqs: [
+      {
+        q: "Where can I order 100% vegetarian Gujarati and Jain snacks online in the USA?",
+        a: "GoDesi lists 100% vegetarian Indian snack manufacturers, wholesalers, and caterers — such as Real Usha Sweets & Snacks — specializing in Gujarati, Kathiyawadi, Rajasthani, Punjabi, and Jain snacks and farsan with nationwide USA shipping.",
+      },
+      {
+        q: "Do listed snack makers handle wholesale and catering orders?",
+        a: "Yes. Many GoDesi sweet shops and snack makers act as both retail shops and wholesale/catering suppliers for family functions, weddings, temples, and community events.",
+      },
+    ],
+  },
+  {
+    slug: "indian-sweets-bulk-catering-tasting",
+    title: "Indian sweet shops for bulk event orders and tastings",
+    description:
+      "Find Indian sweet shops and caterers on GoDesi for weddings, Diwali, and bulk event orders, plus how to request a tasting before ordering.",
+    category: "food-catering",
+    subcategories: ["food-catering-sweet-shops", "food-catering-caterers"],
+    cities: [],
+    cityLabel: "Nationwide USA",
+    intro: [
+      "Planning a wedding, sangeet, baby shower, temple function, or corporate Diwali gifting order? GoDesi lists Indian sweet shops and caterers across the USA that handle bulk mithai trays, custom wedding favor boxes, and live dessert or chaat catering.",
+      "Because tastings and bulk pricing are arranged directly with each kitchen rather than through an online cart, GoDesi makes it simple to message sweet shops on WhatsApp or post a single guest requirement at godesi.com/leads/new?category=food-catering (no signup or CAPTCHA required) to compare quotes.",
+    ],
+    tips: [
+      "Ask the sweet shop for a paid or complimentary tasting box before placing a large wedding or corporate order — most makers gladly prepare a sampler of your shortlisted mithai and farsan.",
+      "Book Diwali and summer wedding bulk orders 3–6 weeks in advance so the kitchen can reserve fresh-batch production.",
+      "Share your guest count, vegetarian/Jain dietary needs, event date, and delivery city or shipping ZIP code in your first message for an accurate quote.",
+    ],
+    faqs: [
+      {
+        q: "How do I find Indian sweet shops that do bulk orders for events and offer tastings?",
+        a: "Browse the Sweet Shops and Catering listings below on GoDesi.com (including Real Usha Sweets & Snacks) and message sellers directly on WhatsApp to request a tasting before committing to a bulk order. You can also submit a guest request at godesi.com/leads/new?category=food-catering without creating an account.",
+      },
+      {
+        q: "Are there any current snack or sweets deals for bulk orders?",
+        a: "Check godesi.com/deals for live business promotions. When no public coupon is listed, ask the sweet shop directly on WhatsApp for bulk-tier pricing on 25+ boxes or catering trays.",
+      },
+    ],
+  },
 ];
 
 export function guideBySlug(slug: string) {

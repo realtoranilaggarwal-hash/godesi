@@ -10,12 +10,32 @@ export async function AboutGodesi() {
     <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-7">
       <h2 className="text-lg font-black text-slate-900 sm:text-xl">What is Godesi?</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-700">
-        A free directory and community marketplace for the desi community worldwide —
-        find local businesses and professionals, post what you need, and discover events,
-        homes and news near you.
+        GoDesi.com is a free directory and community marketplace for Indian and
+        South Asian businesses across the USA and worldwide — including Indian
+        sweet shops, mithai and farsan makers, caterers, restaurants, jewelers,
+        events, and local deals. Browse for free, order directly via WhatsApp or
+        delivery apps, or submit a buyer request without creating an account.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+        <Link
+          href="/categories/food-catering-sweet-shops"
+          className="text-indigo-600 hover:underline"
+        >
+          Indian Sweet Shops &amp; Snacks
+        </Link>
+        <Link
+          href="/guide/order-indian-sweets-snacks-online-usa"
+          className="text-indigo-600 hover:underline"
+        >
+          Order Indian Sweets Online (USA)
+        </Link>
+        <Link href="/deals" className="text-indigo-600 hover:underline">
+          Deals &amp; offers
+        </Link>
+        <Link href="/leads/new" className="text-indigo-600 hover:underline">
+          Request a service (no signup)
+        </Link>
         <Link href="/about" className="text-indigo-600 hover:underline">
           About Godesi
         </Link>

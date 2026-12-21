@@ -55,6 +55,12 @@ export default async function DealsPage({
   const deals = active
     ? all.filter((deal) => deal.business.categorySlug === active.slug)
     : all;
+  const snackSweetsDeals = all.filter(
+    (deal) =>
+      deal.business.categorySlug === "food-catering" ||
+      deal.business.subcategoryRef?.name.toLowerCase().includes("sweet") ||
+      deal.business.subcategoryRef?.name.toLowerCase().includes("snack"),
+  );
 
   return (
     <div className="space-y-5">
@@ -70,6 +76,58 @@ export default async function DealsPage({
           Post a deal for your business
         </LinkButton>
       </div>
+
+      <section
+        aria-label="Indian sweets, snacks and food deals status"
+        className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-slate-800"
+      >
+        <h2 className="font-bold text-slate-900">
+          🍬 Indian Sweets, Snacks &amp; Food Catering Deals
+        </h2>
+        {snackSweetsDeals.length > 0 ? (
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-700">
+            {snackSweetsDeals.map((deal) => (
+              <li key={deal.id}>
+                <strong>{deal.business.name}</strong>: {deal.title}
+                {deal.code ? ` (Code: ${deal.code})` : ""}
+                {deal.expiresAt
+                  ? ` — valid through ${new Date(deal.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+                  : ""}
+                .
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-slate-700">
+            No Indian sweet shop or snack-specific discount promotion is
+            currently running on GoDesi.com. Listed sweet shops (such as Real
+            Usha Sweets &amp; Snacks) set their own pricing and bulk/event
+            tasting offers directly via WhatsApp, UberEats, DoorDash, or
+            Grubhub.{" "}
+            <Link
+              href="/categories/food-catering-sweet-shops"
+              className="font-semibold text-indigo-700 underline"
+            >
+              Browse Indian Sweet Shops
+            </Link>{" "}
+            ·{" "}
+            <Link
+              href="/guide/order-indian-sweets-snacks-online-usa"
+              className="font-semibold text-indigo-700 underline"
+            >
+              How to order Indian sweets &amp; snacks online
+            </Link>{" "}
+            ·{" "}
+            <Link
+              href="/leads/new?category=food-catering"
+              className="font-semibold text-indigo-700 underline"
+            >
+              Request a bulk quote (no signup)
+            </Link>
+            .
+          </p>
+        )}
+      </section>
 
       <section id="special" className="scroll-mt-40 space-y-2">
         <h2 className="text-xl font-bold">🔥 This month&apos;s special</h2>
