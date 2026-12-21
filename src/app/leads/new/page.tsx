@@ -60,7 +60,11 @@ export default async function NewLeadPage({
     : null;
 
   if (!user) {
-    const categoryNames = CATEGORY_TREE.map((entry) => entry.name);
+    const baseCategoryNames = CATEGORY_TREE.map((entry) => entry.name);
+    const categoryNames =
+      category && !baseCategoryNames.includes(category.name)
+        ? [category.name, ...baseCategoryNames]
+        : baseCategoryNames;
     return (
       <div className="mx-auto max-w-2xl space-y-4">
         <div>
