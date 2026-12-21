@@ -9,14 +9,30 @@ import { CONTACT_TOPICS, SALES_TOPICS } from "@/lib/contact";
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 10;
+const MAX_TRACKED_IPS = 1000;
 const hits = new Map<string, number[]>();
 
 function isRateLimited(ip: string) {
   const now = Date.now();
+  if (hits.size > MAX_TRACKED_IPS) {
+    hits.forEach((timestamps, key) => {
+      const alive = timestamps.filter((at) => now - at < WINDOW_MS);
+      if (alive.length === 0) hits.delete(key);
+      else hits.set(key, alive);
+    });
+    if (hits.size > MAX_TRACKED_IPS) {
+      const oldestKey = hits.keys().next().value;
+      if (oldestKey !== undefined) hits.delete(oldestKey);
+    }
+  }
   const recent = (hits.get(ip) ?? []).filter((at) => now - at < WINDOW_MS);
+  if (recent.length >= MAX_PER_WINDOW) {
+    hits.set(ip, recent);
+    return true;
+  }
   recent.push(now);
   hits.set(ip, recent);
-  return recent.length > MAX_PER_WINDOW;
+  return false;
 }
 
 const contactSchema = z.object({
