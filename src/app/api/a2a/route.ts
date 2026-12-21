@@ -69,6 +69,20 @@ export async function POST(request: Request) {
     );
   }
 
+  const isEnquiryPayload = (data: Record<string, unknown>) =>
+    typeof data.email === "string" ||
+    typeof data.name === "string" ||
+    typeof data.message === "string";
+
+  const hasTextPart = rawParts.some(
+    (p) =>
+      Boolean(p) &&
+      typeof p === "object" &&
+      (p.kind === "text" || p.type === "text" || (!p.kind && !p.type)) &&
+      typeof p.text === "string" &&
+      p.text.trim().length > 0,
+  );
+
   const dataPart = rawParts.find(
     (p): p is A2APart & { data: Record<string, unknown> } =>
       Boolean(p) &&
@@ -76,7 +90,8 @@ export async function POST(request: Request) {
       (p.kind === "data" || p.type === "data") &&
       Boolean(p.data) &&
       typeof p.data === "object" &&
-      !Array.isArray(p.data),
+      !Array.isArray(p.data) &&
+      (isEnquiryPayload(p.data) || !hasTextPart),
   );
 
   const forwardHeaders = new Headers({ "Content-Type": "application/json" });
