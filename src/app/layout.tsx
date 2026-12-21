@@ -15,13 +15,11 @@ import { GoogleTranslate } from "@/components/GoogleTranslate";
 import { RewardsNudge } from "@/components/RewardsNudge";
 import { LiveActivity } from "@/components/LiveActivity";
 import { AiChat } from "@/components/AiChat";
-import { HelpButton } from "@/components/HelpButton";
 import { BackToTop } from "@/components/BackToTop";
 import { SpinWheel } from "@/components/SpinWheel";
 import { UnregisterServiceWorkers } from "@/components/UnregisterServiceWorkers";
 import { QuoraSignupEvent } from "@/components/QuoraSignupEvent";
 import { MetaPixel } from "@/components/MetaPixel";
-import { aiEnabled } from "@/lib/ai";
 import { currentUserId } from "@/lib/auth";
 import { adFreeViewer } from "@/lib/profileCompletion";
 import { siteUrl } from "@/lib/format";
@@ -78,6 +76,7 @@ export default async function RootLayout({
   return (
     <html lang="en" className="overflow-x-hidden">
       <head>
+          <link rel="describedby" href="/openapi.json" type="application/openapi+json" />
           <meta
             name="impact-site-verification"
             {...({
@@ -252,7 +251,7 @@ export default async function RootLayout({
         <BackToTop />
         {/* Only opens from a "Spin" button, so it stays for everyone. */}
         <SpinWheel />
-        {aiEnabled() ? <AiChat /> : <HelpButton />}
+        <AiChat />
       </body>
     </html>
   );

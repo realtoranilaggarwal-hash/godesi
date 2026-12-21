@@ -8,13 +8,7 @@ import { siteUrl } from "@/lib/format";
  * turned away, and nobody is invited to crawl search results.
  */
 const AI_CRAWLERS = [
-  "GPTBot",
-  "OAI-SearchBot",
-  "ChatGPT-User",
   "CCBot",
-  "ClaudeBot",
-  "anthropic-ai",
-  "Claude-Web",
   "Bytespider",
   "Amazonbot",
   "meta-externalagent",
@@ -28,10 +22,8 @@ const AI_CRAWLERS = [
   "GoogleOther",
   "GoogleOther-Image",
   "GoogleOther-Video",
-  "Google-Extended",
   "Google-CloudVertexBot",
   "Applebot-Extended",
-  "PerplexityBot",
   "YouBot",
   "ExaSearchBot",
   "Reflectionbot",

@@ -31,10 +31,6 @@ function rateLimited(ip: string) {
 }
 
 export async function POST(request: Request) {
-  if (!aiEnabled()) {
-    return NextResponse.json({ error: "Assistant is not configured." }, { status: 503 });
-  }
-
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   if (rateLimited(ip)) {
@@ -51,7 +47,24 @@ export async function POST(request: Request) {
 
   const turns = parsed.data.messages as ChatTurn[];
   const question = [...turns].reverse().find((turn) => turn.role === "user")?.content ?? "";
-  const { context, sources } = await buildContext(question);
+  const { context, sources } = await buildContext(question).catch(() => ({
+    context: "",
+    sources: [] as { name: string; url: string }[],
+  }));
+
+  const fallbackReply = () => {
+    const links = sources.slice(0, 4).map((s) => `- [${s.name}](${s.url})`).join("\n");
+    return {
+      reply: links
+        ? `Here are the closest GoDesi directory matches for your question:\n\n${links}\n\nYou can also browse [Indian Sweet Shops](/categories/food-catering-sweet-shops), check [Deals](/deals), or [post a buyer request](/leads/new) without creating an account.`
+        : "GoDesi.com is an Indian and South Asian business directory (sweet shops, caterers, restaurants, events, and deals). Ordering happens directly with each listed business via WhatsApp, website, or UberEats/DoorDash/Grubhub. Browse [Indian Sweet Shops](/categories/food-catering-sweet-shops), check [Deals](/deals), or [request a seller recommendation](/leads/new).",
+      sources: sources.slice(0, 4),
+    };
+  };
+
+  if (!aiEnabled()) {
+    return NextResponse.json(fallbackReply());
+  }
 
   const grounded: ChatTurn[] = turns.map((turn, index) =>
     index === turns.length - 1 && turn.role === "user"
@@ -62,10 +75,7 @@ export async function POST(request: Request) {
   try {
     const reply = await askGemini({ system: ASSISTANT_SYSTEM_PROMPT, turns: grounded });
     if (!reply) {
-      return NextResponse.json(
-        { error: "The assistant had nothing to say — try rephrasing." },
-        { status: 502 },
-      );
+      return NextResponse.json(fallbackReply());
     }
     const shown = sources
       .filter((source) => !source.url.startsWith("/business/") || reply.includes(`(${source.url})`))
@@ -73,16 +83,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ reply, sources: shown });
   } catch (error) {
     console.error("assistant failed", error);
-    // Gemini's own quota rejection reads as a wait, not a broken feature.
-    if (error instanceof Error && error.message.startsWith("Gemini 429")) {
-      return NextResponse.json(
-        { error: "The assistant is busy right now — please try again in a few minutes." },
-        { status: 429 },
-      );
-    }
-    return NextResponse.json(
-      { error: "The assistant is unavailable right now." },
-      { status: 502 },
-    );
+    return NextResponse.json(fallbackReply());
   }
 }

@@ -8,11 +8,11 @@ type Turn = { role: "user" | "assistant"; content: string };
 type Source = { name: string; url: string };
 
 const SUGGESTIONS = [
-  "What is GoDesi Pass?",
-  "Find me an electrician in Pune",
+  "Which Indian sweet shops ship nationwide?",
+  "What deals are running right now?",
   "Which caterers are listed?",
   "What events are coming up?",
-  "How do I list my business?",
+  "How do I request a service or seller?",
 ];
 
 /** Renders the assistant reply's markdown links as real links, nothing else. */
@@ -108,7 +108,8 @@ export function AiChat() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Ask Godesi AI"
+        aria-label="Open chat with Godesi AI assistant"
+        aria-expanded={false}
         className="fab-anchor fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-3 text-sm font-bold text-white shadow-xl hover:brightness-110"
       >
         <span aria-hidden>✨</span> Ask Godesi
@@ -117,7 +118,11 @@ export function AiChat() {
   }
 
   return (
-    <div className="fab-anchor fixed bottom-4 right-4 z-40 flex h-[70vh] max-h-[560px] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div
+      role="dialog"
+      aria-label="Godesi AI assistant"
+      className="fab-anchor fixed bottom-4 right-4 z-40 flex h-[70vh] max-h-[560px] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+    >
       <div className="flex items-center justify-between bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-3 text-white">
         <div>
           <p className="text-sm font-bold">Godesi assistant</p>
@@ -228,10 +233,13 @@ export function AiChat() {
         className="flex gap-2 border-t border-slate-200 p-3"
       >
         <input
+          type="text"
+          name="chat_question"
+          aria-label="Ask Godesi AI assistant a question"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           maxLength={1000}
-          placeholder="Find a plumber in Pune…"
+          placeholder="Ask about Indian sweet shops, caterers, events, or deals…"
           className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm"
         />
         <button
