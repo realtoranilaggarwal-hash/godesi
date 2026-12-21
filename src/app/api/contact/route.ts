@@ -14,15 +14,14 @@ const hits = new Map<string, number[]>();
 
 function rateLimited(ip: string) {
   const now = Date.now();
-  if (hits.size > MAX_TRACKED_IPS) {
+  if (hits.size >= MAX_TRACKED_IPS && !hits.has(ip)) {
     hits.forEach((timestamps, key) => {
       const alive = timestamps.filter((at) => now - at < WINDOW_MS);
       if (alive.length === 0) hits.delete(key);
       else hits.set(key, alive);
     });
-    if (hits.size > MAX_TRACKED_IPS) {
-      const oldestKey = hits.keys().next().value;
-      if (oldestKey !== undefined) hits.delete(oldestKey);
+    if (hits.size >= MAX_TRACKED_IPS) {
+      return true;
     }
   }
   const recent = (hits.get(ip) ?? []).filter((at) => now - at < WINDOW_MS);
