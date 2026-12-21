@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { POST as chatPost } from "@/app/api/ai/chat/route";
+import { POST as contactPost } from "@/app/api/contact/route";
 import { siteUrl } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +9,7 @@ interface A2APart {
   kind?: string;
   type?: string;
   text?: string;
+  data?: Record<string, unknown>;
 }
 
 interface A2ARequest {
@@ -67,6 +69,79 @@ export async function POST(request: Request) {
     );
   }
 
+  const dataPart = rawParts.find(
+    (p): p is A2APart & { data: Record<string, unknown> } =>
+      Boolean(p) &&
+      typeof p === "object" &&
+      (p.kind === "data" || p.type === "data") &&
+      Boolean(p.data) &&
+      typeof p.data === "object" &&
+      !Array.isArray(p.data),
+  );
+
+  const forwardHeaders = new Headers({ "Content-Type": "application/json" });
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) forwardHeaders.set("x-forwarded-for", forwardedFor);
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) forwardHeaders.set("x-real-ip", realIp);
+  const origin = request.headers.get("origin");
+  if (origin) forwardHeaders.set("origin", origin);
+  const host = request.headers.get("host");
+  if (host) forwardHeaders.set("host", host);
+  const forwardedHost = request.headers.get("x-forwarded-host");
+  if (forwardedHost) forwardHeaders.set("x-forwarded-host", forwardedHost);
+
+  if (dataPart) {
+    const contactRes = await contactPost(
+      new Request(request.url, {
+        method: "POST",
+        headers: forwardHeaders,
+        body: JSON.stringify(dataPart.data),
+      }),
+    );
+    const contactData = (await contactRes.json().catch(() => null)) as {
+      ok?: boolean;
+      message?: string;
+      error?: string;
+    } | null;
+
+    if (contactRes.status === 429) {
+      return rpcError(id, -32029, contactData?.error || "Rate limit exceeded.", 429);
+    }
+    if (contactRes.status === 400) {
+      return rpcError(id, -32602, contactData?.error || "Invalid buyer enquiry data.", 400);
+    }
+    if (contactRes.status === 403) {
+      return rpcError(id, -32600, contactData?.error || "Origin not allowed.", 403);
+    }
+    if (!contactRes.ok || !contactData?.ok) {
+      return rpcError(
+        id,
+        -32603,
+        contactData?.error || "Unable to submit buyer enquiry right now.",
+        contactRes.status >= 500 ? contactRes.status : 503,
+      );
+    }
+
+    return NextResponse.json({
+      jsonrpc: "2.0",
+      id,
+      result: {
+        kind: "message",
+        messageId: crypto.randomUUID(),
+        role: "agent",
+        parts: [
+          {
+            kind: "text",
+            text:
+              contactData.message ||
+              "Thanks — your buyer enquiry has been submitted to the GoDesi team.",
+          },
+        ],
+      },
+    });
+  }
+
   const userText = rawParts
     .filter(
       (p): p is A2APart =>
@@ -84,16 +159,10 @@ export async function POST(request: Request) {
     return rpcError(
       id,
       -32602,
-      "params.message.parts must include at least one text part",
+      "params.message.parts must include at least one text or data part",
       400,
     );
   }
-
-  const forwardHeaders = new Headers({ "Content-Type": "application/json" });
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) forwardHeaders.set("x-forwarded-for", forwardedFor);
-  const realIp = request.headers.get("x-real-ip");
-  if (realIp) forwardHeaders.set("x-real-ip", realIp);
 
   const chatRes = await chatPost(
     new Request(request.url, {
