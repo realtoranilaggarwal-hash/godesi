@@ -142,12 +142,20 @@ export async function POST(request: Request) {
   });
 
   if (!sent) {
-    console.warn("CONTACT_API (email not configured or failed):", JSON.stringify({ name, email, topic, city }));
+    console.error("CONTACT_API email delivery failed:", JSON.stringify({ name, email, topic, city }));
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "We could not deliver your enquiry right now. Please try again shortly or email support@godesi.com.",
+      },
+      { status: 503 },
+    );
   }
 
   return NextResponse.json({
     ok: true,
-    emailed: Boolean(sent),
+    emailed: true,
     message:
       "Thanks — your request is with the GoDesi team. We reply within one business day (Mon–Sun 9:00 AM–8:00 PM ET).",
   });
