@@ -421,7 +421,7 @@ export const GUIDES: Guide[] = [
     description:
       "Discover 100% vegetarian Gujarati, Kathiyawadi, Jain, Rajasthani, and Punjabi snack makers, wholesalers, and caterers that ship across the USA.",
     category: "food-catering",
-    subcategories: ["food-catering-sweet-shops", "food-catering-catering"],
+    subcategories: ["food-catering-sweet-shops", "food-catering-caterers"],
     cities: [],
     cityLabel: "Nationwide USA",
     intro: [
@@ -450,7 +450,7 @@ export const GUIDES: Guide[] = [
     description:
       "Find Indian sweet shops and caterers on GoDesi for weddings, Diwali, and bulk event orders, plus how to request a tasting before ordering.",
     category: "food-catering",
-    subcategories: ["food-catering-sweet-shops", "food-catering-catering"],
+    subcategories: ["food-catering-sweet-shops", "food-catering-caterers"],
     cities: [],
     cityLabel: "Nationwide USA",
     intro: [
