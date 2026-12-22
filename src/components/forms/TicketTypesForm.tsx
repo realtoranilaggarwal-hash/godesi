@@ -88,7 +88,6 @@ function TicketTierRow({
       <div className="flex flex-wrap items-end gap-2">
         <form
           action={save}
-          noValidate
           className="flex flex-wrap items-end gap-2"
         >
           <input type="hidden" name="eventId" value={eventId} />
@@ -97,6 +96,7 @@ function TicketTierRow({
             <span>Ticket name</span>
             <input
               name="name"
+              required
               defaultValue={tier.name}
               aria-label="Ticket type name"
               className={`${inputClass} w-44`}
@@ -107,6 +107,7 @@ function TicketTierRow({
             <input
               name="price"
               type="number"
+              required
               min={0}
               step={1}
               defaultValue={tier.price}
@@ -119,7 +120,8 @@ function TicketTierRow({
             <input
               name="seatsTotal"
               type="number"
-              min={0}
+              required
+              min={tier.seatsTotal === 0 ? 0 : 1}
               step={1}
               defaultValue={tier.seatsTotal}
               aria-label="Total seats"
@@ -233,7 +235,6 @@ export function TicketTypesForm({
 
       <form
         action={add}
-        noValidate
         key={added.success ?? "new"}
         className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-white p-2.5"
       >
@@ -243,6 +244,7 @@ export function TicketTypesForm({
             <span>New ticket name</span>
             <input
               name="name"
+              required
               placeholder="e.g. Online seat"
               aria-label="New ticket type name"
               className={`${inputClass} w-44`}
@@ -253,6 +255,7 @@ export function TicketTypesForm({
             <input
               name="price"
               type="number"
+              required
               min={0}
               step={1}
               placeholder="0"
@@ -265,6 +268,7 @@ export function TicketTypesForm({
             <input
               name="seatsTotal"
               type="number"
+              required
               min={1}
               step={1}
               placeholder="50"

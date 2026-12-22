@@ -1160,18 +1160,23 @@ function addOneCalendarDay(isoDate: string): string {
   return next.toISOString().slice(0, 10);
 }
 
+function requiredInt(label: string) {
+  return z
+    .string()
+    .trim()
+    .min(1, `Enter ${label}.`)
+    .refine((v) => /^-?\d+$/.test(v), `${label[0].toUpperCase()}${label.slice(1)} must be a whole number.`)
+    .transform((v) => Number(v));
+}
+
 const tierSchema = z.object({
   name: z.string().trim().min(1, "Name the ticket type.").max(80),
-  price: z.coerce
-    .number()
-    .int("Price must be a whole number.")
-    .min(0, "A price cannot be negative.")
-    .max(1_000_000, "That price is too high — check the figure."),
-  seatsTotal: z.coerce
-    .number()
-    .int("Seats must be a whole number.")
-    .min(0, "Seats cannot be negative.")
-    .max(200_000, "That is more seats than any venue holds."),
+  price: requiredInt("a price")
+    .refine((n) => n >= 0, "A price cannot be negative.")
+    .refine((n) => n <= 1_000_000, "That price is too high — check the figure."),
+  seatsTotal: requiredInt("total seats")
+    .refine((n) => n >= 0, "Seats cannot be negative.")
+    .refine((n) => n <= 200_000, "That is more seats than any venue holds."),
   salesStart: isoDateField.optional().default(""),
   salesEnd: isoDateField.optional().default(""),
 });
@@ -1193,8 +1198,8 @@ export async function saveTicketTypeAction(
   }
   const parsed = tierSchema.safeParse({
     name: formData.get("name"),
-    price: formData.get("price"),
-    seatsTotal: formData.get("seatsTotal"),
+    price: String(formData.get("price") ?? ""),
+    seatsTotal: String(formData.get("seatsTotal") ?? ""),
     salesStart: String(formData.get("salesStart") ?? ""),
     salesEnd: String(formData.get("salesEnd") ?? ""),
   });
@@ -1223,8 +1228,11 @@ export async function saveTicketTypeAction(
   if (tierId && (!existingTier || existingTier.eventId !== event.id)) {
     return { error: "Ticket type not found." };
   }
-  if (!tierId && parsed.data.seatsTotal < 1) {
-    return { error: "A new ticket type needs at least one seat." };
+  if (
+    parsed.data.seatsTotal < 1 &&
+    !(existingTier && existingTier.seatsTotal === 0)
+  ) {
+    return { error: "A ticket type needs at least one seat." };
   }
   // Free online events skip the payout terms at posting, so the first paid
   // ticket type added by an organiser collects them. Admins/staff and edits to
@@ -1277,7 +1285,7 @@ export async function saveTicketTypeAction(
     });
   }
 
-  if (firstPaid) {
+  if (firstPaid && formData.get("acceptPayoutTerms") === "on") {
     await db.event.update({
       where: { id: event.id },
       data: { payoutTermsAt: new Date() },
