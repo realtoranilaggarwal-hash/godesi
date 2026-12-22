@@ -1767,7 +1767,10 @@ model Ticket {
   /// Question for the speaker typed at booking.
   question    String?
   /// When the morning-of reminder email went out.
-  remindedAt  DateTime?
+  remindedAt          DateTime?
+  /// Abandoned Stripe checkout reminder tracking (1st at ~10m, 2nd at ~20m, auto-release at 30m).
+  unpaidReminderCount Int          @default(0)
+  unpaidRemindedAt    DateTime?
   quantity    Int          @default(1)
   amountMinor Int          @default(0)
   currency    String       @default("INR")
