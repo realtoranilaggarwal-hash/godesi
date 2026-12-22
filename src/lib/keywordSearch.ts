@@ -50,9 +50,16 @@ const FILLER = new Set([
   "you",
 ]);
 
+function splitHashtagTokens(input: string) {
+  return input
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([a-zA-Z])(\d{2,})/g, "$1 $2")
+    .replace(/(\d{2,})([a-zA-Z])/g, "$1 $2");
+}
+
 /** "Domain registrars, where can I save money?" → ["domain", "registrar"]. */
 export function searchWords(input: string) {
-  const words = input
+  const words = splitHashtagTokens(input)
     .toLowerCase()
     .replace(/[^0-9a-z\u00C0-\u024F\u0900-\u097F\s-]/g, " ")
     .split(/\s+/)
@@ -89,12 +96,17 @@ async function search(query: string) {
   const words = searchWords(query);
   if (!words.length) return null;
   const now = new Date();
+  const stripped = query.replace(/^#/, "").trim();
+  const collapsed = stripped.replace(/\s+/g, "");
   const tagTerms = Array.from(
-    new Set([
-      ...words,
-      ...words.map((word) => `${word}s`),
-      query.replace(/^#/, ""),
-    ]),
+    new Set(
+      [
+        ...words,
+        ...words.map((word) => `${word}s`),
+        stripped,
+        collapsed,
+      ].filter(Boolean),
+    ),
   );
 
   const [links, deals, storeOffers, events, news, posts] = await Promise.all([
@@ -171,7 +183,7 @@ async function search(query: string) {
         ],
       },
       orderBy: { startsAt: "asc" },
-      take: 6,
+      take: 24,
       select: {
         id: true,
         slug: true,
@@ -265,10 +277,16 @@ async function search(query: string) {
       ...offer,
       endsAt: offer.endsAt?.toISOString() ?? null,
     })),
-    events: events.map((event) => ({
-      ...event,
-      startsAt: event.startsAt.toISOString(),
-    })),
+    events: byScore(
+      events,
+      (event) => [event.title, event.city],
+      words,
+    )
+      .slice(0, 6)
+      .map((event) => ({
+        ...event,
+        startsAt: event.startsAt.toISOString(),
+      })),
     news: news.map((item) => ({
       ...item,
       publishedAt: item.publishedAt.toISOString(),
@@ -309,7 +327,9 @@ const cachedSearch = cachedQuery(
 
 /** Links, deals, store coupons, events, news and blog posts that mention a keyword. */
 export async function keywordSearch(query: string) {
-  const results = await cachedSearch(query.trim().toLowerCase().slice(0, 80));
+  const results = await cachedSearch(
+    splitHashtagTokens(query.trim()).toLowerCase().slice(0, 80),
+  );
   if (!results) return null;
   return {
     ...results,

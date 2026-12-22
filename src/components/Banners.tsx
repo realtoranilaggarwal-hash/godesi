@@ -14,6 +14,7 @@ import { ActivityWall } from "@/components/ActivityWall";
 import { categoryPickerGroups } from "@/components/CategoryNav";
 import { TelegramJoin } from "@/components/TelegramJoin";
 import { HelpClipCard } from "@/components/HelpClipCard";
+import { LeftRailRadioPicker } from "@/components/QuickRadioPicker";
 import { CategoryTree } from "@/components/CategoryTree";
 import { DjsWikiCard } from "@/components/DjsWikiPromo";
 import { GodesiWikiCard } from "@/components/GodesiWikiPromo";
@@ -277,6 +278,8 @@ export async function SidebarBanners({
           {showCategories ? <CategoryTree groups={categories} /> : null}
 
           <SmallBanners embedded tree={false} show={4} />
+
+          <LeftRailRadioPicker />
 
           <HelpClipCard categorySlug={categorySlug} parentSlug={parentSlug} />
 

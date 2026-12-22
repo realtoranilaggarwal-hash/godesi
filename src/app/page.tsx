@@ -309,6 +309,7 @@ export default async function HomePage() {
                 <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
                   {[
                     "#godesi",
+                    "#NewYearEve2027",
                     "#IndiaDayParade",
                     "#Diwali",
                     "#H1B",

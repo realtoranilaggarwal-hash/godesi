@@ -16,6 +16,33 @@ import {
 const STORAGE_KEY = "godesi:live-media";
 const FREE_RADIO_KEY = "godesi:free-radio";
 
+const PLAYER_SPONSOR_ADS = [
+  {
+    id: "suhag",
+    badge: "Gold Sponsor",
+    title: "Suhag Jewelers — Iselin, NJ",
+    subtitle: "22KT Gold, 18KT Diamond & Bridal · (732) 283-1200",
+    href: "/business/suhag-jewelers-iselin",
+    image: "/banners/suhag/suhag-square.jpg",
+  },
+  {
+    id: "nye2027",
+    badge: "Featured Event",
+    title: "Grand New Year's Eve Party 2027",
+    subtitle: "Royal Albert's Palace · Live singer, 35+ dishes & open bar",
+    href: "/events/new-year-eves-party-2027-edison",
+    image: "/flyers/nye-2027-grand-party.jpg",
+  },
+  {
+    id: "marketing-shop",
+    badge: "GoDesi Shop",
+    title: "Custom Standees, Flags & Banners",
+    subtitle: "Designed with your logo & GoDesi QR, shipped to you",
+    href: "/marketing-shop?cat=flags",
+    image: "/images/shop/rollup-banner-stand.jpg",
+  },
+];
+
 /** Signed-out visitors get one radio station free; another needs an account. */
 function radioAllowed(request: LiveMediaRequest, signedIn: boolean) {
   if (signedIn || request.kind === "tv") return true;
@@ -39,8 +66,17 @@ export function LiveMediaPlayer({ signedIn }: { signedIn: boolean }) {
   const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(true);
   const [videoId, setVideoId] = useState<string | null>(null);
+  const [adIndex, setAdIndex] = useState(0);
   const tvFrame = useRef<HTMLIFrameElement | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (!request) return;
+    const timer = window.setInterval(() => {
+      setAdIndex((current) => (current + 1) % PLAYER_SPONSOR_ADS.length);
+    }, 25000);
+    return () => window.clearInterval(timer);
+  }, [request]);
 
   useEffect(() => {
     const stored = sessionStorage.getItem(STORAGE_KEY);
@@ -141,8 +177,8 @@ export function LiveMediaPlayer({ signedIn }: { signedIn: boolean }) {
   const inOptions = options.some((option) => option.id === request.id);
 
   return (
-    <div className="fab-anchor fixed bottom-32 right-3 z-40 w-[19rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl sm:bottom-16">
-      <div className="flex items-center justify-between gap-2 bg-slate-900 px-3 py-2 text-white">
+    <div className="fab-anchor fixed bottom-32 right-3 z-40 flex max-h-[calc(100dvh-9rem-var(--fab-offset,0px))] w-[19rem] max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto rounded-2xl border border-slate-300 bg-white shadow-2xl sm:bottom-16 sm:max-h-[calc(100dvh-5rem-var(--fab-offset,0px))]">
+      <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-2 bg-slate-900 px-3 py-2 text-white">
         <p className="truncate text-xs font-bold">
           {isTv ? "📺 " : "🎧 "}
           {title}
@@ -242,6 +278,45 @@ export function LiveMediaPlayer({ signedIn }: { signedIn: boolean }) {
           ))}
         </select>
       </div>
+
+      {(() => {
+        const ad = PLAYER_SPONSOR_ADS[adIndex % PLAYER_SPONSOR_ADS.length];
+        return (
+          <div className="border-t border-amber-200 bg-amber-50/80 px-2.5 py-2">
+            <Link
+              href={ad.href}
+              className="flex items-center gap-2.5 rounded-lg bg-white p-1.5 shadow-sm ring-1 ring-amber-200/80 transition hover:ring-amber-400"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={ad.image}
+                alt={ad.title}
+                className="h-10 w-10 shrink-0 rounded-md object-cover"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[9px] font-extrabold uppercase tracking-wider text-amber-700">
+                  Sponsored · {ad.badge}
+                </span>
+                <span className="block truncate text-xs font-bold text-slate-900">
+                  {ad.title}
+                </span>
+                <span className="block truncate text-[10px] text-slate-600">
+                  {ad.subtitle}
+                </span>
+              </span>
+            </Link>
+            <div className="mt-1 flex items-center justify-between px-0.5 text-[10px] text-slate-500">
+              <span>Ad {adIndex + 1}/{PLAYER_SPONSOR_ADS.length}</span>
+              <Link
+                href="/advertise"
+                className="font-semibold text-amber-800 hover:underline"
+              >
+                Advertise in Radio Player →
+              </Link>
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="flex items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold">
         <Link href="/live-radio" className="text-indigo-700 hover:underline">

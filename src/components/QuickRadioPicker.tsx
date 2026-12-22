@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 import {
   RADIO_STATIONS,
@@ -18,8 +18,9 @@ function playStation(station: RadioStation) {
   });
 }
 
-/** Compact live radio picker for the left navigation rail. */
+/** Compact live radio picker for the left navigation rail and sidebars. */
 export function LeftRailRadioPicker() {
+  const selectId = useId();
   const [selectedId, setSelectedId] = useState(RADIO_STATIONS[0]?.id ?? "");
   const current =
     RADIO_STATIONS.find((s) => s.id === selectedId) ?? RADIO_STATIONS[0];
@@ -45,11 +46,11 @@ export function LeftRailRadioPicker() {
       <p className="mt-1 text-[11px] text-slate-600">
         Pick a station &amp; listen while you browse.
       </p>
-      <label htmlFor="left-rail-radio-select" className="sr-only">
+      <label htmlFor={selectId} className="sr-only">
         Choose a GoDesi radio station
       </label>
       <select
-        id="left-rail-radio-select"
+        id={selectId}
         value={current.id}
         onChange={(e) => setSelectedId(e.target.value)}
         className="mt-2 w-full rounded-lg border border-emerald-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none"
