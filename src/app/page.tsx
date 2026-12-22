@@ -15,10 +15,8 @@ import { freshNewsCutoff } from "@/lib/news";
 import { SpaSpotlight } from "@/components/SpaSpotlight";
 import { ReferEarnTile } from "@/components/ReferEarnTile";
 import { WebsiteOfferTile } from "@/components/WebsiteOfferTile";
-import { ActivityWall, WallCard } from "@/components/ActivityWall";
-import { SocialWallCard } from "@/components/SocialWall";
+import { ActivityWall } from "@/components/ActivityWall";
 import { HASHTAG_LINKS, PLATFORM_LABELS, SOCIAL_TAG } from "@/lib/social";
-import { socialWallPosts } from "@/lib/socialQueries";
 import { wallItems } from "@/lib/wall";
 import { categoryPickerGroups } from "@/components/CategoryNav";
 import { AstroToday } from "@/components/AstroToday";
@@ -166,7 +164,6 @@ export default async function HomePage() {
     memberRows,
     fng,
     user,
-    buzzPosts,
     buzzLive,
   ] = await Promise.all([
     searchBusinesses({ take: 8, sort: "recent" }),
@@ -178,12 +175,8 @@ export default async function HomePage() {
     homeMembers(),
     cryptoFearGreed(),
     cachedCurrentUser(),
-    socialWallPosts(4),
-    wallItems(10),
+    wallItems(3),
   ]);
-  const buzzActivity = buzzLive
-    .filter((item) => !item.id.startsWith("social:"))
-    .slice(0, 6);
   // Cached rows come back JSON-serialised, so dates are strings again.
   const eventIds = new Set(eventRows.map((event) => event.id));
   const upcoming = [
@@ -341,55 +334,58 @@ export default async function HomePage() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-indigo-200 bg-gradient-to-b from-indigo-50/70 via-white to-white p-4 shadow-sm">
+              <section className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/80 via-white to-white p-3 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-black text-slate-900 sm:text-lg">
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-black text-slate-900 sm:text-base">
                       🌍 #{SOCIAL_TAG} — Community Buzz
                     </h2>
-                    <p className="text-xs text-slate-600">
-                      Live activity around GoDesi — new members, cards, events,
-                      local news &amp; featured #{SOCIAL_TAG} posts from across
-                      the web.
-                    </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <a
                       href={`https://x.com/intent/tweet?text=${encodeURIComponent(
                         `Listing my business on Godesi — the desi directory & marketplace: https://godesi.com #${SOCIAL_TAG}`,
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="whitespace-nowrap rounded-full border border-indigo-200 bg-white px-3 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-50"
+                      className="whitespace-nowrap rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"
                     >
                       Post with #{SOCIAL_TAG}
                     </a>
                     <Link
                       href="/buzz"
-                      className="whitespace-nowrap rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"
+                      className="whitespace-nowrap rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700"
                     >
-                      See all #{SOCIAL_TAG} buzz →
+                      Open #{SOCIAL_TAG} buzz →
                     </Link>
                   </div>
                 </div>
 
-                {buzzActivity.length ? (
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    {buzzActivity.map((item) => (
-                      <WallCard key={item.id} item={item} />
+                {buzzLive.length ? (
+                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                    {buzzLive.map((item) => (
+                      <Link
+                        key={item.id}
+                        href="/buzz"
+                        className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 transition hover:border-indigo-300 hover:bg-indigo-50/40"
+                      >
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs">
+                          {item.icon}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-bold text-slate-900">
+                            {item.title}
+                          </p>
+                          <p className="truncate text-[11px] text-slate-500">
+                            {item.text}
+                          </p>
+                        </div>
+                      </Link>
                     ))}
                   </div>
                 ) : null}
 
-                {buzzPosts.length ? (
-                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    {buzzPosts.map((post) => (
-                      <SocialWallCard key={post.id} post={post} />
-                    ))}
-                  </div>
-                ) : null}
-
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-indigo-100 pt-2.5 text-[11px] font-semibold">
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
                   <span className="text-slate-500">Follow #{SOCIAL_TAG}:</span>
                   {Object.entries(HASHTAG_LINKS).map(([platform, href]) => (
                     <a
@@ -397,7 +393,7 @@ export default async function HomePage() {
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700 hover:bg-slate-200"
+                      className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700 hover:bg-slate-200"
                     >
                       {PLATFORM_LABELS[platform as keyof typeof PLATFORM_LABELS]}{" "}
                       ↗
