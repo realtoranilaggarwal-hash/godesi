@@ -42,7 +42,7 @@ function SaveButton({
       form={formId}
       disabled={pending}
       title="Save changes to this ticket row"
-      className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
+      className="whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
     >
       {pending ? "Saving…" : "Save"}
     </button>
@@ -94,7 +94,7 @@ function RemoveButton({ seatsBooked }: { seatsBooked: number }) {
           ? "Removes this ticket type from the event page while keeping existing buyers' tickets"
           : "Delete this ticket type"
       }
-      className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+      className="whitespace-nowrap rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
     >
       {pending ? "…" : "Remove"}
     </button>
@@ -151,7 +151,7 @@ function TicketTierTableRow({
             required
             defaultValue={tier.name}
             aria-label="Ticket type name"
-            className={`${inputClass} w-full min-w-[180px] text-sm font-medium`}
+            className="w-full min-w-[230px] rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
             {tier.saleStatusLabel ? (
@@ -179,7 +179,7 @@ function TicketTierTableRow({
             </label>
           ) : null}
         </td>
-        <td className="p-2.5">
+        <td className="w-24 p-2.5">
           <input
             form={formId}
             name="seatsTotal"
@@ -190,16 +190,16 @@ function TicketTierTableRow({
             defaultValue={tier.seatsTotal}
             aria-label="Total qty"
             title="Increase this number and click Save to add more seats"
-            className={`${inputClass} w-20 text-center`}
+            className="w-20 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-center text-sm font-semibold tabular-nums text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
-          <div className="mt-1 text-center text-[11px] font-medium text-emerald-700">
+          <div className="mt-1 whitespace-nowrap text-center text-[11px] font-medium text-emerald-700">
             {seatsAvailable} left
           </div>
         </td>
-        <td className="p-2.5 text-center text-sm font-semibold text-slate-700">
+        <td className="w-16 p-2.5 text-center text-sm font-semibold tabular-nums text-slate-700">
           <span className="inline-block pt-2">{tier.seatsBooked}</span>
         </td>
-        <td className="p-2.5">
+        <td className="w-28 p-2.5">
           <input
             form={formId}
             name="price"
@@ -209,10 +209,10 @@ function TicketTierTableRow({
             step={1}
             defaultValue={tier.price}
             aria-label={`Price (${currency})`}
-            className={`${inputClass} w-24 text-right`}
+            className="w-24 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
         </td>
-        <td className="p-2.5">
+        <td className="w-40 p-2.5">
           <div className="flex flex-col gap-1">
             <input
               form={formId}
@@ -221,7 +221,7 @@ function TicketTierTableRow({
               defaultValue={tier.salesStartDate ?? ""}
               aria-label="Sale start date"
               title="Sale starts (optional)"
-              className={`${inputClass} w-36 py-1 text-xs`}
+              className="w-[144px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             />
             <input
               form={formId}
@@ -230,7 +230,7 @@ function TicketTierTableRow({
               defaultValue={tier.salesEndDate ?? ""}
               aria-label="Sale end date"
               title="Sale ends through (optional; after this date buyers see Sold out)"
-              className={`${inputClass} w-36 py-1 text-xs`}
+              className="w-[144px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             />
           </div>
         </td>
@@ -258,8 +258,8 @@ function TicketTierTableRow({
             />
           </label>
         </td>
-        <td className="p-2.5">
-          <div className="flex flex-wrap items-center justify-end gap-1 pt-1">
+        <td className="p-2.5 whitespace-nowrap">
+          <div className="flex flex-nowrap items-center justify-end gap-1 pt-1">
             <SaveButton formId={formId} pending={isSaving} />
             <form action={move}>
               <input type="hidden" name="eventId" value={eventId} />
@@ -325,17 +325,17 @@ export function TicketTypesForm({
 
       {tiers.length ? (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full border-collapse text-left text-sm">
+          <table className="w-full min-w-[960px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600">
                 <th className="p-2.5">Ticket name</th>
-                <th className="p-2.5 text-center">Total qty</th>
-                <th className="p-2.5 text-center">Sold</th>
-                <th className="p-2.5 text-right">Price ({currency})</th>
-                <th className="p-2.5">Sale dates</th>
-                <th className="p-2.5 text-center">Sold Out</th>
-                <th className="p-2.5 text-center">Hide</th>
-                <th className="p-2.5 text-right">Actions</th>
+                <th className="w-24 whitespace-nowrap p-2.5 text-center">Total qty</th>
+                <th className="w-16 whitespace-nowrap p-2.5 text-center">Sold</th>
+                <th className="w-28 whitespace-nowrap p-2.5 text-right">Price ({currency})</th>
+                <th className="w-40 whitespace-nowrap p-2.5">Sale dates</th>
+                <th className="w-20 whitespace-nowrap p-2.5 text-center">Sold Out</th>
+                <th className="w-16 whitespace-nowrap p-2.5 text-center">Hide</th>
+                <th className="whitespace-nowrap p-2.5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
