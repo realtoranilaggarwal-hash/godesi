@@ -69,7 +69,7 @@ export default async function VenuePage({
     permanentRedirect(venuePath(venue));
 
   const now = new Date();
-  const [upcoming, past] = await Promise.all([
+  const [upcoming, past, farmaishBoards] = await Promise.all([
     db.event.findMany({
       where: {
         venueRefId: venue.id,
@@ -94,6 +94,21 @@ export default async function VenuePage({
       include: {
         category: { select: { name: true, icon: true, color: true } },
         tiers: { select: { price: true } },
+      },
+    }),
+    db.farmaishBoard.findMany({
+      where: {
+        venueRefId: venue.id,
+        status: { in: ["OPEN", "PAUSED"] },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 4,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        performerName: true,
+        status: true,
       },
     }),
   ]);
@@ -198,6 +213,12 @@ export default async function VenuePage({
           <LinkButton href={eventPostUrlForVenue(venue)}>
             ➕ Post an event here
           </LinkButton>
+          <LinkButton
+            href={`/farmaish/new?venue=${encodeURIComponent(venue.slug ?? venue.id)}`}
+            variant="secondary"
+          >
+            🎤 Live Farmaish (QR)
+          </LinkButton>
         </div>
         <div className="mt-3">
           {canEditVenue(user, venue) ? (
@@ -229,6 +250,47 @@ export default async function VenuePage({
           className="mt-4"
         />
       </Card>
+
+      {farmaishBoards.length ? (
+        <section className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-fuchsia-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-black text-indigo-950">
+                🎤 Live Farmaish at {venue.name}
+              </h2>
+              <p className="text-xs text-slate-600">
+                Request songs, tip to boost priority, upvote crowd favorites,
+                and rate the performer live.
+              </p>
+            </div>
+            <Link
+              href={`/farmaish/new?venue=${encodeURIComponent(venue.slug ?? venue.id)}`}
+              className="text-xs font-bold text-indigo-700 hover:underline"
+            >
+              + Start a Farmaish board →
+            </Link>
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {farmaishBoards.map((board) => (
+              <Link
+                key={board.id}
+                href={`/farmaish/${board.slug}`}
+                className="flex items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-sm font-bold text-slate-900 shadow-sm hover:border-indigo-400"
+              >
+                <span className="truncate">
+                  {board.status === "OPEN" ? "🟢" : "⏸"} {board.title} —{" "}
+                  <span className="font-normal text-slate-600">
+                    {board.performerName}
+                  </span>
+                </span>
+                <span className="shrink-0 text-xs font-bold text-indigo-700">
+                  Request / QR →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {venue.halls.length ? (
         <section>

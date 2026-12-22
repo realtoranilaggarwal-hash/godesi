@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isClubOrganizer } from "@/lib/clubAccess";
+import { rememberVenue, venuePath } from "@/lib/venues";
 import { siteUrl } from "@/lib/format";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import {
@@ -87,8 +88,9 @@ export async function createFarmaishBoardAction(formData: FormData) {
   const performerType = PERFORMER_TYPES.some((t) => t.value === rawType)
     ? rawType
     : "SINGER";
-  const venue = cleanText(formData.get("venue"), 100) || null;
-  const city = cleanText(formData.get("city"), 80) || null;
+  const requestedVenueId = cleanText(formData.get("venueRefId"), 64) || null;
+  let venue = cleanText(formData.get("venue"), 100) || null;
+  let city = cleanText(formData.get("city"), 80) || null;
   const bio = cleanText(formData.get("bio"), 400) || null;
   const minTipUsd = Math.max(
     0,
@@ -115,6 +117,34 @@ export async function createFarmaishBoardAction(formData: FormData) {
     }
   }
 
+  let venueRefId: string | null = null;
+  let linkedVenuePath: string | null = null;
+  if (requestedVenueId) {
+    const foundVenue = await db.venue.findUnique({
+      where: { id: requestedVenueId },
+      select: { id: true, slug: true, name: true, city: true, state: true },
+    });
+    if (foundVenue) {
+      venueRefId = foundVenue.id;
+      venue = venue || foundVenue.name;
+      city =
+        city || [foundVenue.city, foundVenue.state].filter(Boolean).join(", ");
+      linkedVenuePath = venuePath(foundVenue);
+    }
+  } else if (venue && city) {
+    const [rawCity, rawState, rawCountry] = city
+      .split(",")
+      .map((s) => s.trim());
+    const savedVenue = await rememberVenue({
+      name: venue,
+      city: rawCity || city,
+      state: rawState || null,
+      country: rawCountry || null,
+    });
+    venueRefId = savedVenue.id;
+    linkedVenuePath = venuePath(savedVenue);
+  }
+
   const slug = await uniqueBoardSlug(`${performerName}-${title}`);
   const board = await db.farmaishBoard.create({
     data: {
@@ -129,11 +159,16 @@ export async function createFarmaishBoardAction(formData: FormData) {
       platformFeePct,
       createdById: user.id,
       clubId,
+      venueRefId,
     },
     select: { slug: true },
   });
 
   revalidatePath("/farmaish");
+  if (linkedVenuePath) {
+    revalidatePath(linkedVenuePath);
+    revalidatePath("/venues");
+  }
   redirect(`/farmaish/${board.slug}?created=1`);
 }
 

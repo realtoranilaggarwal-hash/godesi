@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { siteUrl } from "@/lib/format";
 import { stripeEnabled } from "@/lib/stripe";
+import { venuePath } from "@/lib/venues";
 import {
   canManageFarmaishBoard,
   confirmFarmaishTipFromSession,
@@ -69,6 +70,9 @@ export default async function FarmaishBoardPage({
       where: { slug: params.slug },
       include: {
         club: { select: { name: true, slug: true } },
+        venueRef: {
+          select: { id: true, slug: true, name: true, city: true, state: true },
+        },
         requests: {
           orderBy: [
             { tipCents: "desc" },
@@ -208,6 +212,14 @@ export default async function FarmaishBoardPage({
                 🎶 {board.club.name} →
               </Link>
             ) : null}
+            {board.venueRef ? (
+              <Link
+                href={venuePath(board.venueRef)}
+                className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-xs font-bold text-emerald-100 hover:bg-emerald-400/30"
+              >
+                🏛️ {board.venueRef.name} →
+              </Link>
+            ) : null}
           </div>
           <Link
             href="/farmaish"
@@ -220,9 +232,22 @@ export default async function FarmaishBoardPage({
         <h1 className="mt-3 text-2xl font-black sm:text-3xl">{board.title}</h1>
         <p className="mt-1 text-base font-bold text-amber-300">
           Featuring {board.performerName}
-          {board.venue || board.city
-            ? ` · ${[board.venue, board.city].filter(Boolean).join(", ")}`
-            : ""}
+          {board.venueRef ? (
+            <>
+              {" · "}
+              <Link
+                href={venuePath(board.venueRef)}
+                className="underline decoration-amber-300/60 underline-offset-4 hover:text-white"
+              >
+                {board.venue || board.venueRef.name}
+              </Link>
+              {board.city ? `, ${board.city}` : ""}
+            </>
+          ) : board.venue || board.city ? (
+            ` · ${[board.venue, board.city].filter(Boolean).join(", ")}`
+          ) : (
+            ""
+          )}
         </p>
         {board.bio ? (
           <p className="mt-2 max-w-2xl text-sm text-white/85">{board.bio}</p>

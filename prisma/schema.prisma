@@ -1546,10 +1546,11 @@ model Venue {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  events   Event[]
-  claims   VenueClaim[]
-  photos   VenuePhoto[]
-  bookings VenueBooking[]
+  events         Event[]
+  claims         VenueClaim[]
+  photos         VenuePhoto[]
+  bookings       VenueBooking[]
+  farmaishBoards FarmaishBoard[]
 
   @@unique([name, city])
   @@index([city])
@@ -4122,6 +4123,8 @@ model FarmaishBoard {
   createdBy      User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
   clubId         String?
   club           Club?             @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  venueRefId     String?
+  venueRef       Venue?            @relation(fields: [venueRefId], references: [id], onDelete: SetNull)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
@@ -4131,6 +4134,7 @@ model FarmaishBoard {
 
   @@index([createdById])
   @@index([clubId])
+  @@index([venueRefId])
   @@index([status, createdAt])
 }
 

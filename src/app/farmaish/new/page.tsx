@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { getCurrentUser, isStaff } from "@/lib/auth";
 import { createFarmaishBoardAction } from "@/app/actions/farmaish";
 import { PERFORMER_TYPES } from "@/lib/farmaish";
+import { venueSuggestions } from "@/lib/venues";
+import { FarmaishVenueFields } from "@/components/FarmaishVenueFields";
 import { Alert, Card, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -17,13 +19,15 @@ export const metadata: Metadata = {
 export default async function NewFarmaishBoardPage({
   searchParams,
 }: {
-  searchParams: { club?: string; error?: string };
+  searchParams: { club?: string; venue?: string; error?: string };
 }) {
   const user = await getCurrentUser();
   if (!user) {
-    const next = searchParams.club
-      ? `/farmaish/new?club=${encodeURIComponent(searchParams.club)}`
-      : "/farmaish/new";
+    const params = new URLSearchParams();
+    if (searchParams.club) params.set("club", searchParams.club);
+    if (searchParams.venue) params.set("venue", searchParams.venue);
+    const qs = params.toString();
+    const next = qs ? `/farmaish/new?${qs}` : "/farmaish/new";
     return (
       <div className="mx-auto max-w-xl space-y-4">
         <Card className="space-y-3">
@@ -51,23 +55,26 @@ export default async function NewFarmaishBoardPage({
     );
   }
 
-  const myClubs = await db.club.findMany({
-    where: isStaff(user)
-      ? undefined
-      : {
-          OR: [
-            { createdById: user.id },
-            {
-              members: {
-                some: { userId: user.id, role: "ORGANIZER", status: "ACTIVE" },
+  const [myClubs, venues] = await Promise.all([
+    db.club.findMany({
+      where: isStaff(user)
+        ? undefined
+        : {
+            OR: [
+              { createdById: user.id },
+              {
+                members: {
+                  some: { userId: user.id, role: "ORGANIZER", status: "ACTIVE" },
+                },
               },
-            },
-          ],
-        },
-    orderBy: { name: "asc" },
-    take: 100,
-    select: { id: true, slug: true, name: true, city: true },
-  });
+            ],
+          },
+      orderBy: { name: "asc" },
+      take: 100,
+      select: { id: true, slug: true, name: true, city: true },
+    }),
+    venueSuggestions(),
+  ]);
 
   let preselectedClub = searchParams.club
     ? myClubs.find((c) => c.slug === searchParams.club)
@@ -80,6 +87,35 @@ export default async function NewFarmaishBoardPage({
     if (extra) {
       myClubs.unshift(extra);
       preselectedClub = extra;
+    }
+  }
+
+  let preselectedVenue = searchParams.venue
+    ? venues.find(
+        (v) => v.slug === searchParams.venue || v.id === searchParams.venue,
+      )
+    : undefined;
+  if (!preselectedVenue && searchParams.venue) {
+    const extraVenue = await db.venue.findFirst({
+      where: {
+        OR: [{ slug: searchParams.venue }, { id: searchParams.venue }],
+      },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        city: true,
+        state: true,
+        country: true,
+        address: true,
+        mapsUrl: true,
+        website: true,
+        halls: true,
+      },
+    });
+    if (extraVenue) {
+      venues.unshift(extraVenue);
+      preselectedVenue = extraVenue;
     }
   }
 
@@ -171,39 +207,24 @@ export default async function NewFarmaishBoardPage({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="venue"
-                className="mb-1 block text-xs font-bold text-slate-700"
-              >
-                Venue (optional)
-              </label>
-              <input
-                id="venue"
-                name="venue"
-                maxLength={100}
-                placeholder="e.g. Royal Albert's Palace"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="city"
-                className="mb-1 block text-xs font-bold text-slate-700"
-              >
-                City (optional)
-              </label>
-              <input
-                id="city"
-                name="city"
-                maxLength={80}
-                defaultValue={preselectedClub?.city ?? user.location ?? ""}
-                placeholder="e.g. Edison, NJ"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
-              />
-            </div>
-          </div>
+          <FarmaishVenueFields
+            venues={venues.map((v) => ({
+              id: v.id,
+              slug: v.slug,
+              name: v.name,
+              city: v.city,
+              state: v.state,
+            }))}
+            defaultVenueId={preselectedVenue?.id}
+            defaultVenueName={preselectedVenue?.name}
+            defaultCity={
+              preselectedVenue
+                ? [preselectedVenue.city, preselectedVenue.state]
+                    .filter(Boolean)
+                    .join(", ")
+                : (preselectedClub?.city ?? "")
+            }
+          />
 
           {myClubs.length ? (
             <div>
