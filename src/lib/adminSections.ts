@@ -16,7 +16,7 @@ export type AdminSection = {
 };
 
 /** One desk per page — the panel used to be a single very long scroll. */
-export const ADMIN_SECTIONS: AdminSection[] = [
+const RAW_ADMIN_SECTIONS: AdminSection[] = [
   { href: "/admin", label: "Overview", icon: "📊", need: "admin" },
   { href: "/admin/listings", label: "Listings", icon: "🏪", need: "admin" },
   {
@@ -33,6 +33,12 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   },
   { href: "/admin/claims", label: "Claims", icon: "✋", need: "admin" },
   { href: "/admin/events", label: "Events", icon: "🎟️", need: "admin" },
+  {
+    href: "/dashboard/tickets?tab=events",
+    label: "Tickets & events",
+    icon: "🎫",
+    need: "events",
+  },
   {
     href: "/admin/events/wire",
     label: "Event wire",
@@ -119,6 +125,10 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   { href: "/admin/team", label: "Team", icon: "🔑", need: "admin" },
   { href: "/admin/handbook", label: "Handbook", icon: "📗", need: "staff" },
 ];
+
+export const ADMIN_SECTIONS: AdminSection[] = [...RAW_ADMIN_SECTIONS].sort(
+  (a, b) => a.label.localeCompare(b.label, "en", { sensitivity: "base" }),
+);
 
 type StaffUser = { role: Role; staffPermissions: string[] };
 

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
+import { can, getCurrentUser } from "@/lib/auth";
 import { formatMinor } from "@/lib/format";
 import { formatEventDate, seatsLeft } from "@/lib/events";
+import { LEGACY_EVENT_ZONE, wallClockIn } from "@/lib/time";
+import { tierWindowLabel } from "@/lib/ticketTiers";
 import { cancelEventAction, respondToTicketOfferAction } from "@/app/actions/events";
 import { Alert, Badge, Card, EmptyState, LinkButton } from "@/components/ui";
 import { TicketTypesForm } from "@/components/forms/TicketTypesForm";
@@ -29,6 +31,7 @@ export default async function MyTicketsPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/tickets");
+  const canManageAllEvents = user.role === "ADMIN" || can(user, "events");
 
   const [tickets, events, offlineClaims, pendingOffers, recentOffers] = await Promise.all([
     db.ticket.findMany({
@@ -48,18 +51,22 @@ export default async function MyTicketsPage({
       },
     }),
     db.event.findMany({
-      where: { organizerId: user.id },
+      where: canManageAllEvents ? {} : { organizerId: user.id },
       orderBy: { startsAt: "desc" },
+      take: canManageAllEvents ? 50 : undefined,
       include: {
         _count: { select: { tickets: true } },
-        tiers: { where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } }, orderBy: { sortOrder: "asc" } },
+        tiers: {
+          where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
+          orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        },
       },
     }),
     db.ticket.findMany({
       where: {
         status: "PENDING",
         payGroup: { not: null },
-        event: { organizerId: user.id },
+        ...(canManageAllEvents ? {} : { event: { organizerId: user.id } }),
       },
       orderBy: { createdAt: "asc" },
       include: {
@@ -236,6 +243,14 @@ export default async function MyTicketsPage({
                       ✏️ Edit
                     </Link>
                   )}
+                  {canManageAllEvents ? (
+                    <Link
+                      href={`/admin/events/${event.id}#ticket-buyers`}
+                      className="ml-2 text-sm font-semibold text-emerald-700 hover:underline"
+                    >
+                      🎟️ View buyers
+                    </Link>
+                  ) : null}
                   <p className="text-sm text-slate-500">
                     {formatEventDate(event.startsAt, event.timeZone)} ·{" "}
                     {event.seatsBooked}/{event.seatsTotal} booked ·{" "}
@@ -304,13 +319,26 @@ export default async function MyTicketsPage({
                   eventId={event.id}
                   currency={event.currency}
                   needsPayoutTerms={!event.payoutTermsAt}
-                  tiers={event.tiers.map((tier) => ({
-                    id: tier.id,
-                    name: tier.name,
-                    price: tier.price,
-                    seatsTotal: tier.seatsTotal,
-                    seatsBooked: tier.seatsBooked,
-                  }))}
+                  tiers={event.tiers.map((tier) => {
+                    const zone = event.timeZone || LEGACY_EVENT_ZONE;
+                    return {
+                      id: tier.id,
+                      name: tier.name,
+                      price: tier.price,
+                      seatsTotal: tier.seatsTotal,
+                      seatsBooked: tier.seatsBooked,
+                      salesStartDate: tier.salesStart
+                        ? wallClockIn(tier.salesStart, zone).date
+                        : null,
+                      salesEndDate: tier.salesEnd
+                        ? wallClockIn(new Date(tier.salesEnd.getTime() - 1), zone).date
+                        : null,
+                      saleStatusLabel: tierWindowLabel(tier, zone),
+                      saleEnded: Boolean(tier.salesEnd && tier.salesEnd <= new Date()),
+                      soldOut: tier.soldOut,
+                      hidden: tier.hidden,
+                    };
+                  })}
                 />
               }
             />

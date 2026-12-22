@@ -248,7 +248,7 @@ export async function releaseAssignedBalconyReservations(ticketIds: string[]) {
       (ticket) => ticket.tier && parseAssignedBalconySeat(ticket.tier.name),
     );
     if (!assigned.length) return;
-    let released = 0;
+    const releasedByEvent = new Map<string, number>();
     for (const ticket of assigned) {
       const claimed = await tx.ticket.updateMany({
         where: { id: ticket.id, status: "PENDING" },
@@ -259,13 +259,18 @@ export async function releaseAssignedBalconyReservations(ticketIds: string[]) {
         where: { id: ticket.tier!.id },
         data: { seatsBooked: { decrement: ticket.quantity } },
       });
-      released += ticket.quantity;
+      releasedByEvent.set(
+        ticket.eventId,
+        (releasedByEvent.get(ticket.eventId) ?? 0) + ticket.quantity,
+      );
     }
-    if (released > 0) {
-      await tx.event.update({
-        where: { id: assigned[0].eventId },
-        data: { seatsBooked: { decrement: released } },
-      });
+    for (const [eventId, released] of Array.from(releasedByEvent.entries())) {
+      if (released > 0) {
+        await tx.event.update({
+          where: { id: eventId },
+          data: { seatsBooked: { decrement: released } },
+        });
+      }
     }
   });
 }

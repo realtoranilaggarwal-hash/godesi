@@ -1767,7 +1767,10 @@ model Ticket {
   /// Question for the speaker typed at booking.
   question    String?
   /// When the morning-of reminder email went out.
-  remindedAt  DateTime?
+  remindedAt          DateTime?
+  /// Abandoned Stripe checkout reminder tracking (1st at ~10m, 2nd at ~20m, auto-release at 30m).
+  unpaidReminderCount Int          @default(0)
+  unpaidRemindedAt    DateTime?
   quantity    Int          @default(1)
   amountMinor Int          @default(0)
   currency    String       @default("INR")
@@ -2134,6 +2137,10 @@ model TicketTier {
   /// Optional sale window, e.g. early-bird prices until a date, late prices from one.
   salesStart   DateTime?
   salesEnd     DateTime?
+  /// Manually marked Sold Out by the organiser (shown as "Sold out" to buyers).
+  soldOut      Boolean     @default(false)
+  /// Hidden from the public event page while kept in the organiser's ticket table.
+  hidden       Boolean     @default(false)
   /// Short line under the name, e.g. "Table seating included".
   note         String?
   /// TICKET for entry tickets, SPONSOR for sponsorship packages (listed separately).

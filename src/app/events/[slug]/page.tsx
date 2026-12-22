@@ -441,8 +441,16 @@ export default async function EventPage({
           },
         })
       : 0;
+  const now = new Date();
+  const hasAnyTicketTiers = event.tiers.some(
+    (tier) =>
+      tier.kind !== "SPONSOR" &&
+      tier.kind !== "ARCHIVED" &&
+      tier.kind !== "ARCHIVED_SPONSOR",
+  );
   const ticketTiers = event.tiers.filter(
     (tier) =>
+      !tier.hidden &&
       tier.kind !== "SPONSOR" &&
       tier.kind !== "ARCHIVED" &&
       tier.kind !== "ARCHIVED_SPONSOR",
@@ -464,7 +472,9 @@ export default async function EventPage({
   const pushedHost = event.pushedFrom
     ? new URL(event.pushedFrom).hostname.replace(/^www\./, "")
     : "";
-  const sponsorTiers = event.tiers.filter((tier) => tier.kind === "SPONSOR");
+  const sponsorTiers = event.tiers.filter(
+    (tier) => !tier.hidden && tier.kind === "SPONSOR",
+  );
   const poolLeft = pooledSeatsLeft(event, event.tiers);
   const ticketSeatsLeft = (tier: (typeof ticketTiers)[number]) =>
     Math.min(tierSeatsLeft(tier, event.tiers), poolLeft ?? Infinity);
@@ -1117,18 +1127,28 @@ export default async function EventPage({
                               </span>
                             ) : null}
                             <span className="block text-xs text-slate-500">
-                              {[
-                                tierWindowLabel(tier, event.timeZone),
-                                onSale
+                              {(() => {
+                                const windowText = tierWindowLabel(
+                                  tier,
+                                  event.timeZone,
+                                  now,
+                                  { forBuyer: true },
+                                );
+                                const seatsText = onSale
                                   ? ticketSeatsLeft(tier)
                                     ? hideCounts
                                       ? null
                                       : `${ticketSeatsLeft(tier)} left`
                                     : "Sold out"
-                                  : null,
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
+                                  : null;
+                                const parts = [
+                                  windowText,
+                                  seatsText && seatsText !== windowText
+                                    ? seatsText
+                                    : null,
+                                ].filter(Boolean);
+                                return parts.join(" · ");
+                              })()}
                             </span>
                           </span>
                           <span className="shrink-0 font-black text-indigo-700">
@@ -1609,6 +1629,13 @@ export default async function EventPage({
                   It takes a minute, and you come straight back here to buy.
                 </p>
               </div>
+            ) : hasAnyTicketTiers &&
+              ticketTiers.filter(
+                (tier) => !tier.salesStart || tier.salesStart <= now,
+              ).length === 0 ? (
+              <p className="mt-3 text-sm font-medium text-slate-600">
+                Tickets are currently unavailable. Check back soon.
+              </p>
             ) : (
               <div className="mt-3">
                 <TicketForm
@@ -1630,12 +1657,12 @@ export default async function EventPage({
                     zelleQr,
                   }}
                   tiers={ticketTiers
-                    .filter((tier) => tierOnSale(tier))
+                    .filter((tier) => !tier.salesStart || tier.salesStart <= now)
                     .map((tier) => ({
                       id: tier.id,
                       name: tier.name,
                       price: effectiveTierPrice(tier),
-                      seatsLeft: ticketSeatsLeft(tier),
+                      seatsLeft: tierOnSale(tier, now) ? ticketSeatsLeft(tier) : 0,
                     }))}
                   promoCodesHref={
                     sponsors.some((sponsor) => sponsor.coupon?.active)

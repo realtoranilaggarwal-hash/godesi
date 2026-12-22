@@ -39,7 +39,7 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
     title: "Thank You Suhag Jewelers — Official Gold Sponsor of NYE 2027!",
     excerpt:
       "A heartfelt thank you to Suhag Jewelers on Oak Tree Road, Iselin NJ — our proud Official Gold Sponsor helping bring the Grand New Year's Eve 2027 celebration to life.",
-    image: "/banners/suhag/suhag-logo.png",
+    image: "/banners/suhag/suhag-square.jpg",
     bannerImage: "/banners/suhag/suhag-728x90.png",
     featured: true,
     ctaLabel: "Visit Suhag Jewelers",
@@ -58,7 +58,7 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
     title: "What Is the $75 GoDesi Pass? Club-Style Balcony Ticket + 1-Year VIP Community Access",
     excerpt:
       "Seeing the $75 GoDesi Pass and wondering what the deal is? Here is everything included on New Year's Eve — plus how every ticket buyer gets 1 year of first-preference invites, negotiated discounts, and shared artist passes.",
-    image: "/flyers/nye-2027-singles.jpg",
+    image: "/flyers/nye-2027-balcony-pass-v3.jpg",
     bannerImage: "/venue/big-ball-room/big-ball-room-5.jpg",
     ctaLabel: "Read Full GoDesi Pass Guide",
     ctaHref: "/blog/what-is-godesi-pass",
