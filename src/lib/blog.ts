@@ -98,7 +98,7 @@ Stop by their Oak Tree Road showroom before the New Year's Eve celebrations or e
     title: "What Is the $75 GoDesi Pass? Club-Style Balcony Ticket + 1-Year VIP Community Access",
     excerpt:
       "Seeing the $75 GoDesi Pass and wondering what the deal is? Here is everything included on New Year's Eve — plus how every ticket buyer gets 1 year of first-preference invites, negotiated discounts, and shared artist passes.",
-    coverUrl: "/flyers/nye-2027-singles.jpg",
+    coverUrl: "/flyers/nye-2027-balcony-pass-v3.jpg",
     tags: ["godesi-pass", "nye-2027", "events", "edison-nj"],
     publishedAt: new Date("2026-12-18T16:00:00Z"),
     author: { name: "GoDesi Team" },
