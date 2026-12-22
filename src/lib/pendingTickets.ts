@@ -7,10 +7,12 @@ import { escapeHtml, sendEmail } from "@/lib/email";
 import { formatMinor, siteUrl } from "@/lib/format";
 import { getStripe } from "@/lib/stripe";
 
-const REMINDER_AFTER_MS = 30 * 60 * 1000;
-const EXPIRE_AFTER_MS = 2 * 60 * 60 * 1000;
-/** Extra 5m buffer past Stripe Checkout's 2h expires_at so no late webhook races a delete. */
-const DELETE_GRACE_MS = 5 * 60 * 1000;
+const FIRST_REMINDER_AFTER_MS = 10 * 60 * 1000;
+const SECOND_REMINDER_AFTER_MS = 20 * 60 * 1000;
+const MIN_GAP_BETWEEN_REMINDERS_MS = 5 * 60 * 1000;
+const HOLD_MS = 30 * 60 * 1000;
+/** Extra 2m buffer past Stripe Checkout's 31m expires_at so no late webhook races a delete. */
+const EXPIRE_AFTER_MS = 33 * 60 * 1000;
 
 function checkoutSessionId(reference: string | null): string | null {
   if (!reference || !reference.startsWith("cs_")) return null;
@@ -38,37 +40,38 @@ function orderedSessionTicketIds(
 }
 
 /**
- * Runs every 15 minutes from /api/cron/bookings-expire:
- * 1. Sends one reminder email for unpaid Stripe ticket checkouts that have been
- *    pending 30m–2h for an upcoming event, linking directly to the open Stripe
- *    Checkout session when available so held seats stay payable.
- * 2. Verifies Stripe status before expiring holds older than 2h 5m: paid
- *    sessions are confirmed instead of deleted, open sessions are expired on
- *    Stripe first, and unpaid holds are released and removed.
+ * Runs every 5 minutes from /api/cron/bookings-expire:
+ * 1. Sends up to 2 reminder emails for unpaid Stripe ticket checkouts on
+ *    upcoming events — Reminder #1 after 10m and Reminder #2 (final) after 20m —
+ *    linking directly to the open Stripe Checkout session when available.
+ * 2. After the 30m hold (at 33m, past Stripe's 31m expires_at), verifies Stripe
+ *    status: paid sessions are confirmed instead of deleted, open sessions are
+ *    expired on Stripe first, and unpaid holds are released and removed.
  * Zelle, Venmo, and other offline payment claims are never touched here so
  * organisers can review and approve them manually.
  */
 export async function processPendingStripeTickets(now = new Date()) {
-  const remindBefore = new Date(now.getTime() - REMINDER_AFTER_MS);
-  const remindAfter = new Date(now.getTime() - EXPIRE_AFTER_MS);
-  const expireBefore = new Date(
-    now.getTime() - EXPIRE_AFTER_MS - DELETE_GRACE_MS,
-  );
+  const firstRemindBefore = new Date(now.getTime() - FIRST_REMINDER_AFTER_MS);
+  const holdCutoff = new Date(now.getTime() - HOLD_MS);
+  const expireBefore = new Date(now.getTime() - EXPIRE_AFTER_MS);
   const stripe = process.env.STRIPE_SECRET_KEY ? getStripe() : null;
 
-  // 1. Send one abandoned-checkout reminder per checkout session (or buyer+event) for 30m–2h old holds.
+  // 1. Send up to 2 reminders (at ~10m and ~20m) within the 30m hold window.
   const toRemind = await db.ticket.findMany({
     where: {
       status: "PENDING",
       provider: "stripe",
-      remindedAt: null,
-      createdAt: { lte: remindBefore, gte: remindAfter },
+      unpaidReminderCount: { lt: 2 },
+      createdAt: { lte: firstRemindBefore, gt: holdCutoff },
       event: { startsAt: { gt: now }, status: "APPROVED" },
     },
     select: {
       id: true,
       eventId: true,
       reference: true,
+      createdAt: true,
+      unpaidReminderCount: true,
+      unpaidRemindedAt: true,
       buyerName: true,
       buyerEmail: true,
       quantity: true,
@@ -93,8 +96,32 @@ export async function processPendingStripeTickets(now = new Date()) {
   let confirmedFromStripe = 0;
   for (const rows of Array.from(remindGroups.values())) {
     const first = rows[0];
+    const ageMs = now.getTime() - first.createdAt.getTime();
+    const sentCount = Math.max(...rows.map((r) => r.unpaidReminderCount));
+    const lastRemindedAt = rows.reduce<Date | null>(
+      (latest, r) =>
+        r.unpaidRemindedAt && (!latest || r.unpaidRemindedAt > latest)
+          ? r.unpaidRemindedAt
+          : latest,
+      null,
+    );
+
+    let nextStage: 1 | 2 | null = null;
+    if (sentCount === 0 && ageMs >= FIRST_REMINDER_AFTER_MS) {
+      nextStage = ageMs >= SECOND_REMINDER_AFTER_MS ? 2 : 1;
+    } else if (
+      sentCount === 1 &&
+      ageMs >= SECOND_REMINDER_AFTER_MS &&
+      (!lastRemindedAt ||
+        now.getTime() - lastRemindedAt.getTime() >= MIN_GAP_BETWEEN_REMINDERS_MS)
+    ) {
+      nextStage = 2;
+    }
+    if (!nextStage) continue;
+
     const sessionId = checkoutSessionId(first.reference);
     let checkoutUrl = `${siteUrl()}/events/${first.event.slug}#tickets`;
+    let sessionExpiresAtMs: number | null = null;
 
     if (sessionId && stripe) {
       try {
@@ -121,16 +148,23 @@ export async function processPendingStripeTickets(now = new Date()) {
         if (session.url) {
           checkoutUrl = session.url;
         }
+        if (session.expires_at) {
+          sessionExpiresAtMs = session.expires_at * 1000;
+        }
       } catch {
         // Fall back to event ticket link if Stripe lookup fails transiently.
       }
     }
 
     const ids = rows.map((r) => r.id);
-    // Atomically claim the reminder slot so overlapping cron runs never double-email.
+    // Atomically advance the reminder count so overlapping cron runs never double-email.
     const claimed = await db.ticket.updateMany({
-      where: { id: { in: ids }, status: "PENDING", remindedAt: null },
-      data: { remindedAt: now },
+      where: {
+        id: { in: ids },
+        status: "PENDING",
+        unpaidReminderCount: { lt: nextStage },
+      },
+      data: { unpaidReminderCount: nextStage, unpaidRemindedAt: now },
     });
     if (claimed.count === 0) continue;
 
@@ -139,23 +173,36 @@ export async function processPendingStripeTickets(now = new Date()) {
     const ticketSummary = rows
       .map((r) => `${r.quantity} × ${r.tier?.name ?? "Ticket"}`)
       .join(", ");
+    const isFinal = nextStage === 2;
+    const deadlineMs =
+      sessionExpiresAtMs ?? first.createdAt.getTime() + HOLD_MS;
+    const minsLeft = Math.max(
+      1,
+      Math.ceil((deadlineMs - now.getTime()) / 60_000),
+    );
+    const subject = isFinal
+      ? `Final reminder: finish your tickets for ${first.event.title}`
+      : `Finish your tickets for ${first.event.title}`;
+    const timingLine = isFinal
+      ? `This is your final reminder — your unpaid ticket hold expires in about <strong>${minsLeft} minute${minsLeft === 1 ? "" : "s"}</strong>, after which the seats will be released automatically.`
+      : "We hold unpaid card checkouts for <strong>30 minutes</strong> before releasing the seats automatically.";
 
     const html = `
       <p>Hi ${escapeHtml(first.buyerName || "there")},</p>
       <p>You started booking <strong>${escapeHtml(ticketSummary)}</strong> (${totalQty} seat${totalQty === 1 ? "" : "s"}, ${escapeHtml(formatMinor(totalMinor, first.currency))}) for <strong>${escapeHtml(first.event.title)}</strong> on GoDesi, and payment wasn&apos;t completed yet.</p>
-      <p>We hold unpaid card checkouts for <strong>2 hours</strong> before releasing the seats automatically.</p>
+      <p>${timingLine}</p>
       <p><a href="${escapeHtml(checkoutUrl)}" style="display:inline-block;padding:10px 18px;background:#4f46e5;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600;">Complete your booking →</a></p>
       <p style="font-size:12px;color:#64748b;">If you already paid by Zelle/Venmo or no longer need these tickets, you can ignore this message.</p>
     `;
     const sent = await sendEmail({
       to: first.buyerEmail,
-      subject: `Finish your tickets for ${first.event.title}`,
+      subject,
       html,
     });
     if (sent) reminded += 1;
   }
 
-  // 2. Verify Stripe status, then release & delete unpaid Stripe holds older than 2h 5m.
+  // 2. Verify Stripe status, then release & delete unpaid Stripe holds older than 33m.
   const expired = await db.ticket.findMany({
     where: {
       status: "PENDING",
@@ -204,6 +251,10 @@ export async function processPendingStripeTickets(now = new Date()) {
           continue;
         }
         if (session.status === "open") {
+          // Respect longer pre-rollout Stripe Checkout expirations instead of cutting them short.
+          if (session.expires_at && session.expires_at * 1000 > now.getTime()) {
+            continue;
+          }
           await stripe.checkout.sessions.expire(sessionId);
         }
       } catch {

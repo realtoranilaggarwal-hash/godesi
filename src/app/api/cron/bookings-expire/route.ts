@@ -5,7 +5,7 @@ import { processPendingStripeTickets } from "@/lib/pendingTickets";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** Every 15 min (see vercel.json): expires unanswered bookings and unpaid Stripe ticket holds. */
+/** Every 5 min (see vercel.json): expires unanswered bookings and unpaid Stripe ticket holds. */
 function authorized(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return false;
