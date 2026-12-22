@@ -53,6 +53,9 @@ const FILLER = new Set([
 /** "Domain registrars, where can I save money?" → ["domain", "registrar"]. */
 export function searchWords(input: string) {
   const words = input
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([a-zA-Z])(\d)/g, "$1 $2")
+    .replace(/(\d)([a-zA-Z])/g, "$1 $2")
     .toLowerCase()
     .replace(/[^0-9a-z\u00C0-\u024F\u0900-\u097F\s-]/g, " ")
     .split(/\s+/)
@@ -171,7 +174,7 @@ async function search(query: string) {
         ],
       },
       orderBy: { startsAt: "asc" },
-      take: 6,
+      take: 24,
       select: {
         id: true,
         slug: true,
@@ -265,10 +268,16 @@ async function search(query: string) {
       ...offer,
       endsAt: offer.endsAt?.toISOString() ?? null,
     })),
-    events: events.map((event) => ({
-      ...event,
-      startsAt: event.startsAt.toISOString(),
-    })),
+    events: byScore(
+      events,
+      (event) => [event.title, event.city],
+      words,
+    )
+      .slice(0, 6)
+      .map((event) => ({
+        ...event,
+        startsAt: event.startsAt.toISOString(),
+      })),
     news: news.map((item) => ({
       ...item,
       publishedAt: item.publishedAt.toISOString(),

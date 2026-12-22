@@ -11,6 +11,7 @@ import { EmptyState, inputClass } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 const SUGGESTIONS = [
+  "#NewYearEve2027",
   "#IndiaDayParade",
   "#Diwali",
   "#H1B",
@@ -77,7 +78,8 @@ export default async function TrendingPage({
   ]);
   const word = tag.replace(/^#/, "");
   const localCount = local
-    ? local.news.length +
+    ? local.events.length +
+      local.news.length +
       local.posts.length +
       local.chatter.length +
       local.deals.length +
@@ -101,7 +103,7 @@ export default async function TrendingPage({
             <input
               name="tag"
               defaultValue={tag}
-              placeholder="#IndiaDayParade, #H1B, Edison NJ…"
+              placeholder="#NewYearEve2027, #IndiaDayParade, Edison NJ…"
               aria-label="Hashtag or keyword"
               className={`${inputClass} max-w-sm flex-1 text-slate-900`}
             />
@@ -156,7 +158,7 @@ export default async function TrendingPage({
             <KeywordMatches
               term={tag}
               results={local}
-              show={["chatter", "news", "posts", "deals"]}
+              show={["events", "chatter", "news", "posts", "deals"]}
             />
             {local.links.length ? (
               <p className="text-sm text-slate-600">
