@@ -75,7 +75,48 @@ type PublicEvent = {
 export function eventJson(event: PublicEvent, ref?: string) {
   const base = siteUrl();
   const suffix = ref ? `?ref=${encodeURIComponent(ref)}` : "";
-  const seatsLeft = Math.max(event.seatsTotal - event.seatsBooked, 0);
+  const now = new Date();
+  const visibleTiers = event.tiers.filter(
+    (tier) =>
+      !tier.hidden &&
+      tier.kind !== "ARCHIVED" &&
+      tier.kind !== "ARCHIVED_SPONSOR",
+  );
+  const serializedTiers = visibleTiers.map((tier) => ({
+    name: tier.name,
+    price: tier.price,
+    salesStart: tier.salesStart ?? null,
+    seatsLeft: tierOnSale(
+      {
+        salesStart: tier.salesStart ?? null,
+        salesEnd: tier.salesEnd ?? null,
+        kind: tier.kind,
+        soldOut: tier.soldOut,
+        hidden: tier.hidden,
+      },
+      now,
+    )
+      ? Math.max(tier.seatsTotal - tier.seatsBooked, 0)
+      : 0,
+  }));
+  const rawSeatsLeft = Math.max(event.seatsTotal - event.seatsBooked, 0);
+  const hasUpcomingTier = visibleTiers.some((tier) => {
+    if (tier.soldOut) return false;
+    const start = tier.salesStart ? new Date(tier.salesStart) : null;
+    return (
+      Boolean(start && start > now) &&
+      Math.max(tier.seatsTotal - tier.seatsBooked, 0) > 0
+    );
+  });
+  const seatsLeft = visibleTiers.length
+    ? Math.min(
+        rawSeatsLeft,
+        serializedTiers.reduce((sum, tier) => sum + tier.seatsLeft, 0),
+      )
+    : rawSeatsLeft;
+  const soldOut = visibleTiers.length
+    ? seatsLeft === 0 && !hasUpcomingTier
+    : event.seatsTotal > 0 && seatsLeft === 0;
 
   return {
     slug: event.slug,
@@ -105,7 +146,7 @@ export function eventJson(event: PublicEvent, ref?: string) {
     currency: event.currency,
     seatsTotal: event.seatsTotal,
     seatsLeft,
-    soldOut: event.seatsTotal > 0 && seatsLeft === 0,
+    soldOut,
     categorySlug: event.categorySlug,
     categorySlugs: event.categorySlugs,
     organizer: event.business?.name ?? event.organizer?.name ?? null,
@@ -114,21 +155,7 @@ export function eventJson(event: PublicEvent, ref?: string) {
       : null,
     speakers: event.speakers,
     sessions: event.sessions,
-    tiers: event.tiers
-      .filter((tier) => !tier.hidden)
-      .map((tier) => ({
-        name: tier.name,
-        price: tier.price,
-        seatsLeft: tierOnSale({
-          salesStart: tier.salesStart ?? null,
-          salesEnd: tier.salesEnd ?? null,
-          kind: tier.kind,
-          soldOut: tier.soldOut,
-          hidden: tier.hidden,
-        })
-          ? Math.max(tier.seatsTotal - tier.seatsBooked, 0)
-          : 0,
-      })),
+    tiers: serializedTiers,
     /** Organiser-approved sponsors only; no private contact details. */
     sponsors: (event.sponsors ?? [])
       .filter((sponsor) => sponsor.status === "APPROVED")
