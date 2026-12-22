@@ -9,7 +9,9 @@ import { AdminEventForm } from "@/components/forms/AdminEventForm";
 import { venueSuggestions } from "@/lib/venues";
 import { TicketTypesForm } from "@/components/forms/TicketTypesForm";
 import { LEGACY_EVENT_ZONE, wallClockIn } from "@/lib/time";
-import { Card, inputClass } from "@/components/ui";
+import { tierWindowLabel } from "@/lib/ticketTiers";
+import { Badge, Card, inputClass } from "@/components/ui";
+import { formatMinor } from "@/lib/format";
 import { EDIT_SPEAKERS, speakerDefaults } from "@/lib/eventSpeakers";
 import { reviewPartnerAction } from "@/app/actions/events";
 
@@ -28,7 +30,7 @@ export default async function AdminEditEventPage({
   // moderator without it was shown forms every submit refused.
   if (!can(user, "events")) redirect(deskFallback(user, "Edit event"));
 
-  const [event, categories, venues] = await Promise.all([
+  const [event, categories, venues, tickets, ticketTotals] = await Promise.all([
     db.event.findUnique({
       where: { id: params.id },
       include: {
@@ -43,6 +45,9 @@ export default async function AdminEditEventPage({
             price: true,
             seatsTotal: true,
             seatsBooked: true,
+            salesStart: true,
+            salesEnd: true,
+            kind: true,
           },
         },
         _count: { select: { tickets: true } },
@@ -51,8 +56,48 @@ export default async function AdminEditEventPage({
     }),
     getCategoryTree(),
     venueSuggestions(),
+    db.ticket.findMany({
+      where: { eventId: params.id },
+      orderBy: { createdAt: "desc" },
+      take: 500,
+      select: {
+        id: true,
+        code: true,
+        buyerName: true,
+        buyerEmail: true,
+        buyerPhone: true,
+        quantity: true,
+        amountMinor: true,
+        currency: true,
+        provider: true,
+        status: true,
+        createdAt: true,
+        tier: { select: { name: true } },
+      },
+    }),
+    db.ticket.groupBy({
+      by: ["status", "currency"],
+      where: { eventId: params.id },
+      _count: true,
+      _sum: { quantity: true, amountMinor: true },
+    }),
   ]);
   if (!event) notFound();
+
+  const confirmedRows = ticketTotals.filter((r) => r.status === "CONFIRMED");
+  const confirmedOrdersCount = confirmedRows.reduce((sum, r) => sum + r._count, 0);
+  const confirmedSeats = confirmedRows.reduce(
+    (sum, r) => sum + (r._sum.quantity ?? 0),
+    0,
+  );
+  const confirmedRevenueLabel =
+    confirmedRows
+      .filter((r) => (r._sum.amountMinor ?? 0) > 0)
+      .map((r) => formatMinor(r._sum.amountMinor ?? 0, r.currency))
+      .join(" + ") || formatMinor(0, event.currency);
+  const pendingOrdersCount = ticketTotals
+    .filter((r) => r.status === "PENDING")
+    .reduce((sum, r) => sum + r._count, 0);
 
   // The form shows the times as the event's own town states them.
   const zone = event.timeZone || LEGACY_EVENT_ZONE;
@@ -72,10 +117,115 @@ export default async function AdminEditEventPage({
             {event.seatsTotal} seats
           </p>
         </div>
-        <div className="flex gap-3 text-sm font-semibold text-indigo-600">
+        <div className="flex flex-wrap gap-3 text-sm font-semibold text-indigo-600">
+          <a href="#ticket-buyers">Ticket buyers ({event._count.tickets})</a>
           <Link href={`/events/${event.slug}`}>View public page</Link>
-          <Link href="/admin">Back to admin</Link>
+          <Link href="/admin/events">All events</Link>
         </div>
+      </div>
+
+      <div id="ticket-buyers" className="scroll-mt-24">
+        <Card>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-bold">🎟️ Ticket buyers &amp; sales</h2>
+              <p className="text-sm text-slate-600">
+                {confirmedOrdersCount} confirmed order
+                {confirmedOrdersCount === 1 ? "" : "s"} · {confirmedSeats}{" "}
+                seat{confirmedSeats === 1 ? "" : "s"} ·{" "}
+                <strong>{confirmedRevenueLabel}</strong>
+                {pendingOrdersCount > 0
+                  ? ` · ${pendingOrdersCount} pending`
+                  : ""}
+                {event._count.tickets > tickets.length
+                  ? ` · showing latest ${tickets.length} of ${event._count.tickets}`
+                  : ""}
+              </p>
+            </div>
+          </div>
+          {tickets.length === 0 ? (
+            <p className="mt-3 text-sm text-slate-500">
+              No tickets sold on GoDesi for this event yet.
+            </p>
+          ) : (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="py-2 pr-3 font-semibold">Date</th>
+                    <th className="py-2 pr-3 font-semibold">Buyer</th>
+                    <th className="py-2 pr-3 font-semibold">Ticket</th>
+                    <th className="py-2 pr-3 font-semibold">Qty</th>
+                    <th className="py-2 pr-3 font-semibold">Amount</th>
+                    <th className="py-2 pr-3 font-semibold">Method</th>
+                    <th className="py-2 pr-3 font-semibold">Status</th>
+                    <th className="py-2 font-semibold">Code</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {tickets.map((t) => (
+                    <tr key={t.id} className="align-top">
+                      <td className="whitespace-nowrap py-2 pr-3 text-slate-600">
+                        {t.createdAt.toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          timeZone: zone,
+                        })}{" "}
+                        {t.createdAt.toLocaleTimeString("en-US", {
+                          hour: "numeric",
+                          minute: "2-digit",
+                          timeZone: zone,
+                        })}
+                      </td>
+                      <td className="py-2 pr-3">
+                        <p className="font-semibold text-slate-900">
+                          {t.buyerName}
+                        </p>
+                        <p className="text-slate-600">{t.buyerEmail}</p>
+                        {t.buyerPhone ? (
+                          <p className="text-slate-500">{t.buyerPhone}</p>
+                        ) : null}
+                      </td>
+                      <td className="py-2 pr-3 text-slate-700">
+                        {t.tier?.name ?? "Standard"}
+                      </td>
+                      <td className="whitespace-nowrap py-2 pr-3 font-semibold">
+                        {t.quantity}
+                      </td>
+                      <td className="whitespace-nowrap py-2 pr-3 font-semibold">
+                        {formatMinor(t.amountMinor ?? 0, t.currency)}
+                      </td>
+                      <td className="whitespace-nowrap py-2 pr-3 uppercase text-slate-600">
+                        {t.provider ?? "—"}
+                      </td>
+                      <td className="whitespace-nowrap py-2 pr-3">
+                        <Badge
+                          tone={
+                            t.status === "CONFIRMED"
+                              ? "green"
+                              : t.status === "PENDING"
+                                ? "amber"
+                                : "slate"
+                          }
+                        >
+                          {t.status}
+                        </Badge>
+                      </td>
+                      <td className="whitespace-nowrap py-2 font-mono">
+                        <Link
+                          href={`/tickets/${t.code}`}
+                          className="text-indigo-600 underline"
+                        >
+                          {t.code.slice(0, 8)}
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
       </div>
 
       <Card>
@@ -136,7 +286,19 @@ export default async function AdminEditEventPage({
             eventId={event.id}
             currency={event.currency}
             needsPayoutTerms={!event.payoutTermsAt}
-            tiers={event.tiers}
+            tiers={event.tiers.map((t) => ({
+              id: t.id,
+              name: t.name,
+              price: t.price,
+              seatsTotal: t.seatsTotal,
+              seatsBooked: t.seatsBooked,
+              salesStartDate: t.salesStart ? wallClockIn(t.salesStart, zone).date : null,
+              salesEndDate: t.salesEnd
+                ? wallClockIn(new Date(t.salesEnd.getTime() - 1), zone).date
+                : null,
+              saleStatusLabel: tierWindowLabel(t, zone),
+              saleEnded: Boolean(t.salesEnd && t.salesEnd <= new Date()),
+            }))}
           />
         </Card>
       </div>

@@ -14,6 +14,13 @@ export type TicketTypeRow = {
   price: number;
   seatsTotal: number;
   seatsBooked: number;
+  /** Optional YYYY-MM-DD start date in the event's timezone. */
+  salesStartDate?: string | null;
+  /** Optional YYYY-MM-DD inclusive last day on sale in the event's timezone. */
+  salesEndDate?: string | null;
+  /** Human-readable window status (e.g. "Sale ended Dec 19" or "Until Dec 25"). */
+  saleStatusLabel?: string | null;
+  saleEnded?: boolean;
 };
 
 /**
@@ -97,6 +104,28 @@ export function TicketTypesForm({
                   className={`${inputClass} w-28`}
                 />
               </label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                <span>Sale starts</span>
+                <input
+                  name="salesStart"
+                  type="date"
+                  defaultValue={tier.salesStartDate ?? ""}
+                  aria-label="Sale start date"
+                  title="Optional: date ticket goes on sale (blank = immediately)"
+                  className={`${inputClass} w-36`}
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+                <span>Sale ends (through)</span>
+                <input
+                  name="salesEnd"
+                  type="date"
+                  defaultValue={tier.salesEndDate ?? ""}
+                  aria-label="Sale end date"
+                  title="Optional: last day ticket is on sale (blank = no end date)"
+                  className={`${inputClass} w-36`}
+                />
+              </label>
               <button
                 type="submit"
                 className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50"
@@ -118,6 +147,17 @@ export function TicketTypesForm({
               >
                 {seatsAvailable} available
               </span>
+              {tier.saleStatusLabel ? (
+                <span
+                  className={`rounded-lg px-2 py-1 font-semibold ${
+                    tier.saleEnded
+                      ? "bg-rose-50 text-rose-700"
+                      : "bg-indigo-50 text-indigo-700"
+                  }`}
+                >
+                  {tier.saleStatusLabel}
+                </span>
+              ) : null}
             </div>
             <form action={remove}>
               <input type="hidden" name="eventId" value={eventId} />
@@ -173,6 +213,24 @@ export function TicketTypesForm({
             placeholder="50"
             aria-label="New ticket type seats"
             className={`${inputClass} w-28`}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+          <span>Sale starts</span>
+          <input
+            name="salesStart"
+            type="date"
+            aria-label="New ticket type sale start date"
+            className={`${inputClass} w-36`}
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
+          <span>Sale ends (through)</span>
+          <input
+            name="salesEnd"
+            type="date"
+            aria-label="New ticket type sale end date"
+            className={`${inputClass} w-36`}
           />
         </label>
         <button

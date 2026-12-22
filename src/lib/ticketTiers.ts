@@ -82,7 +82,7 @@ export function tierWindowLabel(
   const end = toDate(tier.salesEnd);
   const day = (date: Date) =>
     new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: zone }).format(date);
-  if (end && end <= now) return "Sale ended";
+  if (end && end <= now) return `Sale ended ${day(new Date(end.getTime() - 1))}`;
   if (start && start > now) return `On sale from ${day(start)}`;
   if (isExtendedEarlyTier(tier)) {
     const ext = earlyExtensionInfo(now);

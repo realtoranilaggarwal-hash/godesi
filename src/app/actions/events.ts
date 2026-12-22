@@ -23,7 +23,7 @@ import {
   ticketCode,
   uniqueEventSlug,
 } from "@/lib/events";
-import { instantFrom, isEventZone, zoneForPlace } from "@/lib/time";
+import { instantFrom, isEventZone, LEGACY_EVENT_ZONE, zoneForPlace } from "@/lib/time";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { formatMinor, siteUrl, toMinor } from "@/lib/format";
 import { getOrStartCouponIpLock, markCouponIpLockClaimed } from "@/lib/couponDecay";
@@ -1126,12 +1126,38 @@ async function ownedEvent(id: string) {
       organizerId: true,
       currency: true,
       payoutTermsAt: true,
+      timeZone: true,
     },
   });
   if (!event || (event.organizerId !== user.id && !can(user, "events"))) {
     throw new Error("FORBIDDEN");
   }
   return event;
+}
+
+function isValidIsoDate(v: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const [y, m, d] = v.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+const isoDateField = z
+  .string()
+  .trim()
+  .refine(
+    (v) => v === "" || isValidIsoDate(v),
+    "Enter a valid sale date (YYYY-MM-DD).",
+  );
+
+function addOneCalendarDay(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + 1));
+  return next.toISOString().slice(0, 10);
 }
 
 const tierSchema = z.object({
@@ -1145,6 +1171,8 @@ const tierSchema = z.object({
     .int("Seats must be a whole number.")
     .min(1, "A ticket type needs at least one seat.")
     .max(200_000, "That is more seats than any venue holds."),
+  salesStart: isoDateField.optional().default(""),
+  salesEnd: isoDateField.optional().default(""),
 });
 
 /**
@@ -1166,8 +1194,27 @@ export async function saveTicketTypeAction(
     name: formData.get("name"),
     price: formData.get("price"),
     seatsTotal: formData.get("seatsTotal"),
+    salesStart: String(formData.get("salesStart") ?? ""),
+    salesEnd: String(formData.get("salesEnd") ?? ""),
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const zone = event.timeZone || LEGACY_EVENT_ZONE;
+  const salesStart = parsed.data.salesStart
+    ? instantFrom(parsed.data.salesStart, "00:00", zone)
+    : null;
+  const salesEnd = parsed.data.salesEnd
+    ? instantFrom(addOneCalendarDay(parsed.data.salesEnd), "00:00", zone)
+    : null;
+  if (salesStart && salesEnd && salesEnd <= salesStart) {
+    return { error: "Sale end date must be on or after the sale start date." };
+  }
+  const tierData = {
+    name: parsed.data.name,
+    price: parsed.data.price,
+    seatsTotal: parsed.data.seatsTotal,
+    salesStart,
+    salesEnd,
+  };
   // Free online events skip the payout terms at posting, so the first paid
   // ticket type collects them.
   const firstPaid = parsed.data.price > 0 && !event.payoutTermsAt;
@@ -1202,7 +1249,7 @@ export async function saveTicketTypeAction(
         error: `${tier.seatsBooked} seat(s) are already booked on ${tier.name}, so it cannot hold fewer.`,
       };
     }
-    await db.ticketTier.update({ where: { id: tierId }, data: parsed.data });
+    await db.ticketTier.update({ where: { id: tierId }, data: tierData });
   } else {
     const count = await db.ticketTier.count({
       where: { eventId: event.id, kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
@@ -1211,7 +1258,7 @@ export async function saveTicketTypeAction(
       return { error: `An event can have ${MAX_TIERS} ticket types.` };
     }
     await db.ticketTier.create({
-      data: { ...parsed.data, eventId: event.id, sortOrder: count },
+      data: { ...tierData, eventId: event.id, sortOrder: count },
     });
   }
 
