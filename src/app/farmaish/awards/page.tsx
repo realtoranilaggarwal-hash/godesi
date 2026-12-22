@@ -13,10 +13,27 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title:
-    "Best Singer Awards — Live Audience Leaderboard | GoDesi Farmaish & Jhoomio",
+    "Best Singer Awards 2027 — Live Audience Leaderboard | GoDesi Farmaish & Jhoomio",
   description:
-    "Annual Best Singer Awards powered by GoDesi Farmaish & Jhoomio. Singers, DJs, bands, and singing clubs ranked by real audience ratings, crowd song votes, and live gigs.",
+    "Annual Best Singer Awards 2027 powered by GoDesi Farmaish & Jhoomio. Singers, DJs, bands, and singing clubs ranked by real audience ratings, crowd song votes, and live gigs.",
   alternates: { canonical: "/farmaish/awards" },
+  openGraph: {
+    title: "Best Singer Awards 2027 — Live Audience Leaderboard",
+    description:
+      "Hey, are you a singer? Join GoDesi Farmaish / Jhoomio.com free, share your QR code on stage, and climb the Best Singer Awards 2027 leaderboard.",
+    images: [
+      {
+        url: "/banners/jhoomio-farmaish-awards-hero.jpg",
+        width: 1536,
+        height: 1024,
+        alt: "Jhoomio & GoDesi Farmaish — Best Singer Awards 2027",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/banners/jhoomio-farmaish-awards-hero.jpg"],
+  },
 };
 
 const MIN_QUALIFYING_RATINGS = 3;
@@ -177,6 +194,15 @@ export default async function BestSingerAwardsPage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      <div className="overflow-hidden rounded-3xl border-2 border-amber-400/70 bg-slate-950 shadow-xl">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/banners/jhoomio-farmaish-awards-hero.jpg"
+          alt="Jhoomio & GoDesi Farmaish — Best Singer Awards 2027"
+          className="h-auto w-full object-cover"
+        />
+      </div>
+
       <section className="overflow-hidden rounded-3xl border-2 border-amber-400/70 bg-gradient-to-br from-slate-950 via-amber-950/90 to-slate-950 p-6 text-white shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-300">

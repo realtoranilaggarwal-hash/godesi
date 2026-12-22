@@ -62,7 +62,7 @@ export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
       "Introducing GoDesi Farmaish, Jhoomio.com & the Best Singer Awards 2027",
     excerpt:
       "Hey, are you a singer, DJ, band, or singing club? GoDesi.com just launched GoDesi Farmaish (Jhoomio.com) — live QR song requests, Stripe tip priority, crowd voting, linkable venue pages, and the official Best Singer Awards 2027 leaderboard.",
-    coverUrl: null,
+    coverUrl: "/banners/jhoomio-farmaish-awards-hero.jpg",
     tags: [
       "farmaish",
       "jhoomio",
@@ -74,6 +74,8 @@ export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
     publishedAt: new Date("2026-12-22T19:45:00Z"),
     author: { name: "GoDesi Team" },
     body: `Hey, are you a singer, DJ, live band, or singing club organizer? Today we launched a brand-new live music ecosystem on GoDesi.com — combining GoDesi Farmaish (Jhoomio.com), GoDesi Clubs, GoDesi Venues, and the official Best Singer Awards 2027 (BestSingerAwards.com)!
+
+![Jhoomio & GoDesi Farmaish — Scan, Request, Vote, Tip & Best Singer Awards 2027](/banners/jhoomio-farmaish-awards-hero.jpg)
 
 Whether you perform at weddings, banquet halls, restaurants, community galas, or karaoke & singing club nights, GoDesi Farmaish turns every live show into an interactive audience experience — with zero app download and zero login required for guests.
 

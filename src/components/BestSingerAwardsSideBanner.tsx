@@ -2,7 +2,17 @@ import Link from "next/link";
 
 export function BestSingerAwardsSideBanner() {
   return (
-    <div className="overflow-hidden rounded-2xl border-2 border-amber-400/80 bg-gradient-to-br from-slate-950 via-amber-950 to-slate-950 p-4 text-white shadow-md">
+    <div className="overflow-hidden rounded-2xl border-2 border-amber-400/80 bg-gradient-to-br from-slate-950 via-amber-950 to-slate-950 text-white shadow-md">
+      <Link href="/farmaish/awards" className="block">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/banners/jhoomio-farmaish-awards-hero.jpg"
+          alt="Jhoomio & GoDesi Farmaish — Best Singer Awards 2027"
+          className="h-auto w-full object-cover transition hover:brightness-105"
+          loading="lazy"
+        />
+      </Link>
+      <div className="p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-300">
           🏆 Best Singer Awards 2027
@@ -48,6 +58,7 @@ export function BestSingerAwardsSideBanner() {
             Read details →
           </Link>
         </div>
+      </div>
       </div>
     </div>
   );
