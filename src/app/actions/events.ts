@@ -908,7 +908,7 @@ export async function bookTicketAction(
       try {
         session = await getStripe().checkout.sessions.create({
           mode: "payment",
-          expires_at: Math.floor(Date.now() / 1000) + 35 * 60,
+          expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
           customer_email: parsed.data.buyerEmail,
           client_reference_id: user.id,
           metadata: {
