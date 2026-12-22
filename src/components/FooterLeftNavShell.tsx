@@ -22,6 +22,7 @@ const FOOTER_TIERS: PostSidebarSection[] = [
       { href: "/categories", icon: "🧭", label: "Categories" },
       { href: "/guide", icon: "🗺️", label: "City guides" },
       { href: "/clubs", icon: "🎤", label: "Clubs" },
+      { href: "/farmaish", icon: "🎶", label: "Farmaish (Song Requests)" },
       { href: "/deals", icon: "🏷️", label: "Deals & offers" },
       { href: "/coupons", icon: "🎟️", label: "Coupons: buy, sell, free" },
       { href: "/shop", icon: "🛍️", label: "Desi shop" },

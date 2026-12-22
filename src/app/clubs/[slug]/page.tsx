@@ -135,6 +135,19 @@ export default async function ClubPage({
       : false;
   const club = await loadClub(params.slug);
   if (!club) notFound();
+  const clubFarmaish = await db.farmaishBoard.findMany({
+    where: { clubId: club.id, status: { in: ["OPEN", "PAUSED"] } },
+    orderBy: { createdAt: "desc" },
+    take: 3,
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      performerName: true,
+      status: true,
+      _count: { select: { requests: true } },
+    },
+  });
   const premium = clubIsPremium(club);
 
   const cat = clubCategory(club.category);
@@ -271,6 +284,21 @@ export default async function ClubPage({
               </p>
             ) : null}
 
+            {clubFarmaish.length ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {clubFarmaish.map((board) => (
+                  <Link
+                    key={board.id}
+                    href={`/farmaish/${board.slug}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100"
+                  >
+                    🎤 Live Farmaish: {board.title} ({board._count.requests}{" "}
+                    requests) →
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {!viewer ? (
                 <LinkButton href={`/login?next=/clubs/${club.slug}`}>
@@ -296,6 +324,12 @@ export default async function ClubPage({
                     <>
                       <LinkButton href={`/events/new?club=${club.slug}`}>
                         Post an event
+                      </LinkButton>
+                      <LinkButton
+                        href={`/farmaish/new?club=${club.slug}`}
+                        variant="secondary"
+                      >
+                        🎤 Live Farmaish (QR)
                       </LinkButton>
                       <LinkButton
                         href={`/clubs/${club.slug}/edit`}

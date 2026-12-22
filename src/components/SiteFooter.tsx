@@ -39,6 +39,7 @@ const sections = (
         { href: "/categories", label: "Categories" },
         { href: "/guide", label: "City guides" },
         { href: "/clubs", label: "Clubs" },
+        { href: "/farmaish", label: "🎤 Farmaish (Song Requests)" },
         { href: "/deals", label: "🏷️ Deals & offers" },
         { href: "/coupons", label: "🎟️ Coupons: buy, sell, free" },
         { href: "/shop", label: "🛍️ Desi shop" },

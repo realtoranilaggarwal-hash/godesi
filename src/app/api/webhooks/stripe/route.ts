@@ -12,6 +12,7 @@ import { confirmResourceOrder } from "@/lib/resourceOrders";
 import { confirmEliteOrder } from "@/lib/eliteOrders";
 import { confirmLiveChannelOrder } from "@/lib/liveChannelOrders";
 import { confirmClubOrder } from "@/lib/clubOrders";
+import { confirmFarmaishTip } from "@/lib/farmaish";
 import { recordCouponFromMetadata } from "@/lib/coupons";
 import { invalidateDirectory } from "@/lib/cache";
 import { confirmReviewDispute } from "@/lib/reviewDisputes";
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       const eliteOrderId = session.metadata?.eliteOrderId;
       const liveChannelOrderId = session.metadata?.liveChannelOrderId;
       const clubOrderId = session.metadata?.clubOrderId;
+      const farmaishTipId = session.metadata?.farmaishTipId;
       const gigOrderId = session.metadata?.gigOrderId;
       const bookingId = session.metadata?.bookingId;
       const websiteProjectId = session.metadata?.websiteProjectId;
@@ -120,6 +122,12 @@ export async function POST(request: Request) {
           reference: session.id,
           amountMinor: session.amount_total ?? 0,
           currency: (session.currency ?? "usd").toUpperCase(),
+        });
+      } else if (session.metadata?.kind === "farmaish-tip" && farmaishTipId) {
+        await confirmFarmaishTip({
+          tipId: farmaishTipId,
+          stripeSessionId: session.id,
+          amountCents: session.amount_total ?? undefined,
         });
       } else if (session.metadata?.kind === "gig" && gigOrderId) {
         await confirmGigOrder({
