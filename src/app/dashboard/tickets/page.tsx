@@ -56,7 +56,10 @@ export default async function MyTicketsPage({
       take: canManageAllEvents ? 50 : undefined,
       include: {
         _count: { select: { tickets: true } },
-        tiers: { where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } }, orderBy: { sortOrder: "asc" } },
+        tiers: {
+          where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
+          orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        },
       },
     }),
     db.ticket.findMany({
@@ -332,6 +335,8 @@ export default async function MyTicketsPage({
                         : null,
                       saleStatusLabel: tierWindowLabel(tier, zone),
                       saleEnded: Boolean(tier.salesEnd && tier.salesEnd <= new Date()),
+                      soldOut: tier.soldOut,
+                      hidden: tier.hidden,
                     };
                   })}
                 />
