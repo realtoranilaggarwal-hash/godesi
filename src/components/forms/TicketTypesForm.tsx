@@ -38,6 +38,8 @@ type RowDraft = {
   salesStart: string;
   salesEnd: string;
   soldOut: boolean;
+  /** True only when the organiser explicitly toggled the Sold Out checkbox. */
+  soldOutTouched: boolean;
   hidden: boolean;
   acceptPayoutTerms: boolean;
 };
@@ -56,6 +58,7 @@ function draftFromTier(tier: TicketTypeRow): RowDraft {
     salesStart: tier.salesStartDate ?? "",
     salesEnd: tier.salesEndDate ?? "",
     soldOut: isEffectivelySoldOut(tier),
+    soldOutTouched: false,
     hidden: Boolean(tier.hidden),
     acceptPayoutTerms: false,
   };
@@ -172,10 +175,10 @@ function TicketTierTableRow({
     if (!checked && tier.saleEnded && draft.salesEnd === (tier.salesEndDate ?? "")) {
       // Unchecking Sold Out on a sale-ended tier clears the expired end date so
       // saving actually puts the ticket back on sale.
-      onChange({ soldOut: false, salesEnd: "" });
+      onChange({ soldOut: false, soldOutTouched: true, salesEnd: "" });
       return;
     }
-    onChange({ soldOut: checked });
+    onChange({ soldOut: checked, soldOutTouched: true });
   }
 
   return (
@@ -432,7 +435,10 @@ export function TicketTypesForm({
       seatsTotal: d.seatsTotal,
       salesStart: d.salesStart,
       salesEnd: d.salesEnd,
-      soldOut: d.soldOut,
+      // Only persist the visual Sold Out checkbox state if the organiser
+      // explicitly toggled it; otherwise keep the stored manual flag so
+      // restocking seats or extending salesEnd puts the tier back on sale.
+      soldOut: d.soldOutTouched ? d.soldOut : Boolean(tier.soldOut),
       hidden: d.hidden,
       acceptPayoutTerms: d.acceptPayoutTerms,
     };
@@ -450,8 +456,9 @@ export function TicketTypesForm({
       setRowFeedback((prev) => ({ ...prev, [tier.id]: result }));
       if (result.success) {
         setDrafts((prev) => {
-          const current = prev[tier.id];
-          return current ? { ...prev, [tier.id]: { ...current } } : prev;
+          const next = { ...prev };
+          delete next[tier.id];
+          return next;
         });
       }
       if (typeof window !== "undefined") {
@@ -476,6 +483,11 @@ export function TicketTypesForm({
       setBulkFeedback(result);
       if (result.success) {
         setRowFeedback({});
+        setDrafts((prev) => {
+          const next = { ...prev };
+          for (const t of targetTiers) delete next[t.id];
+          return next;
+        });
       }
       if (typeof window !== "undefined") {
         requestAnimationFrame(() => window.scrollTo({ top: scrollY }));
