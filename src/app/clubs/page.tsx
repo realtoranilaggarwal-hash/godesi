@@ -52,7 +52,12 @@ export default async function ClubsPage({
             at each one.
           </p>
         </div>
-        <LinkButton href="/clubs/new">Start a club</LinkButton>
+        <div className="flex flex-wrap gap-2">
+          <LinkButton href="/farmaish" variant="secondary">
+            🎤 Live Farmaish (Song Requests)
+          </LinkButton>
+          <LinkButton href="/clubs/new">Start a club</LinkButton>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">

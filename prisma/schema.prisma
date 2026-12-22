@@ -428,6 +428,7 @@ model User {
   liveChannels       LiveChannel[]
   liveChannelOrders  LiveChannelOrder[]
   clubOrders         ClubOrder[]
+  farmaishBoards     FarmaishBoard[]
   liveChannelReports LiveChannelReport[]
   liveChannelVotes   LiveChannelVote[]
   liveFavorites      LiveChannelFavorite[]
@@ -1666,9 +1667,10 @@ model Club {
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
 
-  members ClubMember[]
-  events  Event[]
-  orders  ClubOrder[]
+  members        ClubMember[]
+  events         Event[]
+  orders         ClubOrder[]
+  farmaishBoards FarmaishBoard[]
 
   @@index([category])
   @@index([city])
@@ -4085,4 +4087,118 @@ model EventTicketOffer {
 
   @@index([eventId, createdAt])
   @@index([userId])
+}
+
+enum FarmaishStatus {
+  OPEN
+  PAUSED
+  ENDED
+}
+
+enum FarmaishRequestStatus {
+  QUEUED
+  SINGING
+  SUNG
+  SKIPPED
+}
+
+/// Live song request, tip priority, voting & singer rating board for singers, DJs & singing clubs.
+model FarmaishBoard {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  title          String
+  performerName  String
+  /// SINGER | DJ | BAND | CLUB
+  performerType  String            @default("SINGER")
+  venue          String?
+  city           String?
+  bio            String?
+  /// Optional minimum tip in whole USD (0 = free requests allowed with optional tip).
+  minTipUsd      Int               @default(0)
+  /// Optional GoDesi Stripe platform fee percentage (0-30).
+  platformFeePct Int               @default(10)
+  status         FarmaishStatus    @default(OPEN)
+  createdById    String
+  createdBy      User              @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  clubId         String?
+  club           Club?             @relation(fields: [clubId], references: [id], onDelete: SetNull)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  requests FarmaishRequest[]
+  ratings  FarmaishRating[]
+  tips     FarmaishTip[]
+
+  @@index([createdById])
+  @@index([clubId])
+  @@index([status, createdAt])
+}
+
+/// A guest song request (Farmaish) queued on a board. Ranked by tipCents DESC, votesCount DESC.
+model FarmaishRequest {
+  id            String                @id @default(cuid())
+  boardId       String
+  board         FarmaishBoard         @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  songTitle     String
+  artist        String?
+  requesterName String
+  dedication    String?
+  votesCount    Int                   @default(1)
+  /// Confirmed paid Stripe tips in cents.
+  tipCents      Int                   @default(0)
+  status        FarmaishRequestStatus @default(QUEUED)
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  votes FarmaishVote[]
+  tips  FarmaishTip[]
+
+  @@index([boardId, status, tipCents, votesCount])
+}
+
+/// One upvote per guest visitor key per song request.
+model FarmaishVote {
+  id        String          @id @default(cuid())
+  requestId String
+  request   FarmaishRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  voterKey  String
+  createdAt DateTime        @default(now())
+
+  @@unique([requestId, voterKey])
+  @@index([requestId])
+}
+
+/// Stripe tip/donation boosting a song request's priority on a Farmaish board.
+model FarmaishTip {
+  id               String          @id @default(cuid())
+  boardId          String
+  board            FarmaishBoard   @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  requestId        String
+  request          FarmaishRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  tipperName       String
+  amountCents      Int
+  platformFeeCents Int             @default(0)
+  currency         String          @default("USD")
+  status           AdOrderStatus   @default(PENDING)
+  stripeSessionId  String?         @unique
+  createdAt        DateTime        @default(now())
+
+  @@index([boardId, status])
+  @@index([requestId, status])
+}
+
+/// Live audience rating (1-5 stars) for the singer / DJ / club.
+model FarmaishRating {
+  id        String        @id @default(cuid())
+  boardId   String
+  board     FarmaishBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  raterName String
+  raterKey  String
+  stars     Int
+  comment   String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@unique([boardId, raterKey])
+  @@index([boardId])
 }
