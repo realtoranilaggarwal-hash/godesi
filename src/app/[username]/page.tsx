@@ -21,6 +21,9 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { Badge, Card, Stars } from "@/components/ui";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
+import { LatestNews } from "@/components/LatestNews";
+import { NewsRadioCard } from "@/components/NewsRadioCard";
+import { DesiRadioPickerCard } from "@/components/QuickRadioPicker";
 import { PERSONAL_SOCIALS } from "@/lib/personalProfile";
 import { JournalistBadge } from "@/components/JournalistBadge";
 import { PressCard } from "@/components/PressCard";
@@ -759,6 +762,52 @@ export default async function PublicProfilePage({
           ) : null}
 
           <MoreOnGodesi city={user.business?.city ?? null} />
+
+          <section className="rounded-2xl border border-fuchsia-200 bg-gradient-to-r from-slate-900 via-indigo-900 to-fuchsia-800 p-4 text-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-black sm:text-base">
+                🔥 Trending on GoDesi
+              </h2>
+              <div className="flex items-center gap-2 text-xs font-bold">
+                <Link href="/buzz" className="text-amber-300 hover:underline">
+                  #godesi buzz →
+                </Link>
+                <Link
+                  href="/trending"
+                  className="rounded-full bg-white px-2.5 py-0.5 text-slate-900 hover:bg-slate-100"
+                >
+                  All trending →
+                </Link>
+              </div>
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1.5 text-xs font-semibold">
+              {[
+                "#NewYearEve2027",
+                "#godesi",
+                "#IndiaDayParade",
+                "#Diwali",
+                "#H1B",
+                "#Bollywood",
+                "#Cricket",
+                "#Edison NJ",
+              ].map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/trending?tag=${encodeURIComponent(tag)}`}
+                  className="rounded-full bg-white/15 px-2.5 py-1 text-white hover:bg-white/25"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <DesiRadioPickerCard />
+            <NewsRadioCard />
+          </div>
+
+          <LatestNews take={6} />
         </div>
 
         <aside data-right-rail className="space-y-4">
