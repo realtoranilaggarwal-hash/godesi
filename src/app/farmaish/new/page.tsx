@@ -222,7 +222,7 @@ export default async function NewFarmaishBoardPage({
                 ? [preselectedVenue.city, preselectedVenue.state]
                     .filter(Boolean)
                     .join(", ")
-                : (preselectedClub?.city ?? user.location ?? "")
+                : (preselectedClub?.city ?? "")
             }
           />
 
