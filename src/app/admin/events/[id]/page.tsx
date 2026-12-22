@@ -109,7 +109,7 @@ export default async function AdminEditEventPage({
   const subSlug = event.category?.parentSlug ? event.category.slug : "";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-7xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">Edit event</h1>
