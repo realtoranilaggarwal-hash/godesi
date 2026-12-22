@@ -1432,24 +1432,24 @@ export async function saveTicketTypesBulkAction(
     });
   }
 
-  // Check for duplicate names across all active tiers after applying these edits.
+  // Check that none of the edited rows clash with another active tier's name.
   const updatedNameById = new Map(
     existingTiers.map((t) => [t.id, t.name.trim().toLowerCase()]),
   );
   for (const item of validated) {
     updatedNameById.set(item.existing.id, item.data.name.trim().toLowerCase());
   }
-  const seenNames = new Set<string>();
-  for (const lower of Array.from(updatedNameById.values())) {
-    if (seenNames.has(lower)) {
-      const dup = validated.find(
-        (v) => v.data.name.trim().toLowerCase() === lower,
-      );
+  const allEntries = Array.from(updatedNameById.entries());
+  for (const item of validated) {
+    const lower = item.data.name.trim().toLowerCase();
+    const hasClash = allEntries.some(
+      ([id, name]) => id !== item.existing.id && name === lower,
+    );
+    if (hasClash) {
       return {
-        error: `You already have a ticket type called ${dup?.data.name ?? lower}.`,
+        error: `You already have a ticket type called ${item.data.name}.`,
       };
     }
-    seenNames.add(lower);
   }
 
   await db.$transaction(
