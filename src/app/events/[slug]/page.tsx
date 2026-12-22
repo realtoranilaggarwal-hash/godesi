@@ -442,6 +442,12 @@ export default async function EventPage({
         })
       : 0;
   const now = new Date();
+  const hasAnyTicketTiers = event.tiers.some(
+    (tier) =>
+      tier.kind !== "SPONSOR" &&
+      tier.kind !== "ARCHIVED" &&
+      tier.kind !== "ARCHIVED_SPONSOR",
+  );
   const ticketTiers = event.tiers.filter(
     (tier) =>
       !tier.hidden &&
@@ -1623,6 +1629,13 @@ export default async function EventPage({
                   It takes a minute, and you come straight back here to buy.
                 </p>
               </div>
+            ) : hasAnyTicketTiers &&
+              ticketTiers.filter(
+                (tier) => !tier.salesStart || tier.salesStart <= now,
+              ).length === 0 ? (
+              <p className="mt-3 text-sm font-medium text-slate-600">
+                Tickets are currently unavailable. Check back soon.
+              </p>
             ) : (
               <div className="mt-3">
                 <TicketForm

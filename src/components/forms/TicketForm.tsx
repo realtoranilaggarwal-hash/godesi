@@ -255,8 +255,10 @@ export function TicketForm({
     ),
   );
   const [selectedBalconySeatId, setSelectedBalconySeatId] = useState<string>("");
+  const regularTiers = tiers.filter((tier) => !parseAssignedBalconySeat(tier.name));
   const regularBookable = bookable.filter((tier) => !parseAssignedBalconySeat(tier.name));
-  const tiered = bookable.length > 0;
+  const tiered = tiers.length > 0;
+  const allTiersSoldOut = tiered && bookable.length === 0;
   const defaultTier = regularBookable[0] ?? bookable[0];
   const [counts, setCounts] = useState<Record<string, number>>(
     initialCounts ?? (defaultTier ? { [defaultTier.id]: 1 } : {}),
@@ -507,6 +509,28 @@ export function TicketForm({
     setSelectedBalconySeatId("");
   }
 
+  if (allTiersSoldOut) {
+    return (
+      <div className="space-y-3">
+        {regularTiers.map((tier) => (
+          <div key={tier.id}>
+            <TicketStub
+              name={tier.name}
+              price={tier.price}
+              currency={currency}
+              seatsLeft={0}
+              hideSeatsLeft={hideSeatsLeft}
+              selected={false}
+            />
+          </div>
+        ))}
+        <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700">
+          All tickets are currently sold out.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <form action={formAction} className="space-y-4">
       <FormError>{state.error}</FormError>
@@ -529,7 +553,7 @@ export function TicketForm({
               value={counts[tier.id] ?? 0}
             />
           ))}
-          {regularBookable.map((tier) => {
+          {regularTiers.map((tier) => {
             const value = counts[tier.id] ?? 0;
             const others = count - value;
             const cap = Math.min(tier.seatsLeft, maxPerBooking - others);
@@ -544,32 +568,34 @@ export function TicketForm({
                   hideSeatsLeft={hideSeatsLeft}
                   selected={value > 0}
                   action={
-                    <span className="flex shrink-0 items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setTierCount(tier, value - 1)}
-                        disabled={value <= 0}
-                        className="h-9 w-9 rounded-lg border border-slate-300 bg-white text-lg font-bold disabled:opacity-40"
-                        aria-label={`One less ${tier.name} ticket`}
-                      >
-                        −
-                      </button>
-                      <span
-                        className="w-6 text-center text-lg font-black"
-                        aria-live="polite"
-                      >
-                        {value}
+                    tier.seatsLeft <= 0 ? undefined : (
+                      <span className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setTierCount(tier, value - 1)}
+                          disabled={value <= 0}
+                          className="h-9 w-9 rounded-lg border border-slate-300 bg-white text-lg font-bold disabled:opacity-40"
+                          aria-label={`One less ${tier.name} ticket`}
+                        >
+                          −
+                        </button>
+                        <span
+                          className="w-6 text-center text-lg font-black"
+                          aria-live="polite"
+                        >
+                          {value}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setTierCount(tier, value + 1)}
+                          disabled={value >= cap}
+                          className="h-9 w-9 rounded-lg border border-slate-300 bg-white text-lg font-bold disabled:opacity-40"
+                          aria-label={`One more ${tier.name} ticket`}
+                        >
+                          +
+                        </button>
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setTierCount(tier, value + 1)}
-                        disabled={value >= cap}
-                        className="h-9 w-9 rounded-lg border border-slate-300 bg-white text-lg font-bold disabled:opacity-40"
-                        aria-label={`One more ${tier.name} ticket`}
-                      >
-                        +
-                      </button>
-                    </span>
+                    )
                   }
                 />
               </div>
