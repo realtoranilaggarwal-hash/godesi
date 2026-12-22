@@ -50,12 +50,16 @@ const FILLER = new Set([
   "you",
 ]);
 
+function splitHashtagTokens(input: string) {
+  return input
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([a-zA-Z])(\d{2,})/g, "$1 $2")
+    .replace(/(\d{2,})([a-zA-Z])/g, "$1 $2");
+}
+
 /** "Domain registrars, where can I save money?" → ["domain", "registrar"]. */
 export function searchWords(input: string) {
-  const words = input
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/([a-zA-Z])(\d)/g, "$1 $2")
-    .replace(/(\d)([a-zA-Z])/g, "$1 $2")
+  const words = splitHashtagTokens(input)
     .toLowerCase()
     .replace(/[^0-9a-z\u00C0-\u024F\u0900-\u097F\s-]/g, " ")
     .split(/\s+/)
@@ -318,7 +322,9 @@ const cachedSearch = cachedQuery(
 
 /** Links, deals, store coupons, events, news and blog posts that mention a keyword. */
 export async function keywordSearch(query: string) {
-  const results = await cachedSearch(query.trim().toLowerCase().slice(0, 80));
+  const results = await cachedSearch(
+    splitHashtagTokens(query.trim()).toLowerCase().slice(0, 80),
+  );
   if (!results) return null;
   return {
     ...results,
