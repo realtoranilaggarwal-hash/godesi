@@ -908,7 +908,7 @@ export async function bookTicketAction(
       try {
         session = await getStripe().checkout.sessions.create({
           mode: "payment",
-          expires_at: Math.floor(Date.now() / 1000) + 35 * 60,
+          expires_at: Math.floor(Date.now() / 1000) + 2 * 60 * 60,
           customer_email: parsed.data.buyerEmail,
           client_reference_id: user.id,
           metadata: {
@@ -973,6 +973,16 @@ export async function bookTicketAction(
         await releaseAssignedBalconyReservations(ticketIds);
         return { error: "We could not start the payment. Please try again." };
       }
+      await db.$transaction(
+        ticketIds.map((ticketId, index) =>
+          db.ticket.updateMany({
+            where: { id: ticketId, status: "PENDING" },
+            data: {
+              reference: index === 0 ? session.id : `${session.id}:${index + 1}`,
+            },
+          }),
+        ),
+      );
       destination = session.url;
     }
     if (decayedCouponId && (amountMinor === 0 || Boolean(offline))) {
@@ -1132,7 +1142,7 @@ async function ownedEvent(id: string) {
   if (!event || (event.organizerId !== user.id && !can(user, "events"))) {
     throw new Error("FORBIDDEN");
   }
-  return event;
+  return { ...event, isEventsStaff: can(user, "events") };
 }
 
 function isValidIsoDate(v: string): boolean {
@@ -1160,17 +1170,26 @@ function addOneCalendarDay(isoDate: string): string {
   return next.toISOString().slice(0, 10);
 }
 
+function requiredInt(label: string) {
+  return z
+    .string()
+    .trim()
+    .min(1, `Enter ${label}.`)
+    .refine(
+      (v) => Number.isFinite(Number(v)) && Number.isInteger(Number(v)),
+      `${label[0].toUpperCase()}${label.slice(1)} must be a whole number.`,
+    )
+    .transform((v) => Number(v));
+}
+
 const tierSchema = z.object({
   name: z.string().trim().min(1, "Name the ticket type.").max(80),
-  price: z.coerce
-    .number()
-    .min(0, "A price cannot be negative.")
-    .max(1_000_000, "That price is too high — check the figure."),
-  seatsTotal: z.coerce
-    .number()
-    .int("Seats must be a whole number.")
-    .min(1, "A ticket type needs at least one seat.")
-    .max(200_000, "That is more seats than any venue holds."),
+  price: requiredInt("a price")
+    .refine((n) => n >= 0, "A price cannot be negative.")
+    .refine((n) => n <= 1_000_000, "That price is too high — check the figure."),
+  seatsTotal: requiredInt("total seats")
+    .refine((n) => n >= 0, "Seats cannot be negative.")
+    .refine((n) => n <= 200_000, "That is more seats than any venue holds."),
   salesStart: isoDateField.optional().default(""),
   salesEnd: isoDateField.optional().default(""),
 });
@@ -1192,8 +1211,8 @@ export async function saveTicketTypeAction(
   }
   const parsed = tierSchema.safeParse({
     name: formData.get("name"),
-    price: formData.get("price"),
-    seatsTotal: formData.get("seatsTotal"),
+    price: String(formData.get("price") ?? ""),
+    seatsTotal: String(formData.get("seatsTotal") ?? ""),
     salesStart: String(formData.get("salesStart") ?? ""),
     salesEnd: String(formData.get("salesEnd") ?? ""),
   });
@@ -1215,17 +1234,34 @@ export async function saveTicketTypeAction(
     salesStart,
     salesEnd,
   };
+  const tierId = String(formData.get("tierId") ?? "");
+  const existingTier = tierId
+    ? await db.ticketTier.findUnique({ where: { id: tierId } })
+    : null;
+  if (tierId && (!existingTier || existingTier.eventId !== event.id)) {
+    return { error: "Ticket type not found." };
+  }
+  if (
+    parsed.data.seatsTotal < 1 &&
+    !(existingTier && existingTier.seatsTotal === 0)
+  ) {
+    return { error: "A ticket type needs at least one seat." };
+  }
   // Free online events skip the payout terms at posting, so the first paid
-  // ticket type collects them.
+  // ticket type added by an organiser collects them. Admins/staff and edits to
+  // already-paid tiers are never blocked by this checkbox.
   const firstPaid = parsed.data.price > 0 && !event.payoutTermsAt;
-  if (firstPaid && formData.get("acceptPayoutTerms") !== "on") {
+  const needsTermsCheckbox =
+    firstPaid &&
+    !event.isEventsStaff &&
+    (!existingTier || existingTier.price === 0);
+  if (needsTermsCheckbox && formData.get("acceptPayoutTerms") !== "on") {
     return {
       error:
         "To sell paid tickets, tick that you understand how ticket money and fees are handled.",
     };
   }
 
-  const tierId = String(formData.get("tierId") ?? "");
   const clash = await db.ticketTier.findFirst({
     where: {
       eventId: event.id,
@@ -1240,16 +1276,16 @@ export async function saveTicketTypeAction(
       error: `You already have a ticket type called ${parsed.data.name}.`,
     };
   }
-  if (tierId) {
-    const tier = await db.ticketTier.findUnique({ where: { id: tierId } });
-    if (!tier || tier.eventId !== event.id)
-      return { error: "Ticket type not found." };
-    if (parsed.data.seatsTotal < tier.seatsBooked) {
+  if (existingTier) {
+    if (
+      parsed.data.seatsTotal < existingTier.seatsBooked &&
+      parsed.data.seatsTotal < existingTier.seatsTotal
+    ) {
       return {
-        error: `${tier.seatsBooked} seat(s) are already booked on ${tier.name}, so it cannot hold fewer.`,
+        error: `${existingTier.seatsBooked} seat(s) are already booked on ${existingTier.name}, so it cannot hold fewer.`,
       };
     }
-    await db.ticketTier.update({ where: { id: tierId }, data: tierData });
+    await db.ticketTier.update({ where: { id: existingTier.id }, data: tierData });
   } else {
     const count = await db.ticketTier.count({
       where: { eventId: event.id, kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
@@ -1262,7 +1298,7 @@ export async function saveTicketTypeAction(
     });
   }
 
-  if (firstPaid) {
+  if (firstPaid && formData.get("acceptPayoutTerms") === "on") {
     await db.event.update({
       where: { id: event.id },
       data: { payoutTermsAt: new Date() },
