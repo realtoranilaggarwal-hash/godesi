@@ -119,10 +119,7 @@ export default async function NewLeadPage({
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <div className="w-full shrink-0 space-y-4 lg:w-64">
-        <PostingLeftRail activeHref="/dashboard/post/requirement" />
-        <PostingSidebar className="w-full" />
-      </div>
+      <PostingLeftRail activeHref="/dashboard/post/requirement" />
 
       <div className="min-w-0 max-w-2xl flex-1 space-y-4">
         <div>
@@ -147,6 +144,9 @@ export default async function NewLeadPage({
             currency={displayCurrency()}
           />
         </Card>
+      </div>
+      <div className="w-full shrink-0 space-y-4 lg:w-64">
+        <PostingSidebar className="w-full" />
       </div>
     </div>
   );

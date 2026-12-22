@@ -165,10 +165,7 @@ export default async function ConnectProfilePage({
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <div className="w-full shrink-0 space-y-4 lg:w-64">
-        <PostingLeftRail activeHref="/dashboard/post/connect" />
-        <SafetyResourcesRail />
-      </div>
+      <PostingLeftRail activeHref="/dashboard/post/connect" />
       <div className="min-w-0 max-w-4xl flex-1 space-y-6">
         <Hero
           cta={
@@ -386,6 +383,7 @@ export default async function ConnectProfilePage({
           </Card>
         ) : null}
       </div>
+      <SafetyResourcesRail />
     </div>
   );
 }

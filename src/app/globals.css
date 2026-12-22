@@ -419,3 +419,9 @@ html.consent-open {
     animation: none;
   }
 }
+
+/* Dashboard already renders DashboardSidebar on the left — hide embedded
+   standalone PostingLeftRail wrappers inside /dashboard/post/* pages. */
+[data-dashboard-shell] [data-posting-left-rail] {
+  display: none;
+}

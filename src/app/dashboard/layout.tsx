@@ -26,7 +26,10 @@ export default async function DashboardLayout({
   );
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+    <div
+      data-dashboard-shell
+      className="flex flex-col gap-6 lg:flex-row lg:items-start"
+    >
       <Suspense fallback={<div className="w-full shrink-0 lg:w-64" />}>
         <DashboardSidebar
           businessSlug={business?.slug ?? null}
