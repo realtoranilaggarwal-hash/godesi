@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { submitFarmaishRequestAction } from "@/app/actions/farmaish";
-import { QUICK_TIP_AMOUNTS_USD } from "@/lib/farmaish";
+
+const QUICK_TIP_AMOUNTS_USD = [5, 10, 20, 50] as const;
 
 export function FarmaishRequestForm({
   boardId,
