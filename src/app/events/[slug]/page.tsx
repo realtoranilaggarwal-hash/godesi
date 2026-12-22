@@ -1682,96 +1682,119 @@ export default async function EventPage({
         )}
 
         {!imported && !past && sponsorTiers.length ? (
-          <Card>
+          <div className="rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-[#1a1204] via-[#2f2006] to-[#1a1204] p-5 shadow-lg ring-1 ring-amber-300/60">
             <details id="sponsor" className="group scroll-mt-44">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-amber-700 hover:underline">
-                <span>
-                  🤝 Become a sponsor — packages from{" "}
-                  {formatMoney(
-                    Math.min(...sponsorTiers.map((tier) => tier.price)),
-                    event.currency,
-                  )}
-                </span>
-                <span
-                  className="text-slate-400 transition group-open:rotate-180"
-                  aria-hidden
-                >
-                  ▾
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                  <span
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-200 via-yellow-400 to-amber-500 text-2xl shadow-md ring-2 ring-amber-200/80"
+                    aria-hidden
+                  >
+                    👑
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-300">
+                      VIP Sponsorship · Royal Spotlight
+                    </p>
+                    <p className="bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-xl font-black tracking-tight text-transparent sm:text-2xl">
+                      Become a Sponsor
+                    </p>
+                    <p className="text-xs font-bold text-amber-100/90 sm:text-sm">
+                      Packages from{" "}
+                      <span className="font-black text-amber-300">
+                        {formatMoney(
+                          Math.min(...sponsorTiers.map((tier) => tier.price)),
+                          event.currency,
+                        )}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 px-4 py-2 text-xs font-black uppercase tracking-wider text-slate-950 shadow-md transition group-hover:brightness-105">
+                  <span>View Packages</span>
+                  <span
+                    className="inline-block transition group-open:rotate-180"
+                    aria-hidden
+                  >
+                    ▾
+                  </span>
                 </span>
               </summary>
-              <p className="mt-2 text-sm text-slate-600">
-                Put your business in front of every guest. Pick a package below
-                — the organiser will contact you for your logo, clip or name.
-              </p>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                {sponsorTiers.map((tier) => (
-                  <li
-                    key={tier.id}
-                    className={`min-w-0 rounded-xl border p-3 ${sponsorLevelStyle(tier.name).card}`}
-                  >
-                    <div className="flex min-w-0 items-start justify-between gap-2">
-                      <span
-                        className={`min-w-0 break-words font-semibold ${sponsorLevelStyle(tier.name).name}`}
-                      >
-                        {tier.name}
-                      </span>
-                      <span className="shrink-0 font-black text-amber-700">
-                        {formatMoney(tier.price, event.currency)}
-                      </span>
-                    </div>
-                    {tier.perks.length ? (
-                      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-slate-700">
-                        {tier.perks.map((perk) => (
-                          <li key={perk} className="break-words">
-                            {perk}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <p className="mt-1 text-xs text-slate-500">
-                      {seatsLeft(tier)
-                        ? hideCounts
-                          ? "Available"
-                          : `${seatsLeft(tier)} left`
-                        : "Taken"}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              {!user ? (
-                <div className="mt-3">
-                  <LinkButton
-                    href={`/login?next=/events/${event.slug}%23sponsor`}
-                  >
-                    Sign in to become a sponsor
-                  </LinkButton>
-                </div>
-              ) : (
-                <div className="mt-3">
-                  <TicketForm
-                    eventId={event.id}
-                    ambassadorCode={ambassadorCode}
-                    price={0}
-                    currency={event.currency}
-                    seatsLeft={left}
-                    hideSeatsLeft={hideCounts}
-                    maxPerBooking={maxPerBooking}
-                    tiers={sponsorTiers
-                      .filter((tier) => tierOnSale(tier))
-                      .map((tier) => ({
-                        id: tier.id,
-                        name: tier.name,
-                        price: tier.price,
-                        seatsLeft: seatsLeft(tier),
-                      }))}
-                    defaultName={user.name}
-                    defaultEmail={user.email}
-                    nameLabel="Business name (as it should appear)"
-                  />
-                </div>
-              )}
+              <div className="mt-4 rounded-xl bg-white p-4 text-slate-900">
+                <p className="text-sm text-slate-600">
+                  Put your business in front of every guest. Pick a package below
+                  — the organiser will contact you for your logo, clip or name.
+                </p>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {sponsorTiers.map((tier) => (
+                    <li
+                      key={tier.id}
+                      className={`min-w-0 rounded-xl border p-3 ${sponsorLevelStyle(tier.name).card}`}
+                    >
+                      <div className="flex min-w-0 items-start justify-between gap-2">
+                        <span
+                          className={`min-w-0 break-words font-semibold ${sponsorLevelStyle(tier.name).name}`}
+                        >
+                          {tier.name}
+                        </span>
+                        <span className="shrink-0 font-black text-amber-700">
+                          {formatMoney(tier.price, event.currency)}
+                        </span>
+                      </div>
+                      {tier.perks.length ? (
+                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-slate-700">
+                          {tier.perks.map((perk) => (
+                            <li key={perk} className="break-words">
+                              {perk}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      <p className="mt-1 text-xs text-slate-500">
+                        {seatsLeft(tier)
+                          ? hideCounts
+                            ? "Available"
+                            : `${seatsLeft(tier)} left`
+                          : "Taken"}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                {!user ? (
+                  <div className="mt-3">
+                    <LinkButton
+                      href={`/login?next=/events/${event.slug}%23sponsor`}
+                    >
+                      Sign in to become a sponsor
+                    </LinkButton>
+                  </div>
+                ) : (
+                  <div className="mt-3">
+                    <TicketForm
+                      eventId={event.id}
+                      ambassadorCode={ambassadorCode}
+                      price={0}
+                      currency={event.currency}
+                      seatsLeft={left}
+                      hideSeatsLeft={hideCounts}
+                      maxPerBooking={maxPerBooking}
+                      tiers={sponsorTiers
+                        .filter((tier) => tierOnSale(tier))
+                        .map((tier) => ({
+                          id: tier.id,
+                          name: tier.name,
+                          price: tier.price,
+                          seatsLeft: seatsLeft(tier),
+                        }))}
+                      defaultName={user.name}
+                      defaultEmail={user.email}
+                      nameLabel="Business name (as it should appear)"
+                    />
+                  </div>
+                )}
+              </div>
             </details>
-          </Card>
+          </div>
         ) : null}
 
         {speakers.length ? (
