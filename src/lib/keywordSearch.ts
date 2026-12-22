@@ -96,12 +96,17 @@ async function search(query: string) {
   const words = searchWords(query);
   if (!words.length) return null;
   const now = new Date();
+  const stripped = query.replace(/^#/, "").trim();
+  const collapsed = stripped.replace(/\s+/g, "");
   const tagTerms = Array.from(
-    new Set([
-      ...words,
-      ...words.map((word) => `${word}s`),
-      query.replace(/^#/, ""),
-    ]),
+    new Set(
+      [
+        ...words,
+        ...words.map((word) => `${word}s`),
+        stripped,
+        collapsed,
+      ].filter(Boolean),
+    ),
   );
 
   const [links, deals, storeOffers, events, news, posts] = await Promise.all([
