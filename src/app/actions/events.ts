@@ -1306,7 +1306,11 @@ export async function saveTicketTypeAction(
       data: { payoutTermsAt: new Date() },
     });
   }
-  await syncEventFromTiers(event.id);
+  await syncEventFromTiers(event.id, {
+    preservePoolCap: Boolean(
+      existingTier && parsed.data.seatsTotal === existingTier.seatsTotal,
+    ),
+  });
   revalidatePath(`/events/${event.slug}`);
   revalidatePath("/dashboard/tickets");
   revalidatePath(`/admin/events/${event.id}`);
