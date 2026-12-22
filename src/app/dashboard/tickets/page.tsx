@@ -332,6 +332,8 @@ export default async function MyTicketsPage({
                         : null,
                       saleStatusLabel: tierWindowLabel(tier, zone),
                       saleEnded: Boolean(tier.salesEnd && tier.salesEnd <= new Date()),
+                      soldOut: tier.soldOut,
+                      hidden: tier.hidden,
                     };
                   })}
                 />

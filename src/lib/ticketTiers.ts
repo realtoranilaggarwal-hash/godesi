@@ -62,27 +62,50 @@ export function isSponsorTier(tier: { kind?: string | null } | null | undefined)
 
 /** A tier with no window is always on sale; otherwise only between its start and end. */
 export function tierOnSale(
-  tier: Windowed & { kind?: string | null },
+  tier: Windowed & {
+    kind?: string | null;
+    soldOut?: boolean | null;
+    hidden?: boolean | null;
+  },
   now = new Date(),
 ) {
-  if (isArchivedTier(tier)) return false;
+  if (isArchivedTier(tier) || tier.soldOut || tier.hidden) return false;
   const start = toDate(tier.salesStart);
   const end = toDate(tier.salesEnd);
   return (!start || start <= now) && (!end || end > now);
 }
 
-/** "Extended to Dec 16 on public demand · +$2/day", "Until Dec 15", "On sale from Dec 26" or "Sale ended". */
+/** True when a buyer should see the tier as Sold out (manually marked or sale ended). */
+export function tierAppearsSoldOut(
+  tier: Windowed & { soldOut?: boolean | null },
+  now = new Date(),
+) {
+  if (tier.soldOut) return true;
+  const end = toDate(tier.salesEnd);
+  return Boolean(end && end <= now);
+}
+
+/** "Extended to Dec 16 on public demand · +$2/day", "Until Dec 15", "On sale from Dec 26", "Sold out", or "Sale ended <date>". */
 export function tierWindowLabel(
-  tier: Windowed & { kind?: string | null; name?: string | null },
+  tier: Windowed & {
+    kind?: string | null;
+    name?: string | null;
+    soldOut?: boolean | null;
+  },
   timeZone: string | null,
   now = new Date(),
+  options?: { forBuyer?: boolean },
 ) {
   const zone = timeZone || "America/New_York";
   const start = toDate(tier.salesStart);
   const end = toDate(tier.salesEnd);
   const day = (date: Date) =>
     new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: zone }).format(date);
+  if (options?.forBuyer && (tier.soldOut || (end && end <= now))) {
+    return "Sold out";
+  }
   if (end && end <= now) return `Sale ended ${day(new Date(end.getTime() - 1))}`;
+  if (tier.soldOut) return "Marked sold out";
   if (start && start > now) return `On sale from ${day(start)}`;
   if (isExtendedEarlyTier(tier)) {
     const ext = earlyExtensionInfo(now);

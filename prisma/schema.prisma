@@ -2134,6 +2134,10 @@ model TicketTier {
   /// Optional sale window, e.g. early-bird prices until a date, late prices from one.
   salesStart   DateTime?
   salesEnd     DateTime?
+  /// Manually marked Sold Out by the organiser (shown as "Sold out" to buyers).
+  soldOut      Boolean     @default(false)
+  /// Hidden from the public event page while kept in the organiser's ticket table.
+  hidden       Boolean     @default(false)
   /// Short line under the name, e.g. "Table seating included".
   note         String?
   /// TICKET for entry tickets, SPONSOR for sponsorship packages (listed separately).

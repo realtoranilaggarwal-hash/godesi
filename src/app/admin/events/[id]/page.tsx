@@ -38,7 +38,7 @@ export default async function AdminEditEventPage({
         category: { select: { slug: true, parentSlug: true } },
         tiers: {
           where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } },
-          orderBy: [{ sortOrder: "asc" }, { price: "asc" }],
+          orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
           select: {
             id: true,
             name: true,
@@ -47,6 +47,8 @@ export default async function AdminEditEventPage({
             seatsBooked: true,
             salesStart: true,
             salesEnd: true,
+            soldOut: true,
+            hidden: true,
             kind: true,
           },
         },
@@ -298,6 +300,8 @@ export default async function AdminEditEventPage({
                 : null,
               saleStatusLabel: tierWindowLabel(t, zone),
               saleEnded: Boolean(t.salesEnd && t.salesEnd <= new Date()),
+              soldOut: t.soldOut,
+              hidden: t.hidden,
             }))}
           />
         </Card>

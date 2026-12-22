@@ -1233,6 +1233,8 @@ export async function saveTicketTypeAction(
     seatsTotal: parsed.data.seatsTotal,
     salesStart,
     salesEnd,
+    soldOut: formData.get("soldOut") === "on",
+    hidden: formData.get("hidden") === "on",
   };
   const tierId = String(formData.get("tierId") ?? "");
   const existingTier = tierId
@@ -1309,6 +1311,53 @@ export async function saveTicketTypeAction(
   revalidatePath("/dashboard/tickets");
   revalidatePath(`/admin/events/${event.id}`);
   return { success: `Saved ${parsed.data.name}.` };
+}
+
+/** Moves a ticket type up or down in display order. */
+export async function moveTicketTypeAction(
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  let event;
+  try {
+    event = await ownedEvent(String(formData.get("eventId") ?? ""));
+  } catch (error) {
+    return fieldError(error);
+  }
+  const tierId = String(formData.get("tierId") ?? "");
+  const direction = String(formData.get("direction") ?? "");
+  if (direction !== "up" && direction !== "down") {
+    return { error: "Invalid move direction." };
+  }
+  const tiers = await db.ticketTier.findMany({
+    where: {
+      eventId: event.id,
+      kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] },
+    },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    select: { id: true },
+  });
+  const index = tiers.findIndex((t) => t.id === tierId);
+  if (index === -1) return { error: "Ticket type not found." };
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (target < 0 || target >= tiers.length) {
+    return { success: "Already at the edge." };
+  }
+  const reordered = [...tiers];
+  const [moved] = reordered.splice(index, 1);
+  reordered.splice(target, 0, moved);
+  await db.$transaction(
+    reordered.map((tier, sortOrder) =>
+      db.ticketTier.update({
+        where: { id: tier.id },
+        data: { sortOrder },
+      }),
+    ),
+  );
+  revalidatePath(`/events/${event.slug}`);
+  revalidatePath("/dashboard/tickets");
+  revalidatePath(`/admin/events/${event.id}`);
+  return { success: "Updated ticket order." };
 }
 
 /** Removes a ticket type; archives it if bookings exist so buyers keep their tickets. */

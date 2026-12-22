@@ -112,17 +112,24 @@ function TicketStub({
   /** Shown in place of the tick, e.g. a − / + counter. */
   action?: React.ReactNode;
 }) {
+  const soldOut = seatsLeft <= 0;
   return (
     <span
       className={`relative flex min-w-0 overflow-hidden rounded-xl border-2 transition ${
-        selected
-          ? "border-indigo-600 bg-indigo-50 shadow-md"
-          : "border-slate-200 bg-white hover:border-indigo-300"
+        soldOut
+          ? "border-slate-200 bg-slate-50 opacity-75"
+          : selected
+            ? "border-indigo-600 bg-indigo-50 shadow-md"
+            : "border-slate-200 bg-white hover:border-indigo-300"
       }`}
     >
       <span
         className={`flex w-24 shrink-0 flex-col items-center justify-center px-2 py-3 text-center ${
-          selected ? "bg-indigo-600 text-white" : "bg-amber-100 text-amber-900"
+          soldOut
+            ? "bg-slate-200 text-slate-600"
+            : selected
+              ? "bg-indigo-600 text-white"
+              : "bg-amber-100 text-amber-900"
         }`}
       >
         <span className="text-xl" aria-hidden>
@@ -149,13 +156,17 @@ function TicketStub({
           <span className="block break-words font-bold text-slate-900">
             {name}
           </span>
-          {hideSeatsLeft ? null : (
+          {soldOut ? (
+            <span className="mt-0.5 inline-block rounded-md bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">
+              Sold out
+            </span>
+          ) : hideSeatsLeft ? null : (
             <span className="block text-xs text-slate-500">
               {seatsLeft} ticket{seatsLeft === 1 ? "" : "s"} left
             </span>
           )}
         </span>
-        {action ?? (
+        {soldOut ? null : action ?? (
           <span
             className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-black ${
               selected
