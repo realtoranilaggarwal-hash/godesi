@@ -55,6 +55,43 @@ export type StaticBlogPost = {
 
 export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
   {
+    id: "static-suhag-jewelers-official-gold-sponsor-nye-2027",
+    slug: "suhag-jewelers-official-gold-sponsor-nye-2027",
+    kind: "POST",
+    title: "Suhag Jewelers on Oak Tree Road: Official Gold Sponsor of GoDesi NYE 2027",
+    excerpt:
+      "Meet Suhag Jewelers (1367 Oak Tree Road, Iselin, NJ) — Oak Tree Road's trusted destination for 22KT gold, certified diamonds, and custom bridal jewelry, and proud Official Gold Sponsor of the Grand New Year's Eve 2027 Party.",
+    coverUrl: "/banners/suhag/suhag-square.jpg",
+    tags: ["suhag-jewelers", "oak-tree-road", "iselin-nj", "nye-2027", "gold-jewelry"],
+    publishedAt: new Date("2026-12-21T21:00:00Z"),
+    author: { name: "GoDesi Team" },
+    body: `When families across New Jersey and the tri-state area shop for 22KT gold, certified diamonds, or heirloom bridal sets on Oak Tree Road, one name stands out for craftsmanship and trust: Suhag Jewelers.
+
+We are proud to welcome Suhag Jewelers as an Official Gold Sponsor of the GoDesi.com Grand New Year's Eve 2027 Party at Royal Albert's Palace in Edison/Fords, NJ!
+
+![Suhag Jewelers — 22KT Gold & Diamonds Jewelry, 1367 Oak Tree Road, Iselin, NJ 08830](/banners/suhag/suhag-square.jpg)
+
+Why Tri-State Families Trust Suhag Jewelers
+
+- Certified 22KT Gold Jewelry: Traditional and contemporary necklaces, bangles, mangalsutras, chains, and festive collections crafted with precision.
+- 18KT & Designer Diamond Pieces: Elegant bridal sets, engagement rings, earrings, and everyday diamond jewelry designed to last generations.
+- Custom Bridal & Family Consultations: Personalized service right in the heart of Little India on Oak Tree Road so you can select or customize pieces for weddings, engagements, anniversaries, and holiday gifting.
+- Shop In-Store or Online: Browse collections online at https://www.suhagjewelers.com or visit the showroom in Iselin, NJ.
+
+Celebrating Community Together at NYE 2027
+
+Suhag Jewelers is partnering with GoDesi across our entire 27-site community network for a full year and will be prominently featured on the big LED screen, venue standees, and event showcase during the Grand New Year's Eve 2027 celebration on Thursday, December 31, 2026 at Royal Albert's Palace (featuring live singer Prakash Parmar, 35 food items + live food stations, premium open bar until midnight, and live DJs).
+
+Visit Suhag Jewelers Today
+
+- Showroom: 1367 Oak Tree Road, Iselin, NJ 08830
+- Phone: (732) 283-1200
+- Website: https://www.suhagjewelers.com
+- GoDesi Business Profile: https://godesi.com/business/suhag-jewelers-iselin
+
+Stop by their Oak Tree Road showroom before the New Year's Eve celebrations or explore their collection online — and let them know you saw them on GoDesi.com and NewYearEvesParty.com!`,
+  },
+  {
     id: "static-what-is-godesi-pass",
     slug: "what-is-godesi-pass",
     kind: "POST",

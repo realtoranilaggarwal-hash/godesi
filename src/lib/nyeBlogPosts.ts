@@ -39,7 +39,7 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
     title: "Thank You Suhag Jewelers — Official Gold Sponsor of NYE 2027!",
     excerpt:
       "A heartfelt thank you to Suhag Jewelers on Oak Tree Road, Iselin NJ — our proud Official Gold Sponsor helping bring the Grand New Year's Eve 2027 celebration to life.",
-    image: "/banners/suhag/suhag-logo.png",
+    image: "/banners/suhag/suhag-square.jpg",
     bannerImage: "/banners/suhag/suhag-728x90.png",
     featured: true,
     ctaLabel: "Visit Suhag Jewelers",
