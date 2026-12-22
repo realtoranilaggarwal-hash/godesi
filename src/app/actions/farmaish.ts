@@ -132,11 +132,14 @@ export async function createFarmaishBoardAction(formData: FormData) {
       linkedVenuePath = venuePath(foundVenue);
     }
   } else if (venue && city) {
-    const [rawCity, rawState] = city.split(",").map((s) => s.trim());
+    const [rawCity, rawState, rawCountry] = city
+      .split(",")
+      .map((s) => s.trim());
     const savedVenue = await rememberVenue({
       name: venue,
       city: rawCity || city,
       state: rawState || null,
+      country: rawCountry || null,
     });
     venueRefId = savedVenue.id;
     linkedVenuePath = venuePath(savedVenue);
