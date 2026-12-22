@@ -120,6 +120,7 @@ export default async function AdminEditEventPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-3 text-sm font-semibold text-indigo-600">
+          <a href="#ticket-types">Ticket types ({event.tiers.length})</a>
           <a href="#ticket-buyers">Ticket buyers ({event._count.tickets})</a>
           <Link href={`/events/${event.slug}`}>View public page</Link>
           <Link href="/admin/events">All events</Link>
@@ -230,6 +231,37 @@ export default async function AdminEditEventPage({
         </Card>
       </div>
 
+      <div id="ticket-types" className="scroll-mt-24">
+        <Card>
+          <h2 className="font-bold">🎟️ Ticket types</h2>
+          <p className="text-sm text-slate-600">
+            Early bird, couple pass, online seat — each with its own price and
+            seats. Price a type at 0 and it becomes a free RSVP. With no types at
+            all, the single price and seat count below are used.
+          </p>
+          <TicketTypesForm
+            eventId={event.id}
+            currency={event.currency}
+            needsPayoutTerms={!event.payoutTermsAt}
+            tiers={event.tiers.map((t) => ({
+              id: t.id,
+              name: t.name,
+              price: t.price,
+              seatsTotal: t.seatsTotal,
+              seatsBooked: t.seatsBooked,
+              salesStartDate: t.salesStart ? wallClockIn(t.salesStart, zone).date : null,
+              salesEndDate: t.salesEnd
+                ? wallClockIn(new Date(t.salesEnd.getTime() - 1), zone).date
+                : null,
+              saleStatusLabel: tierWindowLabel(t, zone),
+              saleEnded: Boolean(t.salesEnd && t.salesEnd <= new Date()),
+              soldOut: t.soldOut,
+              hidden: t.hidden,
+            }))}
+          />
+        </Card>
+      </div>
+
       <Card>
         <AdminEventForm
           categories={categories}
@@ -275,37 +307,6 @@ export default async function AdminEditEventPage({
           }}
         />
       </Card>
-
-      <div id="ticket-types" className="scroll-mt-24">
-        <Card>
-          <h2 className="font-bold">🎟️ Ticket types</h2>
-          <p className="text-sm text-slate-600">
-            Early bird, couple pass, online seat — each with its own price and
-            seats. Price a type at 0 and it becomes a free RSVP. With no types at
-            all, the single price and seat count above are used.
-          </p>
-          <TicketTypesForm
-            eventId={event.id}
-            currency={event.currency}
-            needsPayoutTerms={!event.payoutTermsAt}
-            tiers={event.tiers.map((t) => ({
-              id: t.id,
-              name: t.name,
-              price: t.price,
-              seatsTotal: t.seatsTotal,
-              seatsBooked: t.seatsBooked,
-              salesStartDate: t.salesStart ? wallClockIn(t.salesStart, zone).date : null,
-              salesEndDate: t.salesEnd
-                ? wallClockIn(new Date(t.salesEnd.getTime() - 1), zone).date
-                : null,
-              saleStatusLabel: tierWindowLabel(t, zone),
-              saleEnded: Boolean(t.salesEnd && t.salesEnd <= new Date()),
-              soldOut: t.soldOut,
-              hidden: t.hidden,
-            }))}
-          />
-        </Card>
-      </div>
 
       {event.partnerStatus === "NONE" ? null : (
         <Card>

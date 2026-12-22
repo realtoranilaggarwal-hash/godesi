@@ -462,7 +462,7 @@ export function AdminEventForm({
               {ticketTypeCount === 1 ? "ticket type" : "ticket types"})
             </p>
             <p className="mt-0.5 text-xs text-slate-600">
-              Checkout uses the ticket {ticketTypeCount === 1 ? "type" : "types"} below instead of
+              Checkout uses the ticket {ticketTypeCount === 1 ? "type" : "types"} in Ticket types instead of
               this single price box.{" "}
               <a
                 href={ticketTypesHref}
@@ -475,7 +475,7 @@ export function AdminEventForm({
         ) : (
           <Field
             label="Ticket price (single ticket only)"
-            hint="Use this only if you have 1 ticket (0 = free). Have more than 1 ticket type? Add them in Ticket types below."
+            hint="Use this only if you have 1 ticket (0 = free). Have more than 1 ticket type? Add them in Ticket types."
           >
             <input
               name="price"
@@ -559,46 +559,61 @@ export function AdminEventForm({
         ) : null}
       </div>
 
-      <fieldset className="space-y-3 rounded-2xl border border-slate-200 p-4">
-        <legend className="px-1 text-sm font-bold text-slate-900">
-          Speakers &amp; guests (optional)
-        </legend>
-        <input type="hidden" name="speakersEdited" value="1" />
-        <p className="text-xs text-slate-500">
-          Type a person or GoDesi business name (e.g. photographer, DJ, singer)
-          to link their godesi.com profile or business page. Clear a name or
-          press Remove to take them off.
-        </p>
-        {speakerRows.map((row) => {
-          const saved = event.speakers[row];
-          return (
-            <SpeakerRow
-              key={row}
-              defaultName={saved?.name}
-              defaultBio={saved?.bio}
-              defaultPhotoUrl={saved?.photoUrl}
-              defaultProfile={saved?.profile ?? null}
-              defaultBusiness={saved?.business ?? null}
-              defaultEliteEntryId={saved?.eliteEntryId}
-              onRemove={() =>
-                setSpeakerRows((rows) => rows.filter((item) => item !== row))
-              }
-            />
-          );
-        })}
-        <button
-          type="button"
-          onClick={() =>
-            setSpeakerRows((rows) => [
-              ...rows,
-              Math.max(event.speakers.length - 1, ...rows) + 1,
-            ])
-          }
-          className="text-sm font-semibold text-indigo-600 hover:underline"
-        >
-          + Add another speaker
-        </button>
-      </fieldset>
+      <details className="group rounded-2xl border border-slate-200 p-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-bold text-slate-900">
+          <span>
+            Speakers &amp; guests (optional)
+            {event.speakers.length > 0 ? (
+              <span className="ml-2 font-normal text-slate-500">
+                ({event.speakers.length} saved)
+              </span>
+            ) : null}
+          </span>
+          <span className="text-xs font-semibold text-indigo-600 group-open:hidden">
+            Show ▾
+          </span>
+          <span className="hidden text-xs font-semibold text-indigo-600 group-open:inline">
+            Hide ▴
+          </span>
+        </summary>
+        <div className="mt-3 space-y-3">
+          <input type="hidden" name="speakersEdited" value="1" />
+          <p className="text-xs text-slate-500">
+            Type a person or GoDesi business name (e.g. photographer, DJ, singer)
+            to link their godesi.com profile or business page. Clear a name or
+            press Remove to take them off.
+          </p>
+          {speakerRows.map((row) => {
+            const saved = event.speakers[row];
+            return (
+              <SpeakerRow
+                key={row}
+                defaultName={saved?.name}
+                defaultBio={saved?.bio}
+                defaultPhotoUrl={saved?.photoUrl}
+                defaultProfile={saved?.profile ?? null}
+                defaultBusiness={saved?.business ?? null}
+                defaultEliteEntryId={saved?.eliteEntryId}
+                onRemove={() =>
+                  setSpeakerRows((rows) => rows.filter((item) => item !== row))
+                }
+              />
+            );
+          })}
+          <button
+            type="button"
+            onClick={() =>
+              setSpeakerRows((rows) => [
+                ...rows,
+                Math.max(event.speakers.length - 1, ...rows) + 1,
+              ])
+            }
+            className="text-sm font-semibold text-indigo-600 hover:underline"
+          >
+            + Add another speaker
+          </button>
+        </div>
+      </details>
 
       <div className="sticky bottom-3 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
         <div className="min-w-0 flex-1">

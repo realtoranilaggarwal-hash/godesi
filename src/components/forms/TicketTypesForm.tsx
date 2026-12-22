@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import {
   moveTicketTypeAction,
   removeTicketTypeAction,
   saveTicketTypeAction,
+  saveTicketTypesBulkAction,
+  type BulkTicketTierInput,
 } from "@/app/actions/events";
-import { emptyState } from "@/lib/actions";
+import { emptyState, type ActionState } from "@/lib/actions";
 import { Alert, inputClass } from "@/components/ui";
 
 export type TicketTypeRow = {
@@ -29,23 +31,56 @@ export type TicketTypeRow = {
   hidden?: boolean;
 };
 
-function SaveButton({
-  formId,
-  pending,
-}: {
-  formId: string;
-  pending: boolean;
-}) {
+type RowDraft = {
+  name: string;
+  price: string;
+  seatsTotal: string;
+  salesStart: string;
+  salesEnd: string;
+  badSalesStart: boolean;
+  badSalesEnd: boolean;
+  soldOut: boolean;
+  /** True only when the organiser explicitly toggled the Sold Out checkbox. */
+  soldOutTouched: boolean;
+  hidden: boolean;
+  acceptPayoutTerms: boolean;
+};
+
+function isEffectivelySoldOut(tier: TicketTypeRow): boolean {
+  return Boolean(
+    tier.soldOut || tier.saleEnded || tier.seatsTotal <= tier.seatsBooked,
+  );
+}
+
+function draftFromTier(tier: TicketTypeRow): RowDraft {
+  return {
+    name: tier.name,
+    price: String(tier.price),
+    seatsTotal: String(tier.seatsTotal),
+    salesStart: tier.salesStartDate ?? "",
+    salesEnd: tier.salesEndDate ?? "",
+    badSalesStart: false,
+    badSalesEnd: false,
+    soldOut: isEffectivelySoldOut(tier),
+    soldOutTouched: false,
+    hidden: Boolean(tier.hidden),
+    acceptPayoutTerms: false,
+  };
+}
+
+function isRowDirty(tier: TicketTypeRow, draft: RowDraft | undefined): boolean {
+  if (!draft) return false;
+  const base = draftFromTier(tier);
   return (
-    <button
-      type="submit"
-      form={formId}
-      disabled={pending}
-      title="Save changes to this ticket row"
-      className="whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
-    >
-      {pending ? "Saving…" : "Save"}
-    </button>
+    draft.name !== base.name ||
+    draft.price !== base.price ||
+    draft.seatsTotal !== base.seatsTotal ||
+    draft.salesStart !== base.salesStart ||
+    draft.salesEnd !== base.salesEnd ||
+    draft.badSalesStart ||
+    draft.badSalesEnd ||
+    draft.soldOut !== base.soldOut ||
+    draft.hidden !== base.hidden
   );
 }
 
@@ -105,19 +140,29 @@ function TicketTierTableRow({
   eventId,
   currency,
   tier,
+  draft,
+  dirty,
+  saving,
+  rowFeedback,
   index,
   total,
   needsPayoutTerms,
+  onChange,
+  onSaveRow,
 }: {
   eventId: string;
   currency: string;
   tier: TicketTypeRow;
+  draft: RowDraft;
+  dirty: boolean;
+  saving: boolean;
+  rowFeedback: ActionState | undefined;
   index: number;
   total: number;
   needsPayoutTerms: boolean;
+  onChange: (patch: Partial<RowDraft>) => void;
+  onSaveRow: () => void;
 }) {
-  const [saved, save] = useFormState(saveTicketTypeAction, emptyState);
-  const [isSaving, startSave] = useTransition();
   const [moved, move] = useFormState(moveTicketTypeAction, emptyState);
   const [removed, remove] = useFormState(removeTicketTypeAction, emptyState);
   const state =
@@ -125,31 +170,40 @@ function TicketTierTableRow({
       ? removed
       : moved.error || moved.success
         ? moved
-        : saved;
-  const formId = `tier-form-${tier.id}`;
-  const seatsAvailable = Math.max(0, tier.seatsTotal - tier.seatsBooked);
+        : rowFeedback ?? emptyState;
+
+  const seatsNum = Number(draft.seatsTotal);
+  const seatsAvailable = Number.isFinite(seatsNum)
+    ? Math.max(0, seatsNum - tier.seatsBooked)
+    : Math.max(0, tier.seatsTotal - tier.seatsBooked);
+
+  function handleSoldOutToggle(checked: boolean) {
+    if (!checked && tier.saleEnded && draft.salesEnd === (tier.salesEndDate ?? "")) {
+      // Unchecking Sold Out on a sale-ended tier clears the expired end date so
+      // saving actually puts the ticket back on sale.
+      onChange({ soldOut: false, soldOutTouched: true, salesEnd: "" });
+      return;
+    }
+    onChange({ soldOut: checked, soldOutTouched: true });
+  }
 
   return (
     <>
       <tr
         className={`border-b border-slate-200 align-top ${
-          tier.hidden ? "bg-slate-100/80 opacity-75" : "bg-white"
+          draft.hidden
+            ? "bg-slate-100/80 opacity-75"
+            : dirty
+              ? "bg-indigo-50/35"
+              : "bg-white"
         }`}
       >
         <td className="p-2.5">
-          <form
-            id={formId}
-            action={(formData) => startSave(() => save(formData))}
-            className="hidden"
-          >
-            <input type="hidden" name="eventId" value={eventId} />
-            <input type="hidden" name="tierId" value={tier.id} />
-          </form>
           <input
-            form={formId}
             name="name"
             required
-            defaultValue={tier.name}
+            value={draft.name}
+            onChange={(e) => onChange({ name: e.target.value })}
             aria-label="Ticket type name"
             className="w-full min-w-[230px] rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
@@ -157,37 +211,52 @@ function TicketTierTableRow({
             {tier.saleStatusLabel ? (
               <span
                 className={`rounded-md px-1.5 py-0.5 font-semibold ${
-                  tier.saleEnded || tier.soldOut
+                  draft.soldOut || tier.saleEnded
                     ? "bg-rose-50 text-rose-700"
                     : "bg-indigo-50 text-indigo-700"
                 }`}
               >
                 {tier.saleStatusLabel}
-                {tier.saleEnded ? " · shows Sold out" : ""}
+                {tier.saleEnded && draft.soldOut ? " · shows Sold out" : ""}
+              </span>
+            ) : draft.soldOut ? (
+              <span className="rounded-md bg-rose-50 px-1.5 py-0.5 font-semibold text-rose-700">
+                Sold out
               </span>
             ) : null}
-            {tier.hidden ? (
+            {draft.hidden ? (
               <span className="rounded-md bg-slate-200 px-1.5 py-0.5 font-semibold text-slate-700">
                 Hidden from buyers
+              </span>
+            ) : null}
+            {dirty ? (
+              <span className="rounded-md bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-800">
+                Unsaved
               </span>
             ) : null}
           </div>
           {needsPayoutTerms && tier.price === 0 ? (
             <label className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-700">
-              <input form={formId} type="checkbox" name="acceptPayoutTerms" />
+              <input
+                type="checkbox"
+                checked={draft.acceptPayoutTerms}
+                onChange={(e) =>
+                  onChange({ acceptPayoutTerms: e.target.checked })
+                }
+              />
               Accept payout terms for paid ticket
             </label>
           ) : null}
         </td>
         <td className="w-24 p-2.5">
           <input
-            form={formId}
             name="seatsTotal"
             type="number"
             required
             min={tier.seatsTotal === 0 ? 0 : 1}
             step={1}
-            defaultValue={tier.seatsTotal}
+            value={draft.seatsTotal}
+            onChange={(e) => onChange({ seatsTotal: e.target.value })}
             aria-label="Total qty"
             title="Increase this number and click Save to add more seats"
             className="w-20 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-center text-sm font-semibold tabular-nums text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
@@ -201,13 +270,13 @@ function TicketTierTableRow({
         </td>
         <td className="w-28 p-2.5">
           <input
-            form={formId}
             name="price"
             type="number"
             required
             min={0}
             step={1}
-            defaultValue={tier.price}
+            value={draft.price}
+            onChange={(e) => onChange({ price: e.target.value })}
             aria-label={`Price (${currency})`}
             className="w-24 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
@@ -215,19 +284,29 @@ function TicketTierTableRow({
         <td className="w-40 p-2.5">
           <div className="flex flex-col gap-1">
             <input
-              form={formId}
               name="salesStart"
               type="date"
-              defaultValue={tier.salesStartDate ?? ""}
+              value={draft.salesStart}
+              onChange={(e) =>
+                onChange({
+                  salesStart: e.target.value,
+                  badSalesStart: e.target.validity.badInput,
+                })
+              }
               aria-label="Sale start date"
               title="Sale starts (optional)"
               className="w-[144px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
             />
             <input
-              form={formId}
               name="salesEnd"
               type="date"
-              defaultValue={tier.salesEndDate ?? ""}
+              value={draft.salesEnd}
+              onChange={(e) =>
+                onChange({
+                  salesEnd: e.target.value,
+                  badSalesEnd: e.target.validity.badInput,
+                })
+              }
               aria-label="Sale end date"
               title="Sale ends through (optional; after this date buyers see Sold out)"
               className="w-[144px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
@@ -237,11 +316,15 @@ function TicketTierTableRow({
         <td className="p-2.5 text-center">
           <label className="inline-flex cursor-pointer flex-col items-center gap-1 pt-2">
             <input
-              form={formId}
               type="checkbox"
-              name="soldOut"
-              defaultChecked={Boolean(tier.soldOut)}
+              checked={draft.soldOut}
+              onChange={(e) => handleSoldOutToggle(e.target.checked)}
               aria-label={`Mark ${tier.name} sold out`}
+              title={
+                draft.soldOut
+                  ? "Uncheck and Save to put this ticket back on sale"
+                  : "Check and Save to show this ticket as Sold out"
+              }
               className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
             />
           </label>
@@ -249,18 +332,29 @@ function TicketTierTableRow({
         <td className="p-2.5 text-center">
           <label className="inline-flex cursor-pointer flex-col items-center gap-1 pt-2">
             <input
-              form={formId}
               type="checkbox"
-              name="hidden"
-              defaultChecked={Boolean(tier.hidden)}
+              checked={draft.hidden}
+              onChange={(e) => onChange({ hidden: e.target.checked })}
               aria-label={`Hide ${tier.name} from buyers`}
               className="h-4 w-4 rounded border-slate-300 text-slate-700 focus:ring-slate-500"
             />
           </label>
         </td>
-        <td className="p-2.5 whitespace-nowrap">
+        <td className="whitespace-nowrap p-2.5">
           <div className="flex flex-nowrap items-center justify-end gap-1 pt-1">
-            <SaveButton formId={formId} pending={isSaving} />
+            <button
+              type="button"
+              disabled={saving}
+              onClick={onSaveRow}
+              title="Save changes to this ticket row"
+              className={`whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60 ${
+                dirty
+                  ? "border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700"
+                  : "border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+              }`}
+            >
+              {saving ? "Saving…" : "Save"}
+            </button>
             <form action={move}>
               <input type="hidden" name="eventId" value={eventId} />
               <input type="hidden" name="tierId" value={tier.id} />
@@ -295,7 +389,8 @@ function TicketTierTableRow({
 
 /**
  * Sulekha-style ticket management table: edit name, qty, price, sale dates,
- * Sold Out, Hide, and display order on one clean table.
+ * Sold Out, Hide, and display order on one clean table, with per-row Save
+ * and a Save all changes button that keeps the page in place.
  */
 export function TicketTypesForm({
   eventId,
@@ -311,6 +406,130 @@ export function TicketTypesForm({
 }) {
   const [added, add] = useFormState(saveTicketTypeAction, emptyState);
   const [addMode, setAddMode] = useState<"closed" | "paid" | "free">("closed");
+  const [drafts, setDrafts] = useState<Record<string, RowDraft>>(() =>
+    Object.fromEntries(tiers.map((t) => [t.id, draftFromTier(t)])),
+  );
+  const [savingRowId, setSavingRowId] = useState<string | null>(null);
+  const [rowFeedback, setRowFeedback] = useState<Record<string, ActionState>>({});
+  const [bulkFeedback, setBulkFeedback] = useState<ActionState>(emptyState);
+  const [isBulkSaving, startBulkSave] = useTransition();
+
+  // Keep drafts synced when server tiers change (e.g. after add/remove/save),
+  // preserving any rows with unsaved edits.
+  useEffect(() => {
+    setDrafts((prev) => {
+      const next: Record<string, RowDraft> = {};
+      for (const tier of tiers) {
+        const existing = prev[tier.id];
+        next[tier.id] = existing ?? draftFromTier(tier);
+      }
+      return next;
+    });
+  }, [tiers]);
+
+  function updateDraft(tierId: string, patch: Partial<RowDraft>) {
+    setDrafts((prev) => {
+      const tier = tiers.find((t) => t.id === tierId);
+      const current = prev[tierId] ?? (tier ? draftFromTier(tier) : undefined);
+      if (!current) return prev;
+      return { ...prev, [tierId]: { ...current, ...patch } };
+    });
+    setRowFeedback((prev) =>
+      prev[tierId] ? { ...prev, [tierId]: emptyState } : prev,
+    );
+    if (bulkFeedback.error || bulkFeedback.success) {
+      setBulkFeedback(emptyState);
+    }
+  }
+
+  function toBulkInput(tier: TicketTypeRow): BulkTicketTierInput {
+    const d = drafts[tier.id] ?? draftFromTier(tier);
+    return {
+      tierId: tier.id,
+      name: d.name,
+      price: d.price,
+      seatsTotal: d.seatsTotal,
+      salesStart: d.salesStart,
+      salesEnd: d.salesEnd,
+      // Only persist the visual Sold Out checkbox state if the organiser
+      // explicitly toggled it; otherwise keep the stored manual flag so
+      // restocking seats or extending salesEnd puts the tier back on sale.
+      soldOut: d.soldOutTouched ? d.soldOut : Boolean(tier.soldOut),
+      hidden: d.hidden,
+      acceptPayoutTerms: d.acceptPayoutTerms,
+    };
+  }
+
+  function handleSaveSingleRow(tier: TicketTypeRow) {
+    const d = drafts[tier.id] ?? draftFromTier(tier);
+    if (d.badSalesStart || d.badSalesEnd) {
+      setRowFeedback((prev) => ({
+        ...prev,
+        [tier.id]: {
+          error: "Enter a complete sale date or clear the date field before saving.",
+        },
+      }));
+      return;
+    }
+    const scrollY = typeof window !== "undefined" ? window.scrollY : 0;
+    setSavingRowId(tier.id);
+    setBulkFeedback(emptyState);
+    startBulkSave(async () => {
+      const result = await saveTicketTypesBulkAction(eventId, [
+        toBulkInput(tier),
+      ]);
+      setSavingRowId(null);
+      setRowFeedback((prev) => ({ ...prev, [tier.id]: result }));
+      if (result.success) {
+        setDrafts((prev) => {
+          const next = { ...prev };
+          delete next[tier.id];
+          return next;
+        });
+      }
+      if (typeof window !== "undefined") {
+        requestAnimationFrame(() => window.scrollTo({ top: scrollY }));
+      }
+    });
+  }
+
+  const dirtyTiers = tiers.filter((t) => isRowDirty(t, drafts[t.id]));
+
+  function handleSaveAll() {
+    const targetTiers = dirtyTiers.length > 0 ? dirtyTiers : tiers;
+    if (!targetTiers.length) return;
+    const badRow = targetTiers.find((t) => {
+      const d = drafts[t.id];
+      return Boolean(d && (d.badSalesStart || d.badSalesEnd));
+    });
+    if (badRow) {
+      setBulkFeedback({
+        error: `${badRow.name}: Enter a complete sale date or clear the date field before saving.`,
+      });
+      return;
+    }
+    const scrollY = typeof window !== "undefined" ? window.scrollY : 0;
+    setSavingRowId(null);
+    setBulkFeedback(emptyState);
+    startBulkSave(async () => {
+      const result = await saveTicketTypesBulkAction(
+        eventId,
+        targetTiers.map(toBulkInput),
+      );
+      setBulkFeedback(result);
+      if (result.success) {
+        setRowFeedback({});
+        setDrafts((prev) => {
+          const next = { ...prev };
+          for (const t of targetTiers) delete next[t.id];
+          return next;
+        });
+      }
+      if (typeof window !== "undefined") {
+        requestAnimationFrame(() => window.scrollTo({ top: scrollY }));
+      }
+    });
+  }
 
   return (
     <div className="mt-3 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
@@ -318,7 +537,7 @@ export function TicketTypesForm({
         <p className="text-sm font-bold text-slate-900">
           Update your ticket details{" "}
           <span className="font-normal text-slate-500">
-            (price in {currency}; sale-ended or Sold Out rows show as &ldquo;Sold out&rdquo; to buyers)
+            (price in {currency}; checked Sold Out rows show as &ldquo;Sold out&rdquo; to buyers — uncheck to put back on sale)
           </span>
         </p>
       </div>
@@ -339,37 +558,73 @@ export function TicketTypesForm({
               </tr>
             </thead>
             <tbody>
-              {tiers.map((tier, index) => (
-                <TicketTierTableRow
-                  key={tier.id}
-                  eventId={eventId}
-                  currency={currency}
-                  tier={tier}
-                  index={index}
-                  total={tiers.length}
-                  needsPayoutTerms={needsPayoutTerms}
-                />
-              ))}
+              {tiers.map((tier, index) => {
+                const draft = drafts[tier.id] ?? draftFromTier(tier);
+                return (
+                  <TicketTierTableRow
+                    key={tier.id}
+                    eventId={eventId}
+                    currency={currency}
+                    tier={tier}
+                    draft={draft}
+                    dirty={isRowDirty(tier, draft)}
+                    saving={
+                      isBulkSaving &&
+                      (savingRowId === tier.id || savingRowId === null)
+                    }
+                    rowFeedback={rowFeedback[tier.id]}
+                    index={index}
+                    total={tiers.length}
+                    needsPayoutTerms={needsPayoutTerms}
+                    onChange={(patch) => updateDraft(tier.id, patch)}
+                    onSaveRow={() => handleSaveSingleRow(tier)}
+                  />
+                );
+              })}
             </tbody>
           </table>
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-        <button
-          type="button"
-          onClick={() => setAddMode(addMode === "paid" ? "closed" : "paid")}
-          className="rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-        >
-          + Add paid ticket
-        </button>
-        <button
-          type="button"
-          onClick={() => setAddMode(addMode === "free" ? "closed" : "free")}
-          className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          + Add free ticket
-        </button>
+      {bulkFeedback.error ? (
+        <Alert tone="error">{bulkFeedback.error}</Alert>
+      ) : null}
+      {bulkFeedback.success ? (
+        <Alert tone="success">{bulkFeedback.success}</Alert>
+      ) : null}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setAddMode(addMode === "paid" ? "closed" : "paid")}
+            className="rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+          >
+            + Add paid ticket
+          </button>
+          <button
+            type="button"
+            onClick={() => setAddMode(addMode === "free" ? "closed" : "free")}
+            className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            + Add free ticket
+          </button>
+        </div>
+
+        {tiers.length ? (
+          <button
+            type="button"
+            disabled={isBulkSaving}
+            onClick={handleSaveAll}
+            className="rounded-full bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {isBulkSaving && savingRowId === null
+              ? "Saving all…"
+              : dirtyTiers.length > 0
+                ? `Save all changes (${dirtyTiers.length})`
+                : "Save all tickets"}
+          </button>
+        ) : null}
       </div>
 
       {addMode !== "closed" ? (
