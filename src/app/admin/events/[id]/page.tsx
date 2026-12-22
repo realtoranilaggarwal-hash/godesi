@@ -29,7 +29,7 @@ export default async function AdminEditEventPage({
   // moderator without it was shown forms every submit refused.
   if (!can(user, "events")) redirect(deskFallback(user, "Edit event"));
 
-  const [event, categories, venues, tickets] = await Promise.all([
+  const [event, categories, venues, tickets, ticketTotals] = await Promise.all([
     db.event.findUnique({
       where: { id: params.id },
       include: {
@@ -71,16 +71,29 @@ export default async function AdminEditEventPage({
         tier: { select: { name: true } },
       },
     }),
+    db.ticket.groupBy({
+      by: ["status", "currency"],
+      where: { eventId: params.id },
+      _count: true,
+      _sum: { quantity: true, amountMinor: true },
+    }),
   ]);
   if (!event) notFound();
 
-  const confirmedTickets = tickets.filter((t) => t.status === "CONFIRMED");
-  const pendingTickets = tickets.filter((t) => t.status === "PENDING");
-  const confirmedSeats = confirmedTickets.reduce((sum, t) => sum + t.quantity, 0);
-  const confirmedRevenueMinor = confirmedTickets.reduce(
-    (sum, t) => sum + (t.amountMinor ?? 0),
+  const confirmedRows = ticketTotals.filter((r) => r.status === "CONFIRMED");
+  const confirmedOrdersCount = confirmedRows.reduce((sum, r) => sum + r._count, 0);
+  const confirmedSeats = confirmedRows.reduce(
+    (sum, r) => sum + (r._sum.quantity ?? 0),
     0,
   );
+  const confirmedRevenueLabel =
+    confirmedRows
+      .filter((r) => (r._sum.amountMinor ?? 0) > 0)
+      .map((r) => formatMinor(r._sum.amountMinor ?? 0, r.currency))
+      .join(" + ") || formatMinor(0, event.currency);
+  const pendingOrdersCount = ticketTotals
+    .filter((r) => r.status === "PENDING")
+    .reduce((sum, r) => sum + r._count, 0);
 
   // The form shows the times as the event's own town states them.
   const zone = event.timeZone || LEGACY_EVENT_ZONE;
@@ -101,7 +114,7 @@ export default async function AdminEditEventPage({
           </p>
         </div>
         <div className="flex flex-wrap gap-3 text-sm font-semibold text-indigo-600">
-          <a href="#ticket-buyers">Ticket buyers ({tickets.length})</a>
+          <a href="#ticket-buyers">Ticket buyers ({event._count.tickets})</a>
           <Link href={`/events/${event.slug}`}>View public page</Link>
           <Link href="/admin/events">All events</Link>
         </div>
@@ -113,14 +126,15 @@ export default async function AdminEditEventPage({
             <div>
               <h2 className="font-bold">🎟️ Ticket buyers &amp; sales</h2>
               <p className="text-sm text-slate-600">
-                {confirmedTickets.length} confirmed order
-                {confirmedTickets.length === 1 ? "" : "s"} · {confirmedSeats}{" "}
+                {confirmedOrdersCount} confirmed order
+                {confirmedOrdersCount === 1 ? "" : "s"} · {confirmedSeats}{" "}
                 seat{confirmedSeats === 1 ? "" : "s"} ·{" "}
-                <strong>
-                  {formatMinor(confirmedRevenueMinor, event.currency)}
-                </strong>
-                {pendingTickets.length > 0
-                  ? ` · ${pendingTickets.length} pending`
+                <strong>{confirmedRevenueLabel}</strong>
+                {pendingOrdersCount > 0
+                  ? ` · ${pendingOrdersCount} pending`
+                  : ""}
+                {event._count.tickets > tickets.length
+                  ? ` · showing latest ${tickets.length} of ${event._count.tickets}`
                   : ""}
               </p>
             </div>
