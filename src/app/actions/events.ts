@@ -1318,6 +1318,175 @@ export async function saveTicketTypeAction(
   return { success: `Saved ${parsed.data.name}.` };
 }
 
+export type BulkTicketTierInput = {
+  tierId: string;
+  name: string;
+  price: string;
+  seatsTotal: string;
+  salesStart: string;
+  salesEnd: string;
+  soldOut: boolean;
+  hidden: boolean;
+  acceptPayoutTerms?: boolean;
+};
+
+/**
+ * Saves one or more existing ticket types in a single round-trip without
+ * navigating away or resetting scroll position.
+ */
+export async function saveTicketTypesBulkAction(
+  eventId: string,
+  rows: BulkTicketTierInput[],
+): Promise<ActionState> {
+  let event;
+  try {
+    event = await ownedEvent(eventId);
+  } catch (error) {
+    return fieldError(error);
+  }
+  if (!rows.length) {
+    return { success: "No changes to save." };
+  }
+
+  const zone = event.timeZone || LEGACY_EVENT_ZONE;
+  const existingTiers = await db.ticketTier.findMany({
+    where: {
+      eventId: event.id,
+      kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] },
+    },
+  });
+  const byId = new Map(existingTiers.map((t) => [t.id, t]));
+
+  const validated: Array<{
+    existing: (typeof existingTiers)[number];
+    data: {
+      name: string;
+      price: number;
+      seatsTotal: number;
+      salesStart: Date | null;
+      salesEnd: Date | null;
+      soldOut: boolean;
+      hidden: boolean;
+    };
+    acceptPayoutTerms: boolean;
+  }> = [];
+
+  for (const row of rows) {
+    const existing = byId.get(row.tierId);
+    if (!existing) {
+      return { error: "One of the ticket types could not be found. Refresh and try again." };
+    }
+    const parsed = tierSchema.safeParse({
+      name: row.name,
+      price: String(row.price ?? ""),
+      seatsTotal: String(row.seatsTotal ?? ""),
+      salesStart: String(row.salesStart ?? ""),
+      salesEnd: String(row.salesEnd ?? ""),
+    });
+    if (!parsed.success) {
+      return { error: `${existing.name}: ${parsed.error.issues[0].message}` };
+    }
+    const salesStart = parsed.data.salesStart
+      ? instantFrom(parsed.data.salesStart, "00:00", zone)
+      : null;
+    const salesEnd = parsed.data.salesEnd
+      ? instantFrom(addOneCalendarDay(parsed.data.salesEnd), "00:00", zone)
+      : null;
+    if (salesStart && salesEnd && salesEnd <= salesStart) {
+      return {
+        error: `${parsed.data.name}: Sale end date must be on or after the sale start date.`,
+      };
+    }
+    if (parsed.data.seatsTotal < 1 && existing.seatsTotal !== 0) {
+      return { error: `${parsed.data.name}: A ticket type needs at least one seat.` };
+    }
+    if (
+      parsed.data.seatsTotal < existing.seatsBooked &&
+      parsed.data.seatsTotal < existing.seatsTotal
+    ) {
+      return {
+        error: `${existing.seatsBooked} seat(s) are already booked on ${existing.name}, so it cannot hold fewer.`,
+      };
+    }
+    const firstPaid = parsed.data.price > 0 && !event.payoutTermsAt;
+    const needsTermsCheckbox =
+      firstPaid && !event.isEventsStaff && existing.price === 0;
+    if (needsTermsCheckbox && !row.acceptPayoutTerms) {
+      return {
+        error:
+          "To sell paid tickets, tick that you understand how ticket money and fees are handled.",
+      };
+    }
+    validated.push({
+      existing,
+      data: {
+        name: parsed.data.name,
+        price: parsed.data.price,
+        seatsTotal: parsed.data.seatsTotal,
+        salesStart,
+        salesEnd,
+        soldOut: Boolean(row.soldOut),
+        hidden: Boolean(row.hidden),
+      },
+      acceptPayoutTerms: Boolean(row.acceptPayoutTerms),
+    });
+  }
+
+  // Check for duplicate names across all active tiers after applying these edits.
+  const updatedNameById = new Map(
+    existingTiers.map((t) => [t.id, t.name.trim().toLowerCase()]),
+  );
+  for (const item of validated) {
+    updatedNameById.set(item.existing.id, item.data.name.trim().toLowerCase());
+  }
+  const seenNames = new Set<string>();
+  for (const lower of Array.from(updatedNameById.values())) {
+    if (seenNames.has(lower)) {
+      const dup = validated.find(
+        (v) => v.data.name.trim().toLowerCase() === lower,
+      );
+      return {
+        error: `You already have a ticket type called ${dup?.data.name ?? lower}.`,
+      };
+    }
+    seenNames.add(lower);
+  }
+
+  await db.$transaction(
+    validated.map((item) =>
+      db.ticketTier.update({
+        where: { id: item.existing.id },
+        data: item.data,
+      }),
+    ),
+  );
+
+  if (
+    !event.payoutTermsAt &&
+    validated.some((item) => item.data.price > 0 && item.acceptPayoutTerms)
+  ) {
+    await db.event.update({
+      where: { id: event.id },
+      data: { payoutTermsAt: new Date() },
+    });
+  }
+
+  const allSeatsUnchanged = validated.every(
+    (item) => item.data.seatsTotal === item.existing.seatsTotal,
+  );
+  await syncEventFromTiers(event.id, { preservePoolCap: allSeatsUnchanged });
+  revalidatePath(`/events/${event.slug}`);
+  revalidatePath("/dashboard/tickets");
+  revalidatePath(`/admin/events/${event.id}`);
+
+  return {
+    success:
+      validated.length === 1
+        ? `Saved ${validated[0].data.name}.`
+        : `Saved ${validated.length} ticket types.`,
+  };
+}
+
 /** Moves a ticket type up or down in display order. */
 export async function moveTicketTypeAction(
   _state: ActionState,
