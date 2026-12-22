@@ -1,4 +1,5 @@
 import { siteUrl } from "@/lib/format";
+import { tierOnSale } from "@/lib/ticketTiers";
 import {
   type EventSponsorRow,
   sponsorDiscountLabel,
@@ -55,6 +56,11 @@ type PublicEvent = {
     price: number;
     seatsTotal: number;
     seatsBooked: number;
+    kind?: string | null;
+    salesStart?: Date | string | null;
+    salesEnd?: Date | string | null;
+    soldOut?: boolean | null;
+    hidden?: boolean | null;
   }[];
   organizer: { name: string | null } | null;
   business: { name: string; slug: string } | null;
@@ -108,11 +114,21 @@ export function eventJson(event: PublicEvent, ref?: string) {
       : null,
     speakers: event.speakers,
     sessions: event.sessions,
-    tiers: event.tiers.map((tier) => ({
-      name: tier.name,
-      price: tier.price,
-      seatsLeft: Math.max(tier.seatsTotal - tier.seatsBooked, 0),
-    })),
+    tiers: event.tiers
+      .filter((tier) => !tier.hidden)
+      .map((tier) => ({
+        name: tier.name,
+        price: tier.price,
+        seatsLeft: tierOnSale({
+          salesStart: tier.salesStart ?? null,
+          salesEnd: tier.salesEnd ?? null,
+          kind: tier.kind,
+          soldOut: tier.soldOut,
+          hidden: tier.hidden,
+        })
+          ? Math.max(tier.seatsTotal - tier.seatsBooked, 0)
+          : 0,
+      })),
     /** Organiser-approved sponsors only; no private contact details. */
     sponsors: (event.sponsors ?? [])
       .filter((sponsor) => sponsor.status === "APPROVED")

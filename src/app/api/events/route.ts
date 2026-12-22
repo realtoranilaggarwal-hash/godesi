@@ -61,7 +61,13 @@ export async function GET(request: Request) {
     include: {
       speakers: { orderBy: { sortOrder: "asc" } },
       sessions: { orderBy: { sortOrder: "asc" } },
-      tiers: { orderBy: { sortOrder: "asc" } },
+      tiers: {
+        where: {
+          hidden: false,
+          kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] },
+        },
+        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      },
       organizer: { select: { name: true } },
       business: { select: { name: true, slug: true } },
     },
