@@ -662,6 +662,15 @@ export default async function FarmaishBoardPage({
                 ))}
               </ul>
             ) : null}
+            <div className="border-t border-amber-100 pt-2 text-xs">
+              <Link
+                href="/farmaish/awards"
+                className="font-bold text-amber-800 hover:text-amber-950 hover:underline"
+              >
+                🏆 Every rating &amp; crowd vote counts toward the Best Singer
+                Awards Leaderboard →
+              </Link>
+            </div>
           </Card>
         </div>
 

@@ -29,7 +29,7 @@ export default async function FarmaishDirectoryPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-900 to-fuchsia-800 p-6 text-white shadow-lg sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
-          🎤 GoDesi Live Music &amp; Singing Clubs
+          🎤 GoDesi Farmaish · Jhoomio Live Music &amp; Singing Clubs
         </p>
         <h1 className="mt-2 text-3xl font-black sm:text-4xl">
           GoDesi Farmaish — Live Song Requests &amp; Tips
@@ -45,6 +45,12 @@ export default async function FarmaishDirectoryPage() {
             className="rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 shadow hover:bg-amber-300"
           >
             + Start a Farmaish Board &amp; Get QR Code
+          </Link>
+          <Link
+            href="/farmaish/awards"
+            className="rounded-xl border border-amber-300/60 bg-amber-400/15 px-4 py-2.5 text-sm font-bold text-amber-200 hover:bg-amber-400/25"
+          >
+            🏆 Best Singer Awards Leaderboard
           </Link>
           <Link
             href="/clubs"
