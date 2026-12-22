@@ -1165,7 +1165,10 @@ function requiredInt(label: string) {
     .string()
     .trim()
     .min(1, `Enter ${label}.`)
-    .refine((v) => /^-?\d+$/.test(v), `${label[0].toUpperCase()}${label.slice(1)} must be a whole number.`)
+    .refine(
+      (v) => Number.isFinite(Number(v)) && Number.isInteger(Number(v)),
+      `${label[0].toUpperCase()}${label.slice(1)} must be a whole number.`,
+    )
     .transform((v) => Number(v));
 }
 
