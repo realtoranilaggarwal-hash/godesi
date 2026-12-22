@@ -8,6 +8,7 @@ import { PostAnything } from "@/components/PostAnything";
 export function PostingLeftRail({ activeHref }: { activeHref?: string }) {
   return (
     <aside
+      data-posting-left-rail
       aria-label="Everything you can post on GoDesi"
       className="w-full shrink-0 lg:sticky lg:top-32 lg:w-64 lg:self-start"
     >
