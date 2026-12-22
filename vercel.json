@@ -57,6 +57,10 @@
       "schedule": "30 15 * * *"
     },
     {
+      "path": "/api/cron/nye-vendor-invites",
+      "schedule": "45 15 * * *"
+    },
+    {
       "path": "/api/cron/organizer-push",
       "schedule": "0 16 * * *"
     },
