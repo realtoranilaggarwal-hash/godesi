@@ -9,6 +9,7 @@ import { AdminEventForm } from "@/components/forms/AdminEventForm";
 import { venueSuggestions } from "@/lib/venues";
 import { TicketTypesForm } from "@/components/forms/TicketTypesForm";
 import { LEGACY_EVENT_ZONE, wallClockIn } from "@/lib/time";
+import { tierWindowLabel } from "@/lib/ticketTiers";
 import { Badge, Card, inputClass } from "@/components/ui";
 import { formatMinor } from "@/lib/format";
 import { EDIT_SPEAKERS, speakerDefaults } from "@/lib/eventSpeakers";
@@ -44,6 +45,9 @@ export default async function AdminEditEventPage({
             price: true,
             seatsTotal: true,
             seatsBooked: true,
+            salesStart: true,
+            salesEnd: true,
+            kind: true,
           },
         },
         _count: { select: { tickets: true } },
@@ -282,7 +286,19 @@ export default async function AdminEditEventPage({
             eventId={event.id}
             currency={event.currency}
             needsPayoutTerms={!event.payoutTermsAt}
-            tiers={event.tiers}
+            tiers={event.tiers.map((t) => ({
+              id: t.id,
+              name: t.name,
+              price: t.price,
+              seatsTotal: t.seatsTotal,
+              seatsBooked: t.seatsBooked,
+              salesStartDate: t.salesStart ? wallClockIn(t.salesStart, zone).date : null,
+              salesEndDate: t.salesEnd
+                ? wallClockIn(new Date(t.salesEnd.getTime() - 1), zone).date
+                : null,
+              saleStatusLabel: tierWindowLabel(t, zone),
+              saleEnded: Boolean(t.salesEnd && t.salesEnd <= new Date()),
+            }))}
           />
         </Card>
       </div>

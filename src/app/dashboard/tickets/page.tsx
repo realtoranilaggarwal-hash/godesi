@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { can, getCurrentUser } from "@/lib/auth";
 import { formatMinor } from "@/lib/format";
 import { formatEventDate, seatsLeft } from "@/lib/events";
+import { LEGACY_EVENT_ZONE, wallClockIn } from "@/lib/time";
+import { tierWindowLabel } from "@/lib/ticketTiers";
 import { cancelEventAction, respondToTicketOfferAction } from "@/app/actions/events";
 import { Alert, Badge, Card, EmptyState, LinkButton } from "@/components/ui";
 import { TicketTypesForm } from "@/components/forms/TicketTypesForm";
@@ -314,13 +316,24 @@ export default async function MyTicketsPage({
                   eventId={event.id}
                   currency={event.currency}
                   needsPayoutTerms={!event.payoutTermsAt}
-                  tiers={event.tiers.map((tier) => ({
-                    id: tier.id,
-                    name: tier.name,
-                    price: tier.price,
-                    seatsTotal: tier.seatsTotal,
-                    seatsBooked: tier.seatsBooked,
-                  }))}
+                  tiers={event.tiers.map((tier) => {
+                    const zone = event.timeZone || LEGACY_EVENT_ZONE;
+                    return {
+                      id: tier.id,
+                      name: tier.name,
+                      price: tier.price,
+                      seatsTotal: tier.seatsTotal,
+                      seatsBooked: tier.seatsBooked,
+                      salesStartDate: tier.salesStart
+                        ? wallClockIn(tier.salesStart, zone).date
+                        : null,
+                      salesEndDate: tier.salesEnd
+                        ? wallClockIn(new Date(tier.salesEnd.getTime() - 1), zone).date
+                        : null,
+                      saleStatusLabel: tierWindowLabel(tier, zone),
+                      saleEnded: Boolean(tier.salesEnd && tier.salesEnd <= new Date()),
+                    };
+                  })}
                 />
               }
             />
