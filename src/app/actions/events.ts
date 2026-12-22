@@ -973,6 +973,16 @@ export async function bookTicketAction(
         await releaseAssignedBalconyReservations(ticketIds);
         return { error: "We could not start the payment. Please try again." };
       }
+      await db.$transaction(
+        ticketIds.map((ticketId, index) =>
+          db.ticket.updateMany({
+            where: { id: ticketId, status: "PENDING" },
+            data: {
+              reference: index === 0 ? session.id : `${session.id}:${index + 1}`,
+            },
+          }),
+        ),
+      );
       destination = session.url;
     }
     if (decayedCouponId && (amountMinor === 0 || Boolean(offline))) {
