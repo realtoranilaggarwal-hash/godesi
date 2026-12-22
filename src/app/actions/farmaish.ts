@@ -58,8 +58,11 @@ function parseTipUsd(value: FormDataEntryValue | null): number {
   return Math.min(500, Math.round(num));
 }
 
+const RESERVED_BOARD_SLUGS = new Set(["new", "awards"]);
+
 async function uniqueBoardSlug(base: string): Promise<string> {
-  const root = farmaishSlugBase(base);
+  const raw = farmaishSlugBase(base);
+  const root = RESERVED_BOARD_SLUGS.has(raw) ? `${raw}-live` : raw;
   const exact = await db.farmaishBoard.findUnique({
     where: { slug: root },
     select: { id: true },
