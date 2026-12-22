@@ -100,14 +100,16 @@ export function eventJson(event: PublicEvent, ref?: string) {
       : 0,
   }));
   const rawSeatsLeft = Math.max(event.seatsTotal - event.seatsBooked, 0);
-  const hasUpcomingTier = visibleTiers.some((tier) => {
-    if (tier.soldOut) return false;
-    const start = tier.salesStart ? new Date(tier.salesStart) : null;
-    return (
-      Boolean(start && start > now) &&
-      Math.max(tier.seatsTotal - tier.seatsBooked, 0) > 0
-    );
-  });
+  const hasUpcomingTier =
+    rawSeatsLeft > 0 &&
+    visibleTiers.some((tier) => {
+      if (tier.soldOut) return false;
+      const start = tier.salesStart ? new Date(tier.salesStart) : null;
+      return (
+        Boolean(start && start > now) &&
+        Math.max(tier.seatsTotal - tier.seatsBooked, 0) > 0
+      );
+    });
   const seatsLeft = visibleTiers.length
     ? Math.min(
         rawSeatsLeft,
