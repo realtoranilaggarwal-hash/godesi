@@ -72,7 +72,7 @@ export default async function MyTicketsPage({
     db.eventTicketOffer.findMany({
       where: {
         status: "PENDING",
-        ...(canManageAllEvents ? {} : { event: { organizerId: user.id } }),
+        ...(user.role === "ADMIN" ? {} : { event: { organizerId: user.id } }),
       },
       orderBy: { createdAt: "asc" },
       take: 100,
@@ -81,7 +81,7 @@ export default async function MyTicketsPage({
     db.eventTicketOffer.findMany({
       where: {
         status: { not: "PENDING" },
-        ...(canManageAllEvents ? {} : { event: { organizerId: user.id } }),
+        ...(user.role === "ADMIN" ? {} : { event: { organizerId: user.id } }),
       },
       orderBy: { createdAt: "desc" },
       take: 50,
