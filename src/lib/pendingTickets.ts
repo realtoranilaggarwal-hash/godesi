@@ -121,6 +121,7 @@ export async function processPendingStripeTickets(now = new Date()) {
 
     const sessionId = checkoutSessionId(first.reference);
     let checkoutUrl = `${siteUrl()}/events/${first.event.slug}#tickets`;
+    let sessionExpiresAtMs: number | null = null;
 
     if (sessionId && stripe) {
       try {
@@ -147,6 +148,9 @@ export async function processPendingStripeTickets(now = new Date()) {
         if (session.url) {
           checkoutUrl = session.url;
         }
+        if (session.expires_at) {
+          sessionExpiresAtMs = session.expires_at * 1000;
+        }
       } catch {
         // Fall back to event ticket link if Stripe lookup fails transiently.
       }
@@ -170,11 +174,17 @@ export async function processPendingStripeTickets(now = new Date()) {
       .map((r) => `${r.quantity} × ${r.tier?.name ?? "Ticket"}`)
       .join(", ");
     const isFinal = nextStage === 2;
+    const deadlineMs =
+      sessionExpiresAtMs ?? first.createdAt.getTime() + HOLD_MS;
+    const minsLeft = Math.max(
+      1,
+      Math.ceil((deadlineMs - now.getTime()) / 60_000),
+    );
     const subject = isFinal
       ? `Final reminder: finish your tickets for ${first.event.title}`
       : `Finish your tickets for ${first.event.title}`;
     const timingLine = isFinal
-      ? "This is your final reminder — your unpaid ticket hold expires in about <strong>10 minutes</strong>, after which the seats will be released automatically."
+      ? `This is your final reminder — your unpaid ticket hold expires in about <strong>${minsLeft} minute${minsLeft === 1 ? "" : "s"}</strong>, after which the seats will be released automatically.`
       : "We hold unpaid card checkouts for <strong>30 minutes</strong> before releasing the seats automatically.";
 
     const html = `
@@ -241,6 +251,10 @@ export async function processPendingStripeTickets(now = new Date()) {
           continue;
         }
         if (session.status === "open") {
+          // Respect longer pre-rollout Stripe Checkout expirations instead of cutting them short.
+          if (session.expires_at && session.expires_at * 1000 > now.getTime()) {
+            continue;
+          }
           await stripe.checkout.sessions.expire(sessionId);
         }
       } catch {
