@@ -37,6 +37,8 @@ type RowDraft = {
   seatsTotal: string;
   salesStart: string;
   salesEnd: string;
+  badSalesStart: boolean;
+  badSalesEnd: boolean;
   soldOut: boolean;
   /** True only when the organiser explicitly toggled the Sold Out checkbox. */
   soldOutTouched: boolean;
@@ -57,6 +59,8 @@ function draftFromTier(tier: TicketTypeRow): RowDraft {
     seatsTotal: String(tier.seatsTotal),
     salesStart: tier.salesStartDate ?? "",
     salesEnd: tier.salesEndDate ?? "",
+    badSalesStart: false,
+    badSalesEnd: false,
     soldOut: isEffectivelySoldOut(tier),
     soldOutTouched: false,
     hidden: Boolean(tier.hidden),
@@ -73,6 +77,8 @@ function isRowDirty(tier: TicketTypeRow, draft: RowDraft | undefined): boolean {
     draft.seatsTotal !== base.seatsTotal ||
     draft.salesStart !== base.salesStart ||
     draft.salesEnd !== base.salesEnd ||
+    draft.badSalesStart ||
+    draft.badSalesEnd ||
     draft.soldOut !== base.soldOut ||
     draft.hidden !== base.hidden
   );
@@ -281,7 +287,12 @@ function TicketTierTableRow({
               name="salesStart"
               type="date"
               value={draft.salesStart}
-              onChange={(e) => onChange({ salesStart: e.target.value })}
+              onChange={(e) =>
+                onChange({
+                  salesStart: e.target.value,
+                  badSalesStart: e.target.validity.badInput,
+                })
+              }
               aria-label="Sale start date"
               title="Sale starts (optional)"
               className="w-[144px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
@@ -290,7 +301,12 @@ function TicketTierTableRow({
               name="salesEnd"
               type="date"
               value={draft.salesEnd}
-              onChange={(e) => onChange({ salesEnd: e.target.value })}
+              onChange={(e) =>
+                onChange({
+                  salesEnd: e.target.value,
+                  badSalesEnd: e.target.validity.badInput,
+                })
+              }
               aria-label="Sale end date"
               title="Sale ends through (optional; after this date buyers see Sold out)"
               className="w-[144px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
@@ -445,6 +461,16 @@ export function TicketTypesForm({
   }
 
   function handleSaveSingleRow(tier: TicketTypeRow) {
+    const d = drafts[tier.id] ?? draftFromTier(tier);
+    if (d.badSalesStart || d.badSalesEnd) {
+      setRowFeedback((prev) => ({
+        ...prev,
+        [tier.id]: {
+          error: "Enter a complete sale date or clear the date field before saving.",
+        },
+      }));
+      return;
+    }
     const scrollY = typeof window !== "undefined" ? window.scrollY : 0;
     setSavingRowId(tier.id);
     setBulkFeedback(emptyState);
@@ -472,6 +498,16 @@ export function TicketTypesForm({
   function handleSaveAll() {
     const targetTiers = dirtyTiers.length > 0 ? dirtyTiers : tiers;
     if (!targetTiers.length) return;
+    const badRow = targetTiers.find((t) => {
+      const d = drafts[t.id];
+      return Boolean(d && (d.badSalesStart || d.badSalesEnd));
+    });
+    if (badRow) {
+      setBulkFeedback({
+        error: `${badRow.name}: Enter a complete sale date or clear the date field before saving.`,
+      });
+      return;
+    }
     const scrollY = typeof window !== "undefined" ? window.scrollY : 0;
     setSavingRowId(null);
     setBulkFeedback(emptyState);
