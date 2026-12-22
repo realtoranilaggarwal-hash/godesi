@@ -179,8 +179,11 @@ export default async function HomePage() {
     cryptoFearGreed(),
     cachedCurrentUser(),
     socialWallPosts(4),
-    wallItems(6),
+    wallItems(10),
   ]);
+  const buzzActivity = buzzLive
+    .filter((item) => !item.id.startsWith("social:"))
+    .slice(0, 6);
   // Cached rows come back JSON-serialised, so dates are strings again.
   const eventIds = new Set(eventRows.map((event) => event.id));
   const upcoming = [
@@ -370,9 +373,9 @@ export default async function HomePage() {
                   </div>
                 </div>
 
-                {buzzLive.length ? (
+                {buzzActivity.length ? (
                   <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                    {buzzLive.map((item) => (
+                    {buzzActivity.map((item) => (
                       <WallCard key={item.id} item={item} />
                     ))}
                   </div>
