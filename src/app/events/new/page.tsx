@@ -52,14 +52,7 @@ export default async function NewEventPage({
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <div data-posting-left-rail className="w-full shrink-0 space-y-4 lg:w-64">
-        <PostingLeftRail activeHref="/dashboard/post/event" />
-        <div className="hidden space-y-4 lg:block">
-          <EventPostGuide />
-          <HelpClipCard categorySlug="section:event-organizers" sitewide={false} />
-          <FeaturedEventRail />
-        </div>
-      </div>
+      <PostingLeftRail activeHref="/dashboard/post/event" />
 
       <div className="min-w-0 max-w-2xl flex-1 space-y-4">
         <div>
@@ -106,6 +99,11 @@ export default async function NewEventPage({
             defaultHall={searchParams.hall}
           />
         </Card>
+      </div>
+      <div className="hidden w-full shrink-0 space-y-4 lg:block lg:w-64">
+        <EventPostGuide />
+        <HelpClipCard categorySlug="section:event-organizers" sitewide={false} />
+        <FeaturedEventRail />
       </div>
     </div>
   );

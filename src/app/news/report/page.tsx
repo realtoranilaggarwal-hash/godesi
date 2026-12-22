@@ -29,12 +29,9 @@ export default async function ReportNewsPage({
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      <div data-posting-left-rail className="w-full shrink-0 space-y-4 lg:w-64">
-        <PostingLeftRail
-          activeHref={consumer ? undefined : "/dashboard/post/news"}
-        />
-        <SidebarBanners />
-      </div>
+      <PostingLeftRail
+        activeHref={consumer ? undefined : "/dashboard/post/news"}
+      />
       <div className="min-w-0 flex-1 space-y-5">
         <section className="rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 px-5 py-7 text-white sm:px-8">
           <h1 className="text-3xl font-black">
@@ -129,6 +126,9 @@ export default async function ReportNewsPage({
             .
           </p>
         </Card>
+      </div>
+      <div className="w-full shrink-0 space-y-4 lg:w-64">
+        <SidebarBanners />
       </div>
     </div>
   );
