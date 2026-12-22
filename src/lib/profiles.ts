@@ -106,6 +106,7 @@ export const RESERVED_USERNAMES = new Set([
   "why-godesi",
   "why-list",
   "clubs",
+  "farmaish",
   "complaints",
   "astrology",
   "forgot-password",

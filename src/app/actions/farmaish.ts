@@ -15,17 +15,21 @@ import {
   farmaishFeeCents,
   farmaishSlugBase,
   PERFORMER_TYPES,
+  signFarmaishVisitorId,
+  verifyFarmaishVisitorCookie,
 } from "@/lib/farmaish";
 
 function visitorKey(): string {
   const store = cookies();
-  const existing = store.get(FARMAISH_VISITOR_COOKIE)?.value;
-  if (existing && /^[a-f0-9-]{16,64}$/i.test(existing)) {
-    return existing;
+  const verified = verifyFarmaishVisitorCookie(
+    store.get(FARMAISH_VISITOR_COOKIE)?.value,
+  );
+  if (verified) {
+    return verified;
   }
   const fresh = crypto.randomUUID();
   try {
-    store.set(FARMAISH_VISITOR_COOKIE, fresh, {
+    store.set(FARMAISH_VISITOR_COOKIE, signFarmaishVisitorId(fresh), {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
@@ -259,8 +263,8 @@ export async function tipFarmaishRequestAction(formData: FormData) {
   });
   if (!req) redirect("/farmaish");
 
-  if (req.board.status === "ENDED") {
-    redirect(`/farmaish/${req.board.slug}?error=closed`);
+  if (req.board.status === "ENDED" || req.status !== "QUEUED") {
+    redirect(`/farmaish/${req.board.slug}?error=closed#queue`);
   }
   if (tipUsd < 1) {
     redirect(`/farmaish/${req.board.slug}?error=invalid_tip#queue`);

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { db } from "@/lib/db";
 import { getCurrentUser, isStaff } from "@/lib/auth";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
@@ -12,6 +13,48 @@ export const PERFORMER_TYPES = [
 export const QUICK_TIP_AMOUNTS_USD = [5, 10, 20, 50] as const;
 
 export const FARMAISH_VISITOR_COOKIE = "godesi_farmaish_vid";
+
+function farmaishCookieSecret(): string {
+  return (
+    process.env.SESSION_SECRET ||
+    process.env.AUTH_SECRET ||
+    process.env.STRIPE_SECRET_KEY ||
+    "godesi-farmaish-cookie-v1"
+  );
+}
+
+export function signFarmaishVisitorId(id: string): string {
+  const sig = crypto
+    .createHmac("sha256", farmaishCookieSecret())
+    .update(id)
+    .digest("hex")
+    .slice(0, 32);
+  return `${id}.${sig}`;
+}
+
+export function verifyFarmaishVisitorCookie(raw: string | undefined): string | null {
+  if (!raw) return null;
+  const dot = raw.lastIndexOf(".");
+  if (dot <= 0) return null;
+  const id = raw.slice(0, dot);
+  const sig = raw.slice(dot + 1);
+  if (!/^[a-f0-9-]{16,64}$/i.test(id) || !/^[a-f0-9]{32}$/i.test(sig)) {
+    return null;
+  }
+  const expected = crypto
+    .createHmac("sha256", farmaishCookieSecret())
+    .update(id)
+    .digest("hex")
+    .slice(0, 32);
+  try {
+    if (crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+      return id;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 export function performerTypeMeta(type: string) {
   return (
@@ -88,9 +131,16 @@ export async function confirmFarmaishTip({
     });
 
     if (updated.count === 1) {
+      const req = await tx.farmaishRequest.findUnique({
+        where: { id: existing.requestId },
+        select: { status: true },
+      });
       await tx.farmaishRequest.update({
         where: { id: existing.requestId },
-        data: { tipCents: { increment: paidCents } },
+        data: {
+          tipCents: { increment: paidCents },
+          ...(req?.status === "SKIPPED" ? { status: "QUEUED" } : {}),
+        },
       });
     }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isStaff } from "@/lib/auth";
 import { createFarmaishBoardAction } from "@/app/actions/farmaish";
 import { PERFORMER_TYPES } from "@/lib/farmaish";
 import { Alert, Card, LinkButton } from "@/components/ui";
@@ -52,19 +52,36 @@ export default async function NewFarmaishBoardPage({
   }
 
   const myClubs = await db.club.findMany({
-    where: {
-      OR: [
-        { createdById: user.id },
-        { members: { some: { userId: user.id, role: "ORGANIZER", status: "ACTIVE" } } },
-      ],
-    },
+    where: isStaff(user)
+      ? undefined
+      : {
+          OR: [
+            { createdById: user.id },
+            {
+              members: {
+                some: { userId: user.id, role: "ORGANIZER", status: "ACTIVE" },
+              },
+            },
+          ],
+        },
     orderBy: { name: "asc" },
+    take: 100,
     select: { id: true, slug: true, name: true, city: true },
   });
 
-  const preselectedClub = searchParams.club
+  let preselectedClub = searchParams.club
     ? myClubs.find((c) => c.slug === searchParams.club)
     : undefined;
+  if (!preselectedClub && searchParams.club && isStaff(user)) {
+    const extra = await db.club.findUnique({
+      where: { slug: searchParams.club },
+      select: { id: true, slug: true, name: true, city: true },
+    });
+    if (extra) {
+      myClubs.unshift(extra);
+      preselectedClub = extra;
+    }
+  }
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">

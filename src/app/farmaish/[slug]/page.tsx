@@ -13,6 +13,7 @@ import {
   formatUsdFromCents,
   performerTypeMeta,
   QUICK_TIP_AMOUNTS_USD,
+  verifyFarmaishVisitorCookie,
 } from "@/lib/farmaish";
 import {
   rateFarmaishPerformerAction,
@@ -95,11 +96,31 @@ export default async function FarmaishBoardPage({
 
   const meta = performerTypeMeta(board.performerType);
   const canManage = canManageFarmaishBoard(board, user);
-  const vKey = cookies().get(FARMAISH_VISITOR_COOKIE)?.value ?? "";
+  const vKey =
+    verifyFarmaishVisitorCookie(
+      cookies().get(FARMAISH_VISITOR_COOKIE)?.value,
+    ) ?? "";
   const stripeReady = stripeEnabled();
 
+  const [ratingStats, myRating] = await Promise.all([
+    db.farmaishRating.aggregate({
+      where: { boardId: board.id },
+      _avg: { stars: true },
+      _count: { _all: true },
+    }),
+    vKey
+      ? db.farmaishRating.findUnique({
+          where: { boardId_raterKey: { boardId: board.id, raterKey: vKey } },
+        })
+      : Promise.resolve(null),
+  ]);
+
+  const minTipCents = board.minTipUsd * 100;
   const nowSinging = board.requests.filter((r) => r.status === "SINGING");
-  const queued = board.requests.filter((r) => r.status === "QUEUED");
+  const queued = board.requests.filter(
+    (r) =>
+      r.status === "QUEUED" && (minTipCents === 0 || r.tipCents >= minTipCents),
+  );
   const completed = board.requests.filter(
     (r) => r.status === "SUNG" || r.status === "SKIPPED",
   );
@@ -111,15 +132,11 @@ export default async function FarmaishBoardPage({
   );
   const netTipCents = Math.max(0, totalTipCents - totalFeeCents);
 
-  const ratingCount = board.ratings.length;
-  const avgStars = ratingCount
-    ? (
-        board.ratings.reduce((sum, r) => sum + r.stars, 0) / ratingCount
-      ).toFixed(1)
-    : null;
-  const myRating = vKey
-    ? board.ratings.find((r) => r.raterKey === vKey)
-    : undefined;
+  const ratingCount = ratingStats._count._all;
+  const avgStars =
+    ratingCount && ratingStats._avg.stars !== null
+      ? ratingStats._avg.stars.toFixed(1)
+      : null;
 
   const boardUrl = `${siteUrl()}/farmaish/${board.slug}`;
   const qrUrl = `/api/qr/farmaish/${board.slug}`;
