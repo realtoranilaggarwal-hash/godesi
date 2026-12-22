@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
+import { can, getCurrentUser } from "@/lib/auth";
 import { formatMinor } from "@/lib/format";
 import { formatEventDate, seatsLeft } from "@/lib/events";
 import { cancelEventAction, respondToTicketOfferAction } from "@/app/actions/events";
@@ -29,6 +29,7 @@ export default async function MyTicketsPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard/tickets");
+  const canManageAllEvents = user.role === "ADMIN" || can(user, "events");
 
   const [tickets, events, offlineClaims, pendingOffers, recentOffers] = await Promise.all([
     db.ticket.findMany({
@@ -48,8 +49,9 @@ export default async function MyTicketsPage({
       },
     }),
     db.event.findMany({
-      where: { organizerId: user.id },
+      where: canManageAllEvents ? {} : { organizerId: user.id },
       orderBy: { startsAt: "desc" },
+      take: canManageAllEvents ? 50 : undefined,
       include: {
         _count: { select: { tickets: true } },
         tiers: { where: { kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR"] } }, orderBy: { sortOrder: "asc" } },
@@ -59,7 +61,7 @@ export default async function MyTicketsPage({
       where: {
         status: "PENDING",
         payGroup: { not: null },
-        event: { organizerId: user.id },
+        ...(canManageAllEvents ? {} : { event: { organizerId: user.id } }),
       },
       orderBy: { createdAt: "asc" },
       include: {
@@ -70,7 +72,7 @@ export default async function MyTicketsPage({
     db.eventTicketOffer.findMany({
       where: {
         status: "PENDING",
-        ...(user.role === "ADMIN" ? {} : { event: { organizerId: user.id } }),
+        ...(canManageAllEvents ? {} : { event: { organizerId: user.id } }),
       },
       orderBy: { createdAt: "asc" },
       take: 100,
@@ -79,7 +81,7 @@ export default async function MyTicketsPage({
     db.eventTicketOffer.findMany({
       where: {
         status: { not: "PENDING" },
-        ...(user.role === "ADMIN" ? {} : { event: { organizerId: user.id } }),
+        ...(canManageAllEvents ? {} : { event: { organizerId: user.id } }),
       },
       orderBy: { createdAt: "desc" },
       take: 50,
@@ -236,6 +238,14 @@ export default async function MyTicketsPage({
                       ✏️ Edit
                     </Link>
                   )}
+                  {canManageAllEvents ? (
+                    <Link
+                      href={`/admin/events/${event.id}#ticket-buyers`}
+                      className="ml-2 text-sm font-semibold text-emerald-700 hover:underline"
+                    >
+                      🎟️ View buyers
+                    </Link>
+                  ) : null}
                   <p className="text-sm text-slate-500">
                     {formatEventDate(event.startsAt, event.timeZone)} ·{" "}
                     {event.seatsBooked}/{event.seatsTotal} booked ·{" "}
