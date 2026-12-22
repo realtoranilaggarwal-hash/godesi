@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { LinkedText } from "@/components/LinkedText";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -342,6 +343,63 @@ function sponsorLevelStyle(name: string) {
   if (level === "silver")
     return { card: "border-slate-300 bg-slate-100/70", name: "uppercase tracking-wide text-slate-700" };
   return { card: "border-amber-200 bg-amber-50/60", name: "text-slate-900" };
+}
+
+const SPONSOR_LED_SCREEN_URL = "/venue/nye-2027-led-screen-ballroom.jpg";
+const SPONSOR_ELITE_PROPOSAL_URL = "/advertise/proposal#premium-partnership";
+const SPONSOR_SHOP_STANDEES_URL = "/marketing-shop?cat=flags";
+
+const SPONSOR_PERK_LINK_RE =
+  /(LED screen|\$2,?000 Premium Partnership|GoDesi Elite marketing|standees?|Your banner)/gi;
+
+function sponsorPerkHref(match: string): { href: string; title: string } {
+  const lower = match.toLowerCase();
+  if (lower === "led screen") {
+    return { href: SPONSOR_LED_SCREEN_URL, title: "View ballroom LED screen photo" };
+  }
+  if (lower.includes("2,000") || lower.includes("2000") || lower.includes("elite")) {
+    return {
+      href: SPONSOR_ELITE_PROPOSAL_URL,
+      title: "View $2,000 GoDesi Elite Partnership package details",
+    };
+  }
+  return {
+    href: SPONSOR_SHOP_STANDEES_URL,
+    title: "Pick standees and banners in the GoDesi Marketing Shop",
+  };
+}
+
+function renderSponsorPerk(perk: string) {
+  const parts: Array<{ text: string; link?: { href: string; title: string } }> = [];
+  let lastIndex = 0;
+  for (const match of Array.from(perk.matchAll(SPONSOR_PERK_LINK_RE))) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      parts.push({ text: perk.slice(lastIndex, idx) });
+    }
+    parts.push({ text: match[0], link: sponsorPerkHref(match[0]) });
+    lastIndex = idx + match[0].length;
+  }
+  if (lastIndex < perk.length) {
+    parts.push({ text: perk.slice(lastIndex) });
+  }
+  if (parts.length === 0) return perk;
+  return parts.map((part, i) =>
+    part.link ? (
+      <a
+        key={i}
+        href={part.link.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={part.link.title}
+        className="font-semibold text-amber-800 underline decoration-amber-500 underline-offset-2 hover:text-amber-950"
+      >
+        {part.text}
+      </a>
+    ) : (
+      <Fragment key={i}>{part.text}</Fragment>
+    ),
+  );
 }
 
 export default async function EventPage({
@@ -1725,6 +1783,32 @@ export default async function EventPage({
                   Put your business in front of every guest. Pick a package below
                   — the organiser will contact you for your logo, clip or name.
                 </p>
+                <div className="mt-2.5 flex flex-wrap gap-2 text-xs font-semibold">
+                  <a
+                    href={SPONSOR_LED_SCREEN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-amber-900 hover:bg-amber-100"
+                  >
+                    See LED screen &amp; ballroom →
+                  </a>
+                  <a
+                    href={SPONSOR_ELITE_PROPOSAL_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-amber-900 hover:bg-amber-100"
+                  >
+                    View $2,000 Elite package →
+                  </a>
+                  <a
+                    href={SPONSOR_SHOP_STANDEES_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-amber-900 hover:bg-amber-100"
+                  >
+                    Pick standees &amp; banners in Shop →
+                  </a>
+                </div>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {sponsorTiers.map((tier) => (
                     <li
@@ -1745,7 +1829,7 @@ export default async function EventPage({
                         <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-slate-700">
                           {tier.perks.map((perk) => (
                             <li key={perk} className="break-words">
-                              {perk}
+                              {renderSponsorPerk(perk)}
                             </li>
                           ))}
                         </ul>

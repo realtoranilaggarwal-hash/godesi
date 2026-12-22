@@ -547,7 +547,10 @@ export default async function ProposalPage({
           </CollapsibleTierBody>
         </section>
 
-        <section className="flex min-w-0 break-inside-avoid flex-col overflow-hidden rounded-3xl border-4 border-amber-400 bg-white shadow-md print:rounded-xl print:shadow-none">
+        <section
+          id="premium-partnership"
+          className="flex min-w-0 scroll-mt-24 break-inside-avoid flex-col overflow-hidden rounded-3xl border-4 border-amber-400 bg-white shadow-md print:rounded-xl print:shadow-none"
+        >
           <div className="bg-gradient-to-b from-red-700 to-red-900 p-5 text-center text-white">
             <h2 className="break-words text-2xl font-black">Premium Partnership</h2>
             <p className="mt-0.5 text-sm font-semibold italic text-red-100">
