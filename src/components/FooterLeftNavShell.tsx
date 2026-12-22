@@ -6,6 +6,7 @@ import {
   PostSidebarNav,
   type PostSidebarSection,
 } from "@/components/PostSidebarNav";
+import { LeftRailRadioPicker } from "@/components/QuickRadioPicker";
 
 /**
  * Mirrors the 5 footer link tiers so every destination opened from the bottom
@@ -178,12 +179,13 @@ export function FooterLeftNavShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
-      <aside className="w-full shrink-0 lg:sticky lg:top-32 lg:w-56">
+      <aside className="w-full shrink-0 space-y-3 lg:sticky lg:top-32 lg:w-56">
         <PostSidebarNav
           title="Explore GoDesi"
           sections={FOOTER_TIERS}
           activeHref={activeHref}
         />
+        <LeftRailRadioPicker />
       </aside>
       <div className="min-w-0 flex-1">{children}</div>
     </div>

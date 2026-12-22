@@ -2,6 +2,9 @@ import { AcademyPromo } from "@/components/AcademyPromo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
+import { LatestNews } from "@/components/LatestNews";
+import { NewsRadioCard } from "@/components/NewsRadioCard";
+import { DesiRadioPickerCard } from "@/components/QuickRadioPicker";
 import { GODESI_PLAYLISTS, nyeVideosLive } from "@/lib/youtubePlaylist";
 import { permanentRedirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -709,6 +712,13 @@ export default async function EventsPage({
           in one click.
         </p>
         <InlineBanner />
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <DesiRadioPickerCard />
+          <NewsRadioCard />
+        </div>
+
+        <LatestNews take={9} />
       </div>
 
       <SidebarBanners categorySlug="section:events" />
