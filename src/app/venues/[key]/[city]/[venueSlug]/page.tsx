@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { findVenueBySeoSlug } from "@/lib/venues";
+import { getCurrentUser } from "@/lib/auth";
+import { canEditVenue, findVenueBySeoSlug } from "@/lib/venues";
 import { findUsState, venueSeoPath } from "@/lib/venueMarketplace";
 import { VenueProfileView } from "@/components/VenueProfileView";
 import { metaDescription, pageTitle } from "@/lib/seo";
@@ -18,7 +19,7 @@ export async function generateMetadata({
     params.city,
     params.venueSlug,
   );
-  if (!venue) return { title: "Venue not found | GoDesi" };
+  if (!venue || venue.status !== "ACTIVE") return { title: "Venue not found | GoDesi" };
   const stateInfo = findUsState(venue.stateSlug || venue.state);
   const stateCode = stateInfo?.code ?? venue.state ?? "";
   const canonical = `${siteUrl()}${venueSeoPath(venue)}`;
@@ -53,12 +54,12 @@ export default async function VenueSeoProfilePage({
 }: {
   params: { key: string; city: string; venueSlug: string };
 }) {
-  const venue = await findVenueBySeoSlug(
-    params.key,
-    params.city,
-    params.venueSlug,
-  );
+  const [venue, user] = await Promise.all([
+    findVenueBySeoSlug(params.key, params.city, params.venueSlug),
+    getCurrentUser(),
+  ]);
   if (!venue) notFound();
+  if (venue.status !== "ACTIVE" && !canEditVenue(user, venue)) notFound();
 
   return <VenueProfileView venue={venue} />;
 }
