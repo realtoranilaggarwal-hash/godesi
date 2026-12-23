@@ -13,10 +13,27 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title:
-    "Best Singer Awards — Live Audience Leaderboard | GoDesi Farmaish & Jhoomio",
+    "Best Singer Awards 2027 — Live Audience Leaderboard | GoDesi Farmaish & Jhoomio",
   description:
-    "Annual Best Singer Awards powered by GoDesi Farmaish & Jhoomio. Singers, DJs, bands, and singing clubs ranked by real audience ratings, crowd song votes, and live gigs.",
+    "Annual Best Singer Awards 2027 powered by GoDesi Farmaish & Jhoomio. Singers, DJs, bands, and singing clubs ranked by real audience ratings, crowd song votes, and live gigs.",
   alternates: { canonical: "/farmaish/awards" },
+  openGraph: {
+    title: "Best Singer Awards 2027 — Live Audience Leaderboard",
+    description:
+      "Hey, are you a singer? Join GoDesi Farmaish / Jhoomio.com free, share your QR code on stage, and climb the Best Singer Awards 2027 leaderboard.",
+    images: [
+      {
+        url: "/banners/jhoomio-farmaish-awards-hero.jpg",
+        width: 1536,
+        height: 1024,
+        alt: "Jhoomio & GoDesi Farmaish — Best Singer Awards 2027",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/banners/jhoomio-farmaish-awards-hero.jpg"],
+  },
 };
 
 const MIN_QUALIFYING_RATINGS = 3;
@@ -47,19 +64,24 @@ export default async function BestSingerAwardsPage({
 }: {
   searchParams: { type?: string; period?: string };
 }) {
-  const currentYear = new Date().getFullYear();
-  const period = searchParams.period === "all" ? "all" : String(currentYear);
+  // Inaugural Best Singer Awards 2027 season opens in Dec 2026 so launch & NYE 2027
+  // boards count toward the 2027 standings and are not dropped on Jan 1, 2027.
+  const seasonYear = Math.max(2027, new Date().getFullYear());
+  const period = searchParams.period === "all" ? "all" : String(seasonYear);
   const rawType = (searchParams.type ?? "ALL").toUpperCase();
   const activeType = PERFORMER_TYPES.some((t) => t.value === rawType)
     ? rawType
     : "ALL";
 
-  const yearStart = new Date(Date.UTC(currentYear, 0, 1));
+  const seasonStart =
+    seasonYear === 2027
+      ? new Date(Date.UTC(2026, 11, 1))
+      : new Date(Date.UTC(seasonYear, 0, 1));
 
   const boards = await db.farmaishBoard.findMany({
     where: {
       ...(activeType !== "ALL" ? { performerType: activeType } : {}),
-      ...(period !== "all" ? { createdAt: { gte: yearStart } } : {}),
+      ...(period !== "all" ? { createdAt: { gte: seasonStart } } : {}),
     },
     orderBy: { createdAt: "desc" },
     take: 500,
@@ -172,6 +194,15 @@ export default async function BestSingerAwardsPage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      <div className="overflow-hidden rounded-3xl border-2 border-amber-400/70 bg-slate-950 shadow-xl">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/banners/jhoomio-farmaish-awards-hero.jpg"
+          alt="Jhoomio & GoDesi Farmaish — Best Singer Awards 2027"
+          className="h-auto w-full object-cover"
+        />
+      </div>
+
       <section className="overflow-hidden rounded-3xl border-2 border-amber-400/70 bg-gradient-to-br from-slate-950 via-amber-950/90 to-slate-950 p-6 text-white shadow-xl sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-300">
@@ -188,7 +219,7 @@ export default async function BestSingerAwardsPage({
         <h1 className="mt-2 bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400 bg-clip-text text-3xl font-black text-transparent sm:text-4xl">
           {period === "all"
             ? "All-Time Best Singer Awards Leaderboard"
-            : `${currentYear} Best Singer Awards Leaderboard`}
+            : `${seasonYear} Best Singer Awards Leaderboard`}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-amber-50/90 sm:text-base">
           Every live song request, crowd upvote, and 1–5★ audience rating on{" "}
@@ -269,14 +300,14 @@ export default async function BestSingerAwardsPage({
 
         <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white p-1 text-xs font-bold">
           <Link
-            href={filterHref({ period: String(currentYear) })}
+            href={filterHref({ period: String(seasonYear) })}
             className={`rounded-full px-3 py-1 ${
               period !== "all"
                 ? "bg-amber-400 text-slate-950"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            {currentYear} Season
+            {seasonYear} Season
           </Link>
           <Link
             href={filterHref({ period: "all" })}
@@ -491,7 +522,7 @@ export default async function BestSingerAwardsPage({
         ) : (
           <Card className="space-y-3 border-amber-200 bg-amber-50/40 text-center">
             <p className="text-base font-black text-slate-900">
-              Be the first nominee on the {currentYear} Best Singer Awards
+              Be the first nominee on the {seasonYear} Best Singer Awards
               Leaderboard!
             </p>
             <p className="mx-auto max-w-lg text-sm text-slate-600">

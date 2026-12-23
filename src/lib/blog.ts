@@ -55,6 +55,64 @@ export type StaticBlogPost = {
 
 export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
   {
+    id: "static-godesi-farmaish-jhoomio-best-singer-awards-2027",
+    slug: "godesi-farmaish-jhoomio-best-singer-awards-2027",
+    kind: "POST",
+    title:
+      "Introducing GoDesi Farmaish, Jhoomio.com & the Best Singer Awards 2027",
+    excerpt:
+      "Hey, are you a singer, DJ, band, or singing club? GoDesi.com just launched GoDesi Farmaish (Jhoomio.com) — live QR song requests, Stripe tip priority, crowd voting, linkable venue pages, and the official Best Singer Awards 2027 leaderboard.",
+    coverUrl: "/banners/jhoomio-farmaish-awards-hero.jpg",
+    tags: [
+      "farmaish",
+      "jhoomio",
+      "best-singer-awards-2027",
+      "singers",
+      "djs",
+      "singing-clubs",
+    ],
+    publishedAt: new Date("2026-12-22T19:45:00Z"),
+    author: { name: "GoDesi Team" },
+    body: `Hey, are you a singer, DJ, live band, or singing club organizer? Today we launched a brand-new live music ecosystem on GoDesi.com — combining GoDesi Farmaish (Jhoomio.com), GoDesi Clubs, GoDesi Venues, and the official Best Singer Awards 2027 (BestSingerAwards.com)!
+
+![Jhoomio & GoDesi Farmaish — Scan, Request, Vote, Tip & Best Singer Awards 2027](/banners/jhoomio-farmaish-awards-hero.jpg)
+
+Whether you perform at weddings, banquet halls, restaurants, community galas, or karaoke & singing club nights, GoDesi Farmaish turns every live show into an interactive audience experience — with zero app download and zero login required for guests.
+
+1. GoDesi Farmaish & Jhoomio.com — Instant Live Song Request Boards & QR Codes
+
+Any singer, DJ, band, or GoDesi Singing Club can create a live Farmaish board in seconds at https://godesi.com/farmaish/new (also accessible via Jhoomio.com) and download a print-ready 720×720 PNG QR code for tables, flyers, or the stage LED screen.
+
+- Instant Guest Requests: Guests scan your QR code from their phone (no account needed) and submit a song title, artist, and personal dedication.
+- Stripe Tip Priority Queue: Guests can optionally tip via Stripe ($5, $10, $20, $50, or custom) to boost their song straight to the top of your queue — or chip in to boost a song already requested.
+- Crowd Voting ("More Votes, More Singing"): Other guests can upvote songs in the live queue so you always know which song the room wants to hear next. Queue order automatically sorts by highest confirmed tip, then most crowd votes.
+- Performer Stage Controls: Tap Now Singing, Done, or Skip right from your phone, pause/reopen requests anytime, and track gross tips, optional platform fee, and net earnings in real time.
+
+2. Connected Directly to GoDesi Singing Clubs & Linkable Venue Pages
+
+Live music happens at real community venues and clubs, so we wired Farmaish straight into GoDesi's existing Club and Venue directories:
+
+- Pick or Auto-Create a GoDesi Venue Page: When creating a Farmaish board, performers can pick any existing GoDesi Venue (like Royal Albert's Palace or local banquet halls & restaurants) or enter a new venue + city to automatically create its dedicated /venues/[slug] page.
+- Bidirectional Links: Every Farmaish board links directly to its Venue page and Club page, and every GoDesi Venue & Club page displays live Farmaish sessions happening there with a one-click Live Farmaish (QR) launch button.
+
+3. Announcing the Best Singer Awards 2027 (BestSingerAwards.com)
+
+Every time guests scan your QR code, upvote songs, and leave verified 1–5★ live ratings on your Farmaish board, those scores automatically roll up to our official Best Singer Awards Leaderboard at https://godesi.com/farmaish/awards (BestSingerAwards.com)!
+
+- Fair, Transparent Rankings: Performers need at least 3 verified audience ratings to qualify for the official trophy, and standings use a Bayesian-weighted star rating plus crowd votes and total live gigs — so one single vote can never outrank a performer who consistently delights live crowds.
+- Multiple Award Categories: Singers / Vocalists, DJs / Remix Artists, Live Bands / Ghazals, and Singing / Karaoke Clubs.
+- Year-End Recognition: Top qualified singers and performers will be spotlighted and honored at GoDesi's Year-End Best Singer Awards 2027 celebration!
+
+How to Get Started Free Today
+
+- Explore live boards: https://godesi.com/farmaish (Jhoomio.com)
+- Create your free Farmaish QR board: https://godesi.com/farmaish/new
+- Check the Best Singer Awards 2027 leaderboard: https://godesi.com/farmaish/awards (BestSingerAwards.com)
+- Browse GoDesi Singing Clubs & Venues: https://godesi.com/clubs and https://godesi.com/venues
+
+If you are a singer, DJ, musician, or run a local singing club, create your free board today, put your QR code on stage at your next event, and let your fans vote you onto the Best Singer Awards 2027 leaderboard!`,
+  },
+  {
     id: "static-suhag-jewelers-official-gold-sponsor-nye-2027",
     slug: "suhag-jewelers-official-gold-sponsor-nye-2027",
     kind: "POST",

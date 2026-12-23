@@ -11,6 +11,23 @@ export const metadata: Metadata = {
   description:
     "Scan a singer or DJ's QR code to request a song (Farmaish), tip to jump the priority queue, vote on crowd favorites, and rate the performer live.",
   alternates: { canonical: "/farmaish" },
+  openGraph: {
+    title: "Jhoomio · GoDesi Farmaish — Live Song Requests, Tips & Voting",
+    description:
+      "Scan, request your favorite song, tip to boost priority, vote, and rate live singers & DJs on GoDesi Farmaish / Jhoomio.com.",
+    images: [
+      {
+        url: "/banners/jhoomio-farmaish-awards-hero.jpg",
+        width: 1536,
+        height: 1024,
+        alt: "Jhoomio & GoDesi Farmaish — Best Singer Awards 2027",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: ["/banners/jhoomio-farmaish-awards-hero.jpg"],
+  },
 };
 
 export default async function FarmaishDirectoryPage() {
@@ -27,6 +44,15 @@ export default async function FarmaishDirectoryPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      <div className="overflow-hidden rounded-3xl border border-amber-400/50 bg-slate-950 shadow-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/banners/jhoomio-farmaish-awards-hero.jpg"
+          alt="Jhoomio & GoDesi Farmaish — Scan, Request, Vote, Tip & Best Singer Awards 2027"
+          className="h-auto w-full object-cover"
+        />
+      </div>
+
       <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-900 to-fuchsia-800 p-6 text-white shadow-lg sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">
           🎤 GoDesi Farmaish · Jhoomio Live Music &amp; Singing Clubs
