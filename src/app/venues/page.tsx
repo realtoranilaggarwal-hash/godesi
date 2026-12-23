@@ -162,7 +162,13 @@ export default async function VenuesPage({
           </p>
           <div className="flex flex-wrap gap-2 text-xs">
             <Link
-              href="/venues/new"
+              href="/venues/dashboard"
+              className="rounded-xl border border-white/25 bg-white/10 px-3.5 py-1.5 font-bold text-white hover:bg-white/20"
+            >
+              Owner Portal
+            </Link>
+            <Link
+              href="/venues/join"
               className="rounded-xl bg-amber-400 px-3.5 py-1.5 font-black text-slate-950 hover:bg-amber-300"
             >
               + List Your Venue

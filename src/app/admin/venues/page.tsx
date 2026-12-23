@@ -10,6 +10,7 @@ import {
   adminDeleteVenueHallAction,
   adminUpdateVenueStatusAction,
 } from "@/app/actions/adminVenues";
+import { reviewVenueClaimAction } from "@/app/actions/venueClaims";
 import {
   US_STATES,
   VENUE_CATEGORIES,
@@ -45,6 +46,7 @@ export default async function AdminVenuesPage({
     featuredVenues,
     paidSubs,
     totalLeads,
+    pendingClaims,
     venues,
   ] = await Promise.all([
     db.venue.count(),
@@ -54,6 +56,25 @@ export default async function AdminVenuesPage({
     db.venue.count({ where: { featured: true } }),
     db.venueSubscription.count({ where: { status: { in: ["ACTIVE", "TRIALING"] } } }),
     db.venueLead.count({ where: { isSpam: false } }),
+    db.venueClaim.findMany({
+      where: { status: "PENDING" },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: {
+        user: { select: { name: true, email: true } },
+        venue: {
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            city: true,
+            state: true,
+            stateSlug: true,
+            citySlug: true,
+          },
+        },
+      },
+    }),
     db.venue.findMany({
       where: {
         ...(q
@@ -123,6 +144,76 @@ export default async function AdminVenuesPage({
           </Card>
         ))}
       </div>
+
+      {/* Pending Venue Ownership Claims */}
+      {pendingClaims.length > 0 ? (
+        <Card className="space-y-3 border-amber-300 bg-amber-50/40">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-black text-slate-900">
+              🛡️ Pending Venue Ownership Claims ({pendingClaims.length})
+            </h2>
+            <Link
+              href="/admin/claims"
+              className="text-xs font-semibold text-violet-700 hover:underline"
+            >
+              All claims →
+            </Link>
+          </div>
+          <div className="divide-y divide-amber-200/70">
+            {pendingClaims.map((claim) => (
+              <div
+                key={claim.id}
+                className="flex flex-wrap items-start justify-between gap-3 py-3 text-xs"
+              >
+                <div className="space-y-1">
+                  <p className="font-black text-slate-900">
+                    <Link
+                      href={venueSeoPath(claim.venue)}
+                      className="hover:text-violet-700 hover:underline"
+                    >
+                      {claim.venue.name}
+                    </Link>{" "}
+                    <span className="font-normal text-slate-500">
+                      ({claim.venue.city}
+                      {claim.venue.state ? `, ${claim.venue.state}` : ""})
+                    </span>
+                  </p>
+                  <p className="text-slate-700">
+                    Claimant:{" "}
+                    <strong>{claim.user.name || claim.user.email}</strong> (
+                    {claim.user.email})
+                    {claim.email ? ` · Business email: ${claim.email}` : ""}
+                    {claim.phone ? ` · Phone: ${claim.phone}` : ""}
+                  </p>
+                  <p className="max-w-2xl text-slate-600">{claim.message}</p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <form action={reviewVenueClaimAction}>
+                    <input type="hidden" name="id" value={claim.id} />
+                    <input type="hidden" name="decision" value="approve" />
+                    <button
+                      type="submit"
+                      className="rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-700"
+                    >
+                      Approve Owner
+                    </button>
+                  </form>
+                  <form action={reviewVenueClaimAction}>
+                    <input type="hidden" name="id" value={claim.id} />
+                    <input type="hidden" name="decision" value="reject" />
+                    <button
+                      type="submit"
+                      className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 font-bold text-rose-700 hover:bg-rose-50"
+                    >
+                      Reject
+                    </button>
+                  </form>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      ) : null}
 
       {/* Add Venue Manually */}
       <Card>
