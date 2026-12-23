@@ -33,6 +33,7 @@ const RAW_ADMIN_SECTIONS: AdminSection[] = [
   },
   { href: "/admin/claims", label: "Claims", icon: "✋", need: "admin" },
   { href: "/admin/events", label: "Events", icon: "🎟️", need: "admin" },
+  { href: "/admin/venues", label: "Venues", icon: "🏛️", need: "admin" },
   {
     href: "/dashboard/tickets?tab=events",
     label: "Tickets & events",

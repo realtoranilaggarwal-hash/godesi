@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
 import { venueNameKey } from "@/lib/venueNames";
+import { findUsState, normalizeCitySlug } from "@/lib/venueMarketplace";
 
 /** How many venues the event form's dropdown offers. */
 const SUGGESTION_LIMIT = 500;
@@ -93,14 +94,20 @@ export async function rememberVenue({
     ...(hall ? [hall] : []),
   ];
 
+  const resolvedState = findUsState(state);
+  const resolvedStateSlug = resolvedState?.slug ?? (state ? slugify(state) || null : null);
+  const resolvedCitySlug = normalizeCitySlug(city);
+
   if (!existing) {
     return db.venue.create({
       data: {
         name,
         city,
+        citySlug: resolvedCitySlug,
         slug: await uniqueVenueSlug(name, city),
-        state: state ?? null,
-        country: country ?? null,
+        state: resolvedState?.code ?? state ?? null,
+        stateSlug: resolvedStateSlug,
+        country: country ?? (resolvedState ? "USA" : null),
         address: address ?? null,
         mapsUrl: mapsUrl ?? null,
         website: website ?? null,
@@ -113,6 +120,12 @@ export async function rememberVenue({
   }
 
   const halls = mergeHalls(existing.halls, requestedHalls);
+  const existingStateSlug =
+    existing.stateSlug ??
+    findUsState(existing.state)?.slug ??
+    resolvedStateSlug;
+  const existingCitySlug =
+    existing.citySlug ?? normalizeCitySlug(existing.city) ?? resolvedCitySlug;
 
   return db.venue.update({
     where: { id: existing.id },
@@ -120,7 +133,9 @@ export async function rememberVenue({
       slug:
         existing.slug ??
         (await uniqueVenueSlug(existing.name, existing.city, existing.id)),
-      state: existing.state ?? state ?? null,
+      state: existing.state ?? resolvedState?.code ?? state ?? null,
+      stateSlug: existingStateSlug,
+      citySlug: existingCitySlug,
       country: existing.country ?? country ?? null,
       address: existing.address ?? address ?? null,
       mapsUrl: existing.mapsUrl ?? mapsUrl ?? null,
@@ -202,8 +217,45 @@ export function eventPostUrlForVenue(
 export function findVenue(key: string) {
   return db.venue.findFirst({
     where: { OR: [{ slug: key }, { id: key }] },
-    include: { photos: { orderBy: { sortOrder: "asc" } } },
+    include: {
+      photos: { orderBy: { sortOrder: "asc" } },
+      hallRecords: {
+        where: { active: true },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      },
+    },
   });
+}
+
+/** Finds a venue for the SEO route /venues/[stateSlug]/[citySlug]/[venueSlug]. */
+export async function findVenueBySeoSlug(
+  stateSlug: string,
+  citySlug: string,
+  venueSlug: string,
+) {
+  const byExact = await db.venue.findFirst({
+    where: {
+      slug: venueSlug,
+      stateSlug,
+      citySlug,
+    },
+    include: {
+      photos: { orderBy: { sortOrder: "asc" } },
+      hallRecords: {
+        where: { active: true },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      },
+    },
+  });
+  if (byExact) return byExact;
+
+  // Fallback for venues whose slug exists before stateSlug/citySlug backfill.
+  const candidate = await findVenue(venueSlug);
+  if (!candidate) return null;
+  const cState = candidate.stateSlug ?? findUsState(candidate.state)?.slug;
+  const cCity = candidate.citySlug ?? normalizeCitySlug(candidate.city);
+  if (cState === stateSlug && cCity === citySlug) return candidate;
+  return null;
 }
 
 /** Venue owners (approved claim) and staff may edit a venue page. */

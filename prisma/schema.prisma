@@ -1525,19 +1525,54 @@ model Venue {
   /// Public address, e.g. /venues/royal-alberts-palace-fords
   slug      String?   @unique
   name      String
+  legalName String?
+  description String?
   city      String
+  citySlug  String?
   state     String?
+  stateSlug String?
+  zipCode   String?
   country   String?
   address   String?
   mapsUrl   String?
   website   String?
-  /// Every hall/room organisers have used at this venue.
+  contactPerson    String?
+  socialLinks      Json?
+  businessHours    String?
+  yearsInOperation Int?
+  /// Listing lifecycle status: ACTIVE, PENDING, INACTIVE, REJECTED, DRAFT
+  status        String  @default("ACTIVE")
+  verified      Boolean @default(false)
+  featured      Boolean @default(false)
+  featuredRank  Int     @default(0)
+  /// Multi-category slugs (e.g. banquet-halls, wedding-venues)
+  categories      String[] @default([])
+  eventTypes      String[] @default([])
+  facilities      String[] @default([])
+  cateringOptions String[] @default([])
+  /// INDOOR, OUTDOOR, or BOTH
+  indoorOutdoor    String?
+  totalSqFt        Int?
+  maxCapacity      Int?
+  seatedCapacity   Int?
+  theaterCapacity  Int?
+  standingCapacity Int?
+  coverPhotoUrl    String?
+  logoUrl          String?
+  videoUrls        String[] @default([])
+  virtualTourUrl   String?
+  floorPlanUrls    String[] @default([])
+  brochureUrls     String[] @default([])
+  mediaAuthorized  Boolean  @default(false)
+  referralCode     String?  @unique
+  referredByVenueId String?
+  /// Every hall/room organisers have used at this venue (legacy string list kept for compatibility).
   halls        String[]  @default([])
-  /// When true, visitors can request to book this venue or one of its halls.
+  /// When true, visitors can request quotes / check availability for this venue or one of its halls.
   bookable     Boolean   @default(true)
-  /// Optional email where booking inquiries are sent (falls back to owner or GoDesi).
+  /// Optional email where inquiries are sent (falls back to owner or GoDesi).
   bookingEmail String?
-  /// Optional booking phone / WhatsApp shown on the venue and hall pages.
+  /// Optional phone / WhatsApp shown on the venue and hall pages.
   bookingPhone String?
   /// The member who runs the venue, once staff approve their claim.
   ownerId      String?
@@ -1551,10 +1586,196 @@ model Venue {
   photos         VenuePhoto[]
   bookings       VenueBooking[]
   farmaishBoards FarmaishBoard[]
+  hallRecords    VenueHall[]
+  subscriptions  VenueSubscription[]
+  leadRecipients VenueLeadRecipient[]
+  auditLogs      VenueAuditLog[]
 
   @@unique([name, city])
   @@index([city])
+  @@index([stateSlug, citySlug])
+  @@index([status, featured])
   @@index([ownerId])
+}
+
+/// An independently bookable hall or event space inside a parent Venue.
+model VenueHall {
+  id                String   @id @default(cuid())
+  venueId           String
+  venue             Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  name              String
+  slug              String
+  description       String?
+  photos            String[] @default([])
+  minCapacity       Int?
+  maxCapacity       Int?
+  seatedCapacity    Int?
+  standingCapacity  Int?
+  sqFt              Int?
+  facilities        String[] @default([])
+  foodArrangements  String?
+  pricingNotes      String?
+  minGuests         Int?
+  availabilityNotes String?
+  sortOrder         Int      @default(0)
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([venueId, slug])
+  @@index([venueId, sortOrder])
+}
+
+/// Admin-configurable venue marketing & lead-generation subscription tiers.
+model VenuePackage {
+  id                String   @id @default(cuid())
+  slug              String   @unique
+  name              String
+  description       String?
+  monthlyCents      Int      @default(0)
+  annualCents       Int      @default(0)
+  features          String[] @default([])
+  featuredPlacement Boolean  @default(false)
+  priorityPlacement Boolean  @default(false)
+  maxPhotos         Int      @default(10)
+  maxVideos         Int      @default(1)
+  sortOrder         Int      @default(0)
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  subscriptions VenueSubscription[]
+}
+
+/// A venue's active or historical GoDesi marketing subscription.
+model VenueSubscription {
+  id                   String       @id @default(cuid())
+  venueId              String
+  venue                Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  packageId            String
+  package              VenuePackage @relation(fields: [packageId], references: [id])
+  /// ACTIVE, TRIALING, PAST_DUE, CANCELED, EXPIRED
+  status               String       @default("ACTIVE")
+  /// MONTHLY or ANNUAL
+  billingCycle         String       @default("MONTHLY")
+  stripeCustomerId     String?
+  stripeSubscriptionId String?      @unique
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  trialEndsAt          DateTime?
+  canceledAt           DateTime?
+  discountCode         String?
+  customPriceCents     Int?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+
+  @@index([venueId, status])
+  @@index([status, currentPeriodEnd])
+}
+
+/// A customer quote / availability inquiry (can be sent to one or multiple venues).
+model VenueLead {
+  id               String    @id @default(cuid())
+  leadCode         String    @unique
+  name             String
+  email            String
+  phone            String
+  eventType        String
+  preferredDate    DateTime?
+  altDate          DateTime?
+  guestCount       Int?
+  preferredCity    String?
+  preferredState   String?
+  budget           String?
+  indoorOutdoor    String?
+  foodRequirements String?
+  details          String?
+  consentGiven     Boolean   @default(true)
+  consentAt        DateTime  @default(now())
+  ipHash           String?
+  isSpam           Boolean   @default(false)
+  isDuplicate      Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+
+  recipients VenueLeadRecipient[]
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+}
+
+/// Delivery & CRM tracking of a VenueLead for a specific recipient Venue.
+model VenueLeadRecipient {
+  id          String    @id @default(cuid())
+  leadId      String
+  lead        VenueLead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  venueId     String
+  venue       Venue     @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  hallName    String?
+  /// NEW, CONTACTED, FOLLOW_UP, QUOTATION_SENT, NEGOTIATING, WON, LOST, INVALID
+  status      String    @default("NEW")
+  deliveredAt DateTime?
+  viewedAt    DateTime?
+  respondedAt DateTime?
+  ownerNotes  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  history VenueLeadStatusHistory[]
+
+  @@unique([leadId, venueId])
+  @@index([venueId, status, createdAt])
+}
+
+/// Immutable audit trail for venue lead status updates.
+model VenueLeadStatusHistory {
+  id          String             @id @default(cuid())
+  recipientId String
+  recipient   VenueLeadRecipient @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+  fromStatus  String?
+  toStatus    String
+  note        String?
+  changedById String?
+  createdAt   DateTime           @default(now())
+
+  @@index([recipientId, createdAt])
+}
+
+/// Internal prospecting database for national venue outreach.
+model VenueProspect {
+  id                 String    @id @default(cuid())
+  businessName       String
+  website            String?
+  phone              String?
+  email              String?
+  address            String?
+  city               String
+  state              String
+  source             String?
+  /// DISCOVERED, RESEARCHING, VERIFIED, CONTACTED, INTERESTED, DEMO_REQUESTED, AGREEMENT_SENT, REGISTERED, PAID_SUBSCRIBER, NOT_INTERESTED
+  contactStatus      String    @default("DISCOVERED")
+  outreachDate       DateTime?
+  followUpDate       DateTime?
+  subscriptionStatus String?
+  notes              String?
+  linkedVenueId      String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([state, city])
+  @@index([contactStatus])
+}
+
+/// Audit log for administrative and owner changes on venue records.
+model VenueAuditLog {
+  id        String   @id @default(cuid())
+  venueId   String?
+  venue     Venue?   @relation(fields: [venueId], references: [id], onDelete: SetNull)
+  actorId   String?
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([venueId, createdAt])
 }
 
 /// A photo on a venue page, optionally of one of its halls.

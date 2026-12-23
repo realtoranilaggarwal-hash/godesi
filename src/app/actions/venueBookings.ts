@@ -78,7 +78,7 @@ export async function submitVenueBookingAction(
       },
     });
     if (!venue) return { error: "That venue no longer exists." };
-    if (!venue.bookable) {
+    if (venue.status !== "ACTIVE" || !venue.bookable) {
       return { error: "This venue is not currently accepting booking inquiries." };
     }
 
