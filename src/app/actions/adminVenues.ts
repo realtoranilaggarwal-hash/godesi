@@ -212,15 +212,38 @@ export async function adminDeleteVenueHallAction(formData: FormData) {
   const venueId = String(formData.get("venueId") ?? "").trim();
   if (!hallId) return;
 
+  const existingHall = await db.venueHall.findUnique({
+    where: { id: hallId },
+    select: { id: true, name: true, venueId: true },
+  });
+  if (!existingHall) return;
+
   await db.venueHall.delete({ where: { id: hallId } });
 
-  if (venueId) {
+  const targetVenueId = venueId || existingHall.venueId;
+  if (targetVenueId) {
+    const venue = await db.venue.findUnique({
+      where: { id: targetVenueId },
+      select: { halls: true },
+    });
+    if (venue && venue.halls.length > 0) {
+      const nextHalls = venue.halls.filter(
+        (h) => h.toLowerCase() !== existingHall.name.toLowerCase(),
+      );
+      if (nextHalls.length !== venue.halls.length) {
+        await db.venue.update({
+          where: { id: targetVenueId },
+          data: { halls: nextHalls },
+        });
+      }
+    }
+
     await db.venueAuditLog.create({
       data: {
-        venueId,
+        venueId: targetVenueId,
         actorId: admin.id,
         action: "ADMIN_DELETED_HALL",
-        details: { hallId },
+        details: { hallId, name: existingHall.name },
       },
     });
   }
