@@ -186,7 +186,9 @@ export function FooterLeftNavShell({ children }: { children: ReactNode }) {
           sections={FOOTER_TIERS}
           activeHref={activeHref}
         />
-        <LeftRailRadioPicker />
+        <div className="hidden lg:block">
+          <LeftRailRadioPicker />
+        </div>
       </aside>
       <div className="min-w-0 flex-1">{children}</div>
     </div>
