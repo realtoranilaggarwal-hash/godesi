@@ -141,33 +141,42 @@ export async function adminAddVenueHallAction(formData: FormData) {
 
   const hallSlugVal = slugify(name).slice(0, 80) || "hall";
 
+  const descriptionVal = String(formData.get("description") ?? "").trim();
+  const minCapacityVal = parseIntOrNull(formData.get("minCapacity"));
+  const maxCapacityVal = parseIntOrNull(formData.get("maxCapacity"));
+  const seatedCapacityVal = parseIntOrNull(formData.get("seatedCapacity"));
+  const standingCapacityVal = parseIntOrNull(formData.get("standingCapacity"));
+  const sqFtVal = parseIntOrNull(formData.get("sqFt"));
+  const foodArrangementsVal = String(formData.get("foodArrangements") ?? "").trim();
+  const pricingNotesVal = String(formData.get("pricingNotes") ?? "").trim();
+
   const hall = await db.venueHall.upsert({
     where: { venueId_slug: { venueId, slug: hallSlugVal } },
     create: {
       venueId,
       name,
       slug: hallSlugVal,
-      description: String(formData.get("description") ?? "").trim() || null,
-      minCapacity: parseIntOrNull(formData.get("minCapacity")),
-      maxCapacity: parseIntOrNull(formData.get("maxCapacity")),
-      seatedCapacity: parseIntOrNull(formData.get("seatedCapacity")),
-      standingCapacity: parseIntOrNull(formData.get("standingCapacity")),
-      sqFt: parseIntOrNull(formData.get("sqFt")),
-      foodArrangements:
-        String(formData.get("foodArrangements") ?? "").trim() || null,
-      pricingNotes: String(formData.get("pricingNotes") ?? "").trim() || null,
+      description: descriptionVal || null,
+      minCapacity: minCapacityVal,
+      maxCapacity: maxCapacityVal,
+      seatedCapacity: seatedCapacityVal,
+      standingCapacity: standingCapacityVal,
+      sqFt: sqFtVal,
+      foodArrangements: foodArrangementsVal || null,
+      pricingNotes: pricingNotesVal || null,
     },
     update: {
       name,
-      description: String(formData.get("description") ?? "").trim() || null,
-      minCapacity: parseIntOrNull(formData.get("minCapacity")),
-      maxCapacity: parseIntOrNull(formData.get("maxCapacity")),
-      seatedCapacity: parseIntOrNull(formData.get("seatedCapacity")),
-      standingCapacity: parseIntOrNull(formData.get("standingCapacity")),
-      sqFt: parseIntOrNull(formData.get("sqFt")),
-      foodArrangements:
-        String(formData.get("foodArrangements") ?? "").trim() || null,
-      pricingNotes: String(formData.get("pricingNotes") ?? "").trim() || null,
+      ...(formData.has("description") ? { description: descriptionVal || null } : {}),
+      ...(minCapacityVal !== null ? { minCapacity: minCapacityVal } : {}),
+      ...(maxCapacityVal !== null ? { maxCapacity: maxCapacityVal } : {}),
+      ...(seatedCapacityVal !== null ? { seatedCapacity: seatedCapacityVal } : {}),
+      ...(standingCapacityVal !== null ? { standingCapacity: standingCapacityVal } : {}),
+      ...(sqFtVal !== null ? { sqFt: sqFtVal } : {}),
+      ...(formData.has("foodArrangements")
+        ? { foodArrangements: foodArrangementsVal || null }
+        : {}),
+      ...(formData.has("pricingNotes") ? { pricingNotes: pricingNotesVal || null } : {}),
       active: true,
     },
   });
