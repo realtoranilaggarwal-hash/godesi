@@ -573,11 +573,31 @@ export async function VenueProfileView({
                 directly with you.
               </p>
               <div className="mt-3">
-                <VenueBookingForm
-                  venueId={venue.id}
-                  venueName={venue.name}
-                  halls={hallNames}
-                />
+                {venue.bookable ? (
+                  <VenueBookingForm
+                    venueId={venue.id}
+                    venueName={venue.name}
+                    halls={hallNames}
+                    bookingPhone={venue.bookingPhone}
+                  />
+                ) : (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                    Direct online inquiries are currently paused for this venue.
+                    {venue.bookingPhone ? (
+                      <>
+                        {" "}
+                        Call{" "}
+                        <a
+                          href={`tel:${venue.bookingPhone}`}
+                          className="font-bold text-violet-700 hover:underline"
+                        >
+                          {venue.bookingPhone}
+                        </a>
+                        .
+                      </>
+                    ) : null}
+                  </div>
+                )}
               </div>
             </Card>
           </div>
