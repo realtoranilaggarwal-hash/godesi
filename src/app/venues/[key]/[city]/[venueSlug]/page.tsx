@@ -51,8 +51,10 @@ export async function generateMetadata({
 
 export default async function VenueSeoProfilePage({
   params,
+  searchParams,
 }: {
   params: { key: string; city: string; venueSlug: string };
+  searchParams: { hall?: string };
 }) {
   const [venue, user] = await Promise.all([
     findVenueBySeoSlug(params.key, params.city, params.venueSlug),
@@ -61,5 +63,5 @@ export default async function VenueSeoProfilePage({
   if (!venue) notFound();
   if (venue.status !== "ACTIVE" && !canEditVenue(user, venue)) notFound();
 
-  return <VenueProfileView venue={venue} />;
+  return <VenueProfileView venue={venue} selectedHall={searchParams.hall} />;
 }

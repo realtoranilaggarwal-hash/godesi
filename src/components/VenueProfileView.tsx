@@ -32,8 +32,10 @@ type VenueWithRelations = NonNullable<
 
 export async function VenueProfileView({
   venue,
+  selectedHall,
 }: {
   venue: VenueWithRelations;
+  selectedHall?: string;
 }) {
   const now = new Date();
   const [user, upcoming, farmaishBoards] = await Promise.all([
@@ -80,6 +82,11 @@ export async function VenueProfileView({
       ...venue.halls,
     ]),
   );
+  const matchedHall = selectedHall
+    ? hallNames.find(
+        (h) => h.toLowerCase() === selectedHall.trim().toLowerCase(),
+      )
+    : undefined;
 
   const breadcrumbs = [
     { name: "Venues", url: `${origin}/venues` },
@@ -403,12 +410,12 @@ export async function VenueProfileView({
                       </div>
                     ) : null}
                     <div className="mt-auto pt-3">
-                      <a
-                        href="#inquire"
+                      <Link
+                        href={`?hall=${encodeURIComponent(hall.name)}#inquire`}
                         className="inline-block text-xs font-bold text-violet-700 hover:underline"
                       >
                         Inquire about {hall.name} →
-                      </a>
+                      </Link>
                     </div>
                   </div>
                 ))}
@@ -575,9 +582,11 @@ export async function VenueProfileView({
               <div className="mt-3">
                 {venue.bookable ? (
                   <VenueBookingForm
+                    key={matchedHall ?? "any"}
                     venueId={venue.id}
                     venueName={venue.name}
                     halls={hallNames}
+                    defaultHall={matchedHall}
                     bookingPhone={venue.bookingPhone}
                   />
                 ) : (
