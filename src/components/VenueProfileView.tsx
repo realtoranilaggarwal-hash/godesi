@@ -5,7 +5,6 @@ import {
   canEditVenue,
   eventPostUrlForVenue,
   venueHallPath,
-  venuePath,
 } from "@/lib/venues";
 import {
   buildBreadcrumbJsonLd,
@@ -284,10 +283,10 @@ export async function VenueProfileView({
             </Link>
             {editable ? (
               <Link
-                href={`${venuePath(venue)}/edit`}
+                href={`/venues/dashboard/${venue.id}`}
                 className="rounded-lg bg-slate-900 px-3 py-1.5 font-bold text-white hover:bg-slate-800"
               >
-                ✏️ Edit Venue
+                ✏️ Manage Venue
               </Link>
             ) : null}
           </div>

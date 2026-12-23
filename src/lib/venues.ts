@@ -7,7 +7,7 @@ import { findUsState, normalizeCitySlug } from "@/lib/venueMarketplace";
 const SUGGESTION_LIMIT = 500;
 
 /** Unique public slug for a venue, e.g. royal-alberts-palace-fords. */
-async function uniqueVenueSlug(name: string, city: string, skipId?: string) {
+export async function uniqueVenueSlug(name: string, city: string, skipId?: string) {
   const base = slugify(`${name} ${city}`).slice(0, 80) || "venue";
   let slug = base;
   for (let n = 2; ; n++) {

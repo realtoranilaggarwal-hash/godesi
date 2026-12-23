@@ -105,6 +105,8 @@ export async function reviewVenueClaimAction(formData: FormData) {
   }
 
   revalidatePath("/admin/claims");
+  revalidatePath("/admin/venues");
+  revalidatePath("/venues/dashboard");
   revalidatePath(venuePath(claim.venue));
 }
 
