@@ -6,6 +6,7 @@ import {
   buildBreadcrumbJsonLd,
   findUsState,
   normalizeCitySlug,
+  safeJsonLd,
   VENUE_CAPACITY_RANGES,
   VENUE_CATEGORIES,
   VENUE_EVENT_TYPES,
@@ -102,7 +103,7 @@ export default async function VenueStatePage({
     <div className="mx-auto max-w-6xl space-y-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }}
       />
 
       <nav className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">

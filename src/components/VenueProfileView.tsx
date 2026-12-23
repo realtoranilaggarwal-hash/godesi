@@ -12,6 +12,7 @@ import {
   buildVenueJsonLd,
   findUsState,
   normalizeCitySlug,
+  safeJsonLd,
   venueCategoryLabel,
   venueCityPath,
   venueSeoPath,
@@ -103,11 +104,11 @@ export async function VenueProfileView({
     <div className="mx-auto max-w-6xl space-y-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(venueLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(venueLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }}
       />
 
       <nav

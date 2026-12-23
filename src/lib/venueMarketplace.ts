@@ -252,6 +252,10 @@ export function buildVenueJsonLd(
   };
 }
 
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export function buildBreadcrumbJsonLd(
   items: { name: string; url: string }[],
 ) {
