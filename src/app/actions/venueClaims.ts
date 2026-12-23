@@ -8,6 +8,7 @@ import { requireStaff, requireUser } from "@/lib/auth";
 import { normalizeWhatsApp } from "@/lib/format";
 import { type ActionState, fieldError } from "@/lib/actions";
 import { canEditVenue, venuePath } from "@/lib/venues";
+import { findUsState } from "@/lib/venueMarketplace";
 
 const claimSchema = z.object({
   venueId: z.string().min(1),
@@ -224,10 +225,12 @@ export async function updateVenueAction(
         })),
       });
     }
+    const resolvedState = findUsState(parsed.data.state);
     await db.venue.update({
       where: { id: venue.id },
       data: {
-        state: parsed.data.state ?? null,
+        state: resolvedState?.code ?? parsed.data.state ?? null,
+        stateSlug: resolvedState?.slug ?? null,
         country: parsed.data.country ?? null,
         address: parsed.data.address ?? null,
         website: parsed.data.website ?? null,

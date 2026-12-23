@@ -188,8 +188,8 @@ export function venueSeoPath(venue: {
   city?: string | null;
   citySlug?: string | null;
 }): string {
-  const sSlug = venue.stateSlug || findUsState(venue.state)?.slug || null;
-  const cSlug = venue.citySlug || normalizeCitySlug(venue.city) || null;
+  const sSlug = findUsState(venue.state)?.slug || venue.stateSlug || null;
+  const cSlug = normalizeCitySlug(venue.city) || venue.citySlug || null;
   const vSlug = venue.slug || null;
   if (sSlug && cSlug && vSlug) {
     return `/venues/${encodeURIComponent(sSlug)}/${encodeURIComponent(cSlug)}/${encodeURIComponent(vSlug)}`;
