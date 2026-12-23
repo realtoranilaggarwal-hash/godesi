@@ -191,7 +191,7 @@ export function venueSeoPath(venue: {
   const sSlug = findUsState(venue.state)?.slug || venue.stateSlug || null;
   const cSlug = normalizeCitySlug(venue.city) || venue.citySlug || null;
   const vSlug = venue.slug || null;
-  if (sSlug && cSlug && vSlug) {
+  if (sSlug && cSlug && vSlug && cSlug !== "halls") {
     return `/venues/${encodeURIComponent(sSlug)}/${encodeURIComponent(cSlug)}/${encodeURIComponent(vSlug)}`;
   }
   return `/venues/${encodeURIComponent(vSlug ?? venue.id)}`;
