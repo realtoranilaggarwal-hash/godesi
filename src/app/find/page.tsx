@@ -44,6 +44,11 @@ function displayBreadcrumb(href: string): string {
   return ["godesi.com", ...parts].join(" › ");
 }
 
+function searchThumbSrc(url: string): string {
+  if (/\.svg(?:$|[?#])/i.test(url)) return url;
+  return thumbImage(url, 384);
+}
+
 function Group({ title, hits }: { title: string; hits: SiteSearchHit[] }) {
   if (!hits.length) return null;
   return (
@@ -112,7 +117,7 @@ function Group({ title, hits }: { title: string; hits: SiteSearchHit[] }) {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={thumbImage(hit.imageUrl, 384)}
+                      src={searchThumbSrc(hit.imageUrl)}
                       alt=""
                       loading="lazy"
                       className="h-20 w-20 rounded-xl border border-slate-200 object-cover shadow-sm sm:h-24 sm:w-24"
@@ -127,7 +132,7 @@ function Group({ title, hits }: { title: string; hits: SiteSearchHit[] }) {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={thumbImage(hit.imageUrl, 384)}
+                      src={searchThumbSrc(hit.imageUrl)}
                       alt=""
                       loading="lazy"
                       className="h-20 w-20 rounded-xl border border-slate-200 object-cover shadow-sm sm:h-24 sm:w-24"
