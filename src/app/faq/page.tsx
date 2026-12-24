@@ -101,6 +101,12 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
           Think of Godesi as your digital identity + marketplace + community
           network, built for desis worldwide.
         </p>
+        <div className="max-w-md pt-2">
+          <VideoEmbed
+            url="https://youtube.com/shorts/6TSmCHhahH8"
+            title="Find South Asian Events & Businesses on GoDesi.com"
+          />
+        </div>
       </>
     ),
   },
