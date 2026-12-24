@@ -460,7 +460,9 @@ export async function saveBusinessProfileAction(
       threadsUrl: parsed.data.threadsUrl ?? null,
       telegramUrl: parsed.data.telegramUrl ?? null,
       whatsappChannelUrl: parsed.data.whatsappChannelUrl ?? null,
-      pinterestUrl: parsed.data.pinterestUrl ?? null,
+      ...(formData.has("pinterestUrl")
+        ? { pinterestUrl: parsed.data.pinterestUrl ?? null }
+        : {}),
       snapchatUrl: parsed.data.snapchatUrl ?? null,
       yelpUrl: parsed.data.yelpUrl ?? null,
       googleReviewUrl: parsed.data.googleReviewUrl ?? null,
