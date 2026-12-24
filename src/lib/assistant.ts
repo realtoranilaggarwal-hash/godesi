@@ -58,7 +58,7 @@ const SITE_PAGES: SitePage[] = [
   },
   {
     match:
-      /\b(seat|seats|seating|table|tables)\b.{0,30}\b(assign\w*|dance floor|where|how|vip|group|back|front)\b|\b(assign\w*|dance floor|where will we sit)\b.{0,30}\b(seat|seats|seating|table|tables)\b/i,
+      /^(?=[\s\S]*\b(?:new year(?:'?s)?|nye|royal albert|newyearevesparty|dec(?:ember)?\s*31|godesi\s*pass|party)\b)(?=[\s\S]*(?:\b(seat|seats|seating|table|tables)\b.{0,30}\b(assign\w*|dance floor|where|how|vip|group|back|front)\b|\b(assign\w*|dance floor|where will we sit)\b.{0,30}\b(seat|seats|seating|table|tables)\b))/i,
     name: "NYE 2027 Seat & Table Assignment Policy",
     url: "/faq#nye-seat-assignment",
     pitch:
