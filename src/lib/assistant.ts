@@ -5,6 +5,7 @@ import { formatEventDate, hidesSeatsLeft, seatsLeft } from "@/lib/events";
 import { formatMoney } from "@/lib/format";
 import { siteMenuLinks } from "@/lib/siteMenu";
 import { SITE } from "@/lib/site";
+import { venueSeoPath } from "@/lib/venueMarketplace";
 
 const STOPWORDS = new Set([
   "a", "an", "and", "any", "are", "best", "can", "find", "for", "get", "good",
@@ -196,14 +197,124 @@ export async function buildContext(question: string) {
   }
   const shortlist = businesses.slice(0, 10);
 
-  const [events, leads] = await Promise.all([
+  const wantsVenues = /\b(venue|venues|banquet|ballroom|party hall|wedding hall|hall|event space|parlor)\b/i.test(
+    question,
+  );
+  const wantsFarmaish = /\b(farmaish|jhoomio|song request|singer|singing|dj|band|awards?)\b/i.test(
+    question,
+  );
+
+  const [events, leads, matchingVenues, matchingFarmaish] = await Promise.all([
     db.event.findMany({
       where: { status: "APPROVED", startsAt: { gte: new Date() } },
       orderBy: { startsAt: "asc" },
       take: 5,
     }),
     db.lead.count({ where: { status: "OPEN" } }),
+    wantsVenues || words.length > 0
+      ? db.venue.findMany({
+          where: {
+            status: "ACTIVE",
+            ...(words.length > 0 && !wantsVenues
+              ? {
+                  OR: words.flatMap((w) => [
+                    { name: { contains: w, mode: "insensitive" } },
+                    { city: { contains: w, mode: "insensitive" } },
+                    { state: { contains: w, mode: "insensitive" } },
+                  ]),
+                }
+              : words.length > 0
+                ? {
+                    OR: words.flatMap((w) => [
+                      { name: { contains: w, mode: "insensitive" } },
+                      { city: { contains: w, mode: "insensitive" } },
+                      { state: { contains: w, mode: "insensitive" } },
+                      { address: { contains: w, mode: "insensitive" } },
+                      { description: { contains: w, mode: "insensitive" } },
+                    ]),
+                  }
+                : {}),
+          },
+          orderBy: [{ featured: "desc" }, { verified: "desc" }, { updatedAt: "desc" }],
+          take: 6,
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            city: true,
+            state: true,
+            stateSlug: true,
+            maxCapacity: true,
+            featured: true,
+            verified: true,
+          },
+        })
+      : Promise.resolve([]),
+    wantsFarmaish
+      ? db.farmaishBoard.findMany({
+          where: {
+            status: "OPEN",
+            ...(words.length > 0
+              ? {
+                  OR: words.flatMap((w) => [
+                    { title: { contains: w, mode: "insensitive" } },
+                    { performerName: { contains: w, mode: "insensitive" } },
+                    { venue: { contains: w, mode: "insensitive" } },
+                    { city: { contains: w, mode: "insensitive" } },
+                  ]),
+                }
+              : {}),
+          },
+          orderBy: { updatedAt: "desc" },
+          take: 5,
+          select: {
+            slug: true,
+            title: true,
+            performerName: true,
+            performerType: true,
+            venue: true,
+            city: true,
+          },
+        })
+      : Promise.resolve([]),
   ]);
+
+  const fallbackVenues =
+    wantsVenues && matchingVenues.length === 0
+      ? await db.venue.findMany({
+          where: { status: "ACTIVE" },
+          orderBy: [{ featured: "desc" }, { verified: "desc" }, { updatedAt: "desc" }],
+          take: 5,
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            city: true,
+            state: true,
+            stateSlug: true,
+            maxCapacity: true,
+            featured: true,
+            verified: true,
+          },
+        })
+      : matchingVenues;
+
+  const fallbackFarmaish =
+    wantsFarmaish && matchingFarmaish.length === 0
+      ? await db.farmaishBoard.findMany({
+          where: { status: "OPEN" },
+          orderBy: { updatedAt: "desc" },
+          take: 5,
+          select: {
+            slug: true,
+            title: true,
+            performerName: true,
+            performerType: true,
+            venue: true,
+            city: true,
+          },
+        })
+      : matchingFarmaish;
 
   const lines = [
     pages.length
@@ -220,6 +331,24 @@ export async function buildContext(question: string) {
     shortlist.length
       ? `Matching listings:\n${shortlist.map(businessLine).join("\n")}`
       : "Matching listings: none found for this question.",
+    fallbackVenues.length
+      ? `Matching venues:\n${fallbackVenues
+          .map((v) => {
+            const loc = [v.city, v.state].filter(Boolean).join(", ");
+            const cap = v.maxCapacity;
+            const capStr = cap ? `, up to ${cap} guests` : "";
+            return `- ${v.name}${loc ? ` (${loc})` : ""}${capStr}. Link: ${venueSeoPath(v)}`;
+          })
+          .join("\n")}`
+      : "Matching venues: none found for this question.",
+    fallbackFarmaish.length
+      ? `Live Farmaish boards:\n${fallbackFarmaish
+          .map((f) => {
+            const loc = [f.venue, f.city].filter(Boolean).join(", ");
+            return `- ${f.title} by ${f.performerName} (${f.performerType})${loc ? ` at ${loc}` : ""}. Link: /farmaish/${f.slug}`;
+          })
+          .join("\n")}`
+      : "Live Farmaish boards: none active for this question.",
     events.length
       ? `Upcoming events:\n${events
           .map(
@@ -236,6 +365,8 @@ export async function buildContext(question: string) {
   const sources: AssistantSource[] = [
     ...pages.map((page) => ({ name: page.name, url: page.url })),
     ...shortlist.map((b) => ({ name: b.name, url: `/business/${b.slug}` })),
+    ...fallbackVenues.map((v) => ({ name: v.name, url: venueSeoPath(v) })),
+    ...fallbackFarmaish.map((f) => ({ name: f.title, url: `/farmaish/${f.slug}` })),
   ];
 
   return { context: lines.join("\n\n"), sources };
