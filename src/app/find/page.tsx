@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import Link from "next/link";
 import { siteSearch, type SiteSearchHit } from "@/lib/siteSearch";
 import { Card, EmptyState, inputClass } from "@/components/ui";
 import { SidebarBanners } from "@/components/Banners";
 import { GoogleWebResults } from "@/components/GoogleWebResults";
-import { TrendingMatches } from "@/components/TrendingMatches";
 import { recordSearchMiss, WEB_RESULTS_BELOW } from "@/lib/searchMiss";
 import { gradientFor } from "@/lib/categories";
 import { siteUrl } from "@/lib/format";
@@ -146,9 +144,26 @@ export default async function FindPage({
           </>
         )}
         {q.length >= 2 ? (
-          <Suspense fallback={null}>
-            <TrendingMatches query={q} />
-          </Suspense>
+          <Card className="border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-amber-50/70">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-black text-slate-900">
+                  Need help finding the right match for “{q}”?
+                </p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Share your city, budget, and specific needs — GoDesi Concierge
+                  connects you with local South Asian providers for free (no
+                  account needed).
+                </p>
+              </div>
+              <Link
+                href={`/leads/new?q=${encodeURIComponent(q)}${searchParams.city ? `&city=${encodeURIComponent(searchParams.city)}` : ""}`}
+                className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"
+              >
+                Request a Service →
+              </Link>
+            </div>
+          </Card>
         ) : null}
         {showWeb ? (
           <GoogleWebResults

@@ -168,7 +168,7 @@ export default async function UpgradePage({
         ) : (
           <p className="mt-1 text-sm text-amber-900">
             Every dollar you spend on GoDesi ads earns the same in wall
-            bricks — <span className="font-black">$4 gets you one desi brick
+            bricks — <span className="font-black">$10 gets you one desi brick
             for life</span>. Book a block once and it stays on the wall
             forever; pick only your earned bricks or stretch to as much as
             you want to pay.
@@ -248,7 +248,7 @@ export default async function UpgradePage({
             <Link href="/walloffame" className="font-semibold text-indigo-600">
               Wall of Fame only
             </Link>{" "}
-            — $4 a brick on the million-pixel wall; one payment keeps the
+            — $10 a brick on the 10,000-brick wall; one payment keeps the
             spot for life, and ad spend converts to free bricks
           </li>
           <li>

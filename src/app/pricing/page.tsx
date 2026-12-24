@@ -190,10 +190,10 @@ export default async function PricingPage({
           New — the Wall of Fame
         </p>
         <p className="text-2xl font-black">
-          🧱 $4 gets you in the Wall of Fame
+          🧱 $10 gets you in the Wall of Fame
         </p>
         <p className="mt-1 text-sm text-white/90">
-          Drag, pick, book — every $4 brick pushes you higher on the board.
+          Drag, pick, book — every $10 brick pushes you higher on the board.
           The more you pay, the higher you go. First brick is free in the
           launch zone →
         </p>
