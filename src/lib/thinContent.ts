@@ -45,11 +45,14 @@ export function businessIsThin(business: ThinBusiness): boolean {
    * Unclaimed starter cards stay out of the index unless the business is an
    * active Featured/Verified partner or approved Event Sponsor on GoDesi.
    */
+  const isActivelyFeatured = Boolean(
+    business.featured &&
+      (!business.featuredUntil ||
+        business.featuredUntil.getTime() > Date.now()),
+  );
   const isEndorsed = Boolean(
     business.ownerId ||
-      business.featured ||
-      (business.featuredUntil &&
-        business.featuredUntil.getTime() > Date.now()) ||
+      isActivelyFeatured ||
       business.verifiedProvider ||
       (business.sponsorCount ?? 0) > 0,
   );
