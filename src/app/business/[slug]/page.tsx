@@ -361,7 +361,7 @@ export default async function BusinessProfilePage({
 
   // The digital card and its tools — beside the info on desktop (right rail),
   // stacked under the header card on phones.
-  const cardColumn = (
+  const renderCardColumn = (quoteId: string) => (
     <>
       <DigitalCardFace
         business={business}
@@ -440,7 +440,7 @@ export default async function BusinessProfilePage({
 
       {/* Lead capture — a booking request on performer listings */}
       <div
-        id="request-quote"
+        id={quoteId}
         className="scroll-mt-24 rounded-2xl border-2 border-amber-200 bg-gradient-to-b from-amber-50 to-white p-4 shadow-sm"
       >
         <h2 className="text-center text-sm font-bold text-slate-900">
@@ -982,8 +982,14 @@ export default async function BusinessProfilePage({
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-2">
                       <a
-                        href="#request-quote"
-                        className="inline-flex items-center rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"
+                        href="#request-quote-mobile"
+                        className="inline-flex items-center rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 lg:hidden"
+                      >
+                        📩 Request a Quote / Callback
+                      </a>
+                      <a
+                        href="#request-quote-desktop"
+                        className="hidden items-center rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 lg:inline-flex"
                       >
                         📩 Request a Quote / Callback
                       </a>
@@ -1081,7 +1087,7 @@ export default async function BusinessProfilePage({
           ) : null}
 
           {/* Card face + tools under the info on phones */}
-          <div className="space-y-4 lg:hidden">{cardColumn}</div>
+          <div className="space-y-4 lg:hidden">{renderCardColumn("request-quote-mobile")}</div>
 
         {feedItems.length ? (
           <Card id="latest">
@@ -1485,7 +1491,7 @@ export default async function BusinessProfilePage({
               stretches to the main column's height and the banners below
               fill exactly the space left, so neither column ends in a gap. */}
           <div className="hidden min-w-0 flex-col gap-4 self-stretch lg:flex [&>*]:shrink-0">
-            {cardColumn}
+            {renderCardColumn("request-quote-desktop")}
 
             {isOwner ? (
               <Card>
