@@ -1007,6 +1007,12 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
           manage photos, floor plans, brochures, and inquiries in{" "}
           <Link href="/venues/dashboard">/venues/dashboard</Link>.
         </p>
+        <div className="max-w-md pt-2">
+          <VideoEmbed
+            url="https://youtube.com/shorts/vllyvILeAKs"
+            title="Find Your Perfect Event Venue with GoDesi.com"
+          />
+        </div>
       </>
     ),
   },
