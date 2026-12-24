@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { PUBLIC_PROFILE, findProfilesByName } from "@/lib/peopleLookup";
 import { searchWords } from "@/lib/keywordSearch";
 import { LEGACY_EVENT_ZONE } from "@/lib/time";
+import { maskContactDetails } from "@/lib/moderation";
+import { effectivePlan } from "@/lib/plans";
 
 export type SiteSearchHit = {
   href: string;
@@ -323,6 +325,8 @@ export async function siteSearch(
           coverUrl: true,
           featured: true,
           featuredUntil: true,
+          hideContact: true,
+          owner: { select: { plan: true, planExpiresAt: true } },
         },
       }),
       db.event.findMany({
@@ -446,20 +450,34 @@ export async function siteSearch(
     ]);
 
   const results: SiteSearchResults = {
-    businesses: businesses.map((row) => ({
-      href: `/business/${row.slug}`,
-      title: row.name,
-      subtitle: [row.category, row.city, row.specialties.slice(0, 3).join(", ")]
-        .filter(Boolean)
-        .join(" · "),
-      badge: "Business",
-      description: row.description?.trim() || null,
-      imageUrl: row.coverUrl || row.logoUrl || null,
-      sponsored: Boolean(
-        row.featured &&
-          (!row.featuredUntil || row.featuredUntil.getTime() > Date.now()),
-      ),
-    })),
+    businesses: businesses.map((row) => {
+      const paidContact = Boolean(
+        row.owner && effectivePlan(row.owner) !== "FREE" && !row.hideContact,
+      );
+      const rawDesc = row.description?.trim() || null;
+      return {
+        href: `/business/${row.slug}`,
+        title: row.name,
+        subtitle: [
+          row.category,
+          row.city,
+          row.specialties.slice(0, 3).join(", "),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        badge: "Business",
+        description: rawDesc
+          ? paidContact
+            ? rawDesc
+            : maskContactDetails(rawDesc)
+          : null,
+        imageUrl: row.coverUrl || row.logoUrl || null,
+        sponsored: Boolean(
+          row.featured &&
+            (!row.featuredUntil || row.featuredUntil.getTime() > Date.now()),
+        ),
+      };
+    }),
     events: events.map((row) => ({
       href: `/events/${row.slug}`,
       title: row.title,
