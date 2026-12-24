@@ -7,7 +7,8 @@ import { cachedQuery } from "@/lib/cache";
  * lands on GoDesi storage.
  */
 
-const PINTEREST_HOSTS = new Set(["pinterest.com", "www.pinterest.com"]);
+const PINTEREST_HOST =
+  /^(?:(?:www|[a-z]{2})\.)?pinterest\.(?:com|co\.uk|ca|de|fr|es|it|jp|kr|pt|at|ch|cl|dk|ie|nl|nz|ph|se|in|com\.au|com\.mx)$/;
 
 const RESERVED_SEGMENTS = new Set([
   "pin",
@@ -31,7 +32,7 @@ function parsePinterestSegments(raw: string): { username: string; board?: string
   try {
     const parsed = new URL(raw.trim());
     if (parsed.protocol !== "https:") return null;
-    if (!PINTEREST_HOSTS.has(parsed.hostname.toLowerCase())) return null;
+    if (!PINTEREST_HOST.test(parsed.hostname.toLowerCase())) return null;
     const segments = parsed.pathname
       .split("/")
       .map((s) => s.trim())
