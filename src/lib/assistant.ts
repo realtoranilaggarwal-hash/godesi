@@ -153,15 +153,18 @@ const SITE_PAGES: SitePage[] = [
 const BY_THE_WAY = ["/website", "/find", "/trending", "/live-radio"];
 
 /** Longest words first: "electrician" is a better query than "pune" for ranking. */
-function keywords(text: string) {
+function allKeywords(text: string) {
   const seen = new Set<string>();
   return text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
     .filter((word) => word.length > 2 && !STOPWORDS.has(word) && !seen.has(word) && seen.add(word))
-    .sort((a, b) => b.length - a.length)
-    .slice(0, 4);
+    .sort((a, b) => b.length - a.length);
+}
+
+function keywords(text: string) {
+  return allKeywords(text).slice(0, 4);
 }
 
 export type AssistantSource = { name: string; url: string };
@@ -215,8 +218,9 @@ export async function buildContext(question: string) {
     "award", "awards", "board", "boards", "qr", "tip", "tips", "music",
   ]);
 
-  const venueTerms = words.filter((w) => !GENERIC_VENUE_TERMS.has(w));
-  const farmaishTerms = words.filter((w) => !GENERIC_FARMAISH_TERMS.has(w));
+  const allWords = allKeywords(question);
+  const venueTerms = allWords.filter((w) => !GENERIC_VENUE_TERMS.has(w)).slice(0, 4);
+  const farmaishTerms = allWords.filter((w) => !GENERIC_FARMAISH_TERMS.has(w)).slice(0, 4);
 
   const [events, leads, matchingVenues, matchingFarmaish] = await Promise.all([
     db.event.findMany({
@@ -238,6 +242,7 @@ export async function buildContext(question: string) {
                       { state: { contains: w, mode: "insensitive" } },
                       { zipCode: { contains: w, mode: "insensitive" } },
                       { address: { contains: w, mode: "insensitive" } },
+                      { description: { contains: w, mode: "insensitive" } },
                     ],
                   })),
                 }
