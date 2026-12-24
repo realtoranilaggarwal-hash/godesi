@@ -72,6 +72,12 @@ const nextConfig = {
         permanent: true,
       },
       {
+        // Short memorable link for GoDesi Push event importer.
+        source: "/push",
+        destination: "/events/push",
+        permanent: true,
+      },
+      {
         // The business directory lives at /search; /businesses was linked once and 404'd.
         source: "/businesses",
         destination: "/search",
