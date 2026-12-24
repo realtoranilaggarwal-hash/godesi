@@ -85,6 +85,7 @@ export const RESERVED_USERNAMES = new Set([
   "marketplace",
   "news-sitemap.xml",
   "post",
+  "push",
   "religious",
   "report",
   "resources",
