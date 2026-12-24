@@ -9,6 +9,9 @@ export type SiteSearchHit = {
   title: string;
   subtitle: string;
   badge: string;
+  description?: string | null;
+  imageUrl?: string | null;
+  sponsored?: boolean;
 };
 
 export type SiteSearchResults = {
@@ -315,6 +318,11 @@ export async function siteSearch(
           category: true,
           city: true,
           specialties: true,
+          description: true,
+          logoUrl: true,
+          coverUrl: true,
+          featured: true,
+          featuredUntil: true,
         },
       }),
       db.event.findMany({
@@ -337,6 +345,8 @@ export async function siteSearch(
           city: true,
           startsAt: true,
           timeZone: true,
+          description: true,
+          imageUrl: true,
         },
       }),
       db.listing.findMany({
@@ -443,6 +453,12 @@ export async function siteSearch(
         .filter(Boolean)
         .join(" · "),
       badge: "Business",
+      description: row.description?.trim() || null,
+      imageUrl: row.coverUrl || row.logoUrl || null,
+      sponsored: Boolean(
+        row.featured &&
+          (!row.featuredUntil || row.featuredUntil.getTime() > Date.now()),
+      ),
     })),
     events: events.map((row) => ({
       href: `/events/${row.slug}`,
@@ -451,6 +467,8 @@ export async function siteSearch(
         timeZone: row.timeZone || LEGACY_EVENT_ZONE,
       })}`,
       badge: "Event",
+      description: row.description?.trim() || null,
+      imageUrl: row.imageUrl || null,
     })),
     listings: listings.map((row) => ({
       href: `/listings/${row.slug}`,
@@ -501,6 +519,7 @@ export async function siteSearch(
         [row.headline, row.location].filter(Boolean).join(" · ") ||
         "GoDesi member",
       badge: "Member",
+      imageUrl: row.avatarUrl || null,
     })),
     pages: pageHits(q),
     total: 0,
