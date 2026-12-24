@@ -84,7 +84,8 @@ export async function startPartnerPackageCheckout(
   const upgrade5Years =
     data.upgrade5Years === "on" || data.upgrade5Years === "true";
   const ledScreen =
-    data.addLedScreen === "on" || data.addLedScreen === "true";
+    pkg.includesNye &&
+    (data.addLedScreen === "on" || data.addLedScreen === "true");
   const upgradeUsd = upgrade5Years ? PARTNER_FIVE_YEAR_UPGRADE_USD : 0;
   const ledScreenUsd = ledScreen ? PARTNER_LED_SCREEN_ADDON_USD : 0;
   const totalUsd = pkg.priceUsd + upgradeUsd + ledScreenUsd;

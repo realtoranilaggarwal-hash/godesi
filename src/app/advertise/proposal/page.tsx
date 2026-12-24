@@ -546,19 +546,21 @@ export default async function ProposalPage({
                 </p>
               </div>
             ) : null}
-            <div className="rounded-2xl border border-amber-300 bg-amber-50/80 p-3 text-xs text-slate-800">
-              <strong className="block text-sm text-amber-950">
-                📺 Optional Add-On: +{usd(PARTNER_LED_SCREEN_ADDON_USD)} Ballroom LED Screen Display
-              </strong>
-              Feature your brand on the giant ballroom LED screen (total{" "}
-              <strong>{usd(starter.priceUsd + PARTNER_LED_SCREEN_ADDON_USD)}</strong> with Starter).{" "}
-              <Link
-                href={`/advertise/proposal?${codeQuery}tier=${starter.tier}&led=1#pay`}
-                className="font-bold text-blue-800 underline"
-              >
-                Select with LED Screen →
-              </Link>
-            </div>
+            {nye ? (
+              <div className="rounded-2xl border border-amber-300 bg-amber-50/80 p-3 text-xs text-slate-800">
+                <strong className="block text-sm text-amber-950">
+                  📺 Optional Add-On: +{usd(PARTNER_LED_SCREEN_ADDON_USD)} Ballroom LED Screen Display
+                </strong>
+                Feature your brand on the giant ballroom LED screen (total{" "}
+                <strong>{usd(starter.priceUsd + PARTNER_LED_SCREEN_ADDON_USD)}</strong> with Starter).{" "}
+                <Link
+                  href={`/advertise/proposal?${codeQuery}tier=${starter.tier}&led=1#pay`}
+                  className="font-bold text-blue-800 underline"
+                >
+                  Select with LED Screen →
+                </Link>
+              </div>
+            ) : null}
           </CollapsibleTierBody>
         </section>
 
@@ -626,27 +628,30 @@ export default async function ProposalPage({
             ) : (
               <Benefits items={STARTER_BENEFITS} tone="red" />
             )}
-            <div className="rounded-2xl border border-amber-300 bg-amber-50/80 p-3 text-xs text-slate-800">
-              <strong className="block text-sm text-amber-950">
-                📺 Optional Add-On: +{usd(PARTNER_LED_SCREEN_ADDON_USD)} Ballroom LED Screen Display
-              </strong>
-              Feature your brand on the giant ballroom LED screen (total{" "}
-              <strong>{usd(premium.priceUsd + PARTNER_LED_SCREEN_ADDON_USD)}</strong> with Premium).{" "}
-              <Link
-                href={`/advertise/proposal?${codeQuery}tier=${premium.tier}&led=1#pay`}
-                className="font-bold text-red-800 underline"
-              >
-                Select with LED Screen →
-              </Link>
-            </div>
+            {nye ? (
+              <div className="rounded-2xl border border-amber-300 bg-amber-50/80 p-3 text-xs text-slate-800">
+                <strong className="block text-sm text-amber-950">
+                  📺 Optional Add-On: +{usd(PARTNER_LED_SCREEN_ADDON_USD)} Ballroom LED Screen Display
+                </strong>
+                Feature your brand on the giant ballroom LED screen (total{" "}
+                <strong>{usd(premium.priceUsd + PARTNER_LED_SCREEN_ADDON_USD)}</strong> with Premium).{" "}
+                <Link
+                  href={`/advertise/proposal?${codeQuery}tier=${premium.tier}&led=1#pay`}
+                  className="font-bold text-red-800 underline"
+                >
+                  Select with LED Screen →
+                </Link>
+              </div>
+            ) : null}
           </CollapsibleTierBody>
         </section>
       </div>
 
-      <section
-        id="led-screen-addon"
-        className="break-inside-avoid overflow-hidden rounded-3xl border-2 border-amber-400 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white shadow-lg print:rounded-xl print:shadow-none"
-      >
+      {nye ? (
+        <section
+          id="led-screen-addon"
+          className="break-inside-avoid overflow-hidden rounded-3xl border-2 border-amber-400 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white shadow-lg print:rounded-xl print:shadow-none"
+        >
         <div className="grid items-center gap-5 p-5 md:grid-cols-[1.1fr_1fr] md:p-6">
           <div className="space-y-3">
             <span className="inline-block rounded-full bg-amber-400 px-3 py-1 text-xs font-black uppercase tracking-wider text-slate-950">
@@ -705,7 +710,8 @@ export default async function ProposalPage({
             />
           </div>
         </div>
-      </section>
+        </section>
+      ) : null}
 
       <ul className="grid break-inside-avoid grid-cols-2 gap-2 rounded-2xl bg-blue-950 p-4 text-center text-white sm:grid-cols-5 print:grid-cols-5 print:p-2">
         {HIGHLIGHTS.map((highlight) => (
@@ -871,8 +877,8 @@ export default async function ProposalPage({
           promoFirstSeenAtMs={promoLock?.firstSeenAt.getTime()}
           serverNowMs={now.getTime()}
           showFiveYearUpgrade
-          showLedScreenAddon
-          defaultLedScreen={searchParams.led === "1"}
+          showLedScreenAddon={nye}
+          defaultLedScreen={nye && searchParams.led === "1"}
         />
       </section>
     </div>
