@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { randomBytes } from "node:crypto";
@@ -15,6 +16,8 @@ import { canonicalEmail } from "@/lib/signupGuard";
 import { ensureUsername } from "@/lib/profiles";
 import { syncFounderBrickLink } from "@/lib/memberBricks";
 import { invalidateDirectory } from "@/lib/cache";
+import { getStripe, stripeEnabled } from "@/lib/stripe";
+import { claimPackageSummary } from "@/lib/leadMonetization";
 
 const claimSchema = z.object({
   businessId: z.string().min(1),
@@ -31,6 +34,7 @@ export async function claimBusinessAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  let checkoutUrl: string | null = null;
   try {
     const user = await requireUser();
     const parsed = claimSchema.safeParse({
@@ -42,7 +46,7 @@ export async function claimBusinessAction(
 
     const business = await db.business.findUnique({
       where: { id: parsed.data.businessId },
-      select: { id: true, slug: true, ownerId: true },
+      select: { id: true, slug: true, name: true, ownerId: true },
     });
     if (!business) return { error: "That listing no longer exists." };
     if (business.ownerId) return { error: "This listing has already been claimed." };
@@ -54,7 +58,7 @@ export async function claimBusinessAction(
       };
     }
 
-    await db.businessClaim.upsert({
+    const claim = await db.businessClaim.upsert({
       where: { businessId_userId: { businessId: business.id, userId: user.id } },
       create: {
         businessId: business.id,
@@ -62,14 +66,54 @@ export async function claimBusinessAction(
         message: parsed.data.message,
         phone: parsed.data.phone ? normalizeWhatsApp(parsed.data.phone) : null,
       },
-      update: { message: parsed.data.message, status: "PENDING" },
+      update: {
+        message: parsed.data.message,
+        phone: parsed.data.phone ? normalizeWhatsApp(parsed.data.phone) : null,
+        status: "PENDING",
+      },
     });
 
-    revalidatePath(`/business/${business.slug}`);
-    return { success: "Claim submitted — we'll review it and email you." };
+    if (stripeEnabled()) {
+      const pkg = claimPackageSummary();
+      const session = await getStripe().checkout.sessions.create({
+        mode: "payment",
+        customer_email: user.email,
+        metadata: {
+          kind: "paid-claim",
+          claimKind: "business",
+          claimId: claim.id,
+          tier: pkg.tier,
+          userId: user.id,
+        },
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "usd",
+              unit_amount: pkg.priceUsd * 100,
+              product_data: {
+                name: `Claim ${business.name} + ${pkg.name}`,
+                description: `Claim ownership, unlock direct phone/WhatsApp/website & unlimited direct leads ($0/lead) + ${pkg.description}`,
+              },
+            },
+          },
+        ],
+        success_url: `${siteUrl()}/business/${business.slug}?claimed=1`,
+        cancel_url: `${siteUrl()}/business/${business.slug}#claim`,
+      });
+      if (session.url) checkoutUrl = session.url;
+    }
+
+    if (!checkoutUrl) {
+      revalidatePath(`/business/${business.slug}`);
+      return { success: "Claim submitted — we'll review it and email you." };
+    }
   } catch (error) {
     return fieldError(error);
   }
+
+  if (checkoutUrl) redirect(checkoutUrl);
+  return { success: "Claim submitted." };
 }
 
 /** Approving a claim hands the listing (and its future edits) to the claimant. */

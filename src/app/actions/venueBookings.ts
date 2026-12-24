@@ -7,6 +7,10 @@ import { escapeHtml, sendEmail, shell } from "@/lib/email";
 import { SITE } from "@/lib/site";
 import { siteUrl } from "@/lib/format";
 import { venueHallPath, venuePath } from "@/lib/venues";
+import {
+  createLeadUnlockToken,
+  DEFAULT_VENUE_LEAD_PRICE_USD,
+} from "@/lib/leadMonetization";
 
 const bookingSchema = z.object({
   venueId: z.string().min(1),
@@ -110,6 +114,9 @@ export async function submitVenueBookingAction(
     }
 
     const hall = parsed.data.hall ?? null;
+    const isClaimed = Boolean(venue.ownerId);
+    const unlockToken = isClaimed ? null : createLeadUnlockToken();
+
     await db.venueBooking.create({
       data: {
         venueId: venue.id,
@@ -121,20 +128,25 @@ export async function submitVenueBookingAction(
         eventType: parsed.data.eventType ?? null,
         guestCount: parsed.data.guestCount ?? null,
         notes: parsed.data.notes ?? null,
+        unlockToken,
+        unlockPriceUsd: DEFAULT_VENUE_LEAD_PRICE_USD,
+        unlockedAt: isClaimed ? new Date() : null,
       },
     });
 
     const pageUrl = `${siteUrl()}${hall ? venueHallPath(venue, hall) : venuePath(venue)}`;
     const venueLabel = hall ? `${hall} at ${venue.name}` : venue.name;
     // Only send directly to venue-configured recipients once ownership is verified.
-    const recipient = venue.ownerId
+    const recipient = isClaimed
       ? venue.bookingEmail || venue.owner?.email || SITE.supportEmail
       : SITE.supportEmail;
 
-    const unclaimedNote = !venue.ownerId
+    const unlockUrl = unlockToken ? `${siteUrl()}/leads/unlock/${unlockToken}` : `${siteUrl()}/admin/unclaimed-leads`;
+    const unclaimedNote = !isClaimed
       ? `<p style="margin:14px 0 0;padding:10px 12px;background:#fef3c7;border-radius:8px;font-size:13px;color:#92400e">
-          <strong>Unclaimed venue:</strong> Forward this inquiry to ${escapeHtml(venue.name)}${venue.bookingEmail ? ` (suggested email: ${escapeHtml(venue.bookingEmail)})` : ""} and invite them to claim
-          <a href="${siteUrl()}${venuePath(venue)}">${siteUrl()}${venuePath(venue)}</a> so they can receive hall booking requests directly on GoDesi.
+          <strong>Unclaimed venue ($${DEFAULT_VENUE_LEAD_PRICE_USD} lead):</strong> Send the unlock link to ${escapeHtml(venue.name)}${venue.bookingEmail ? ` (suggested email: ${escapeHtml(venue.bookingEmail)})` : ""}:<br/>
+          <a href="${unlockUrl}">${unlockUrl}</a><br/>
+          <a href="${siteUrl()}/admin/unclaimed-leads">Open Unclaimed Leads Desk →</a>
         </p>`
       : "";
 

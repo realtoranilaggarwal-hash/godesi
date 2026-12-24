@@ -1800,11 +1800,15 @@ model VenueClaim {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// How the claimant runs the venue.
   message String
-  phone   String?
-  email   String?
+  phone           String?
+  email           String?
 
-  status    ClaimStatus @default(PENDING)
-  createdAt DateTime    @default(now())
+  status          ClaimStatus @default(PENDING)
+  paidAt          DateTime?
+  paidAmountUsd   Int?
+  packageTier     String?
+  stripeSessionId String?     @unique
+  createdAt       DateTime    @default(now())
 
   @@unique([venueId, userId])
   @@index([status])
@@ -1822,10 +1826,16 @@ model VenueBooking {
   phone      String
   eventDate  DateTime
   eventType  String?
-  guestCount Int?
-  notes      String?
-  status     String   @default("NEW")
-  createdAt  DateTime @default(now())
+  guestCount      Int?
+  notes           String?
+  status          String    @default("NEW")
+  unlockToken     String?   @unique
+  unlockPriceUsd  Int       @default(50)
+  unlockedAt      DateTime?
+  unlockedByEmail String?
+  unlockedByName  String?
+  stripeSessionId String?   @unique
+  createdAt       DateTime  @default(now())
 
   @@index([venueId, createdAt])
 }
@@ -2318,10 +2328,14 @@ model BusinessClaim {
   userId     String
   user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// How the claimant proves the business is theirs.
-  message    String
-  phone      String?
-  status     ClaimStatus @default(PENDING)
-  createdAt  DateTime    @default(now())
+  message         String
+  phone           String?
+  status          ClaimStatus @default(PENDING)
+  paidAt          DateTime?
+  paidAmountUsd   Int?
+  packageTier     String?
+  stripeSessionId String?     @unique
+  createdAt       DateTime    @default(now())
 
   @@unique([businessId, userId])
   @@index([status])
@@ -3961,9 +3975,15 @@ model CardLead {
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
   name       String
   phone      String?
-  email      String?
-  note       String?
-  createdAt  DateTime @default(now())
+  email           String?
+  note            String?
+  unlockToken     String?   @unique
+  unlockPriceUsd  Int       @default(35)
+  unlockedAt      DateTime?
+  unlockedByEmail String?
+  unlockedByName  String?
+  stripeSessionId String?   @unique
+  createdAt       DateTime  @default(now())
 
   @@index([businessId, createdAt])
 }

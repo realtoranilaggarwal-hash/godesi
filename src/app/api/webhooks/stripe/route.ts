@@ -27,6 +27,10 @@ import { confirmLocalFeature } from "@/lib/localFeature";
 import { notifyMarketingShopOrder } from "@/lib/marketingShopOrders";
 import { db } from "@/lib/db";
 import { confirmCouponSale } from "@/lib/couponMarket";
+import {
+  fulfillLeadUnlockPayment,
+  fulfillPaidClaimPayment,
+} from "@/lib/leadMonetization";
 
 export const dynamic = "force-dynamic";
 
@@ -184,6 +188,10 @@ export async function POST(request: Request) {
           disputeId: reviewDisputeId,
           reference: session.id,
         });
+      } else if (session.metadata?.kind === "lead-unlock") {
+        await fulfillLeadUnlockPayment(session);
+      } else if (session.metadata?.kind === "paid-claim") {
+        await fulfillPaidClaimPayment(session);
       } else if (session.metadata?.kind === "partner-package") {
         await notifyPartnerPackagePaid(session);
         await markPartnerFollowUpPaid(

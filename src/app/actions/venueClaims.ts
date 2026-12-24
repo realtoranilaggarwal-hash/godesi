@@ -5,10 +5,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireStaff, requireUser } from "@/lib/auth";
-import { normalizeWhatsApp } from "@/lib/format";
+import { normalizeWhatsApp, siteUrl } from "@/lib/format";
 import { type ActionState, fieldError } from "@/lib/actions";
 import { canEditVenue, venuePath } from "@/lib/venues";
-import { findUsState } from "@/lib/venueMarketplace";
+import { findUsState, venueSeoPath } from "@/lib/venueMarketplace";
+import { getStripe, stripeEnabled } from "@/lib/stripe";
+import { claimPackageSummary } from "@/lib/leadMonetization";
 
 const claimSchema = z.object({
   venueId: z.string().min(1),
@@ -26,6 +28,7 @@ export async function claimVenueAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  let checkoutUrl: string | null = null;
   try {
     const user = await requireUser();
     const parsed = claimSchema.safeParse({
@@ -38,7 +41,7 @@ export async function claimVenueAction(
 
     const venue = await db.venue.findUnique({
       where: { id: parsed.data.venueId },
-      select: { id: true, slug: true, ownerId: true },
+      select: { id: true, name: true, slug: true, city: true, state: true, citySlug: true, stateSlug: true, ownerId: true },
     });
     if (!venue) return { error: "That venue no longer exists." };
     if (venue.ownerId === user.id)
@@ -49,7 +52,7 @@ export async function claimVenueAction(
     const phone = parsed.data.phone
       ? normalizeWhatsApp(parsed.data.phone)
       : null;
-    await db.venueClaim.upsert({
+    const claim = await db.venueClaim.upsert({
       where: { venueId_userId: { venueId: venue.id, userId: user.id } },
       create: {
         venueId: venue.id,
@@ -66,14 +69,51 @@ export async function claimVenueAction(
       },
     });
 
-    revalidatePath(venuePath(venue));
-    return {
-      success:
-        "Claim sent. We check it with you first, then you can edit this venue's page and halls.",
-    };
+    if (stripeEnabled()) {
+      const pkg = claimPackageSummary();
+      const seoPath = venueSeoPath(venue);
+      const session = await getStripe().checkout.sessions.create({
+        mode: "payment",
+        customer_email: parsed.data.email ?? user.email,
+        metadata: {
+          kind: "paid-claim",
+          claimKind: "venue",
+          claimId: claim.id,
+          tier: pkg.tier,
+          userId: user.id,
+        },
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: "usd",
+              unit_amount: pkg.priceUsd * 100,
+              product_data: {
+                name: `Claim ${venue.name} + ${pkg.name}`,
+                description: `Claim venue ownership, unlock direct phone/website & unlimited direct venue leads ($0/lead) + ${pkg.description}`,
+              },
+            },
+          },
+        ],
+        success_url: `${siteUrl()}/venues/dashboard/${venue.id}?claimed=1`,
+        cancel_url: `${siteUrl()}${seoPath}#claim`,
+      });
+      if (session.url) checkoutUrl = session.url;
+    }
+
+    if (!checkoutUrl) {
+      revalidatePath(venuePath(venue));
+      return {
+        success:
+          "Claim sent. We check it with you first, then you can edit this venue's page and halls.",
+      };
+    }
   } catch (error) {
     return fieldError(error);
   }
+
+  if (checkoutUrl) redirect(checkoutUrl);
+  return { success: "Claim sent." };
 }
 
 /** Approving makes the claimant the venue's owner on Godesi. */

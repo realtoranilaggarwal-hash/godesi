@@ -125,12 +125,20 @@ export default async function AdminVenuesPage({
             placements, and subscriptions.
           </p>
         </div>
-        <Link
-          href="/venues"
-          className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:border-violet-400"
-        >
-          View Public Directory ↗
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/unclaimed-leads"
+            className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100"
+          >
+            💰 Unclaimed Leads Desk →
+          </Link>
+          <Link
+            href="/venues"
+            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 hover:border-violet-400"
+          >
+            View Public Directory ↗
+          </Link>
+        </div>
       </div>
 
       {/* KPI Cards */}

@@ -57,7 +57,19 @@ export function ClaimBusinessForm({
         <PhoneInput name="phone" />
       </Field>
 
-      <SubmitButton pendingLabel="Sending...">Submit claim</SubmitButton>
+      <div className="rounded-xl border border-amber-300 bg-white p-3 text-xs text-slate-700">
+        <p className="font-bold text-amber-950">
+          Claim + GoDesi Marketing Package
+        </p>
+        <p className="mt-0.5 leading-relaxed">
+          Claiming unlocks direct phone/WhatsApp/website display, featured placement,
+          12-month banner &amp; AI SEO website, and <strong>$0 per-lead fees</strong> (unclaimed leads are billed per lead).
+        </p>
+      </div>
+
+      <SubmitButton pendingLabel="Opening checkout…">
+        Claim &amp; Continue to Package Checkout →
+      </SubmitButton>
       <p className="text-xs text-amber-800">
         🧱 While you&apos;re here — claim a free brick on the{" "}
         <a href="/walloffame" className="font-bold underline">
