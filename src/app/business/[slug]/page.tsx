@@ -997,7 +997,7 @@ export default async function BusinessProfilePage({
                         href={`/leads/new?q=${encodeURIComponent(business.name)}&city=${encodeURIComponent(business.city)}`}
                         className="inline-flex items-center rounded-xl border border-indigo-300 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50"
                       >
-                        ✨ Ask GoDesi Concierge (Free)
+                        ✨ Post a Service Request (Free)
                       </Link>
                     </div>
                   </div>

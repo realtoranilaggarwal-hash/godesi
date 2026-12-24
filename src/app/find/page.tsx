@@ -151,9 +151,9 @@ export default async function FindPage({
                   Need help finding the right match for “{q}”?
                 </p>
                 <p className="mt-0.5 text-xs text-slate-600">
-                  Share your city, budget, and specific needs — GoDesi Concierge
-                  connects you with local South Asian providers for free (no
-                  account needed).
+                  Share your city, budget, and specific needs — post a free
+                  service request and get matched with local South Asian
+                  providers.
                 </p>
               </div>
               <Link
