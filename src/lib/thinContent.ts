@@ -26,23 +26,37 @@ type ThinBusiness = {
   address: string | null;
   specialties: string[];
   ownerId: string | null;
+  featured?: boolean;
+  featuredUntil?: Date | null;
+  verifiedProvider?: boolean;
+  sponsorCount?: number;
   mediaCount?: number;
   reviewCount?: number;
 };
 
 /**
- * A card earns its place in search when the owner has written about it, or when
- * it carries at least two other pieces of real substance (photos, a website, an
- * album, a video, services, an address, reviews).
+ * A card earns its place in search when the owner has written about it (or it
+ * is an active featured/verified partner or event sponsor), and it carries real
+ * substance (a description or at least two other details like photos, website,
+ * address, services, or reviews).
  */
 export function businessIsThin(business: ThinBusiness): boolean {
   /**
-   * Starter cards we built from public listings are useful to a visitor who
-   * searches the name, and they are what a caller asks the owner to claim — but
-   * until a real owner is behind one it is our words about somebody else's
-   * business, so it stays out of the index however much we write on it.
+   * Unclaimed starter cards stay out of the index unless the business is an
+   * active Featured/Verified partner or approved Event Sponsor on GoDesi.
    */
-  if (!business.ownerId) return true;
+  const isActivelyFeatured = Boolean(
+    business.featured &&
+      (!business.featuredUntil ||
+        business.featuredUntil.getTime() > Date.now()),
+  );
+  const isEndorsed = Boolean(
+    business.ownerId ||
+      isActivelyFeatured ||
+      business.verifiedProvider ||
+      (business.sponsorCount ?? 0) > 0,
+  );
+  if (!isEndorsed) return true;
 
   const described =
     (business.description?.trim().length ?? 0) >= MIN_DESCRIPTION_CHARS;
@@ -57,7 +71,7 @@ export function businessIsThin(business: ThinBusiness): boolean {
     business.specialties.length > 0 || null,
     (business.mediaCount ?? 0) > 0 || null,
     (business.reviewCount ?? 0) > 0 || null,
-    business.ownerId,
+    isEndorsed || null,
   ].filter(Boolean).length;
 
   return substance < 2;
