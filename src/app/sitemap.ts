@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 const SITEMAP_TTL = 3600;
 
 /** Dates are stringified by the cache, so the rows carry ISO timestamps. */
-const sitemapRows = cachedQuery("sitemap-rows-v2", SITEMAP_TTL, async () => {
+const sitemapRows = cachedQuery("sitemap-rows", SITEMAP_TTL, async () => {
   const [businesses, categories, events, reports, posts, worship, clubs, venues] =
     await Promise.all([
       // A card or event with nothing on it but a name is left out: submitting
