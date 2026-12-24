@@ -904,13 +904,15 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
             characters), e.g. “I am the owner of this business, our office is in…”. Add a contact number so we can verify you.
           </li>
           <li>
-            Click <strong>Claim &amp; Continue to Package Checkout</strong> to
-            claim ownership with the{" "}
-            <Link href="/advertise/proposal">GoDesi Marketing Package</Link>.
-            Once paid, ownership transfers automatically — your listing becomes
-            Verified &amp; Featured, direct phone/WhatsApp/website links unlock,
-            and all future customer inquiries go directly to you at{" "}
-            <strong>$0 per lead</strong>.
+            Click <strong>Claim &amp; Continue to Package Checkout</strong> right
+            on your listing page to claim ownership with the GoDesi Marketing
+            Package (see what&apos;s included on{" "}
+            <Link href="/advertise/proposal">our partnership overview</Link>, but
+            always start checkout from your listing&apos;s Claim button so it
+            attaches to your page). Once paid, ownership transfers automatically
+            — your listing becomes Verified &amp; Featured, direct
+            phone/WhatsApp/website links unlock, and all future customer
+            inquiries go directly to you at <strong>$0 per lead</strong>.
           </li>
         </ol>
         <p>
@@ -961,11 +963,14 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
           </li>
           <li>
             <strong>Option 2 — Claim + GoDesi Marketing Package (Best Value):</strong>{" "}
-            Claim your listing with our{" "}
-            <Link href="/advertise/proposal">GoDesi Marketing Package</Link>{" "}
-            (Featured profile, 12-month banner placement, and an AI-powered SEO
-            website). You unlock your direct phone, WhatsApp, and website on
-            your page and receive <strong>all future customer leads directly at $0 per lead</strong>.
+            Open your listing page (or click the Claim button on your lead
+            unlock page) and complete paid Claim checkout for the GoDesi
+            Marketing Package (Featured profile, 12-month banner placement, and
+            an AI-powered SEO website — package details at{" "}
+            <Link href="/advertise/proposal">/advertise/proposal</Link>). Starting
+            checkout from your listing attaches ownership automatically, unlocks
+            your direct phone, WhatsApp, and website, and delivers{" "}
+            <strong>all future customer leads directly at $0 per lead</strong>.
           </li>
         </ol>
       </>
