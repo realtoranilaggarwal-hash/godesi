@@ -21,6 +21,7 @@ import { TRAVEL_GUIDES } from "@/lib/travelGuides";
 import { SIGN_SLUGS } from "@/lib/horoscope";
 import { PANCHANG_CITIES } from "@/lib/panchang";
 import { FESTIVALS, festivalSlug } from "@/lib/festivals";
+import { STATIC_BLOG_POSTS } from "@/lib/blog";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export const dynamic = "force-dynamic";
 const SITEMAP_TTL = 3600;
 
 /** Dates are stringified by the cache, so the rows carry ISO timestamps. */
-const sitemapRows = cachedQuery("sitemap-rows", SITEMAP_TTL, async () => {
+const sitemapRows = cachedQuery("sitemap-rows-v2", SITEMAP_TTL, async () => {
   const [businesses, categories, events, reports, posts, worship, clubs, venues] =
     await Promise.all([
       // A card or event with nothing on it but a name is left out: submitting
@@ -46,10 +47,19 @@ const sitemapRows = cachedQuery("sitemap-rows", SITEMAP_TTL, async () => {
           address: true,
           specialties: true,
           ownerId: true,
+          featured: true,
+          featuredUntil: true,
+          verifiedProvider: true,
           categorySlug: true,
           subcategorySlug: true,
           extraCategorySlugs: true,
-          _count: { select: { media: true, reviews: true } },
+          _count: {
+            select: {
+              media: true,
+              reviews: true,
+              sponsorships: { where: { status: "APPROVED" } },
+            },
+          },
         },
       }),
       db.category.findMany({
@@ -125,6 +135,7 @@ const sitemapRows = cachedQuery("sitemap-rows", SITEMAP_TTL, async () => {
         (row) =>
           !businessIsThin({
             ...row,
+            sponsorCount: row._count.sponsorships,
             mediaCount: row._count.media,
             reviewCount: row._count.reviews,
           }),
@@ -417,6 +428,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...COMPLAINT_GUIDES.map((guide) => ({
       url: `${base}/complaints/${guide.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    ...STATIC_BLOG_POSTS.filter(
+      (post) => !posts.some((dbPost) => dbPost.slug === post.slug),
+    ).map((post) => ({
+      url: `${base}/blog/${post.slug}`,
+      lastModified: post.publishedAt,
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

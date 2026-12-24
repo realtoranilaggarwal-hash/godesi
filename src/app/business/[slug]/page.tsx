@@ -119,6 +119,11 @@ const getBusiness = cache((slug: string) =>
         include: { sales: { orderBy: { soldOn: "desc" }, take: 12 } },
       },
       vehicle: true,
+      _count: {
+        select: {
+          sponsorships: { where: { status: "APPROVED" } },
+        },
+      },
     },
   }),
 );
@@ -148,6 +153,7 @@ export async function generateMetadata({
     robots: robotsFor(
       businessIsThin({
         ...business,
+        sponsorCount: business._count.sponsorships,
         mediaCount: business.media.length,
         reviewCount: business.reviews.length,
       }),
@@ -320,6 +326,7 @@ export default async function BusinessProfilePage({
   /** An unfilled card carries no network ads, per the publisher policies. */
   const thin = businessIsThin({
     ...business,
+    sponsorCount: business._count.sponsorships,
     mediaCount: business.media.length,
     reviewCount,
   });
