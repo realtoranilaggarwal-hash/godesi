@@ -1007,6 +1007,48 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
           manage photos, floor plans, brochures, and inquiries in{" "}
           <Link href="/venues/dashboard">/venues/dashboard</Link>.
         </p>
+        <div className="max-w-md pt-2">
+          <VideoEmbed
+            url="https://youtube.com/shorts/vllyvILeAKs"
+            title="Find Your Perfect Event Venue with GoDesi.com"
+          />
+        </div>
+      </>
+    ),
+  },
+  {
+    id: "nye-seat-assignment",
+    q: "🪑 How are seats and tables assigned at the Grand New Year's Eve Party?",
+    a: (
+      <>
+        <p>
+          Tables <strong>closest to the dance floor</strong> are reserved for{" "}
+          <strong>VIP tables</strong>.
+        </p>
+        <p>
+          As you move further away from the dance floor, seating is assigned
+          based on <strong>two factors</strong>:
+        </p>
+        <ul>
+          <li>
+            <strong>Ticket price paid:</strong> Guests who paid a higher ticket
+            price are placed closer to the dance floor.
+          </li>
+          <li>
+            <strong>Group / party size:</strong> We seat groups together based
+            on how large the party is.
+          </li>
+        </ul>
+        <p>
+          <strong>Example:</strong> A group of 8 who paid{" "}
+          <strong>$80 each</strong> will be seated further back compared to a
+          group of 8 who paid <strong>$100 each</strong>.
+        </p>
+        <p>
+          For seating questions or group requests, please reach out to{" "}
+          <strong>Rachna (908-421-1685)</strong> or{" "}
+          <strong>Anil (732-983-7958)</strong>.
+        </p>
       </>
     ),
   },

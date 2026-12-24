@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { canEditVenue } from "@/lib/venues";
 import { Card } from "@/components/ui";
+import { VideoEmbed } from "@/components/VideoEmbed";
 import {
   VenueJoinWizard,
   type VenueDraftSeed,
@@ -116,6 +117,26 @@ export default async function VenueJoinPage({
           inquiries. Save as a draft anytime or submit for approval.
         </p>
       </section>
+
+      <Card className="grid items-center gap-4 md:grid-cols-[1fr_360px]">
+        <div className="space-y-1.5">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-700">
+            🎬 30-Second Overview
+          </p>
+          <h2 className="text-base font-black text-slate-900">
+            See How GoDesi Venues Works
+          </h2>
+          <p className="text-xs text-slate-600">
+            GoDesi is a marketing and lead-generation platform — not a booking
+            agent. Showcase multiple halls under one roof and receive customer
+            inquiries directly with zero commission.
+          </p>
+        </div>
+        <VideoEmbed
+          url="https://youtube.com/shorts/vllyvILeAKs"
+          title="Find Your Perfect Event Venue with GoDesi.com"
+        />
+      </Card>
 
       <Card>
         <VenueJoinWizard initial={initial} />

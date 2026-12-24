@@ -13,6 +13,7 @@ import {
   venueStatePath,
 } from "@/lib/venueMarketplace";
 import { VenueMarketplaceCard } from "@/components/VenueMarketplaceCard";
+import { VideoEmbed } from "@/components/VideoEmbed";
 import { Card, EmptyState, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -369,6 +370,32 @@ export default async function VenuesPage({
           </div>
         </section>
       ) : null}
+
+      {/* 30-Second Intro Video */}
+      <Card className="grid items-center gap-4 md:grid-cols-[1fr_360px]">
+        <div className="space-y-2">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-700">
+            🎬 30-Second Quick Tour
+          </p>
+          <h2 className="text-lg font-black text-slate-900">
+            Find Your Perfect Event Venue with GoDesi.com
+          </h2>
+          <p className="text-sm text-slate-600">
+            Search banquet halls, ballrooms, and multi-hall venues nationwide —
+            zero booking commission, direct quotes with the venue. Own a venue?
+            List all your halls under one page.
+          </p>
+          <div className="pt-1">
+            <LinkButton href="/venues/join" variant="secondary">
+              + List Your Venue
+            </LinkButton>
+          </div>
+        </div>
+        <VideoEmbed
+          url="https://youtube.com/shorts/vllyvILeAKs"
+          title="Find Your Perfect Event Venue with GoDesi.com"
+        />
+      </Card>
 
       {/* Browse by State (All 50 US States) */}
       <Card className="space-y-3">
