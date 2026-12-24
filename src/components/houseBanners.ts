@@ -31,7 +31,7 @@ export const HOUSE_BANNERS: HouseBanner[] = [
     href: "/walloffame",
     emoji: "🧱",
     title: "The GoDesi Wall",
-    line: "$4 = one desi brick, yours for life",
+    line: "$10 = one desi brick, yours for life",
     colors: "from-amber-500 to-rose-600",
   },
   {

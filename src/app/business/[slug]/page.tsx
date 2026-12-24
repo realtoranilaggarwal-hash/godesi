@@ -361,7 +361,7 @@ export default async function BusinessProfilePage({
 
   // The digital card and its tools — beside the info on desktop (right rail),
   // stacked under the header card on phones.
-  const cardColumn = (
+  const renderCardColumn = (quoteId: string) => (
     <>
       <DigitalCardFace
         business={business}
@@ -439,16 +439,23 @@ export default async function BusinessProfilePage({
       ) : null}
 
       {/* Lead capture — a booking request on performer listings */}
-      <div className="rounded-2xl border-2 border-amber-200 bg-gradient-to-b from-amber-50 to-white p-4 shadow-sm">
+      <div
+        id={quoteId}
+        className="scroll-mt-24 rounded-2xl border-2 border-amber-200 bg-gradient-to-b from-amber-50 to-white p-4 shadow-sm"
+      >
         <h2 className="text-center text-sm font-bold text-slate-900">
           {isMusic
             ? `📅 Book ${business.name}`
-            : `Share your card with ${business.name}`}
+            : contactVisible
+              ? `Share your card with ${business.name}`
+              : `📩 Request a Quote from ${business.name}`}
         </h2>
         <p className="mt-1 text-center text-xs text-slate-500">
           {isMusic
             ? "Tell them your event date and details — they'll get in touch."
-            : "Leave your details and they'll get in touch."}
+            : contactVisible
+              ? "Leave your details and they'll get in touch."
+              : "Send your inquiry here — GoDesi Concierge routes it to the business or matches you with responsive local providers."}
         </p>
         <div className="mt-3">
           <CardLeadForm
@@ -963,6 +970,38 @@ export default async function BusinessProfilePage({
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2">
+                {!contactVisible ? (
+                  <div className="w-full rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-left">
+                    <p className="text-xs font-bold text-indigo-950">
+                      Want pricing or availability from {business.name}?
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      Direct phone/email unlock once the owner claims this page
+                      — send a quote request below and GoDesi Concierge will
+                      follow up for free.
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      <a
+                        href="#request-quote-mobile"
+                        className="inline-flex items-center rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 lg:hidden"
+                      >
+                        📩 Request a Quote / Callback
+                      </a>
+                      <a
+                        href="#request-quote-desktop"
+                        className="hidden items-center rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 lg:inline-flex"
+                      >
+                        📩 Request a Quote / Callback
+                      </a>
+                      <Link
+                        href={`/leads/new?q=${encodeURIComponent(business.name)}&city=${encodeURIComponent(business.city)}`}
+                        className="inline-flex items-center rounded-xl border border-indigo-300 bg-white px-3.5 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50"
+                      >
+                        ✨ Post a Service Request (Free)
+                      </Link>
+                    </div>
+                  </div>
+                ) : null}
                 {contactVisible && business.whatsappNumber ? (
                   <WhatsAppButton
                     slug={business.slug}
@@ -1048,7 +1087,7 @@ export default async function BusinessProfilePage({
           ) : null}
 
           {/* Card face + tools under the info on phones */}
-          <div className="space-y-4 lg:hidden">{cardColumn}</div>
+          <div className="space-y-4 lg:hidden">{renderCardColumn("request-quote-mobile")}</div>
 
         {feedItems.length ? (
           <Card id="latest">
@@ -1452,7 +1491,7 @@ export default async function BusinessProfilePage({
               stretches to the main column's height and the banners below
               fill exactly the space left, so neither column ends in a gap. */}
           <div className="hidden min-w-0 flex-col gap-4 self-stretch lg:flex [&>*]:shrink-0">
-            {cardColumn}
+            {renderCardColumn("request-quote-desktop")}
 
             {isOwner ? (
               <Card>

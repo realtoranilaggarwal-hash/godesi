@@ -137,22 +137,6 @@ const homeMembers = cachedQuery("home-members", CONTENT_TTL, () =>
   newestMembers(12, { withPage: true }),
 );
 
-/** Free public crypto Fear & Greed index (alternative.me), refetched every 30 min. */
-const cryptoFearGreed = cachedQuery("crypto-fng", 1800, async () => {
-  try {
-    const res = await fetch("https://api.alternative.me/fng/?limit=1", {
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-    const row = (await res.json())?.data?.[0];
-    return row
-      ? { value: String(row.value), label: String(row.value_classification) }
-      : null;
-  } catch {
-    return null;
-  }
-});
-
 export default async function HomePage() {
   const [
     businesses,
@@ -162,7 +146,6 @@ export default async function HomePage() {
     bollywoodRows,
     spaCount,
     memberRows,
-    fng,
     user,
     buzzLive,
   ] = await Promise.all([
@@ -173,7 +156,6 @@ export default async function HomePage() {
     homeBollywood(),
     homeSpaCount(),
     homeMembers(),
-    cryptoFearGreed(),
     cachedCurrentUser(),
     wallItems(3),
   ]);
@@ -218,14 +200,65 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Brand H1 for search engines — the page leads with widgets, so the
-          site's real name lives in this screen-reader heading. Kept outside
-          space-y-* stacks so it can't push a ghost gap onto the page. */}
-      <h1 className="sr-only">
-        GoDesi.com — Desi business directory, events, deals &amp; community
-      </h1>
       <div className="space-y-8">
-        <div className="space-y-3">
+        <div className="space-y-4">
+          <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 p-5 text-white shadow-lg sm:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-amber-300">
+                  GoDesi.com · South Asian Local Discovery
+                </p>
+                <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">
+                  Find trusted South Asian businesses, venues &amp; events near
+                  you
+                </h1>
+                <p className="mt-1.5 text-sm text-indigo-100/90">
+                  Search local Desi services, banquet halls, and weekend events
+                  — or tell us your exact needs (dietary, budget, city) and get
+                  matched for free.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/leads/new"
+                  className="rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-2.5 text-sm font-black text-slate-950 shadow-sm transition hover:brightness-105"
+                >
+                  ✨ Request a Service (Free)
+                </Link>
+                <Link
+                  href="/add-business"
+                  className="rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
+                >
+                  + List Your Business
+                </Link>
+              </div>
+            </div>
+
+            <form
+              action="/find"
+              className="mt-4 grid gap-2 sm:grid-cols-[1fr_200px_auto]"
+            >
+              <input
+                name="q"
+                placeholder="Search tiffin, Jain catering, banquet hall, pandit, DJ..."
+                aria-label="Search South Asian businesses, venues, or events"
+                className="w-full rounded-xl border border-white/15 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-300"
+              />
+              <input
+                name="city"
+                placeholder="City (e.g. Edison, NJ)"
+                aria-label="City"
+                className="w-full rounded-xl border border-white/15 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-300"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-indigo-500 px-6 py-2.5 text-sm font-black text-white shadow-sm transition hover:bg-indigo-400"
+              >
+                Search
+              </button>
+            </form>
+          </section>
+
           <HomeMenuGrid />
 
           {todayFests.length ? (
@@ -247,44 +280,28 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
             <div className="min-w-0 space-y-3">
-              <nav className="flex flex-wrap gap-1.5 text-xs font-semibold sm:gap-2 sm:text-sm">
-                <Link
-                  href="/markets"
-                  className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 sm:px-3 sm:py-1.5 text-indigo-800 hover:bg-indigo-100"
-                >
-                  📈 Markets today
-                </Link>
-                <Link
-                  href="/travel"
-                  className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 sm:px-3 sm:py-1.5 text-indigo-800 hover:bg-indigo-100"
-                >
-                  ✈️ Travel deals
-                </Link>
-                <Link
-                  href="/games"
-                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 text-slate-700 hover:bg-slate-100"
-                >
-                  🎮 Games
-                </Link>
-                {!user?.username ? (
+              {!user?.username ? (
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold sm:text-sm">
                   <Link
                     href="/claim"
-                    className="rounded-full bg-slate-900 px-2.5 py-1 sm:px-3 sm:py-1.5 text-white hover:bg-slate-700"
+                    className="rounded-full bg-slate-900 px-3 py-1.5 text-white hover:bg-slate-700"
                   >
-                    Claim godesi.com/you
-                    <span className="max-sm:hidden">rname</span>
+                    Claim godesi.com/yourname
                   </Link>
-                ) : null}
-                {fng ? (
                   <Link
-                    href="/crypto-fear-greed"
-                    className="rounded-full border border-slate-200 bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 text-slate-700 hover:bg-slate-100"
+                    href="/venues/join"
+                    className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-violet-800 hover:bg-violet-100"
                   >
-                    😬 Crypto<span className="max-sm:hidden"> mood</span>:{" "}
-                    {fng.value} · {fng.label}
+                    🏛️ List your banquet hall
                   </Link>
-                ) : null}
-              </nav>
+                  <Link
+                    href="/push"
+                    className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-indigo-800 hover:bg-indigo-100"
+                  >
+                    ⚡ Import your event (GoDesi Push)
+                  </Link>
+                </div>
+              ) : null}
 
               <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0">
                 {today.panchang ? (

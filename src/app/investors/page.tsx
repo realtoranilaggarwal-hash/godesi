@@ -38,7 +38,7 @@ const STREAMS = [
     icon: "🧱",
     name: "Wall of Fame bricks",
     detail:
-      "$4 one-time per brick on the 250,000-brick community wall — near-zero cost.",
+      "$10 one-time per brick on the 10,000-brick community wall — near-zero cost.",
     year1: 1200,
   },
   {

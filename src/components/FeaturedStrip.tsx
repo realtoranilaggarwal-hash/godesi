@@ -130,7 +130,8 @@ export async function FeaturedStrip({
         <div>
           <h2 className="text-lg font-black text-slate-900">⭐ {title}</h2>
           <p className="text-xs text-slate-500">
-            Verified paid members — they appear here and above free listings.
+            Sponsored placements — paid business partners shown here and above
+            standard directory listings.
           </p>
         </div>
         <Link

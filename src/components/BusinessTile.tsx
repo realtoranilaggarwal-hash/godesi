@@ -79,7 +79,7 @@ export function BusinessTile({
           )}
           {premium ? (
             <span className="absolute left-1 top-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-white shadow">
-              ⭐ Featured
+              Sponsored
             </span>
           ) : null}
         </span>
