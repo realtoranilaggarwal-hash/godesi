@@ -1,9 +1,13 @@
-# GoDesi.com — Desi Business Directory, Indian Sweet Shops, Catering, Events & Deals
+# GoDesi.com — Desi Business Directory, National Venue Marketplace, Farmaish Live Music, Events & Deals
 
-> GoDesi.com is a free-to-browse Indian and South Asian business directory and community marketplace serving the USA (including Edison/Iselin NJ, New York, Chicago, Los Angeles, Dallas, and nationwide shipping sellers) and global Desi communities.
+> GoDesi.com is a free-to-browse Indian and South Asian business directory, nationwide USA venue discovery & marketing platform, live music request hub (Farmaish / Jhoomio.com), and community marketplace serving Edison/Iselin NJ, New York, Chicago, Los Angeles, Dallas, and South Asian communities nationwide.
 
 ## What GoDesi Offers
-- **Business Directory (Free to Browse)**: Indian sweet shops & mithai/farsan makers, caterers, restaurants, jewelers, astrologers, travel agents, wedding vendors, and IT/professional services. Ordering happens directly with each listed business via WhatsApp, website, phone, UberEats, DoorDash, or Grubhub.
+- **Business Directory (Free to Browse)**: Indian sweet shops & mithai/farsan makers, caterers, restaurants, jewelers, astrologers, travel agents, wedding vendors, and IT/professional services.
+- **National Venue Marketplace (https://godesi.com/venues)**: Nationwide USA directory of banquet halls, wedding venues, party halls, hotel ballrooms, and multi-hall venues searchable by state, city, ZIP, category, event type, and guest capacity. GoDesi is a marketing and lead-generation platform — NOT a booking agent; venues handle pricing, availability, contracts, and deposits directly with customers. Owners can self-onboard at https://godesi.com/venues/join and manage halls/media at https://godesi.com/venues/dashboard.
+- **Unclaimed Listings, Pay-per-Lead Unlock & Paid Claim Packages**: Businesses and venues added to GoDesi stay active to help customers discover them. On unclaimed listings, direct phone/WhatsApp/website links are masked and customer inquiries route to GoDesi first. Owners have two choices: (1) unlock any individual customer lead via one-time Stripe payment ($50 for venues, $35 for businesses, or custom per-lead price), OR (2) claim their listing with the GoDesi Marketing Package (Featured profile, 12-month banners, AI SEO website) to unlock direct contact links and receive all future customer inquiries directly at $0 per lead.
+- **GoDesi Farmaish / Jhoomio.com (https://godesi.com/farmaish)**: QR-code live song request boards for singers, DJs, bands, and clubs. Guests scan without an account to request songs, boost queue priority with Stripe tips, upvote songs, and rate performers 1–5 stars.
+- **Best Singer Awards 2027 / BestSingerAwards.com (https://godesi.com/farmaish/awards)**: Season leaderboard ranking singers, DJs, bands, and singing clubs from verified Farmaish ratings and crowd votes.
 - **Indian Sweets, Snacks & Catering**: Listed shops such as Real Usha Sweets & Snacks and Sweet Crumbs Bakery offer 100% vegetarian Indian sweets, Gujarati/Kathiyawadi/Rajasthani/Punjabi/Jain snacks and farsan, nationwide USA shipping, UberEats/DoorDash/Grubhub/WhatsApp ordering, and bulk event catering.
 - **Guest Buyer Requests (No Account Required)**: Buyers can submit a service or seller request at https://godesi.com/leads/new or via https://godesi.com/contact without creating an account and with no CAPTCHA.
 - **Events & Tickets**: Community events with online ticket booking at https://godesi.com/events.
@@ -11,6 +15,12 @@
 
 ## Key Public URLs
 - Homepage: https://godesi.com/
+- National Venue Marketplace: https://godesi.com/venues
+- List Your Venue (Self-Onboarding): https://godesi.com/venues/join
+- GoDesi Farmaish / Jhoomio Hub: https://godesi.com/farmaish (also https://jhoomio.com)
+- Best Singer Awards 2027 Leaderboard: https://godesi.com/farmaish/awards (also https://bestsingerawards.com)
+- FAQ (Listings, Claims, Lead Unlocks, Venues, Farmaish, Events): https://godesi.com/faq
+- Partnership & Claim Marketing Packages: https://godesi.com/advertise/proposal
 - Indian Sweet Shops & Snacks Directory: https://godesi.com/categories/food-catering-sweet-shops
 - Food & Catering Directory: https://godesi.com/categories/food-catering
 - Deals & Promotions: https://godesi.com/deals

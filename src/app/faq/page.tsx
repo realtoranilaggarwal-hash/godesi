@@ -35,6 +35,9 @@ function slugify(question: string) {
 /** Every answer is useful only if the visitor can act on it straight away. */
 const ACTIONS: { href: string; label: string }[] = [
   { href: "/signup", label: "📇 List your business free" },
+  { href: "/venues", label: "🏛️ Find or list banquet halls & venues" },
+  { href: "/farmaish", label: "🎶 Farmaish / Jhoomio (Live Song Requests)" },
+  { href: "/farmaish/awards", label: "🏆 Best Singer Awards 2027" },
   { href: "/listings/new", label: "🛍 Post a listing (sell anything)" },
   { href: "/leads/new", label: "🎯 Post a requirement / hire someone" },
   { href: "/leads", label: "🔎 Browse buyer requirements" },
@@ -98,6 +101,12 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
           Think of Godesi as your digital identity + marketplace + community
           network, built for desis worldwide.
         </p>
+        <div className="max-w-md pt-2">
+          <VideoEmbed
+            url="https://youtube.com/shorts/6TSmCHhahH8"
+            title="Find South Asian Events & Businesses on GoDesi.com"
+          />
+        </div>
       </>
     ),
   },
@@ -901,14 +910,23 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
             characters), e.g. “I am the owner of this business, our office is in…”. Add a contact number so we can verify you.
           </li>
           <li>
-            Click <strong>Submit claim</strong>. Our team reviews it and hands the
-            listing over to you.
+            Click <strong>Claim &amp; Continue to Package Checkout</strong> right
+            on your listing page to claim ownership with the GoDesi Marketing
+            Package (see what&apos;s included on{" "}
+            <Link href="/advertise/proposal">our partnership overview</Link>, but
+            always start checkout from your listing&apos;s Claim button so it
+            attaches to your page). Once paid, ownership transfers automatically
+            — your listing becomes Verified &amp; Featured, direct
+            phone/WhatsApp/website links unlock, and all future customer
+            inquiries go directly to you at <strong>$0 per lead</strong>.
           </li>
         </ol>
         <p>
-          Once approved, the “Unclaimed” tag disappears and you can edit
-          everything from <Link href="/dashboard/profile">your dashboard</Link>:
-          logo, photos, video, packages, WhatsApp, website and contact details.
+          Once claimed, the “Unclaimed” tag disappears and you can edit
+          everything from <Link href="/dashboard/profile">your dashboard</Link>{" "}
+          (or <Link href="/venues/dashboard">your venue dashboard</Link> for
+          venues): logo, photos, video, halls, packages, WhatsApp, website and
+          contact details.
         </p>
         <p>
           Listed under the wrong category, like a bakery shown under Food? Claim it
@@ -921,6 +939,106 @@ const FAQS: { q: string; a: React.ReactNode; id?: string }[] = [
             ))}
           </div>
         ) : null}
+      </>
+    ),
+  },
+  {
+    id: "unclaimed-leads-and-paid-claim",
+    q: "💰 How do unclaimed listings, pay-per-lead unlocks ($50 / $35), and Paid Claim Packages work?",
+    a: (
+      <>
+        <p>
+          Every business and venue added to GoDesi stays <strong>active</strong>{" "}
+          so customers across the USA can discover it. On{" "}
+          <strong>unclaimed</strong> listings, direct phone numbers, WhatsApp
+          links, and external websites are hidden — customer inquiries come to
+          GoDesi first.
+        </p>
+        <p>
+          When a real customer inquires about an unclaimed business or venue,
+          the owner has <strong>two simple choices</strong>:
+        </p>
+        <ol>
+          <li>
+            <strong>Option 1 — Pay-per-Lead Unlock:</strong> Pay a one-time fee
+            via Stripe (default <strong>$50</strong> for banquet/event venue
+            leads and <strong>$35</strong> for local business leads) on the
+            private unlock link we send you to immediately reveal the
+            customer&apos;s full name, phone number, email, and event/inquiry
+            details.
+          </li>
+          <li>
+            <strong>Option 2 — Claim + GoDesi Marketing Package (Best Value):</strong>{" "}
+            Open your listing page (or click the Claim button on your lead
+            unlock page) and complete paid Claim checkout for the GoDesi
+            Marketing Package (Featured profile, 12-month banner placement, and
+            an AI-powered SEO website — package details at{" "}
+            <Link href="/advertise/proposal">/advertise/proposal</Link>). Starting
+            checkout from your listing attaches ownership automatically, unlocks
+            your direct phone, WhatsApp, and website, and delivers{" "}
+            <strong>all future customer leads directly at $0 per lead</strong>.
+          </li>
+        </ol>
+      </>
+    ),
+  },
+  {
+    id: "godesi-venues-marketplace",
+    q: "🏛️ How does the GoDesi National Venue Marketplace work? (Is GoDesi a booking agent?)",
+    a: (
+      <>
+        <p>
+          <Link href="/venues">GoDesi Venues</Link> is a nationwide USA
+          directory of banquet halls, wedding venues, party halls, hotel
+          ballrooms, and multi-hall spaces searchable by state, city, ZIP code,
+          category, event type, and guest capacity.
+        </p>
+        <p>
+          <strong>Important:</strong> GoDesi is a{" "}
+          <strong>marketing and lead-generation platform — NOT a booking agent</strong>.
+          GoDesi does not negotiate prices, collect booking deposits, guarantee
+          availability, or charge a commission percentage on your final booking.
+          Venues handle all quotes, tours, contracts, deposits, and bookings
+          directly with customers.
+        </p>
+        <p>
+          Own or manage a venue? List your property and all its halls under one
+          parent listing at <Link href="/venues/join">/venues/join</Link> and
+          manage photos, floor plans, brochures, and inquiries in{" "}
+          <Link href="/venues/dashboard">/venues/dashboard</Link>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "godesi-farmaish-best-singer-awards",
+    q: "🎶 What is GoDesi Farmaish (Jhoomio.com) and Best Singer Awards 2027?",
+    a: (
+      <>
+        <p>
+          <Link href="/farmaish">GoDesi Farmaish</Link> (also accessible at{" "}
+          <strong>Jhoomio.com</strong>) lets any singer, DJ, live band, or
+          singing club create a free live QR song-request board at{" "}
+          <Link href="/farmaish/new">/farmaish/new</Link>.
+        </p>
+        <ul>
+          <li>
+            <strong>No login for guests:</strong> Audience members scan the QR
+            code on tables or stage screens to request songs, upvote songs
+            already in the queue, and boost priority with optional Stripe tips.
+          </li>
+          <li>
+            <strong>Stage controls &amp; venue linking:</strong> Performers
+            control the queue (Now Singing / Done / Skip) from their phone and
+            link their live board to any GoDesi Venue or Club.
+          </li>
+          <li>
+            <strong>Best Singer Awards 2027:</strong> Guest 1–5 star ratings and
+            crowd votes feed directly into the{" "}
+            <Link href="/farmaish/awards">Best Singer Awards 2027 Leaderboard</Link>{" "}
+            (also at <strong>BestSingerAwards.com</strong>).
+          </li>
+        </ul>
       </>
     ),
   },
