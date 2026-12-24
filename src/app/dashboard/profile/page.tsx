@@ -143,6 +143,7 @@ export default async function ProfileEditorPage({
             }
             defaultCountry={requestCountry()}
             canFeatureSpecialty={effectivePlan(user) !== "FREE"}
+            isPremium={effectivePlan(user) === "PREMIUM"}
             canAddFeed={
               effectivePlan(user) !== "FREE" ||
               Boolean(business && businessCanShowFeed(business))

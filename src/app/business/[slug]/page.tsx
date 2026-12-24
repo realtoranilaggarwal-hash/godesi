@@ -43,6 +43,8 @@ import { ClaimSteps } from "@/components/ClaimSteps";
 import { ClaimBusinessForm } from "@/components/forms/ClaimBusinessForm";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
+import { PinterestGallery } from "@/components/PinterestGallery";
+import { isPinterestGalleryLink } from "@/lib/pinterestGallery";
 import { isOfficialPhotographer, OFFICIAL_PHOTOGRAPHER } from "@/lib/officialPartners";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
 import { InlineBanner, SidebarBanners, SmallBanners } from "@/components/Banners";
@@ -314,6 +316,18 @@ export default async function BusinessProfilePage({
     business.keptAlbumUrl,
     mediaUnlocked,
   );
+  const isPremiumOwner = Boolean(
+    business.owner && effectivePlan(business.owner) === "PREMIUM",
+  );
+  const pinterestGalleryUrl =
+    isPremiumOwner &&
+    business.pinterestUrl &&
+    isPinterestGalleryLink(business.pinterestUrl)
+      ? business.pinterestUrl
+      : null;
+  const pinterestGalleryLocked =
+    !isPremiumOwner &&
+    Boolean(business.pinterestUrl && isPinterestGalleryLink(business.pinterestUrl));
   const mediaHidden =
     (business.playlistUrl && !playlistUrl) || (business.albumUrl && !albumUrl);
   const isAgent = isAgentCard(business.subcategorySlug);
@@ -938,6 +952,26 @@ export default async function BusinessProfilePage({
                     limit={albumPhotoLimit(business.owner)}
                   />
                 </div>
+              ) : null}
+
+              {pinterestGalleryUrl ? (
+                <div className="mt-3">
+                  <PinterestGallery
+                    url={pinterestGalleryUrl}
+                    heading="Pinterest Gallery"
+                    limit={12}
+                  />
+                </div>
+              ) : null}
+
+              {isOwner && pinterestGalleryLocked ? (
+                <Link
+                  href="/pricing"
+                  className="mt-3 block rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+                >
+                  🔒 Premium feature: Upgrade to Premium to pull your Pinterest
+                  pins into a live photo grid on your GoDesi page →
+                </Link>
               ) : null}
 
               {business.startingPrice !== null || business.customQuote ? (
