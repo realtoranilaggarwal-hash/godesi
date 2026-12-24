@@ -260,7 +260,12 @@ export async function siteSearch(
   if (q.length < 2) return empty;
 
   const like = { contains: q, mode: "insensitive" as const };
-  const cityFilter = city ? { city: { contains: city, mode: "insensitive" as const } } : {};
+  // Strip trailing state/country after a comma (e.g. "Edison, NJ" -> "Edison")
+  // so listings stored with just the city name still match.
+  const cityCore = city.split(",")[0]?.trim() || city;
+  const cityFilter = cityCore
+    ? { city: { contains: cityCore, mode: "insensitive" as const } }
+    : {};
   const words = searchWords(q);
 
   const [
