@@ -5,6 +5,12 @@ import { db } from "@/lib/db";
 import { emailEnabled, sendEmail, shell } from "@/lib/email";
 import { siteUrl } from "@/lib/format";
 import { type ActionState } from "@/lib/actions";
+import { SITE } from "@/lib/site";
+import { effectivePlan } from "@/lib/plans";
+import {
+  createLeadUnlockToken,
+  DEFAULT_BUSINESS_LEAD_PRICE_USD,
+} from "@/lib/leadMonetization";
 
 const leadSchema = z
   .object({
@@ -46,14 +52,27 @@ export async function shareCardLeadAction(
     where: { slug },
     select: {
       id: true,
+      slug: true,
       name: true,
+      city: true,
       status: true,
-      owner: { select: { email: true, name: true } },
+      ownerId: true,
+      featured: true,
+      publicEmail: true,
+      phone: true,
+      owner: { select: { email: true, name: true, plan: true, planExpiresAt: true } },
     },
   });
   if (!business || business.status !== "APPROVED") {
     return { error: "This card is not available right now" };
   }
+
+  const isPaidOwner = Boolean(
+    business.ownerId &&
+      business.owner &&
+      (business.featured || effectivePlan(business.owner) !== "FREE"),
+  );
+  const unlockToken = isPaidOwner ? null : createLeadUnlockToken();
 
   await db.cardLead.create({
     data: {
@@ -62,24 +81,48 @@ export async function shareCardLeadAction(
       phone: phone || null,
       email: email || null,
       note: note || null,
+      unlockToken,
+      unlockPriceUsd: DEFAULT_BUSINESS_LEAD_PRICE_USD,
+      unlockedAt: isPaidOwner ? new Date() : null,
     },
   });
 
-  const ownerEmail = business.owner?.email;
-  if (ownerEmail && emailEnabled()) {
-    await sendEmail({
-      to: ownerEmail,
-      subject: `New lead for ${business.name} on Godesi`,
-      html: shell(
-        `New lead for ${escape(business.name)}`,
-        `<p><strong>${escape(name)}</strong> shared their details from your digital card:</p>
-         <p>${phone ? `📞 ${escape(phone)}<br>` : ""}${
-           email ? `✉️ ${escape(email)}<br>` : ""
-         }${note ? `💬 ${escape(note)}` : ""}</p>
-         <p><a href="${siteUrl()}/dashboard/card-leads">See all your card leads →</a></p>`,
-      ),
-    });
+  if (emailEnabled()) {
+    if (isPaidOwner && business.owner?.email) {
+      await sendEmail({
+        to: business.owner.email,
+        subject: `New lead for ${business.name} on Godesi`,
+        html: shell(
+          `New lead for ${escape(business.name)}`,
+          `<p><strong>${escape(name)}</strong> shared their details from your digital card:</p>
+           <p>${phone ? `📞 ${escape(phone)}<br>` : ""}${
+             email ? `✉️ ${escape(email)}<br>` : ""
+           }${note ? `💬 ${escape(note)}` : ""}</p>
+           <p><a href="${siteUrl()}/dashboard/card-leads">See all your card leads →</a></p>`,
+        ),
+      });
+    } else {
+      const unlockUrl = unlockToken ? `${siteUrl()}/leads/unlock/${unlockToken}` : `${siteUrl()}/admin/unclaimed-leads`;
+      await sendEmail({
+        to: SITE.supportEmail,
+        subject: `[UNCLAIMED LEAD] ${business.name} (${business.city}) — ${name}`,
+        html: shell(
+          `Unclaimed business lead: ${escape(business.name)}`,
+          `<p style="margin:0 0 10px"><strong>${escape(name)}</strong> inquired about <strong>${escape(business.name)}</strong> (${escape(business.city)}). Because this business has not claimed a paid package yet, the lead came to GoDesi.</p>
+           <p style="margin:0 0 12px">${phone ? `📞 ${escape(phone)}<br>` : ""}${
+             email ? `✉️ ${escape(email)}<br>` : ""
+           }${note ? `💬 ${escape(note)}` : ""}</p>
+           <p style="margin:0 0 10px;padding:10px 12px;background:#fef3c7;border-radius:8px;font-size:13px;color:#92400e">
+             <strong>Sell this lead ($${DEFAULT_BUSINESS_LEAD_PRICE_USD}) or pitch Claim Package:</strong><br/>
+             Unlock link to send business: <a href="${unlockUrl}">${unlockUrl}</a><br/>
+             ${business.publicEmail ? `Suggested business email: ${escape(business.publicEmail)}<br/>` : ""}
+             ${business.phone ? `Business phone: ${escape(business.phone)}<br/>` : ""}
+             <a href="${siteUrl()}/admin/unclaimed-leads">Manage in Unclaimed Leads Desk →</a>
+           </p>`,
+        ),
+      });
+    }
   }
 
-  return { success: `Done — ${business.name} has your details.` };
+  return { success: `Done — your inquiry for ${business.name} has been received.` };
 }

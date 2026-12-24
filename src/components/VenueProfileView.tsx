@@ -586,12 +586,12 @@ export async function VenueProfileView({
                     venueName={venue.name}
                     halls={hallNames}
                     defaultHall={matchedHall}
-                    bookingPhone={venue.bookingPhone}
+                    bookingPhone={venue.ownerId || editable ? venue.bookingPhone : null}
                   />
                 ) : (
                   <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
                     Direct online inquiries are currently paused for this venue.
-                    {venue.bookingPhone ? (
+                    {(venue.ownerId || editable) && venue.bookingPhone ? (
                       <>
                         {" "}
                         Call{" "}
@@ -622,7 +622,7 @@ export async function VenueProfileView({
                   .join(", ")}
               </p>
             ) : null}
-            {venue.bookingPhone ? (
+            {(venue.ownerId || editable) && venue.bookingPhone ? (
               <p>
                 <strong>Phone:</strong>{" "}
                 <a
@@ -643,7 +643,7 @@ export async function VenueProfileView({
                 <strong>Hours:</strong> {venue.businessHours}
               </p>
             ) : null}
-            {venue.website ? (
+            {(venue.ownerId || editable) && venue.website ? (
               <p>
                 <strong>Website:</strong>{" "}
                 <a
@@ -654,6 +654,11 @@ export async function VenueProfileView({
                 >
                   {venue.website.replace(/^https?:\/\//, "")} ↗
                 </a>
+              </p>
+            ) : null}
+            {!venue.ownerId && !editable ? (
+              <p className="rounded-lg border border-amber-200 bg-amber-50/70 p-2 text-[11px] text-amber-900">
+                Direct phone &amp; website links unlock once the venue claims this listing. Use the inquiry form above and GoDesi will connect you.
               </p>
             ) : null}
           </Card>
@@ -678,25 +683,28 @@ export async function VenueProfileView({
           ) : null}
 
           {!venue.ownerId ? (
-            <Card className="space-y-2 border-slate-200 bg-slate-50">
-              <h3 className="text-sm font-black text-slate-900">
-                Own or Manage {venue.name}?
-              </h3>
-              <p className="text-xs text-slate-600">
-                Claim this listing to update photos, manage halls, and receive
-                customer inquiries directly.
-              </p>
-              {user ? (
-                <ClaimVenueForm venueId={venue.id} />
-              ) : (
-                <LinkButton
-                  href={`/login?next=${encodeURIComponent(venueSeoPath(venue))}`}
-                  variant="secondary"
-                >
-                  CLAIM THIS VENUE →
-                </LinkButton>
-              )}
-            </Card>
+            <div id="claim" className="scroll-mt-20">
+              <Card className="space-y-2 border-slate-200 bg-slate-50">
+                <h3 className="text-sm font-black text-slate-900">
+                  Own or Manage {venue.name}?
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Claim this listing with a GoDesi Marketing Package to update photos,
+                  manage halls, unlock direct contact links, and receive unlimited
+                  customer inquiries directly ($0/lead).
+                </p>
+                {user ? (
+                  <ClaimVenueForm venueId={venue.id} />
+                ) : (
+                  <LinkButton
+                    href={`/login?next=${encodeURIComponent(`${venueSeoPath(venue)}#claim`)}`}
+                    variant="secondary"
+                  >
+                    CLAIM THIS VENUE →
+                  </LinkButton>
+                )}
+              </Card>
+            </div>
           ) : null}
         </div>
       </div>

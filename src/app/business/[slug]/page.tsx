@@ -956,7 +956,7 @@ export default async function BusinessProfilePage({
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {business.whatsappNumber ? (
+                {contactVisible && business.whatsappNumber ? (
                   <WhatsAppButton
                     slug={business.slug}
                     href={whatsappLink(

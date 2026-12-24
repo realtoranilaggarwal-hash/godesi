@@ -59,7 +59,17 @@ export function ClaimVenueForm({ venueId }: { venueId: string }) {
         <PhoneInput name="phone" />
       </Field>
 
-      <SubmitButton pendingLabel="Sending...">Send claim</SubmitButton>
+      <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-2.5 text-xs text-amber-950">
+        <p className="font-bold">Claim + GoDesi Marketing Package</p>
+        <p className="mt-0.5 leading-relaxed">
+          Claiming verifies your venue, unlocks direct phone/website display, featured
+          placement, AI SEO website, and <strong>unlimited direct inquiries ($0/lead)</strong> instead of paying $50 per lead.
+        </p>
+      </div>
+
+      <SubmitButton pendingLabel="Opening checkout…">
+        Claim &amp; Continue to Package Checkout →
+      </SubmitButton>
     </form>
   );
 }
