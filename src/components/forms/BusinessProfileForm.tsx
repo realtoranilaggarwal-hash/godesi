@@ -80,6 +80,7 @@ export function BusinessProfileForm({
   playlistVideoLimit = null,
   servicePickLimit,
   canAddFeed = false,
+  isPremium = false,
 }: {
   business: Business | null;
   /** Saved Cars & Bikes details, when the card already has them. */
@@ -108,6 +109,8 @@ export function BusinessProfileForm({
   servicePickLimit?: number;
   /** Featured cards (and staff) can show their site's latest posts from RSS. */
   canAddFeed?: boolean;
+  /** Premium plan (or staff) unlocks the live Pinterest photo grid. */
+  isPremium?: boolean;
 }) {
   const [state, formAction] = useFormState(
     saveBusinessProfileAction,
@@ -127,10 +130,12 @@ export function BusinessProfileForm({
   const personalSeller =
     category === "buy-sell" && profileType === "PROFESSIONAL";
   const isPaidOrStaff = Boolean(staffEdit || canFeatureSpecialty || canAddFeed);
+  const canUsePinterestGrid = Boolean(staffEdit || isPremium);
   const socials = personalSeller
     ? BUSINESS_SOCIALS.filter((social) => PERSONAL_SOCIALS.includes(social.key))
     : BUSINESS_SOCIALS.filter(
         (social) =>
+          (social.key !== "pinterestUrl" || !canUsePinterestGrid) &&
           (category === "real-estate" ||
             !REAL_ESTATE_SOCIALS.includes(social.key)) &&
           (isMusicSubcategory(subcategory) ||
@@ -826,6 +831,48 @@ export function BusinessProfileForm({
               <p className="mt-1 text-xs text-slate-500">
                 Free cards include 1 image. Click to upgrade and add more
                 photos.
+              </p>
+            </Link>
+          )}
+
+          {/* Pinterest photo grid — Premium only */}
+          {canUsePinterestGrid ? (
+            <Field
+              label="📌 Pinterest photo grid (Premium)"
+              hint="Paste a public Pinterest profile or board link (e.g. https://www.pinterest.com/yourbrand/) — GoDesi pulls your pins into a live photo grid automatically."
+            >
+              <input
+                name="pinterestUrl"
+                type="url"
+                inputMode="url"
+                defaultValue={business?.pinterestUrl ?? ""}
+                placeholder="https://www.pinterest.com/yourbrand/"
+                className={inputClass}
+              />
+            </Field>
+          ) : (
+            <Link
+              href="/pricing"
+              className="group block rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3.5 transition hover:border-indigo-400 hover:bg-indigo-50/40"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-slate-700 opacity-60">
+                  📌 Pinterest photo grid
+                </span>
+                <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white group-hover:bg-indigo-700">
+                  🔒 Premium →
+                </span>
+              </div>
+              <input
+                type="url"
+                readOnly
+                tabIndex={-1}
+                placeholder="https://www.pinterest.com/yourbrand/"
+                className={`${inputClass} pointer-events-none mt-2 opacity-50`}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Premium businesses can pull a public Pinterest profile or board
+                into a live photo grid.
               </p>
             </Link>
           )}
