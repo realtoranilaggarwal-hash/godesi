@@ -372,7 +372,7 @@ export default async function VenuesPage({
       ) : null}
 
       {/* 30-Second Intro Video */}
-      <Card className="grid items-center gap-4 sm:grid-cols-[1fr_280px]">
+      <Card className="grid items-center gap-4 md:grid-cols-[1fr_360px]">
         <div className="space-y-2">
           <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-700">
             🎬 30-Second Quick Tour

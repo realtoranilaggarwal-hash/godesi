@@ -118,7 +118,7 @@ export default async function VenueJoinPage({
         </p>
       </section>
 
-      <Card className="grid items-center gap-4 sm:grid-cols-[1fr_260px]">
+      <Card className="grid items-center gap-4 md:grid-cols-[1fr_360px]">
         <div className="space-y-1.5">
           <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-700">
             🎬 30-Second Overview
