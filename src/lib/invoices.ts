@@ -55,6 +55,15 @@ export const JEWELER_5YR: [string, string, string, string][] = [
 
 export const INVOICES: Invoice[] = [
   {
+    key: "ahuja-brands-premium-8f4d2c91e6b3",
+    client: "Ahuja Brands — Edison NJ",
+    email: "harman@giftexpress.com",
+    title: "GoDesi Premium Partnership + Giant LED Screen, Gift Hampers, Banners & Standees — $1,000",
+    description:
+      "One-time $1,000 marketing & sponsorship package for Ahuja Brands (ahujabrands.com): Featured Premium GoDesi listing (1 year), Giant Ballroom LED screen display, inclusion in GoDesi client gift hampers, event & GoDesi banners, and venue standees.",
+    amountMinor: 100000,
+  },
+  {
     key: "bangle-house-5yr-dbc3bd8d8603",
     client: "Bangle House — Iselin NJ",
     email: "banglehousenj@gmail.com",
