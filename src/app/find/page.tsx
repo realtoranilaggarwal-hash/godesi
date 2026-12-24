@@ -7,6 +7,7 @@ import { GoogleWebResults } from "@/components/GoogleWebResults";
 import { recordSearchMiss, WEB_RESULTS_BELOW } from "@/lib/searchMiss";
 import { gradientFor } from "@/lib/categories";
 import { siteUrl } from "@/lib/format";
+import { thumbImage } from "@/lib/proxyImage";
 
 export const dynamic = "force-dynamic";
 
@@ -29,25 +30,126 @@ const SUGGESTIONS = [
   "used car",
 ];
 
+function displayBreadcrumb(href: string): string {
+  if (/^https?:\/\//i.test(href)) {
+    try {
+      const parsed = new URL(href);
+      const parts = parsed.pathname.split("/").filter(Boolean);
+      return [parsed.hostname.replace(/^www\./, ""), ...parts].join(" › ");
+    } catch {
+      return href;
+    }
+  }
+  const parts = href.split("?")[0].split("/").filter(Boolean);
+  return ["godesi.com", ...parts].join(" › ");
+}
+
+function searchThumbSrc(url: string): string | null {
+  if (/\.svg(?:$|[?#])/i.test(url)) {
+    const isHosted =
+      url.startsWith("/") ||
+      url.startsWith(`${siteUrl()}/`) ||
+      url.includes(".public.blob.vercel-storage.com");
+    return isHosted ? url : null;
+  }
+  return thumbImage(url, 384);
+}
+
 function Group({ title, hits }: { title: string; hits: SiteSearchHit[] }) {
   if (!hits.length) return null;
   return (
-    <Card>
-      <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-        {title}
-      </h2>
-      <ul className="mt-2 divide-y divide-slate-100">
-        {hits.map((hit) => (
-          <li key={`${hit.badge}-${hit.href}-${hit.title}`} className="py-2">
-            <Link
-              href={hit.href}
-              className="font-semibold text-slate-900 hover:text-indigo-600"
+    <Card className="border-indigo-100/90 shadow-sm">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <h2 className="text-xs font-black uppercase tracking-wider text-indigo-700">
+          {title}
+        </h2>
+        <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+          {hits.length} on GoDesi
+        </span>
+      </div>
+      <ul className="mt-1 divide-y divide-slate-100">
+        {hits.map((hit) => {
+          const isExternal = /^https?:\/\//i.test(hit.href);
+          const thumbSrc = hit.imageUrl ? searchThumbSrc(hit.imageUrl) : null;
+          const linkClass =
+            "text-lg font-bold leading-snug text-[#1a0dab] hover:underline";
+          return (
+            <li
+              key={`${hit.badge}-${hit.href}-${hit.title}`}
+              className="flex items-start justify-between gap-3.5 py-3.5"
             >
-              {hit.title}
-            </Link>
-            <p className="text-sm text-slate-500">{hit.subtitle}</p>
-          </li>
-        ))}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  {isExternal ? (
+                    <a
+                      href={hit.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      {hit.title}
+                    </a>
+                  ) : (
+                    <Link href={hit.href} className={linkClass}>
+                      {hit.title}
+                    </Link>
+                  )}
+                  {hit.sponsored ? (
+                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
+                      Sponsored
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-0.5 truncate text-xs font-medium text-emerald-700">
+                  {displayBreadcrumb(hit.href)}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-slate-800">
+                  {hit.subtitle}
+                </p>
+                {hit.description ? (
+                  <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-700">
+                    {hit.description}
+                  </p>
+                ) : null}
+              </div>
+              {thumbSrc ? (
+                isExternal ? (
+                  <a
+                    href={hit.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0"
+                    tabIndex={-1}
+                    aria-hidden
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbSrc}
+                      alt=""
+                      loading="lazy"
+                      className="h-20 w-20 rounded-xl border border-slate-200 object-cover shadow-sm sm:h-24 sm:w-24"
+                    />
+                  </a>
+                ) : (
+                  <Link
+                    href={hit.href}
+                    className="shrink-0"
+                    tabIndex={-1}
+                    aria-hidden
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbSrc}
+                      alt=""
+                      loading="lazy"
+                      className="h-20 w-20 rounded-xl border border-slate-200 object-cover shadow-sm sm:h-24 sm:w-24"
+                    />
+                  </Link>
+                )
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
     </Card>
   );
