@@ -44,8 +44,14 @@ function displayBreadcrumb(href: string): string {
   return ["godesi.com", ...parts].join(" › ");
 }
 
-function searchThumbSrc(url: string): string {
-  if (/\.svg(?:$|[?#])/i.test(url)) return url;
+function searchThumbSrc(url: string): string | null {
+  if (/\.svg(?:$|[?#])/i.test(url)) {
+    const isHosted =
+      url.startsWith("/") ||
+      url.startsWith(`${siteUrl()}/`) ||
+      url.includes(".public.blob.vercel-storage.com");
+    return isHosted ? url : null;
+  }
   return thumbImage(url, 384);
 }
 
@@ -64,6 +70,7 @@ function Group({ title, hits }: { title: string; hits: SiteSearchHit[] }) {
       <ul className="mt-1 divide-y divide-slate-100">
         {hits.map((hit) => {
           const isExternal = /^https?:\/\//i.test(hit.href);
+          const thumbSrc = hit.imageUrl ? searchThumbSrc(hit.imageUrl) : null;
           const linkClass =
             "text-lg font-bold leading-snug text-[#1a0dab] hover:underline";
           return (
@@ -105,7 +112,7 @@ function Group({ title, hits }: { title: string; hits: SiteSearchHit[] }) {
                   </p>
                 ) : null}
               </div>
-              {hit.imageUrl ? (
+              {thumbSrc ? (
                 isExternal ? (
                   <a
                     href={hit.href}
@@ -117,7 +124,7 @@ function Group({ title, hits }: { title: string; hits: SiteSearchHit[] }) {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={searchThumbSrc(hit.imageUrl)}
+                      src={thumbSrc}
                       alt=""
                       loading="lazy"
                       className="h-20 w-20 rounded-xl border border-slate-200 object-cover shadow-sm sm:h-24 sm:w-24"
@@ -132,7 +139,7 @@ function Group({ title, hits }: { title: string; hits: SiteSearchHit[] }) {
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={searchThumbSrc(hit.imageUrl)}
+                      src={thumbSrc}
                       alt=""
                       loading="lazy"
                       className="h-20 w-20 rounded-xl border border-slate-200 object-cover shadow-sm sm:h-24 sm:w-24"
