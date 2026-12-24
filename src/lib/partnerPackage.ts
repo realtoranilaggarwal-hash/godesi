@@ -25,6 +25,10 @@ export const PARTNER_FIVE_YEAR_EXTRA_YEARS = 4;
 export const PARTNER_FIVE_YEAR_UPGRADE_USD =
   PARTNER_FIVE_YEAR_EXTRA_YEARS * PARTNER_GODESI_YEARLY_USD;
 
+/** Optional add-on: display brand logo/ad on the giant ballroom LED screen. */
+export const PARTNER_LED_SCREEN_ADDON_USD = 1000;
+export const PARTNER_LED_SCREEN_IMAGE = "/venue/nye-2027-led-screen-ballroom.jpg";
+
 export function partnerNyeMarketingPortionUsd(priceUsd: number): number {
   return Math.max(0, priceUsd - PARTNER_GODESI_YEARLY_USD);
 }
@@ -213,11 +217,15 @@ export async function notifyPartnerPackagePaid(session: {
   );
   const email = session.customer_details?.email ?? session.customer_email ?? "";
   const upgraded5Years = meta.upgrade5Years === "true";
+  const ledScreen = meta.ledScreen === "true";
   const rows = [
     ["Package", pkg.name],
     ...(meta.promoCode ? [["Promo code", meta.promoCode]] : []),
     ...(upgraded5Years
       ? [["Term", `5-year GoDesi.com lock ($${PARTNER_GODESI_YEARLY_USD}/yr × 5 yrs)`]]
+      : []),
+    ...(ledScreen
+      ? [["LED Screen Add-On", `Giant Ballroom LED Screen Display (+$${PARTNER_LED_SCREEN_ADDON_USD.toLocaleString("en-US")})`]]
       : []),
     ["Business", meta.business],
     ["Name", meta.name],
@@ -246,7 +254,7 @@ export async function notifyPartnerPackagePaid(session: {
       subject: `Welcome to the ${pkg.name}`,
       html: shell(
         "Thank you — you're a GoDesi partner!",
-        `<p>We received your $${((session.amount_total ?? pkg.priceUsd * 100) / 100).toLocaleString("en-US")} payment for the ${escapeHtml(pkg.name)}${upgraded5Years ? ` with the 5-Year GoDesi.com Lock ($${PARTNER_GODESI_YEARLY_USD}/yr locked for 5 years)` : ""}.</p>
+        `<p>We received your $${((session.amount_total ?? pkg.priceUsd * 100) / 100).toLocaleString("en-US")} payment for the ${escapeHtml(pkg.name)}${upgraded5Years ? ` with the 5-Year GoDesi.com Lock ($${PARTNER_GODESI_YEARLY_USD}/yr locked for 5 years)` : ""}${ledScreen ? ` + Giant Ballroom LED Screen Display (+$${PARTNER_LED_SCREEN_ADDON_USD.toLocaleString("en-US")})` : ""}.</p>
         <p>${escapeHtml(pkg.description)}</p>
         <p>${escapeHtml(PARTNER_HOSTING_NOTE)}</p>
         <p>Our team will call you within 1–2 business days to collect your logo, photos and details. Questions? Call 732-877-8585 or reply to this email.</p>`,

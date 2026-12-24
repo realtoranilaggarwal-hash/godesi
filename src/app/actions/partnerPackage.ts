@@ -13,6 +13,7 @@ import {
   PARTNER_FIVE_YEAR_TOTAL_YEARS,
   PARTNER_FIVE_YEAR_UPGRADE_USD,
   PARTNER_GODESI_YEARLY_USD,
+  PARTNER_LED_SCREEN_ADDON_USD,
   PARTNER_PROMO_CODE,
   PARTNER_REF_COOKIE,
   partnerPackageFor,
@@ -36,6 +37,7 @@ const schema = z.object({
   website: z.string().trim().max(200).optional(),
   code: z.string().trim().max(40).optional(),
   upgrade5Years: z.string().optional(),
+  addLedScreen: z.string().optional(),
 });
 
 /** Anyone with the proposal link can pay — no GoDesi account needed. */
@@ -81,12 +83,18 @@ export async function startPartnerPackageCheckout(
   }
   const upgrade5Years =
     data.upgrade5Years === "on" || data.upgrade5Years === "true";
+  const ledScreen =
+    data.addLedScreen === "on" || data.addLedScreen === "true";
   const upgradeUsd = upgrade5Years ? PARTNER_FIVE_YEAR_UPGRADE_USD : 0;
-  const totalUsd = pkg.priceUsd + upgradeUsd;
+  const ledScreenUsd = ledScreen ? PARTNER_LED_SCREEN_ADDON_USD : 0;
+  const totalUsd = pkg.priceUsd + upgradeUsd + ledScreenUsd;
   const page = PACKAGE_PAGES[data.tier];
   const promoSuffix = pkg.promoCode ? ` (promo ${pkg.promoCode})` : "";
   const upgradeSuffix = upgrade5Years
     ? ` + ${PARTNER_FIVE_YEAR_TOTAL_YEARS}-Year GoDesi Lock ($${PARTNER_GODESI_YEARLY_USD}/yr)`
+    : "";
+  const ledSuffix = ledScreen
+    ? ` + LED Screen Display (+$${PARTNER_LED_SCREEN_ADDON_USD.toLocaleString("en-US")})`
     : "";
   // Close holiday-priced checkouts at the NYE cutoff (Stripe allows 30 min to 24 h).
   const toCutoff = NYE_PARTY_ENDS.getTime() - now.getTime();
@@ -110,6 +118,7 @@ export async function startPartnerPackageCheckout(
         website: data.website ?? "",
         promoCode: pkg.promoCode ?? "",
         upgrade5Years: upgrade5Years ? "true" : "",
+        ledScreen: ledScreen ? "true" : "",
         years: upgrade5Years ? String(PARTNER_FIVE_YEAR_TOTAL_YEARS) : "1",
         followUpKey: cookies().get(PARTNER_REF_COOKIE)?.value.slice(0, 64) ?? "",
       },
@@ -120,10 +129,18 @@ export async function startPartnerPackageCheckout(
             currency: "usd",
             unit_amount: totalUsd * 100,
             product_data: {
-              name: `${pkg.name}${promoSuffix}${upgradeSuffix} — ${data.business}`,
-              description: upgrade5Years
-                ? `${pkg.description} Includes ${PARTNER_FIVE_YEAR_TOTAL_YEARS} years of GoDesi.com locked at $${PARTNER_GODESI_YEARLY_USD}/year.`
-                : pkg.description,
+              name: `${pkg.name}${promoSuffix}${upgradeSuffix}${ledSuffix} — ${data.business}`,
+              description: [
+                pkg.description,
+                upgrade5Years
+                  ? `Includes ${PARTNER_FIVE_YEAR_TOTAL_YEARS} years of GoDesi.com locked at $${PARTNER_GODESI_YEARLY_USD}/year.`
+                  : null,
+                ledScreen
+                  ? `Includes Giant Ballroom LED Screen Display add-on (+$${PARTNER_LED_SCREEN_ADDON_USD.toLocaleString("en-US")}).`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" "),
             },
           },
         },
