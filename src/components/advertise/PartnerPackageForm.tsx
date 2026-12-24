@@ -9,6 +9,8 @@ import {
   PARTNER_FIVE_YEAR_TOTAL_YEARS,
   PARTNER_FIVE_YEAR_UPGRADE_USD,
   PARTNER_GODESI_YEARLY_USD,
+  PARTNER_LED_SCREEN_ADDON_USD,
+  PARTNER_LED_SCREEN_IMAGE,
   partnerNyeMarketingPortionUsd,
 } from "@/lib/partnerPackage";
 import {
@@ -32,13 +34,19 @@ function PayButton({
   price,
   originalPrice,
   upgrade5Years,
+  addLedScreen,
 }: {
   price: number;
   originalPrice?: number;
   upgrade5Years: boolean;
+  addLedScreen: boolean;
 }) {
   const { pending } = useFormStatus();
-  const suffix = upgrade5Years ? ` (${PARTNER_FIVE_YEAR_TOTAL_YEARS}-Year Lock)` : "";
+  const extras = [
+    upgrade5Years ? `${PARTNER_FIVE_YEAR_TOTAL_YEARS}-Year Lock` : null,
+    addLedScreen ? "LED Screen" : null,
+  ].filter(Boolean);
+  const suffix = extras.length ? ` (${extras.join(" + ")})` : "";
   return (
     <Button type="submit" disabled={pending} className="w-full py-3 text-base sm:w-auto">
       {pending ? (
@@ -67,6 +75,8 @@ export function PartnerPackageForm({
   promoFirstSeenAtMs,
   serverNowMs,
   showFiveYearUpgrade = false,
+  showLedScreenAddon = false,
+  defaultLedScreen = false,
 }: {
   tiers: PartnerTierOption[];
   defaultTier?: string;
@@ -76,6 +86,8 @@ export function PartnerPackageForm({
   promoFirstSeenAtMs?: number;
   serverNowMs?: number;
   showFiveYearUpgrade?: boolean;
+  showLedScreenAddon?: boolean;
+  defaultLedScreen?: boolean;
 }) {
   const [state, formAction] = useFormState(startPartnerPackageCheckout, emptyState);
   const [tier, setTier] = useState(
@@ -89,6 +101,7 @@ export function PartnerPackageForm({
       : 0,
   );
   const [upgrade5Years, setUpgrade5Years] = useState(false);
+  const [addLedScreen, setAddLedScreen] = useState(defaultLedScreen);
 
   useEffect(() => {
     setCode(promoCode && !promoExpired ? (defaultCode ?? "") : "");
@@ -155,9 +168,12 @@ export function PartnerPackageForm({
   const selectedPrice = priceFor(selected);
   const selectedSavings = selected.priceUsd - selectedPrice;
   const upgradeUsd = showFiveYearUpgrade && upgrade5Years ? PARTNER_FIVE_YEAR_UPGRADE_USD : 0;
-  const totalPrice = selectedPrice + upgradeUsd;
+  const ledScreenUsd = showLedScreenAddon && addLedScreen ? PARTNER_LED_SCREEN_ADDON_USD : 0;
+  const totalPrice = selectedPrice + upgradeUsd + ledScreenUsd;
   const originalTotalPrice =
-    promoApplied && selectedSavings > 0 ? selected.priceUsd + upgradeUsd : undefined;
+    promoApplied && selectedSavings > 0
+      ? selected.priceUsd + upgradeUsd + ledScreenUsd
+      : undefined;
   const nyeMarketingPortion = partnerNyeMarketingPortionUsd(selectedPrice);
 
   return (
@@ -288,11 +304,50 @@ export function PartnerPackageForm({
         </label>
       ) : null}
 
+      {showLedScreenAddon ? (
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border-2 border-amber-400 bg-amber-50/80 p-3.5 text-sm">
+          <input
+            type="checkbox"
+            name="addLedScreen"
+            checked={addLedScreen}
+            onChange={(e) => setAddLedScreen(e.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0 accent-amber-700"
+          />
+          <span className="min-w-0 flex-1 space-y-1">
+            <span className="block font-black text-amber-950">
+              📺 Add Giant Ballroom LED Screen Display (+$
+              {PARTNER_LED_SCREEN_ADDON_USD.toLocaleString("en-US")})
+            </span>
+            <span className="block text-xs text-slate-700">
+              Showcase your business logo &amp; promo slide on the main ballroom
+              LED screen in front of 800+ guests (available with both the $500
+              Starter and $2,000 Premium packages). Total with LED Screen:{" "}
+              <strong>
+                $
+                {(
+                  selectedPrice +
+                  upgradeUsd +
+                  PARTNER_LED_SCREEN_ADDON_USD
+                ).toLocaleString("en-US")}
+              </strong>
+              .
+            </span>
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={PARTNER_LED_SCREEN_IMAGE}
+            alt="Giant ballroom LED screen display"
+            className="hidden h-16 w-24 shrink-0 rounded-lg border border-amber-300 object-cover sm:block"
+          />
+        </label>
+      ) : null}
+
       <div className="flex flex-wrap items-center gap-3 pt-1">
         <PayButton
           price={totalPrice}
           originalPrice={originalTotalPrice}
           upgrade5Years={showFiveYearUpgrade && upgrade5Years}
+          addLedScreen={showLedScreenAddon && addLedScreen}
         />
         <span className="text-xs text-slate-500">
           Secure card checkout by Stripe. No GoDesi account needed.
