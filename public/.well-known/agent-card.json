@@ -1,9 +1,9 @@
 {
-  "name": "GoDesi.com — Desi Business Directory & Buyer Concierge Assistant",
-  "description": "Official agent card for GoDesi.com, the Indian and South Asian business directory and community marketplace. Ask about Indian sweet shops, snacks, farsan, caterers, nationwide USA shipping, UberEats/DoorDash/Grubhub/WhatsApp ordering, deals, and events, or submit a guest buyer request without creating an account.",
+  "name": "GoDesi.com — Desi Business Directory, Venue Marketplace, Farmaish & Buyer Concierge Assistant",
+  "description": "Official agent card for GoDesi.com, the Indian and South Asian business directory, nationwide USA venue discovery & marketing platform (/venues), live music QR song-request & tipping hub (/farmaish, Jhoomio.com), Best Singer Awards 2027 (/farmaish/awards, BestSingerAwards.com), and community marketplace. Ask about banquet halls & multi-hall venues, unclaimed lead unlocks ($50 venues / $35 businesses) vs paid Claim marketing packages, Farmaish QR boards, Indian sweet shops, caterers, deals, and events.",
   "url": "https://godesi.com/api/a2a",
   "protocolVersion": "0.2.5",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "provider": {
     "organization": "GoDesi.com",
     "url": "https://godesi.com"
@@ -25,9 +25,9 @@
   "skills": [
     {
       "id": "ask-godesi-directory",
-      "name": "Search GoDesi Directory & Ask Buyer Questions",
-      "description": "Find Indian sweet shops, snack makers, caterers, deals, and events across the USA and learn how to order via UberEats, DoorDash, Grubhub, WhatsApp, or nationwide shipping.",
-      "tags": ["directory", "indian-sweets", "snacks", "catering", "deals", "events"],
+      "name": "Search GoDesi Directory, Venues, Farmaish & Ask Questions",
+      "description": "Find South Asian businesses, nationwide banquet halls & wedding venues (/venues), live music Farmaish QR boards (/farmaish), Best Singer Awards 2027 (/farmaish/awards), deals, and events, or learn how unclaimed lead unlocks and paid Claim marketing packages work.",
+      "tags": ["directory", "venues", "banquet-halls", "farmaish", "best-singer-awards", "indian-sweets", "catering", "deals", "events", "leads"],
       "endpoint": "https://godesi.com/api/ai/chat",
       "method": "POST"
     },
@@ -35,7 +35,7 @@
       "id": "submit-buyer-enquiry",
       "name": "Submit Guest Buyer Request (No Account Required)",
       "description": "Send a buyer request or seller finder enquiry to GoDesi without creating an account or solving a CAPTCHA. Pass a JSON data part ({ name, email, message, topic?, phone?, city?, preferredTime? }) to /api/a2a or POST JSON to /api/contact.",
-      "tags": ["buyer-request", "enquiry", "contact", "quotes", "lead"],
+      "tags": ["buyer-request", "enquiry", "contact", "quotes", "lead", "venue-quote"],
       "endpoint": "https://godesi.com/api/contact",
       "method": "POST",
       "webFormUrl": "https://godesi.com/leads/new"
