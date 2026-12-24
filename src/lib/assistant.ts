@@ -211,15 +211,20 @@ export async function buildContext(question: string) {
   const GENERIC_VENUE_TERMS = new Set([
     "venue", "venues", "banquet", "banquets", "ballroom", "ballrooms",
     "hall", "halls", "party", "wedding", "event", "events", "space", "spaces", "rental",
+    "guests", "guest", "people", "capacity", "seats", "open", "active", "available",
   ]);
   const GENERIC_FARMAISH_TERMS = new Set([
     "farmaish", "jhoomio", "song", "songs", "request", "requests", "live",
     "singer", "singers", "singing", "dj", "djs", "band", "bands", "club", "clubs",
     "award", "awards", "board", "boards", "qr", "tip", "tips", "music",
+    "open", "active", "available", "current", "tonight", "today", "now", "session", "sessions",
   ]);
 
   const allWords = allKeywords(question);
-  const venueTerms = allWords.filter((w) => !GENERIC_VENUE_TERMS.has(w)).slice(0, 4);
+  const rawVenueTerms = allWords.filter((w) => !GENERIC_VENUE_TERMS.has(w));
+  const capacityToken = rawVenueTerms.find((w) => /^\d{2,4}$/.test(w));
+  const minVenueCapacity = capacityToken ? Number(capacityToken) : undefined;
+  const venueTerms = rawVenueTerms.filter((w) => w !== capacityToken).slice(0, 4);
   const farmaishTerms = allWords.filter((w) => !GENERIC_FARMAISH_TERMS.has(w)).slice(0, 4);
 
   const [events, leads, matchingVenues, matchingFarmaish] = await Promise.all([
@@ -233,6 +238,7 @@ export async function buildContext(question: string) {
       ? db.venue.findMany({
           where: {
             status: "ACTIVE",
+            ...(minVenueCapacity ? { maxCapacity: { gte: minVenueCapacity } } : {}),
             ...(venueTerms.length > 0
               ? {
                   AND: venueTerms.map((w) => ({
