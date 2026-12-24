@@ -200,9 +200,23 @@ export async function buildContext(question: string) {
   const wantsVenues = /\b(venue|venues|banquet|ballroom|party hall|wedding hall|hall|event space|parlor)\b/i.test(
     question,
   );
-  const wantsFarmaish = /\b(farmaish|jhoomio|song request|singer|singing|dj|band|awards?)\b/i.test(
-    question,
-  );
+  const wantsFarmaish =
+    /\b(farmaish|jhoomio|song request|request a song|live singer|singer|singing|dj|band|awards?|tip.*singer|qr.*song)\b/i.test(
+      question,
+    );
+
+  const GENERIC_VENUE_TERMS = new Set([
+    "venue", "venues", "banquet", "banquets", "ballroom", "ballrooms",
+    "hall", "halls", "party", "wedding", "event", "events", "space", "spaces", "rental",
+  ]);
+  const GENERIC_FARMAISH_TERMS = new Set([
+    "farmaish", "jhoomio", "song", "songs", "request", "requests", "live",
+    "singer", "singers", "singing", "dj", "djs", "band", "bands", "club", "clubs",
+    "award", "awards", "board", "boards", "qr", "tip", "tips", "music",
+  ]);
+
+  const venueTerms = words.filter((w) => !GENERIC_VENUE_TERMS.has(w));
+  const farmaishTerms = words.filter((w) => !GENERIC_FARMAISH_TERMS.has(w));
 
   const [events, leads, matchingVenues, matchingFarmaish] = await Promise.all([
     db.event.findMany({
@@ -211,29 +225,23 @@ export async function buildContext(question: string) {
       take: 5,
     }),
     db.lead.count({ where: { status: "OPEN" } }),
-    wantsVenues || words.length > 0
+    wantsVenues || venueTerms.length > 0
       ? db.venue.findMany({
           where: {
             status: "ACTIVE",
-            ...(words.length > 0 && !wantsVenues
+            ...(venueTerms.length > 0
               ? {
-                  OR: words.flatMap((w) => [
-                    { name: { contains: w, mode: "insensitive" } },
-                    { city: { contains: w, mode: "insensitive" } },
-                    { state: { contains: w, mode: "insensitive" } },
-                  ]),
-                }
-              : words.length > 0
-                ? {
-                    OR: words.flatMap((w) => [
+                  AND: venueTerms.map((w) => ({
+                    OR: [
                       { name: { contains: w, mode: "insensitive" } },
                       { city: { contains: w, mode: "insensitive" } },
                       { state: { contains: w, mode: "insensitive" } },
+                      { zipCode: { contains: w, mode: "insensitive" } },
                       { address: { contains: w, mode: "insensitive" } },
-                      { description: { contains: w, mode: "insensitive" } },
-                    ]),
-                  }
-                : {}),
+                    ],
+                  })),
+                }
+              : {}),
           },
           orderBy: [{ featured: "desc" }, { verified: "desc" }, { updatedAt: "desc" }],
           take: 6,
@@ -254,14 +262,16 @@ export async function buildContext(question: string) {
       ? db.farmaishBoard.findMany({
           where: {
             status: "OPEN",
-            ...(words.length > 0
+            ...(farmaishTerms.length > 0
               ? {
-                  OR: words.flatMap((w) => [
-                    { title: { contains: w, mode: "insensitive" } },
-                    { performerName: { contains: w, mode: "insensitive" } },
-                    { venue: { contains: w, mode: "insensitive" } },
-                    { city: { contains: w, mode: "insensitive" } },
-                  ]),
+                  AND: farmaishTerms.map((w) => ({
+                    OR: [
+                      { title: { contains: w, mode: "insensitive" } },
+                      { performerName: { contains: w, mode: "insensitive" } },
+                      { venue: { contains: w, mode: "insensitive" } },
+                      { city: { contains: w, mode: "insensitive" } },
+                    ],
+                  })),
                 }
               : {}),
           },
@@ -279,43 +289,6 @@ export async function buildContext(question: string) {
       : Promise.resolve([]),
   ]);
 
-  const fallbackVenues =
-    wantsVenues && matchingVenues.length === 0
-      ? await db.venue.findMany({
-          where: { status: "ACTIVE" },
-          orderBy: [{ featured: "desc" }, { verified: "desc" }, { updatedAt: "desc" }],
-          take: 5,
-          select: {
-            id: true,
-            slug: true,
-            name: true,
-            city: true,
-            state: true,
-            stateSlug: true,
-            maxCapacity: true,
-            featured: true,
-            verified: true,
-          },
-        })
-      : matchingVenues;
-
-  const fallbackFarmaish =
-    wantsFarmaish && matchingFarmaish.length === 0
-      ? await db.farmaishBoard.findMany({
-          where: { status: "OPEN" },
-          orderBy: { updatedAt: "desc" },
-          take: 5,
-          select: {
-            slug: true,
-            title: true,
-            performerName: true,
-            performerType: true,
-            venue: true,
-            city: true,
-          },
-        })
-      : matchingFarmaish;
-
   const lines = [
     pages.length
       ? `GoDesi pages for this question:\n${pages
@@ -331,8 +304,8 @@ export async function buildContext(question: string) {
     shortlist.length
       ? `Matching listings:\n${shortlist.map(businessLine).join("\n")}`
       : "Matching listings: none found for this question.",
-    fallbackVenues.length
-      ? `Matching venues:\n${fallbackVenues
+    matchingVenues.length
+      ? `Matching venues:\n${matchingVenues
           .map((v) => {
             const loc = [v.city, v.state].filter(Boolean).join(", ");
             const cap = v.maxCapacity;
@@ -341,8 +314,8 @@ export async function buildContext(question: string) {
           })
           .join("\n")}`
       : "Matching venues: none found for this question.",
-    fallbackFarmaish.length
-      ? `Live Farmaish boards:\n${fallbackFarmaish
+    matchingFarmaish.length
+      ? `Live Farmaish boards:\n${matchingFarmaish
           .map((f) => {
             const loc = [f.venue, f.city].filter(Boolean).join(", ");
             return `- ${f.title} by ${f.performerName} (${f.performerType})${loc ? ` at ${loc}` : ""}. Link: /farmaish/${f.slug}`;
@@ -365,8 +338,8 @@ export async function buildContext(question: string) {
   const sources: AssistantSource[] = [
     ...pages.map((page) => ({ name: page.name, url: page.url })),
     ...shortlist.map((b) => ({ name: b.name, url: `/business/${b.slug}` })),
-    ...fallbackVenues.map((v) => ({ name: v.name, url: venueSeoPath(v) })),
-    ...fallbackFarmaish.map((f) => ({ name: f.title, url: `/farmaish/${f.slug}` })),
+    ...matchingVenues.map((v) => ({ name: v.name, url: venueSeoPath(v) })),
+    ...matchingFarmaish.map((f) => ({ name: f.title, url: `/farmaish/${f.slug}` })),
   ];
 
   return { context: lines.join("\n\n"), sources };
