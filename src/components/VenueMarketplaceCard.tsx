@@ -52,6 +52,7 @@ export function VenueMarketplaceCard({ venue }: { venue: VenueCardItem }) {
       <div className="flex items-start gap-3">
         <Link
           href={href}
+          aria-label={venue.name}
           className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-amber-950 shadow-sm"
         >
           {cover ? (
