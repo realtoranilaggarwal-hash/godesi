@@ -12,7 +12,7 @@ const SITE = "https://godesi.com";
 const PAGE = `${SITE}/business/chic-shagun-iselin`;
 const CLAIM = `${PAGE}?claim=1`;
 const PAY = `${SITE}/pay/chic-shagun-6ccbcd7a494a`;
-const BANNER = "https://wui097wknpuic6dl.public.blob.vercel-storage.com/banners/chic-shagun/chic-shagun-sidebar.png";
+const BANNER = "https://wui097wknpuic6dl.public.blob.vercel-storage.com/banners/chic-shagun/chic-shagun-sidebar-v2.png";
 
 const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#1f2937;line-height:1.5">
 <p>Namaste Ajay ji and Deepti ji,</p>

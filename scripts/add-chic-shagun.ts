@@ -4,7 +4,8 @@ import { PrismaClient } from "@prisma/client";
 
 /**
  * Chic Shagun (Iselin NJ) $100 Premium listing: updates the page from their
- * business card, features it for a year, and adds a 600×500 sidebar banner.
+ * business card, uses their Best of 2026 award as the header, features it for a
+ * year, and adds a 600×500 sidebar banner.
  * Needs BLOB_READ_WRITE_TOKEN. Re-runnable.
  *
  *   npx tsx scripts/add-chic-shagun.ts
@@ -15,7 +16,8 @@ const SLUG = "chic-shagun-iselin";
 const LINK = `https://godesi.com/business/${SLUG}`;
 const ENDS = new Date("2027-12-04T05:00:00Z");
 const TITLE = "Chic Shagun — One Stop Wedding & Gift Store, Iselin NJ";
-const FILE = "chic-shagun-sidebar.png";
+const FILE = "chic-shagun-sidebar-v2.png";
+const HEADER = "chic-shagun-header.png";
 const PLAYLIST = "https://www.youtube.com/playlist?list=PLNWEnWMlqjts";
 
 const description = [
@@ -29,10 +31,18 @@ const description = [
 async function main() {
   const business = await db.business.findUniqueOrThrow({ where: { slug: SLUG } });
 
+  const header = await put(`banners/chic-shagun/${HEADER}`, fs.readFileSync(`public/banners/chic-shagun/${HEADER}`), {
+    access: "public",
+    contentType: "image/png",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+  });
+
   await db.business.update({
     where: { id: business.id },
     data: {
       description,
+      coverUrl: header.url,
       address: "63 Middlesex Ave, Iselin, NJ 08830",
       city: "Iselin",
       state: "NJ",
@@ -72,13 +82,16 @@ async function main() {
     allowOverwrite: true,
   });
   const data = { slot: "SIDEBAR" as const, title: TITLE, imageUrl: blob.url, linkUrl: LINK, endsAt: ENDS };
-  const existing = await db.banner.findFirst({ where: { imageUrl: { endsWith: `/${FILE}` } }, select: { id: true } });
+  const existing = await db.banner.findFirst({
+    where: { linkUrl: LINK, slot: "SIDEBAR" },
+    select: { id: true },
+  });
   if (existing) await db.banner.update({ where: { id: existing.id }, data: { ...data, active: true, status: "ACTIVE" } });
   else {
     const last = await db.banner.aggregate({ where: { slot: "SIDEBAR" }, _max: { position: true } });
     await db.banner.create({ data: { ...data, position: (last._max.position ?? 0) + 1 } });
   }
-  console.log({ business: LINK, banner: blob.url });
+  console.log({ business: LINK, header: header.url, banner: blob.url });
 }
 
 main().finally(() => db.$disconnect());
