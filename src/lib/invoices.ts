@@ -55,6 +55,24 @@ export const JEWELER_5YR: [string, string, string, string][] = [
 
 export const INVOICES: Invoice[] = [
   {
+    key: "meridian-platinum-nye-10000-9e3b5d2a7f1c",
+    client: "Seshu Ganta — Meridian Oil & Gas",
+    email: "seshu.ganta@meridianoilandgas.com",
+    title: "Platinum Sponsor — GoDesiNewYearParty.com & GoDesi.com Network — $10,000",
+    description:
+      "Platinum Sponsorship ($10,000) for GoDesiNewYearParty.com (NewYearEvesParty.com) & GoDesi.com: Top-of-page Platinum Sponsor banner placement across GoDesi.com, NewYearEvesParty.com, and the 14-site GoDesi partner network, 1-year Featured Premium profile (godesi.com/seshu-ganta), Giant Ballroom LED screen exposure, YouTube playlist & Google Photos gallery showcase.",
+    amountMinor: 1000000,
+  },
+  {
+    key: "suhag-jewelers-nye-2000-7c4e9a1b2f8d",
+    client: "Suhag Jewelers — Iselin NJ",
+    email: "suhagjewelers@gmail.com",
+    title: "GoDesi Gold NYE Sponsorship + 1-Year Featured Premium Marketing — $2,000",
+    description:
+      "One-time $2,000 NYE Gold Sponsorship & 1-year marketing package for Suhag Jewelers (godesi.com/business/suhag-jewelers-iselin): Giant Ballroom LED screen exposure, red & gold banners across GoDesi.com and the 14-site GoDesi partner network, Featured Gold Sponsor blog & listing, and event standee/promotion.",
+    amountMinor: 200000,
+  },
+  {
     key: "ahuja-brands-premium-8f4d2c91e6b3",
     client: "Ahuja Brands — Edison NJ",
     email: "harman@giftexpress.com",
