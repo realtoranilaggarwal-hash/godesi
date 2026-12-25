@@ -32,7 +32,7 @@ function pianoNote(ctx: AudioContext, freq: number) {
 /** One context per page load, shared across remounts of the grid. */
 let audio: AudioContext | null = null;
 
-function play(i: number) {
+export function playPianoNote(i: number) {
   try {
     audio ??= new AudioContext();
     const ctx = audio;
@@ -41,6 +41,49 @@ function play(i: number) {
   } catch {
     // No Web Audio: the tiles still work as links.
   }
+}
+
+export type PianoCategoryItem = {
+  href: string;
+  icon: string;
+  label: string;
+  hint: string;
+};
+
+/** Colorful piano-key category buttons that play a C-major pentatonic note on hover/tap. */
+export function PianoCategoryGrid({ items }: { items: PianoCategoryItem[] }) {
+  return (
+    <nav
+      aria-label="Core GoDesi categories"
+      className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+    >
+      {items.map((item, i) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          onPointerEnter={(e) => e.pointerType === "mouse" && playPianoNote(i)}
+          onPointerDown={(e) => e.pointerType !== "mouse" && playPianoNote(i)}
+          style={{ "--disco-delay": `${-i * 1.55}s` } as CSSProperties}
+          className="disco-tile group flex items-start gap-2.5 rounded-2xl border-b-4 border-black/25 p-3 text-white shadow-sm"
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/90 text-lg shadow-sm"
+          >
+            {item.icon}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-black text-white">
+              {item.label}
+            </span>
+            <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-white/90">
+              {item.hint}
+            </span>
+          </span>
+        </Link>
+      ))}
+    </nav>
+  );
 }
 
 export function DiscoMenuGrid({ links }: { links: SiteMenuLink[] }) {
@@ -53,10 +96,10 @@ export function DiscoMenuGrid({ links }: { links: SiteMenuLink[] }) {
         <Link
           key={link.href}
           href={link.href}
-          onPointerEnter={(e) => e.pointerType === "mouse" && play(i)}
-          onPointerDown={(e) => e.pointerType !== "mouse" && play(i)}
+          onPointerEnter={(e) => e.pointerType === "mouse" && playPianoNote(i)}
+          onPointerDown={(e) => e.pointerType !== "mouse" && playPianoNote(i)}
           style={{ "--disco-delay": `${-i * 0.45}s` } as CSSProperties}
-          className="disco-tile flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-white"
+          className="disco-tile flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-b-2 border-black/25 px-0.5 py-1 text-center text-white"
         >
           <span aria-hidden className="text-base leading-none">
             {link.icon}

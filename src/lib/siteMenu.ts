@@ -23,6 +23,7 @@ const NAV: SiteMenuLink[] = [
   { href: "/farmaish", label: "Farmaish", icon: "🎶" },
   { href: "/farmaish/awards", label: "Best Singer Awards", icon: "🏆" },
   { href: "/venues", label: "Venues", icon: "🏛️" },
+  { href: "/website", label: "Website Preview", icon: "🌐" },
   { href: "/people", label: "People", icon: "👥" },
   { href: "/professionals", label: "Professionals", icon: "👔" },
   { href: "/news", label: "News", icon: "📰" },
