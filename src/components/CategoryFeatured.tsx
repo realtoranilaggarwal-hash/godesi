@@ -5,8 +5,8 @@ import { CategoryArt } from "@/components/CategoryArt";
 import { PLANS, planRank } from "@/lib/plans";
 import { softFor } from "@/lib/categories";
 
-/** One full row per trade, so no single category can take over the page. */
-const PER_CATEGORY = 4;
+/** One full row of 3 compact cards per trade, so no single category takes over the page. */
+const PER_CATEGORY = 3;
 /** Rows for trades nobody pays for, shown after every trade with a featured member. */
 const FREE_ROWS = 2;
 /** Everyone in a trade takes a turn; the set changes on this clock. */
@@ -196,12 +196,13 @@ export async function CategoryFeatured() {
               )}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
               {picks.map((business) => (
                 <BusinessTile
                   key={business.id}
                   business={business}
                   premium={spotlightable(business)}
+                  minimal
                 />
               ))}
 
@@ -209,17 +210,19 @@ export async function CategoryFeatured() {
                 <Link
                   key={filler.key}
                   href={filler.href}
-                  className={`group flex-col items-center justify-center gap-1 rounded-2xl border bg-white p-2 text-center transition hover:shadow-md ${
-                    filler.mobileHidden ? "hidden sm:flex" : "flex"
-                  } ${filler.promo ? "border-dashed border-rose-300" : "border-slate-200"}`}
+                  className={`group flex flex-col items-center justify-center gap-1 rounded-xl border bg-white p-1.5 text-center transition hover:shadow-md ${
+                    filler.promo
+                      ? "border-dashed border-rose-300"
+                      : "border-slate-200"
+                  }`}
                 >
                   <CategoryArt
                     slug={group.slug ?? ""}
                     icon={group.icon ?? undefined}
-                    className="h-auto w-full max-w-[240px] rounded-xl"
+                    className="aspect-[4/3] w-full rounded-lg object-cover"
                   />
                   <span
-                    className={`text-xs font-bold ${
+                    className={`line-clamp-2 text-[11px] font-bold leading-tight ${
                       filler.promo
                         ? "text-rose-600 group-hover:underline"
                         : "text-slate-700 group-hover:text-indigo-700"
