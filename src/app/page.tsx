@@ -23,8 +23,6 @@ import { AstroToday } from "@/components/AstroToday";
 import { planRank } from "@/lib/plans";
 import { newestMembers } from "@/lib/membersQueries";
 import { MemberTile } from "@/components/MemberTile";
-import { DealsStrip } from "@/components/DealsStrip";
-import { AcademyPromo } from "@/components/AcademyPromo";
 import { CONTENT_TTL, cachedQuery } from "@/lib/cache";
 import { ChatterHomeBox } from "@/components/chatter/ChatterHomeBox";
 import { HomeMenuGrid } from "@/components/HomeMenuGrid";
@@ -202,32 +200,27 @@ export default async function HomePage() {
     <>
       <div className="space-y-8">
         <div className="space-y-4">
-          <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 p-5 text-white shadow-lg sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="max-w-2xl">
-                <p className="text-[11px] font-black uppercase tracking-[0.2em] text-amber-300">
+          <section className="rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-900 p-3.5 text-white shadow-lg sm:p-5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-300">
                   GoDesi.com · South Asian Local Discovery
                 </p>
-                <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">
+                <h1 className="mt-0.5 text-lg font-black leading-tight tracking-tight sm:text-2xl">
                   Find trusted South Asian businesses, venues &amp; events near
                   you
                 </h1>
-                <p className="mt-1.5 text-sm text-indigo-100/90">
-                  Search local Desi services, banquet halls, and weekend events
-                  — or tell us your exact needs (dietary, budget, city) and get
-                  matched for free.
-                </p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid shrink-0 grid-cols-2 gap-1.5 sm:flex sm:items-center">
                 <Link
                   href="/leads/new"
-                  className="rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-2.5 text-sm font-black text-slate-950 shadow-sm transition hover:brightness-105"
+                  className="whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-3 py-1.5 text-center text-xs font-black text-slate-950 shadow-sm transition hover:brightness-105 sm:px-3.5 sm:py-2"
                 >
-                  ✨ Request a Service (Free)
+                  ✨ Request a Service
                 </Link>
                 <Link
                   href="/add-business"
-                  className="rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
+                  className="whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-center text-xs font-bold text-white transition hover:bg-white/20 sm:px-3.5 sm:py-2"
                 >
                   + List Your Business
                 </Link>
@@ -236,23 +229,23 @@ export default async function HomePage() {
 
             <form
               action="/find"
-              className="mt-4 grid gap-2 sm:grid-cols-[1fr_200px_auto]"
+              className="mt-2.5 grid grid-cols-[1.35fr_1fr] gap-1.5 sm:grid-cols-[1fr_180px_auto]"
             >
               <input
                 name="q"
-                placeholder="Search tiffin, Jain catering, banquet hall, pandit, DJ..."
+                placeholder="Search tiffin, caterer, hall, DJ..."
                 aria-label="Search South Asian businesses, venues, or events"
-                className="w-full rounded-xl border border-white/15 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-300"
+                className="min-w-0 w-full rounded-xl border border-white/15 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-300 sm:text-sm"
               />
               <input
                 name="city"
-                placeholder="City (e.g. Edison, NJ)"
+                placeholder="City (Edison, NJ)"
                 aria-label="City"
-                className="w-full rounded-xl border border-white/15 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-300"
+                className="min-w-0 w-full rounded-xl border border-white/15 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-amber-300 sm:text-sm"
               />
               <button
                 type="submit"
-                className="rounded-xl bg-indigo-500 px-6 py-2.5 text-sm font-black text-white shadow-sm transition hover:bg-indigo-400"
+                className="col-span-2 rounded-xl bg-indigo-500 px-5 py-2 text-xs font-black text-white shadow-sm transition hover:bg-indigo-400 sm:col-span-1 sm:text-sm"
               >
                 Search
               </button>
@@ -309,25 +302,19 @@ export default async function HomePage() {
                 ) : null}
               </div>
 
-              <section className="rounded-2xl border border-fuchsia-200 bg-gradient-to-r from-slate-900 via-indigo-900 to-fuchsia-800 p-4 text-white shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-black sm:text-lg">
-                      🔥 Trending on GoDesi
-                    </h2>
-                    <p className="text-xs text-white/80">
-                      Check how GoDesi is trending across the web — tap any
-                      hashtag to explore live news &amp; posts.
-                    </p>
-                  </div>
+              <section className="rounded-2xl border border-fuchsia-200 bg-gradient-to-r from-slate-900 via-indigo-900 to-fuchsia-800 p-2.5 text-white shadow-sm sm:p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-black sm:text-base">
+                    🔥 Trending on GoDesi
+                  </h2>
                   <Link
                     href="/trending"
-                    className="whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-900 shadow-sm hover:bg-slate-100"
+                    className="whitespace-nowrap rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-900 shadow-sm hover:bg-slate-100"
                   >
                     Check trending →
                   </Link>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-semibold">
+                <div className="mt-1.5 flex flex-wrap gap-1 text-[11px] font-semibold">
                   {[
                     "#godesi",
                     "#NewYearEve2027",
@@ -343,7 +330,7 @@ export default async function HomePage() {
                     <Link
                       key={tag}
                       href={`/trending?tag=${encodeURIComponent(tag)}`}
-                      className="rounded-full bg-white/15 px-2.5 py-1 text-white hover:bg-white/25"
+                      className="rounded-full bg-white/15 px-2 py-0.5 text-white hover:bg-white/25"
                     >
                       {tag}
                     </Link>
@@ -351,49 +338,47 @@ export default async function HomePage() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/80 via-white to-white p-3 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-black text-slate-900 sm:text-base">
-                      🌍 #{SOCIAL_TAG} — Community Buzz
-                    </h2>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
+              <section className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/80 via-white to-white p-2.5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <h2 className="text-xs font-black text-slate-900 sm:text-sm">
+                    🌍 #{SOCIAL_TAG} — Community Buzz
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-1">
                     <a
                       href={`https://x.com/intent/tweet?text=${encodeURIComponent(
                         `Listing my business on Godesi — the desi directory & marketplace: https://godesi.com #${SOCIAL_TAG}`,
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="whitespace-nowrap rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"
+                      className="whitespace-nowrap rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 hover:bg-indigo-50"
                     >
-                      Post with #{SOCIAL_TAG}
+                      Post #{SOCIAL_TAG}
                     </a>
                     <Link
                       href="/buzz"
-                      className="whitespace-nowrap rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-700"
+                      className="whitespace-nowrap rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm hover:bg-indigo-700"
                     >
-                      Open #{SOCIAL_TAG} buzz →
+                      Open buzz →
                     </Link>
                   </div>
                 </div>
 
                 {buzzLive.length ? (
-                  <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                  <div className="mt-1.5 grid gap-1.5 sm:grid-cols-3">
                     {buzzLive.map((item) => (
                       <Link
                         key={item.id}
                         href="/buzz"
-                        className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 transition hover:border-indigo-300 hover:bg-indigo-50/40"
+                        className="flex min-w-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 transition hover:border-indigo-300 hover:bg-indigo-50/40"
                       >
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px]">
                           {item.icon}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-bold text-slate-900">
+                          <p className="truncate text-[11px] font-bold text-slate-900">
                             {item.title}
                           </p>
-                          <p className="truncate text-[11px] text-slate-500">
+                          <p className="truncate text-[10px] text-slate-500">
                             {item.text}
                           </p>
                         </div>
@@ -402,15 +387,15 @@ export default async function HomePage() {
                   </div>
                 ) : null}
 
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                  <span className="text-slate-500">Follow #{SOCIAL_TAG}:</span>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-semibold">
+                  <span className="text-slate-500">Follow:</span>
                   {Object.entries(HASHTAG_LINKS).map(([platform, href]) => (
                     <a
                       key={platform}
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700 hover:bg-slate-200"
+                      className="rounded-full bg-slate-100 px-1.5 py-0.5 text-slate-700 hover:bg-slate-200"
                     >
                       {PLATFORM_LABELS[platform as keyof typeof PLATFORM_LABELS]}{" "}
                       ↗
@@ -421,13 +406,18 @@ export default async function HomePage() {
 
               {newMembers.length ? (
                 <section>
-                  <SectionHeading
-                    title="Newest members 👋"
-                    href="/people"
-                    linkLabel="All members"
-                    gradient="from-emerald-500 to-teal-500"
-                  />
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <h2 className="inline-block rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-3 py-1 text-sm font-black text-white shadow-sm sm:text-base">
+                      Newest members 👋
+                    </h2>
+                    <Link
+                      href="/people"
+                      className="rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-2.5 py-0.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
+                    >
+                      All members →
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4">
                     {newMembers.map((member, index) => (
                       <div
                         key={member.id}
@@ -447,10 +437,6 @@ export default async function HomePage() {
             </aside>
           </div>
         </div>
-
-        <AcademyPromo />
-
-        <DealsStrip />
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
           <CategoryFeatured />

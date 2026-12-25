@@ -14,13 +14,77 @@ import { listingCategoryCover } from "@/lib/cityCovers";
 export function BusinessTile({
   business,
   premium = false,
+  minimal = false,
 }: {
   business: BusinessListItem;
   /** Adds the paid ribbon and gold frame. */
   premium?: boolean;
+  /** Compact 3-per-row card: picture and business name only, no details. */
+  minimal?: boolean;
 }) {
   const image = business.coverUrl ?? business.logoUrl;
   const href = `/business/${business.slug}`;
+
+  if (minimal) {
+    return (
+      <div
+        className={`group relative flex h-full flex-col overflow-hidden rounded-xl border p-1.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+          premium
+            ? "border-amber-300 bg-gradient-to-b from-amber-50 via-white to-rose-50 ring-1 ring-amber-300"
+            : "border-slate-200 bg-white"
+        }`}
+      >
+        <StaffEditLink
+          href={`/admin/business/${business.slug}`}
+          className="absolute right-1 top-1 z-10 shadow"
+          label="✏️"
+        />
+        <Link href={href} className="flex flex-1 flex-col gap-1.5">
+          <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-slate-800">
+            {image ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={thumbImage(image, 384)}
+                  alt=""
+                  aria-hidden
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-md"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={thumbImage(image, 384)}
+                  alt={`${business.name} — ${business.category} in ${business.city}`}
+                  loading="lazy"
+                  className="relative h-full w-full object-contain"
+                />
+              </>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={
+                  listingCategoryCover(business) ??
+                  "/images/categories/default.jpg"
+                }
+                alt={business.name}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            )}
+            {premium ? (
+              <span className="absolute left-1 top-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wide text-white shadow">
+                Sponsored
+              </span>
+            ) : null}
+          </span>
+          <span className="line-clamp-2 text-center text-xs font-bold leading-tight text-slate-900 group-hover:text-indigo-600">
+            {business.name}
+          </span>
+        </Link>
+      </div>
+    );
+  }
+
   const frame = `group relative flex h-full flex-col overflow-hidden rounded-2xl border p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
     premium
       ? "border-amber-300 bg-gradient-to-b from-amber-50 via-white to-rose-50 shadow-amber-100 ring-2 ring-amber-300"

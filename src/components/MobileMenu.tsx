@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { StripItem } from "@/components/CategoryStrip";
 import { CategoryPicker, type PickerGroup } from "@/components/CategoryPicker";
 import { DraggableMenuTab } from "@/components/DraggableMenuTab";
+import { playPianoNote } from "@/components/DiscoMenuGrid";
 
 export type MenuLink = { href: string; label: string; icon: string };
 
@@ -138,17 +139,24 @@ export function MobileMenu({
           )}
 
           <nav className="grid grid-cols-4 gap-1 px-2 py-2 text-[10px] font-semibold leading-tight sm:grid-cols-6 sm:gap-2 sm:px-4 sm:text-xs">
-            {links.map((item) => (
+            {links.map((item, i) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={close}
-                className="flex flex-col items-center justify-center gap-0.5 rounded-lg bg-slate-900 px-1 py-1 text-center text-white hover:bg-slate-700"
+                onPointerEnter={(e) =>
+                  e.pointerType === "mouse" && playPianoNote(i)
+                }
+                onPointerDown={(e) =>
+                  e.pointerType !== "mouse" && playPianoNote(i)
+                }
+                style={{ "--disco-delay": `${-i * 0.45}s` } as CSSProperties}
+                className="disco-tile flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border-b-2 border-black/25 px-1 py-1 text-center text-white"
               >
                 <span aria-hidden className="text-sm leading-none sm:text-base">
                   {item.icon}
                 </span>
-                {item.label}
+                <span className="line-clamp-2 break-words">{item.label}</span>
               </Link>
             ))}
           </nav>
