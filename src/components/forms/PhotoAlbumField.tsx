@@ -35,7 +35,7 @@ export function PhotoAlbumField({
     >
       <input
         name="albumUrl"
-        type="url"
+        type="text"
         inputMode="url"
         defaultValue={defaultValue}
         placeholder="https://photos.app.goo.gl/..."

@@ -159,7 +159,7 @@ const profileSchema = z.object({
 function readVideoLinks(raw: string | undefined) {
   const links: string[] = [];
   for (const line of (raw ?? "").split(/[\n,]/)) {
-    const link = line.trim();
+    const link = normalizeOptionalUrl(line);
     if (!link || links.includes(link)) continue;
     if (!isSupportedVideoUrl(link)) {
       return { error: `"${link}" is not a YouTube or Vimeo link.` };

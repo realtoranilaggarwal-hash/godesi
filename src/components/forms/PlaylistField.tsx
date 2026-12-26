@@ -35,7 +35,7 @@ export function PlaylistField({
     >
       <input
         name="playlistUrl"
-        type="url"
+        type="text"
         inputMode="url"
         defaultValue={defaultValue}
         placeholder="https://www.youtube.com/@yourchannel or …/playlist?list=..."
