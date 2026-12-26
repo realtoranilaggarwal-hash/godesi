@@ -33,8 +33,9 @@ export default async function EventBlogIndexPage({
   });
   if (!event || event.status !== "APPROVED" || !isNye2027(event.slug)) notFound();
 
-  const featured = NYE_2027_MINI_BLOGS.find((p) => p.featured);
-  const others = NYE_2027_MINI_BLOGS.filter((p) => !p.featured);
+  const platinum = NYE_2027_MINI_BLOGS.find((p) => p.tier === "platinum");
+  const golds = NYE_2027_MINI_BLOGS.filter((p) => p.tier === "gold");
+  const others = NYE_2027_MINI_BLOGS.filter((p) => !p.tier);
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
@@ -50,7 +51,7 @@ export default async function EventBlogIndexPage({
             NYE 2027 Thank You &amp; Spotlight Blog
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Celebrating our sponsors, featured live singer Prakash Parmar, and every community supporter making New Year&apos;s Eve 2027 unforgettable.
+            Celebrating our Platinum &amp; Gold sponsors, featured live singer Prakash Parmar, and every community supporter making New Year&apos;s Eve 2027 unforgettable.
           </p>
         </div>
         <Link
@@ -61,32 +62,67 @@ export default async function EventBlogIndexPage({
         </Link>
       </div>
 
-      {featured ? (
+      {platinum ? (
         <Link
-          href={`/events/${event.slug}/blog/${featured.slug}`}
-          className="mb-8 flex flex-col items-center gap-6 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-[#3a090e] via-[#66121b] to-[#3a090e] p-6 text-white shadow-lg transition hover:scale-[1.005] sm:flex-row"
+          href={`/events/${event.slug}/blog/${platinum.slug}`}
+          className="mb-6 flex flex-col items-center gap-6 rounded-2xl border-2 border-slate-300 bg-gradient-to-r from-[#0b1730] via-[#132952] to-[#0b1730] p-6 text-white shadow-lg transition hover:scale-[1.005] sm:flex-row"
         >
-          <div className="flex shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300 bg-[#fffaf0] px-6 py-4 shadow-md">
+          <div className="flex shrink-0 items-center justify-center rounded-2xl border-2 border-slate-200 bg-white px-6 py-4 shadow-md">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={featured.image}
-              alt={featured.buttonLabel}
+              src={platinum.image}
+              alt={platinum.buttonLabel}
               className="h-24 w-auto max-w-[280px] object-contain"
             />
           </div>
           <div className="min-w-0 flex-1">
-            <span className="inline-block rounded-full bg-amber-300 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#3a090e]">
-              {featured.badge}
+            <span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-slate-900">
+              ★ {platinum.badge}
             </span>
-            <h2 className="mt-2 text-xl font-extrabold text-amber-100 sm:text-2xl">
-              {featured.title}
+            <h2 className="mt-2 text-xl font-extrabold text-white sm:text-2xl">
+              {platinum.title}
             </h2>
-            <p className="mt-2 text-sm text-amber-50/90">{featured.excerpt}</p>
+            <p className="mt-2 text-sm text-slate-200">{platinum.excerpt}</p>
             <span className="mt-3 inline-block text-sm font-bold text-amber-300 underline">
               Read full article →
             </span>
           </div>
         </Link>
+      ) : null}
+
+      {golds.length > 0 ? (
+        <div className="mb-8 grid gap-4 sm:grid-cols-2">
+          {golds.map((gold) => (
+            <Link
+              key={gold.slug}
+              href={`/events/${event.slug}/blog/${gold.slug}`}
+              className="flex flex-col items-center gap-4 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-[#3a090e] via-[#66121b] to-[#3a090e] p-5 text-white shadow-lg transition hover:scale-[1.005] sm:flex-row"
+            >
+              <div className="flex shrink-0 items-center justify-center rounded-2xl border-2 border-amber-300 bg-[#fffaf0] px-4 py-3 shadow-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={gold.image}
+                  alt={gold.buttonLabel}
+                  className="h-20 w-auto max-w-[160px] object-contain"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="inline-block rounded-full bg-amber-300 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#3a090e]">
+                  {gold.badge}
+                </span>
+                <h2 className="mt-2 text-lg font-extrabold text-amber-100">
+                  {gold.buttonLabel}
+                </h2>
+                <p className="mt-1 text-xs text-amber-50/90 line-clamp-3">
+                  {gold.excerpt}
+                </p>
+                <span className="mt-2 inline-block text-xs font-bold text-amber-300 underline">
+                  Read full article →
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
