@@ -10,6 +10,12 @@ export { can } from "@/lib/permissions";
 
 const COOKIE = "godesi_session";
 const MAX_AGE = 60 * 60 * 24 * 30;
+const BLOCKED_EMAIL_DOMAINS = new Set(["godesi.in"]);
+
+export function isBlockedEmail(email: string): boolean {
+  const domain = email.trim().toLowerCase().split("@")[1] ?? "";
+  return BLOCKED_EMAIL_DOMAINS.has(domain) || domain.endsWith(".godesi.in");
+}
 
 function secret() {
   const value = process.env.AUTH_SECRET;
@@ -52,8 +58,8 @@ export async function getCurrentUser(): Promise<User | null> {
     const { payload } = await jwtVerify(token, secret());
     if (!payload.sub) return null;
     const user = await db.user.findUnique({ where: { id: payload.sub } });
-    // A suspended account keeps its content but stops being signed in anywhere.
-    return user?.bannedAt ? null : user;
+    // A suspended or blocked-domain account stops being signed in anywhere.
+    return !user || user.bannedAt || isBlockedEmail(user.email) ? null : user;
   } catch {
     return null;
   }

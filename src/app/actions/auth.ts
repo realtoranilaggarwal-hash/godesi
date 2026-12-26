@@ -10,6 +10,7 @@ import {
   createSession,
   destroySession,
   hashPassword,
+  isBlockedEmail,
   verifyPassword,
 } from "@/lib/auth";
 import type { Role } from "@prisma/client";
@@ -91,13 +92,6 @@ async function signupCode(
   return {
     error: `We couldn't find "${typed}". Check the code or username, or leave the box empty.`,
   };
-}
-
-const BLOCKED_EMAIL_DOMAINS = new Set(["godesi.in"]);
-
-function isBlockedEmail(email: string): boolean {
-  const domain = email.toLowerCase().split("@")[1] ?? "";
-  return BLOCKED_EMAIL_DOMAINS.has(domain) || domain.endsWith(".godesi.in");
 }
 
 export async function signupAction(

@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { createSession, hashPassword } from "@/lib/auth";
+import { createSession, hashPassword, isBlockedEmail } from "@/lib/auth";
 import {
   facebookAuthEnabled,
   fetchFacebookProfile,
@@ -30,6 +30,9 @@ export async function GET(request: Request) {
   const profile = await fetchFacebookProfile(code);
   if (!profile) {
     return NextResponse.redirect(new URL("/login?error=facebook-email", url));
+  }
+  if (isBlockedEmail(profile.email)) {
+    return NextResponse.redirect(new URL("/login?error=suspended", url));
   }
 
   const existing = await db.user.findUnique({ where: { email: profile.email } });
