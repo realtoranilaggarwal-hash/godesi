@@ -284,7 +284,7 @@ export async function importSource(source: Source): Promise<WireResult> {
         id: true,
         claimedAt: true,
         _count: {
-          select: { tiers: { where: { hidden: false, kind: "TICKET" } } },
+          select: { tiers: { where: { kind: "TICKET" } } },
         },
       },
     });
