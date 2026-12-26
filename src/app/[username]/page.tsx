@@ -112,7 +112,7 @@ export default async function PublicProfilePage({
     wallet(user.id),
     cachedCurrentUser(),
   ]);
-  const [bricks, wallBlocks] = await Promise.all([
+  const [bricks, wallBlocks, sponsorships, activeBannerCount] = await Promise.all([
     db.wallBlock.findMany({
       where: { advertiserId: user.id, status: "ACTIVE" },
       orderBy: { createdAt: "asc" },
@@ -128,7 +128,26 @@ export default async function PublicProfilePage({
       },
     }),
     pixelWallBlocks(),
+    user.business?.slug
+      ? db.eventSponsor.findMany({
+          where: {
+            status: "APPROVED",
+            business: { slug: user.business.slug },
+          },
+          orderBy: { sortOrder: "asc" },
+          take: 6,
+          select: {
+            id: true,
+            message: true,
+            event: { select: { slug: true, title: true } },
+          },
+        })
+      : Promise.resolve([]),
+    db.banner.count({
+      where: { advertiserId: user.id, active: true },
+    }),
   ]);
+  const totalBricksOwned = bricks.reduce((sum, b) => sum + (b.w * b.h) / 100, 0);
   const facts = profileFactsList(user.profileFacts);
   const viewerFreeBlock = viewer
     ? !!(await db.adOrder.findFirst({
@@ -402,44 +421,69 @@ export default async function PublicProfilePage({
             </Card>
           ) : null}
 
-          {bricks.length ? (
-            <Card className="bg-gradient-to-r from-amber-50 to-rose-50">
-              <h2 className="text-lg font-bold">
-                🧱 Wall of Fame — owns{" "}
-                {bricks
-                  .reduce((sum, b) => sum + (b.w * b.h) / 100, 0)
-                  .toLocaleString()}{" "}
-                desi{" "}
-                {bricks.reduce((sum, b) => sum + b.w * b.h, 0) / 100 === 1
-                  ? "brick"
-                  : "bricks"}
+          {sponsorships.length || bricks.length || activeBannerCount > 0 || plan !== "FREE" ? (
+            <Card className="border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50">
+              <h2 className="text-lg font-bold text-slate-900">
+                🏆 Sponsorship, Wall of Fame Bricks &amp; Packages
               </h2>
-              <ul className="mt-2 space-y-2 text-sm">
-                {bricks.map((block) => (
-                  <li
-                    key={block.id}
-                    className="flex flex-wrap items-center gap-2"
+              <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
+                {sponsorships.map((sp) => (
+                  <Link
+                    key={sp.id}
+                    href={`/events/${sp.event.slug}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-1 text-white shadow-sm hover:brightness-105"
                   >
-                    <a
-                      href={block.linkUrl}
-                      target="_blank"
-                      rel="noreferrer nofollow"
-                      className="font-semibold text-indigo-700 underline"
-                    >
-                      {block.title}
-                    </a>
-                    <span className="text-xs text-slate-500">
-                      row {block.y / 10 + 1} · col {block.x / 10 + 1} from
-                      the left · {block.clicks.toLocaleString()} clicks
-                    </span>
-                  </li>
+                    ⭐ {sp.message || `Official Sponsor · ${sp.event.title}`}
+                  </Link>
                 ))}
-              </ul>
+                {plan !== "FREE" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-3 py-1 text-indigo-900">
+                    💎 {plan} Member
+                  </span>
+                ) : null}
+                {activeBannerCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-emerald-900">
+                    📣 {activeBannerCount} active GoDesi{" "}
+                    {activeBannerCount === 1 ? "banner" : "banners"}
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-amber-950">
+                  🧱 {totalBricksOwned.toLocaleString()} lifetime Wall of Fame{" "}
+                  {totalBricksOwned === 1 ? "brick" : "bricks"}
+                </span>
+              </div>
+              {bricks.length ? (
+                <ul className="mt-3 space-y-2 text-sm">
+                  {bricks.map((block) => (
+                    <li
+                      key={block.id}
+                      className="flex flex-wrap items-center gap-2"
+                    >
+                      <a
+                        href={block.linkUrl}
+                        target="_blank"
+                        rel="noreferrer nofollow"
+                        className="font-semibold text-indigo-700 underline"
+                      >
+                        {block.title}
+                      </a>
+                      <span className="text-xs text-slate-500">
+                        row {block.y / 10 + 1} · col {block.x / 10 + 1} from
+                        the left · {block.clicks.toLocaleString()} clicks
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-xs text-slate-600">
+                  Paid sponsors and advertisers automatically earn lifetime Wall of Fame bricks once payment clears — the larger the banner you want on the Wall, the more bricks you own.
+                </p>
+              )}
               <Link
                 href="/walloffame"
                 className="mt-3 inline-block text-sm font-bold text-amber-700 underline"
               >
-                See them on the wall →
+                {bricks.length ? "See them on the Wall of Fame →" : "Explore the Wall of Fame →"}
               </Link>
             </Card>
           ) : null}
