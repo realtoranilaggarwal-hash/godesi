@@ -482,7 +482,10 @@ export default async function EventPage({
     event.liveUrl && (!event.liveTicketOnly || hasSeat) ? event.liveUrl : null;
   // Imported from someone else's public calendar: we list it and send people to
   // the organiser. Godesi sells no seats for it, so the booking box would lie.
-  const imported = event.sourceId !== null;
+  const imported =
+    event.sourceId !== null &&
+    !event.claimedAt &&
+    !event.tiers.some((tier) => !tier.hidden && tier.kind === "TICKET");
   const left = seatsLeft(event);
   const [venmoQr, zelleQr] = await Promise.all([
     venmoQrDataUrl(event.venmoHandle),

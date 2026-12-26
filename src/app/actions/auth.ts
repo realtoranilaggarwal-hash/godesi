@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { verifyRecaptcha } from "@/lib/recaptcha";
@@ -198,6 +199,7 @@ export async function signupAction(
   } catch (error) {
     return fieldError(error);
   }
+  revalidatePath("/", "layout");
   redirect(target);
 }
 
@@ -233,10 +235,12 @@ export async function loginAction(
   } catch (error) {
     return fieldError(error);
   }
+  revalidatePath("/", "layout");
   redirect(target);
 }
 
 export async function logoutAction() {
   destroySession();
+  revalidatePath("/", "layout");
   redirect("/");
 }
