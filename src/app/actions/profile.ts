@@ -329,6 +329,16 @@ export async function claimHandleAction(
  */
 export async function saveProfileQuizAction(input: Record<string, string>) {
   const user = await requireUser();
+  const existing =
+    user.profileFacts && typeof user.profileFacts === "object"
+      ? (user.profileFacts as Record<string, unknown>)
+      : {};
+  const preserved: Record<string, string> = {};
+  for (const key of ["birthMonth", "googlePhotosUrl"] as const) {
+    if (typeof existing[key] === "string" && existing[key].trim()) {
+      preserved[key] = existing[key];
+    }
+  }
   const clean: Record<string, string> = {};
   for (const question of PROFILE_QUESTIONS) {
     const value = (input?.[question.key] ?? "").trim().slice(0, 200);
@@ -336,7 +346,7 @@ export async function saveProfileQuizAction(input: Record<string, string>) {
   }
   await db.user.update({
     where: { id: user.id },
-    data: { profileFacts: clean },
+    data: { profileFacts: { ...preserved, ...clean } },
   });
   revalidatePath("/start");
   revalidatePath("/dashboard/me");
