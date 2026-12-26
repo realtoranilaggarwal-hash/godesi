@@ -15,6 +15,10 @@ import { pointValues, wallet } from "@/lib/rewardsQueries";
 import { togglePersonalProfileVisibilityAction } from "@/app/actions/profile";
 import { LifePartnerGuide } from "@/components/LifePartnerGuide";
 import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
+import {
+  extractBirthMonth,
+  extractGooglePhotosUrl,
+} from "@/lib/birthMonthProfile";
 import { upcomingSinglesMingleEvents } from "@/lib/singlesEvents";
 
 export const dynamic = "force-dynamic";
@@ -174,6 +178,8 @@ export default async function PersonalProfilePage() {
               languages: user.languages,
               videoUrls: user.videoUrls,
               playlistUrl: user.playlistUrl,
+              googlePhotosUrl: extractGooglePhotosUrl(user.profileFacts),
+              birthMonth: extractBirthMonth(user.profileFacts),
               openToWork: user.openToWork,
               personalProfileHidden: user.personalProfileHidden,
               whatsappNumber: user.whatsappNumber,

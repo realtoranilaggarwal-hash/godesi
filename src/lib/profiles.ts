@@ -251,6 +251,7 @@ export async function publicProfile(username: string) {
           city: true,
           category: true,
           logoUrl: true,
+          websiteUrl: true,
           status: true,
         },
       },

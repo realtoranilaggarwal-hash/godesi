@@ -21,6 +21,7 @@ import { isSupportedVideoUrl } from "@/lib/video";
 import { channelToPlaylistLink, isPlaylistLink } from "@/lib/youtubePlaylist";
 import { institutionSlug, MIN_YEAR } from "@/lib/alumni";
 import { PROFILE_QUESTIONS } from "@/lib/profileQuiz";
+import { normalizeBirthMonth } from "@/lib/birthMonthProfile";
 
 const optionalUrl = z
   .string()
@@ -108,6 +109,41 @@ export async function savePersonalProfileAction(
       };
     }
 
+    const googlePhotosParsed = optionalUrl.safeParse(value("googlePhotosUrl"));
+    if (!googlePhotosParsed.success) {
+      return {
+        error: `Google Photos album: ${googlePhotosParsed.error.issues[0].message}`,
+      };
+    }
+    const googlePhotosUrl = googlePhotosParsed.data ?? null;
+    if (googlePhotosUrl) {
+      const host = new URL(googlePhotosUrl).hostname.toLowerCase();
+      const allowedHost =
+        host === "photos.app.goo.gl" ||
+        host === "photos.google.com" ||
+        host.endsWith(".photos.google.com");
+      if (!allowedHost) {
+        return {
+          error:
+            "Google Photos album link must be from photos.app.goo.gl or photos.google.com.",
+        };
+      }
+    }
+
+    const rawBirthMonth = value("birthMonth").trim();
+    const birthMonth = rawBirthMonth ? normalizeBirthMonth(rawBirthMonth) : null;
+    if (rawBirthMonth && !birthMonth) {
+      return { error: "Please select a valid birth month." };
+    }
+    const existingFacts =
+      user.profileFacts && typeof user.profileFacts === "object"
+        ? { ...(user.profileFacts as Record<string, unknown>) }
+        : {};
+    if (birthMonth) existingFacts.birthMonth = birthMonth;
+    else delete existingFacts.birthMonth;
+    if (googlePhotosUrl) existingFacts.googlePhotosUrl = googlePhotosUrl;
+    else delete existingFacts.googlePhotosUrl;
+
     const username = normalizeUsername(parsed.data.username);
     const invalid = usernameError(username);
     if (invalid) return { error: invalid };
@@ -178,6 +214,7 @@ export async function savePersonalProfileAction(
           languages: splitTags(value("languages"), 10),
           videoUrls,
           playlistUrl: playlistUrl || null,
+          profileFacts: existingFacts as Record<string, string>,
           avatarUrl: parsed.data.avatarUrl ?? null,
           ...socials,
         },

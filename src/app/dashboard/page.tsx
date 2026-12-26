@@ -16,6 +16,7 @@ import {
   PersonalProfileChoice,
 } from "@/components/BusinessProfileGuide";
 import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
+import { extractBirthMonth } from "@/lib/birthMonthProfile";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Dashboard" };
@@ -193,6 +194,20 @@ export default async function DashboardPage({
       )}
 
       <BecomeEliteGuide eliteSlug={eliteEntry?.slug} username={user.username} />
+
+      {!extractBirthMonth(user.profileFacts) ? (
+        <Link
+          href="/dashboard/me#birth-month"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-purple-200 bg-purple-50 px-4 py-3 text-sm text-purple-950 hover:bg-purple-100"
+        >
+          <span>
+            <b>🎂 Add your birth month for your personality &amp; daily horoscope.</b>{" "}
+            Pick the month you were born and we&apos;ll automatically show your
+            nature &amp; updated daily horoscope on your profile.
+          </span>
+          <span className="font-black text-purple-800">Add birth month →</span>
+        </Link>
+      ) : null}
 
       {brick && !brick.picked ? (
         <Link
