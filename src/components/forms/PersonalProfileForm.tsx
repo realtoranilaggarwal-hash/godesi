@@ -16,6 +16,7 @@ import { FormError } from "@/components/forms/FormError";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { PlaylistField } from "@/components/forms/PlaylistField";
 import { MEDIA_UPGRADE_HREF, MEDIA_UPGRADE_PRICE_USD } from "@/lib/plans";
+import { BIRTH_MONTHS } from "@/lib/birthMonthProfile";
 import { DIAL_CODE_HINT } from "@/lib/dialCodes";
 import { FormSuccess } from "@/components/forms/FormSuccess";
 
@@ -33,6 +34,8 @@ export type PersonalProfileValues = {
   languages: string[];
   videoUrls: string[];
   playlistUrl: string | null;
+  googlePhotosUrl: string | null;
+  birthMonth: string | null;
   openToWork: boolean;
   personalProfileHidden: boolean;
   whatsappNumber: string | null;
@@ -256,6 +259,25 @@ export function PersonalProfileForm({
         </Field>
       </div>
 
+      <Field
+        label="🎂 Birth month (optional — unlocks your personality & daily horoscope)"
+        hint="Pick your birth month so your profile automatically shows your nature & updated daily horoscope."
+      >
+        <select
+          id="birth-month"
+          name="birthMonth"
+          defaultValue={profile.birthMonth ?? ""}
+          className={inputClass}
+        >
+          <option value="">Select your birth month…</option>
+          {BIRTH_MONTHS.map((month) => (
+            <option key={month} value={month}>
+              {month}
+            </option>
+          ))}
+        </select>
+      </Field>
+
       <PlaylistField
         defaultValue={profile.playlistUrl ?? ""}
         hint={
@@ -267,13 +289,42 @@ export function PersonalProfileForm({
                 href={MEDIA_UPGRADE_HREF}
                 className="font-semibold text-indigo-700 underline"
               >
-                Upgrade to Featured (${MEDIA_UPGRADE_PRICE_USD} a year) to show
-                the whole playlist →
+                Upgrade to Pro / Featured (${MEDIA_UPGRADE_PRICE_USD}/yr) to
+                show your full YouTube playlist &amp; Google Photos album →
               </Link>
             </>
           ) : undefined
         }
       />
+
+      <Field
+        label="📸 Google Photos album link"
+        hint={
+          playlistVideoLimit !== null ? (
+            <>
+              Share a public Google Photos album link (e.g.{" "}
+              <code>https://photos.app.goo.gl/...</code>).{" "}
+              <Link
+                href={MEDIA_UPGRADE_HREF}
+                className="font-semibold text-indigo-700 underline"
+              >
+                Upgrade to Pro to display your live photo gallery on your
+                profile →
+              </Link>
+            </>
+          ) : (
+            "Paste a shared Google Photos album link (e.g. https://photos.app.goo.gl/...) to show your live photo gallery on your profile."
+          )
+        }
+      >
+        <input
+          name="googlePhotosUrl"
+          type="url"
+          placeholder="https://photos.app.goo.gl/..."
+          defaultValue={profile.googlePhotosUrl ?? ""}
+          className={inputClass}
+        />
+      </Field>
 
       <Field
         label="Videos"

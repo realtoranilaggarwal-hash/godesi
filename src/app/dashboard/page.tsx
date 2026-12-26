@@ -15,6 +15,8 @@ import {
   BusinessProfileGuide,
   PersonalProfileChoice,
 } from "@/components/BusinessProfileGuide";
+import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
+import { extractBirthMonth } from "@/lib/birthMonthProfile";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Dashboard" };
@@ -43,7 +45,7 @@ export default async function DashboardPage({
     where: { ownerId: user.id },
   });
 
-  const [balance, eventCount, leadCount, adCount, brick, completion] =
+  const [balance, eventCount, leadCount, adCount, brick, completion, eliteEntry] =
     await Promise.all([
       wallet(user.id),
       db.event.count({ where: { organizerId: user.id } }),
@@ -51,6 +53,11 @@ export default async function DashboardPage({
       db.banner.count({ where: { advertiserId: user.id } }),
       founderBrick(user.id),
       profileCompletion(user.id),
+      db.eliteEntry.findFirst({
+        where: { userId: user.id, status: "PUBLISHED" },
+        orderBy: [{ rankCents: "desc" }, { publishedAt: "desc" }],
+        select: { slug: true },
+      }),
     ]);
 
   const manage: Box[] = [
@@ -185,6 +192,22 @@ export default async function DashboardPage({
           hidden={user.personalProfileHidden}
         />
       )}
+
+      <BecomeEliteGuide eliteSlug={eliteEntry?.slug} username={user.username} />
+
+      {!extractBirthMonth(user.profileFacts) ? (
+        <Link
+          href="/dashboard/me#birth-month"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-purple-200 bg-purple-50 px-4 py-3 text-sm text-purple-950 hover:bg-purple-100"
+        >
+          <span>
+            <b>🎂 Add your birth month for your personality &amp; daily horoscope.</b>{" "}
+            Pick the month you were born and we&apos;ll automatically show your
+            nature &amp; updated daily horoscope on your profile.
+          </span>
+          <span className="font-black text-purple-800">Add birth month →</span>
+        </Link>
+      ) : null}
 
       {brick && !brick.picked ? (
         <Link

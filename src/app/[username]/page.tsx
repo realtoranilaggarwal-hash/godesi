@@ -9,6 +9,7 @@ import {
   RESERVED_USERNAMES,
 } from "@/lib/profiles";
 import {
+  albumPhotoLimit,
   effectivePlan,
   playlistVideoLimit,
   showsAlbumAndPlaylist,
@@ -21,6 +22,14 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { Badge, Card, Stars } from "@/components/ui";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
+import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
+import { dailySky, readingFor } from "@/lib/horoscope";
+import {
+  birthMonthTrait,
+  didYouKnowForProfile,
+  extractBirthMonth,
+  extractGooglePhotosUrl,
+} from "@/lib/birthMonthProfile";
 import { LatestNews } from "@/components/LatestNews";
 import { NewsRadioCard } from "@/components/NewsRadioCard";
 import { DesiRadioPickerCard } from "@/components/QuickRadioPicker";
@@ -53,6 +62,7 @@ import { thumbImage } from "@/lib/proxyImage";
 import { metaDescription, pageTitle } from "@/lib/seo";
 import { TrackVisit } from "@/components/TrackVisit";
 import { BusinessProfileGuide } from "@/components/BusinessProfileGuide";
+import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
 import { MemberEbookShelf } from "@/components/MemberEbookShelf";
 import { freePickUsed } from "@/app/actions/memberEbook";
 import { memberEbookKey, memberEbooksFor } from "@/lib/memberEbooks";
@@ -96,6 +106,7 @@ export default async function PublicProfilePage({
   if (!profile) notFound();
 
   const { user, events, leads, reviews, listings, gigs, clubs } = profile;
+  const elite = user.eliteEntries?.[0] ?? null;
   if (user.personalProfileHidden) {
     const visitor = await cachedCurrentUser();
     if (visitor?.id !== user.id && !(visitor && isStaff(visitor))) {
@@ -110,7 +121,35 @@ export default async function PublicProfilePage({
     wallet(user.id),
     cachedCurrentUser(),
   ]);
-  const [bricks, wallBlocks] = await Promise.all([
+  const now = new Date();
+  const GENERIC_BANNER_HOSTS = new Set([
+    "godesi.com",
+    "facebook.com",
+    "instagram.com",
+    "linkedin.com",
+    "youtube.com",
+    "youtu.be",
+    "twitter.com",
+    "x.com",
+    "tiktok.com",
+    "linktr.ee",
+  ]);
+  const businessHost = (() => {
+    const raw = user.business?.websiteUrl;
+    if (!raw) return null;
+    try {
+      const host = new URL(
+        raw.startsWith("http") ? raw : `https://${raw}`,
+      ).hostname
+        .toLowerCase()
+        .replace(/^www\./, "");
+      if (!host || GENERIC_BANNER_HOSTS.has(host)) return null;
+      return host;
+    } catch {
+      return null;
+    }
+  })();
+  const [bricks, wallBlocks, sponsorships, userBanners] = await Promise.all([
     db.wallBlock.findMany({
       where: { advertiserId: user.id, status: "ACTIVE" },
       orderBy: { createdAt: "asc" },
@@ -126,7 +165,70 @@ export default async function PublicProfilePage({
       },
     }),
     pixelWallBlocks(),
+    user.business?.slug
+      ? db.eventSponsor.findMany({
+          where: {
+            status: "APPROVED",
+            business: { slug: user.business.slug },
+            event: { status: "APPROVED" },
+          },
+          orderBy: { sortOrder: "asc" },
+          take: 6,
+          select: {
+            id: true,
+            offer: true,
+            event: { select: { slug: true, title: true } },
+          },
+        })
+      : Promise.resolve([]),
+    db.banner.findMany({
+      where: {
+        active: true,
+        status: "ACTIVE",
+        AND: [
+          {
+            OR: [
+              { advertiserId: user.id },
+              ...(businessHost
+                ? [{ linkUrl: { contains: businessHost, mode: "insensitive" as const } }]
+                : []),
+            ],
+          },
+          { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+          { OR: [{ endsAt: null }, { endsAt: { gte: now } }] },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+      take: 16,
+      select: {
+        id: true,
+        title: true,
+        imageUrl: true,
+        linkUrl: true,
+        slot: true,
+        advertiserId: true,
+        impressions: true,
+        impressionCap: true,
+      },
+    }),
   ]);
+  const liveBanners = userBanners.filter((b) => {
+    if (b.impressionCap !== null && b.impressions >= b.impressionCap) {
+      return false;
+    }
+    if (b.advertiserId === user.id) return true;
+    if (!businessHost) return false;
+    try {
+      const linkHost = new URL(b.linkUrl).hostname
+        .toLowerCase()
+        .replace(/^www\./, "");
+      return linkHost === businessHost || linkHost.endsWith(`.${businessHost}`);
+    } catch {
+      return false;
+    }
+  });
+  const activeBannerCount = liveBanners.length;
+  const totalBricksOwned = bricks.reduce((sum, b) => sum + (b.w * b.h) / 100, 0);
   const facts = profileFactsList(user.profileFacts);
   const viewerFreeBlock = viewer
     ? !!(await db.adOrder.findFirst({
@@ -161,10 +263,19 @@ export default async function PublicProfilePage({
         ])
       : [false, new Set<string>()];
   const plan = effectivePlan(user);
+  const birthMonth = extractBirthMonth(user.profileFacts);
+  const birthTrait = birthMonth ? birthMonthTrait(birthMonth) : null;
+  const birthHoroscope = birthTrait
+    ? readingFor(birthTrait.signIndex, dailySky())
+    : null;
+  const didYouKnow = didYouKnowForProfile(user.name, birthMonth);
+  const savedGooglePhotosUrl = extractGooglePhotosUrl(user.profileFacts);
+  const canShowMedia = showsAlbumAndPlaylist(user);
+  const googlePhotosUrl = canShowMedia ? savedGooglePhotosUrl : null;
   const playlistUrl = visibleMediaLink(
     user.playlistUrl,
     user.keptPlaylistUrl,
-    showsAlbumAndPlaylist(user),
+    canShowMedia,
   );
   const shareUrl = `${siteUrl()}/${user.username}`;
   const activity =
@@ -231,22 +342,38 @@ export default async function PublicProfilePage({
           hidden={user.personalProfileHidden}
         />
       ) : null}
+      {isOwner && !elite ? (
+        <BecomeEliteGuide username={user.username} compact />
+      ) : null}
       <Card className="overflow-hidden !p-0">
         <div className="h-2 bg-gradient-to-r from-orange-400 via-rose-500 to-fuchsia-600" />
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-start gap-4">
-            {user.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={user.avatarUrl}
-                alt={user.name}
-                className="h-20 w-20 shrink-0 rounded-full border-4 border-white object-cover shadow sm:h-24 sm:w-24"
-              />
-            ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-3xl font-black text-white shadow sm:h-24 sm:w-24">
-                {user.name.slice(0, 1).toUpperCase()}
-              </div>
-            )}
+            <div className="relative shrink-0">
+              {user.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={user.avatarUrl}
+                  alt={user.name}
+                  className={`h-20 w-20 rounded-full border-4 border-white object-cover shadow sm:h-24 sm:w-24 ${elite ? "ring-4 ring-amber-400" : ""}`}
+                />
+              ) : (
+                <div
+                  className={`flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-3xl font-black text-white shadow sm:h-24 sm:w-24 ${elite ? "ring-4 ring-amber-400" : ""}`}
+                >
+                  {user.name.slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              {elite ? (
+                <Link
+                  href={`/desi-elite/${elite.slug}`}
+                  title="GoDesi Elite · Desi Who's Who"
+                  className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-amber-400 to-rose-500 text-base shadow-md transition hover:scale-110"
+                >
+                  ⭐
+                </Link>
+              ) : null}
+            </div>
             <div className="min-w-0">
               <h1 className="text-2xl font-black text-slate-900">
                 {properName(user.name)}
@@ -257,7 +384,19 @@ export default async function PublicProfilePage({
                 </p>
               ) : null}
               <p className="text-sm text-slate-500">@{user.username}</p>
+              <p className="mt-1.5 rounded-xl bg-amber-50/90 px-3 py-1.5 text-xs font-medium text-amber-950 ring-1 ring-amber-200/80">
+                <span className="font-black text-amber-700">✨ Did you know?</span>{" "}
+                {didYouKnow}
+              </p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
+                {elite ? (
+                  <Link
+                    href={`/desi-elite/${elite.slug}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-0.5 text-xs font-black text-white shadow-sm hover:brightness-105"
+                  >
+                    ⭐ GoDesi Elite · Desi Who&apos;s Who →
+                  </Link>
+                ) : null}
                 <span title="Members can hide their personal profile on GoDesi and show only their business.">
                   <Badge tone="amber">👤 Personal profile</Badge>
                 </span>
@@ -376,47 +515,168 @@ export default async function PublicProfilePage({
             </Card>
           ) : null}
 
-          {bricks.length ? (
-            <Card className="bg-gradient-to-r from-amber-50 to-rose-50">
-              <h2 className="text-lg font-bold">
-                🧱 Wall of Fame — owns{" "}
-                {bricks
-                  .reduce((sum, b) => sum + (b.w * b.h) / 100, 0)
-                  .toLocaleString()}{" "}
-                desi{" "}
-                {bricks.reduce((sum, b) => sum + b.w * b.h, 0) / 100 === 1
-                  ? "brick"
-                  : "bricks"}
+          {sponsorships.length || bricks.length || activeBannerCount > 0 || plan !== "FREE" ? (
+            <Card className="border-amber-200 bg-gradient-to-r from-amber-50 to-rose-50">
+              <h2 className="text-lg font-bold text-slate-900">
+                🏆 Sponsorship, Wall of Fame Bricks &amp; Packages
               </h2>
-              <ul className="mt-2 space-y-2 text-sm">
-                {bricks.map((block) => (
-                  <li
-                    key={block.id}
-                    className="flex flex-wrap items-center gap-2"
+              <div className="mt-2 flex flex-wrap gap-2 text-xs font-bold">
+                {sponsorships.map((sp) => (
+                  <Link
+                    key={sp.id}
+                    href={`/events/${sp.event.slug}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-1 text-white shadow-sm hover:brightness-105"
                   >
-                    <a
-                      href={block.linkUrl}
-                      target="_blank"
-                      rel="noreferrer nofollow"
-                      className="font-semibold text-indigo-700 underline"
-                    >
-                      {block.title}
-                    </a>
-                    <span className="text-xs text-slate-500">
-                      row {block.y / 10 + 1} · col {block.x / 10 + 1} from
-                      the left · {block.clicks.toLocaleString()} clicks
-                    </span>
-                  </li>
+                    ⭐ {sp.offer ? `${sp.offer} · ${sp.event.title}` : `Official Sponsor · ${sp.event.title}`}
+                  </Link>
                 ))}
-              </ul>
+                {plan !== "FREE" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-3 py-1 text-indigo-900">
+                    💎 {plan} Member
+                  </span>
+                ) : null}
+                {activeBannerCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-emerald-900">
+                    📣 {activeBannerCount} active GoDesi{" "}
+                    {activeBannerCount === 1 ? "banner" : "banners"}
+                  </span>
+                ) : null}
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-amber-950">
+                  🧱 {totalBricksOwned.toLocaleString()} lifetime Wall of Fame{" "}
+                  {totalBricksOwned === 1 ? "brick" : "bricks"}
+                </span>
+              </div>
+              {bricks.length ? (
+                <ul className="mt-3 space-y-2 text-sm">
+                  {bricks.map((block) => (
+                    <li
+                      key={block.id}
+                      className="flex flex-wrap items-center gap-2"
+                    >
+                      <a
+                        href={block.linkUrl}
+                        target="_blank"
+                        rel="noreferrer nofollow"
+                        className="font-semibold text-indigo-700 underline"
+                      >
+                        {block.title}
+                      </a>
+                      <span className="text-xs text-slate-500">
+                        row {block.y / 10 + 1} · col {block.x / 10 + 1} from
+                        the left · {block.clicks.toLocaleString()} clicks
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-xs text-slate-600">
+                  Paid sponsors and advertisers automatically earn lifetime Wall of Fame bricks once payment clears — the larger the banner you want on the Wall, the more bricks you own.
+                </p>
+              )}
               <Link
                 href="/walloffame"
                 className="mt-3 inline-block text-sm font-bold text-amber-700 underline"
               >
-                See them on the wall →
+                {bricks.length ? "See them on the Wall of Fame →" : "Explore the Wall of Fame →"}
               </Link>
             </Card>
           ) : null}
+
+          {liveBanners.length > 0 ? (
+            <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-amber-50/60">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  📣 Custom Banners Designed on GoDesi ({liveBanners.length})
+                </h2>
+                <a
+                  href="tel:+17328778585"
+                  className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                >
+                  📞 Call (732) 877-8585 for Banners
+                </a>
+              </div>
+              <p className="mt-1 text-xs text-slate-600">
+                Official banners designed &amp; running across GoDesi and our
+                partner network for {user.business?.name ?? user.name}.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {liveBanners.map((banner) => (
+                  <a
+                    key={banner.id}
+                    href={banner.linkUrl}
+                    target="_blank"
+                    rel="noreferrer nofollow"
+                    className="group overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition hover:border-emerald-400"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-1.5 text-[11px]">
+                      <span className="truncate font-bold text-slate-800 group-hover:text-emerald-700">
+                        {banner.title}
+                      </span>
+                      <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 font-semibold uppercase tracking-wide text-slate-600">
+                        {banner.slot}
+                      </span>
+                    </div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={banner.imageUrl}
+                      alt={banner.title}
+                      loading="lazy"
+                      className="max-h-40 w-full rounded-lg bg-slate-50 object-contain"
+                    />
+                  </a>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-950">
+                <span>
+                  <strong>Want custom banners &amp; marketing like this for your business?</strong>{" "}
+                  Call GoDesi Customer Support at{" "}
+                  <a href="tel:+17328778585" className="font-black underline">
+                    (732) 877-8585
+                  </a>{" "}
+                  to get designed banners &amp; 14-site marketing.
+                </span>
+                <Link
+                  href="/advertise"
+                  className="font-bold text-emerald-800 underline"
+                >
+                  Advertising options →
+                </Link>
+              </div>
+            </Card>
+          ) : (
+            <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-teal-50">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-black text-emerald-950">
+                    📣 Get Custom-Designed Banners &amp; Marketing on GoDesi
+                  </p>
+                  <p className="mt-0.5 text-xs text-emerald-900">
+                    Stand out across GoDesi and our 14-site South Asian network
+                    with professionally designed banners and lifetime Wall of
+                    Fame bricks. Call Customer Support at{" "}
+                    <a href="tel:+17328778585" className="font-black underline">
+                      (732) 877-8585
+                    </a>{" "}
+                    for banners &amp; marketing.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href="tel:+17328778585"
+                    className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                  >
+                    📞 Call (732) 877-8585
+                  </a>
+                  <Link
+                    href="/advertise"
+                    className="rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                  >
+                    See Packages →
+                  </Link>
+                </div>
+              </div>
+            </Card>
+          )}
 
           {user.lookingFor ? (
             <Card className="bg-gradient-to-r from-amber-50 to-rose-50">
@@ -475,6 +735,59 @@ export default async function PublicProfilePage({
             </Card>
           ) : null}
 
+          {birthTrait && birthHoroscope ? (
+            <Card className="border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  {birthTrait.emoji} Born in {birthTrait.month} · {birthTrait.signName} Nature &amp; Today&apos;s Horoscope
+                </h2>
+                <Link
+                  href={`/astrology/horoscope/${birthTrait.signSlug}`}
+                  className="text-xs font-bold text-indigo-700 underline"
+                >
+                  Full {birthTrait.signName} horoscope →
+                </Link>
+              </div>
+              <p className="mt-2 text-sm font-bold text-indigo-900">
+                {birthTrait.natureTitle}
+              </p>
+              <p className="mt-1 text-sm text-slate-700">
+                {birthTrait.natureSummary}
+              </p>
+              <div className="mt-3 rounded-xl border border-indigo-200/80 bg-white/80 p-3 text-sm">
+                <p className="text-xs font-black uppercase tracking-wide text-purple-700">
+                  🌙 Today&apos;s Updated Horoscope — {birthHoroscope.headline}
+                </p>
+                <p className="mt-1 text-slate-700">{birthHoroscope.text}</p>
+                <p className="mt-1.5 text-xs text-slate-600">
+                  <strong className="text-emerald-700">Good for:</strong>{" "}
+                  {birthHoroscope.goodFor} ·{" "}
+                  <strong className="text-amber-700">Go easy on:</strong>{" "}
+                  {birthHoroscope.goEasy}
+                </p>
+              </div>
+            </Card>
+          ) : isOwner ? (
+            <Card className="border-purple-200 bg-gradient-to-r from-purple-50 via-white to-indigo-50">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-black text-purple-950">
+                    🎂 Add your birth month for your personality &amp; daily horoscope
+                  </p>
+                  <p className="text-xs text-purple-900/80">
+                    Pick which month you were born and your GoDesi profile will automatically show your nature and an updated daily horoscope.
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard/me#birth-month"
+                  className="rounded-xl bg-purple-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-purple-700"
+                >
+                  Add Birth Month →
+                </Link>
+              </div>
+            </Card>
+          ) : null}
+
           {playlistUrl ? (
             <PlaylistGallery
               url={playlistUrl}
@@ -490,6 +803,55 @@ export default async function PublicProfilePage({
               🔒 Your YouTube playlist is saved but hidden on the Free plan. Go
               Pro to show it to everyone →
             </Link>
+          ) : null}
+
+          {googlePhotosUrl ? (
+            <PhotoAlbumGallery
+              url={googlePhotosUrl}
+              heading={`${user.name}'s Photos`}
+              limit={albumPhotoLimit(user) ?? undefined}
+            />
+          ) : isOwner && savedGooglePhotosUrl ? (
+            <Link
+              href="/pricing"
+              className="block rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+            >
+              🔒 Your Google Photos album is saved but hidden on the Free plan.
+              Upgrade to Pro to show your live photo gallery →
+            </Link>
+          ) : null}
+
+          {isOwner && (!user.playlistUrl || !savedGooglePhotosUrl) ? (
+            <Card className="border-indigo-200 bg-indigo-50/70">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-indigo-950">
+                    🎬 Showcase your YouTube Playlist &amp; Google Photos Album
+                  </p>
+                  <p className="text-xs text-indigo-900">
+                    {canShowMedia
+                      ? "Your plan supports full live YouTube playlists and Google Photos albums right on your personal profile — add your links anytime."
+                      : "Have a YouTube playlist or Google Photos album? Add your links in My Profile and upgrade to Pro to display them live on your page."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href="/dashboard/me"
+                    className="rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+                  >
+                    + Add Links
+                  </Link>
+                  {!canShowMedia ? (
+                    <Link
+                      href="/pricing"
+                      className="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
+                    >
+                      Upgrade to Pro →
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+            </Card>
           ) : null}
 
           {user.videoUrls.length ? (

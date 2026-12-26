@@ -231,6 +231,19 @@ export async function publicProfile(username: string) {
       createdAt: true,
       foundingNumber: true,
       ambassador: { select: { id: true, status: true, city: true } },
+      eliteEntries: {
+        where: { status: "PUBLISHED" },
+        orderBy: [{ rankCents: "desc" }, { publishedAt: "desc" }],
+        take: 1,
+        select: {
+          slug: true,
+          badge: true,
+          fullName: true,
+          businessName: true,
+          awardTitle: true,
+          awardYear: true,
+        },
+      },
       business: {
         select: {
           slug: true,
@@ -238,6 +251,7 @@ export async function publicProfile(username: string) {
           city: true,
           category: true,
           logoUrl: true,
+          websiteUrl: true,
           status: true,
         },
       },
