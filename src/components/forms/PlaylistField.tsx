@@ -19,9 +19,11 @@ export const PLAYLIST_LINK_STEPS = [
 export function PlaylistField({
   defaultValue = "",
   hint,
+  allowSchemeless = false,
 }: {
   defaultValue?: string;
   hint?: ReactNode;
+  allowSchemeless?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -35,7 +37,7 @@ export function PlaylistField({
     >
       <input
         name="playlistUrl"
-        type="text"
+        type={allowSchemeless ? "text" : "url"}
         inputMode="url"
         defaultValue={defaultValue}
         placeholder="https://www.youtube.com/@yourchannel or …/playlist?list=..."

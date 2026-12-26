@@ -798,6 +798,7 @@ export function BusinessProfileForm({
           {/* Extra photos (Google Photos album) — gated beyond 1 free image */}
           {isPaidOrStaff || business?.albumUrl ? (
             <PhotoAlbumField
+              allowSchemeless
               defaultValue={business?.albumUrl ?? ""}
               hint={
                 Number.isFinite(albumPhotoLimit) ? (
@@ -986,6 +987,7 @@ export function BusinessProfileForm({
           {/* YouTube playlist — faded click-to-upgrade on Free */}
           {isPaidOrStaff || business?.playlistUrl ? (
             <PlaylistField
+              allowSchemeless
               defaultValue={business?.playlistUrl ?? ""}
               hint={
                 playlistVideoLimit !== null ? (
