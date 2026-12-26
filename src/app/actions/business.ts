@@ -42,19 +42,20 @@ import { titleCase } from "@/lib/titlecase";
 import { isVehicleCard } from "@/lib/vehicles";
 import { readVehicleForm } from "@/lib/vehicleForm";
 
+function normalizeOptionalUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (
+    !/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed) &&
+    /^[^\s/@]+\.[^\s]+/.test(trimmed)
+  ) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
 const optionalUrl = z.preprocess(
-  (raw) => {
-    if (typeof raw !== "string") return raw;
-    const trimmed = raw.trim();
-    if (!trimmed) return "";
-    if (
-      !/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed) &&
-      /^[^\s/]+\.[^\s]+/.test(trimmed)
-    ) {
-      return `https://${trimmed}`;
-    }
-    return trimmed;
-  },
+  (raw) => (typeof raw === "string" ? normalizeOptionalUrl(raw) : raw),
   z
     .string()
     .url("Enter a valid URL")
