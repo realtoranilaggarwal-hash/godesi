@@ -589,7 +589,7 @@ export default async function PublicProfilePage({
                   📣 Custom Banners Designed on GoDesi ({liveBanners.length})
                 </h2>
                 <a
-                  href="tel:7328778585"
+                  href="tel:+17328778585"
                   className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
                 >
                   📞 Call (732) 877-8585 for Banners
@@ -630,7 +630,7 @@ export default async function PublicProfilePage({
                 <span>
                   <strong>Want custom banners &amp; marketing like this for your business?</strong>{" "}
                   Call GoDesi Customer Support at{" "}
-                  <a href="tel:7328778585" className="font-black underline">
+                  <a href="tel:+17328778585" className="font-black underline">
                     (732) 877-8585
                   </a>{" "}
                   to get designed banners &amp; 14-site marketing.
@@ -654,7 +654,7 @@ export default async function PublicProfilePage({
                     Stand out across GoDesi and our 14-site South Asian network
                     with professionally designed banners and lifetime Wall of
                     Fame bricks. Call Customer Support at{" "}
-                    <a href="tel:7328778585" className="font-black underline">
+                    <a href="tel:+17328778585" className="font-black underline">
                       (732) 877-8585
                     </a>{" "}
                     for banners &amp; marketing.
@@ -662,7 +662,7 @@ export default async function PublicProfilePage({
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <a
-                    href="tel:7328778585"
+                    href="tel:+17328778585"
                     className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
                   >
                     📞 Call (732) 877-8585
