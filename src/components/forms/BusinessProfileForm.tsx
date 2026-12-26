@@ -26,7 +26,7 @@ import {
   VehicleFields,
   type VehicleDefaults,
 } from "@/components/forms/VehicleFields";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { COUNTRIES } from "@/lib/countries";
 import { FormError } from "@/components/forms/FormError";
 import { WEBSITE_OFFER } from "@/lib/websiteOffer";
@@ -116,6 +116,7 @@ export function BusinessProfileForm({
     saveBusinessProfileAction,
     emptyState,
   );
+  const [isPending, startTransition] = useTransition();
   const [subcategory, setSubcategory] = useState(
     business?.subcategorySlug ?? defaultSubcategory ?? "",
   );
@@ -197,7 +198,16 @@ export function BusinessProfileForm({
   const homeCode = dialCodeForCountry(business?.country ?? defaultCountry);
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => {
+          formAction(formData);
+        });
+      }}
+      className="space-y-4"
+    >
       <FormError>{state.error}</FormError>
       {staffEdit ? null : (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -822,7 +832,8 @@ export function BusinessProfileForm({
                 </span>
               </div>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 readOnly
                 tabIndex={-1}
                 placeholder="https://photos.app.goo.gl/..."
@@ -843,7 +854,7 @@ export function BusinessProfileForm({
             >
               <input
                 name="pinterestUrl"
-                type="url"
+                type="text"
                 inputMode="url"
                 defaultValue={business?.pinterestUrl ?? ""}
                 placeholder="https://www.pinterest.com/yourbrand/"
@@ -864,7 +875,8 @@ export function BusinessProfileForm({
                 </span>
               </div>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 readOnly
                 tabIndex={-1}
                 placeholder="https://www.pinterest.com/yourbrand/"
@@ -894,7 +906,8 @@ export function BusinessProfileForm({
             >
               <input
                 name="rssFeedUrl"
-                type="url"
+                type="text"
+                inputMode="url"
                 defaultValue={business?.rssFeedUrl ?? ""}
                 placeholder="https://yoursite.com/feed.xml"
                 className={inputClass}
@@ -914,7 +927,8 @@ export function BusinessProfileForm({
                 </span>
               </div>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 readOnly
                 tabIndex={-1}
                 placeholder="https://yoursite.com/feed.xml"
@@ -1003,7 +1017,8 @@ export function BusinessProfileForm({
                 </span>
               </div>
               <input
-                type="url"
+                type="text"
+                inputMode="url"
                 readOnly
                 tabIndex={-1}
                 placeholder="https://youtube.com/@yourchannel"
@@ -1053,7 +1068,8 @@ export function BusinessProfileForm({
             >
               <input
                 name={social.key}
-                type="url"
+                type="text"
+                inputMode="url"
                 defaultValue={business?.[social.key] ?? ""}
                 placeholder={social.placeholder}
                 className={inputClass}
@@ -1124,8 +1140,13 @@ export function BusinessProfileForm({
         </div>
       </details>
 
-      <SubmitButton>
-        {business ? "Save changes" : "Create my card"}
+      <FormError>{state.error}</FormError>
+      <SubmitButton disabled={isPending}>
+        {isPending
+          ? "Saving..."
+          : business
+            ? "Save changes"
+            : "Create my card"}
       </SubmitButton>
     </form>
   );
