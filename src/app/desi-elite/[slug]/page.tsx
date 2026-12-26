@@ -17,7 +17,21 @@ export const dynamic = "force-dynamic";
 async function getEntry(slug: string) {
   return db.eliteEntry.findFirst({
     where: { slug, status: "PUBLISHED" },
-    include: { user: { select: { username: true } } },
+    include: {
+      user: {
+        select: {
+          username: true,
+          name: true,
+          business: {
+            select: {
+              slug: true,
+              name: true,
+              status: true,
+            },
+          },
+        },
+      },
+    },
   });
 }
 
@@ -136,14 +150,48 @@ export default async function EliteProfilePage({
                 ))}
               </ul>
             ) : null}
-            {entry.user?.username ? (
-              <Link
-                href={`/${entry.user.username}`}
-                className="text-sm font-semibold text-indigo-600 hover:underline"
-              >
-                Godesi profile →
-              </Link>
-            ) : null}
+            {(() => {
+              const personalHref = entry.user?.username
+                ? `/${entry.user.username}`
+                : null;
+              const approvedBiz =
+                entry.user?.business?.status === "APPROVED"
+                  ? entry.user.business
+                  : null;
+              const fallbackBizPath =
+                !approvedBiz &&
+                entry.profileUrl &&
+                entry.profileUrl.includes("/business/")
+                  ? entry.profileUrl.replace(/^https?:\/\/[^/]+/, "")
+                  : null;
+              const businessHref = approvedBiz
+                ? `/business/${approvedBiz.slug}`
+                : fallbackBizPath;
+              const businessLabel =
+                approvedBiz?.name ?? entry.businessName ?? "Business Profile";
+
+              if (!personalHref && !businessHref) return null;
+              return (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {personalHref ? (
+                    <Link
+                      href={personalHref}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"
+                    >
+                      👤 Personal Profile (godesi.com{personalHref}) →
+                    </Link>
+                  ) : null}
+                  {businessHref ? (
+                    <Link
+                      href={businessHref}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-50"
+                    >
+                      🏢 {businessLabel} →
+                    </Link>
+                  ) : null}
+                </div>
+              );
+            })()}
           </div>
         </div>
       </Card>

@@ -107,6 +107,12 @@ const getBusiness = cache((slug: string) =>
           username: true,
           avatarUrl: true,
           foundingNumber: true,
+          eliteEntries: {
+            where: { status: "PUBLISHED" },
+            orderBy: [{ rankCents: "desc" }, { publishedAt: "desc" }],
+            take: 1,
+            select: { slug: true, fullName: true, badge: true },
+          },
         },
       },
       categoryRef: {
@@ -591,6 +597,22 @@ export default async function BusinessProfilePage({
                 ) : (
                   <Badge tone="slate">Unclaimed</Badge>
                 )}
+                {business.owner?.eliteEntries?.[0] ? (
+                  <Link
+                    href={`/desi-elite/${business.owner.eliteEntries[0].slug}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-2.5 py-0.5 text-xs font-black text-white shadow-sm hover:brightness-105"
+                  >
+                    ⭐ GoDesi Elite →
+                  </Link>
+                ) : null}
+                {business.owner?.username ? (
+                  <Link
+                    href={`/${business.owner.username}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                  >
+                    👤 {business.owner.name} →
+                  </Link>
+                ) : null}
                 {business.profileType === "PROFESSIONAL" ? (
                   <Badge tone="green">Professional</Badge>
                 ) : null}

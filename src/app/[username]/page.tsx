@@ -53,6 +53,7 @@ import { thumbImage } from "@/lib/proxyImage";
 import { metaDescription, pageTitle } from "@/lib/seo";
 import { TrackVisit } from "@/components/TrackVisit";
 import { BusinessProfileGuide } from "@/components/BusinessProfileGuide";
+import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
 import { MemberEbookShelf } from "@/components/MemberEbookShelf";
 import { freePickUsed } from "@/app/actions/memberEbook";
 import { memberEbookKey, memberEbooksFor } from "@/lib/memberEbooks";
@@ -96,6 +97,7 @@ export default async function PublicProfilePage({
   if (!profile) notFound();
 
   const { user, events, leads, reviews, listings, gigs, clubs } = profile;
+  const elite = user.eliteEntries?.[0] ?? null;
   if (user.personalProfileHidden) {
     const visitor = await cachedCurrentUser();
     if (visitor?.id !== user.id && !(visitor && isStaff(visitor))) {
@@ -231,22 +233,38 @@ export default async function PublicProfilePage({
           hidden={user.personalProfileHidden}
         />
       ) : null}
+      {isOwner && !elite ? (
+        <BecomeEliteGuide username={user.username} compact />
+      ) : null}
       <Card className="overflow-hidden !p-0">
         <div className="h-2 bg-gradient-to-r from-orange-400 via-rose-500 to-fuchsia-600" />
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-start gap-4">
-            {user.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={user.avatarUrl}
-                alt={user.name}
-                className="h-20 w-20 shrink-0 rounded-full border-4 border-white object-cover shadow sm:h-24 sm:w-24"
-              />
-            ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-3xl font-black text-white shadow sm:h-24 sm:w-24">
-                {user.name.slice(0, 1).toUpperCase()}
-              </div>
-            )}
+            <div className="relative shrink-0">
+              {user.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={user.avatarUrl}
+                  alt={user.name}
+                  className={`h-20 w-20 rounded-full border-4 border-white object-cover shadow sm:h-24 sm:w-24 ${elite ? "ring-4 ring-amber-400" : ""}`}
+                />
+              ) : (
+                <div
+                  className={`flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-3xl font-black text-white shadow sm:h-24 sm:w-24 ${elite ? "ring-4 ring-amber-400" : ""}`}
+                >
+                  {user.name.slice(0, 1).toUpperCase()}
+                </div>
+              )}
+              {elite ? (
+                <Link
+                  href={`/desi-elite/${elite.slug}`}
+                  title="GoDesi Elite · Desi Who's Who"
+                  className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-amber-400 to-rose-500 text-base shadow-md transition hover:scale-110"
+                >
+                  ⭐
+                </Link>
+              ) : null}
+            </div>
             <div className="min-w-0">
               <h1 className="text-2xl font-black text-slate-900">
                 {properName(user.name)}
@@ -258,6 +276,14 @@ export default async function PublicProfilePage({
               ) : null}
               <p className="text-sm text-slate-500">@{user.username}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
+                {elite ? (
+                  <Link
+                    href={`/desi-elite/${elite.slug}`}
+                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-0.5 text-xs font-black text-white shadow-sm hover:brightness-105"
+                  >
+                    ⭐ GoDesi Elite · Desi Who&apos;s Who →
+                  </Link>
+                ) : null}
                 <span title="Members can hide their personal profile on GoDesi and show only their business.">
                   <Badge tone="amber">👤 Personal profile</Badge>
                 </span>

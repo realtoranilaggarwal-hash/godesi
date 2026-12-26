@@ -14,6 +14,7 @@ import { JoinGoalSteps } from "@/components/JoinGoalSteps";
 import { pointValues, wallet } from "@/lib/rewardsQueries";
 import { togglePersonalProfileVisibilityAction } from "@/app/actions/profile";
 import { LifePartnerGuide } from "@/components/LifePartnerGuide";
+import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
 import { upcomingSinglesMingleEvents } from "@/lib/singlesEvents";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export default async function PersonalProfilePage() {
   const suggested =
     user.username ?? (await suggestUsername(user.name, user.email));
   const wantsLifePartner = user.offerInterests.includes("life-partner");
-  const [balance, points, business, singlesEvents, rishtaProfile] =
+  const [balance, points, business, singlesEvents, rishtaProfile, eliteEntry] =
     await Promise.all([
       wallet(user.id),
       pointValues(),
@@ -41,6 +42,11 @@ export default async function PersonalProfilePage() {
             select: { id: true },
           })
         : Promise.resolve(null),
+      db.eliteEntry.findFirst({
+        where: { userId: user.id, status: "PUBLISHED" },
+        orderBy: [{ rankCents: "desc" }, { publishedAt: "desc" }],
+        select: { slug: true },
+      }),
     ]);
   const alumni = (await alumniFor(user.id)).map((row) => ({
     institution: row.institution,
@@ -104,6 +110,8 @@ export default async function PersonalProfilePage() {
             </form>
           </div>
         </Card>
+
+        <BecomeEliteGuide eliteSlug={eliteEntry?.slug} username={user.username} compact />
 
         {wantsLifePartner ? (
           <LifePartnerGuide
