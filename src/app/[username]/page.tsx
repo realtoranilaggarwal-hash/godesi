@@ -504,10 +504,10 @@ export default async function PublicProfilePage({
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block font-bold text-slate-900">
+                  <span className="block break-words font-bold text-slate-900">
                     {user.business.name}
                   </span>
-                  <span className="block text-sm text-slate-600">
+                  <span className="block break-words text-sm text-slate-600">
                     {user.business.category} · {user.business.city}
                   </span>
                 </span>
