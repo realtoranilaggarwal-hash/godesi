@@ -19,6 +19,7 @@ import {
 } from "@/lib/personalProfile";
 import { isSupportedVideoUrl } from "@/lib/video";
 import { channelToPlaylistLink, isPlaylistLink } from "@/lib/youtubePlaylist";
+import { isAlbumLink } from "@/lib/photoAlbum";
 import { institutionSlug, MIN_YEAR } from "@/lib/alumni";
 import { PROFILE_QUESTIONS } from "@/lib/profileQuiz";
 import { normalizeBirthMonth } from "@/lib/birthMonthProfile";
@@ -116,18 +117,11 @@ export async function savePersonalProfileAction(
       };
     }
     const googlePhotosUrl = googlePhotosParsed.data ?? null;
-    if (googlePhotosUrl) {
-      const host = new URL(googlePhotosUrl).hostname.toLowerCase();
-      const allowedHost =
-        host === "photos.app.goo.gl" ||
-        host === "photos.google.com" ||
-        host.endsWith(".photos.google.com");
-      if (!allowedHost) {
-        return {
-          error:
-            "Google Photos album link must be from photos.app.goo.gl or photos.google.com.",
-        };
-      }
+    if (googlePhotosUrl && !isAlbumLink(googlePhotosUrl)) {
+      return {
+        error:
+          "Google Photos album link must be an https:// link from photos.app.goo.gl or photos.google.com.",
+      };
     }
 
     const rawBirthMonth = value("birthMonth").trim();

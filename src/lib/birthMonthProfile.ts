@@ -1,4 +1,5 @@
 import { SIGN_EMOJI, SIGN_SLUGS } from "@/lib/horoscope";
+import { isAlbumLink } from "@/lib/photoAlbum";
 
 export const BIRTH_MONTHS = [
   "January",
@@ -210,14 +211,8 @@ export function extractGooglePhotosUrl(profileFacts: unknown): string | null {
   const raw = (profileFacts as Record<string, unknown>).googlePhotosUrl;
   if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
-  if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-    return parsed.toString();
-  } catch {
-    return null;
-  }
+  if (!trimmed || !isAlbumLink(trimmed)) return null;
+  return trimmed;
 }
 
 export function didYouKnowForProfile(
