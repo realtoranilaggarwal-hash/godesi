@@ -112,7 +112,8 @@ export default async function PublicProfilePage({
     wallet(user.id),
     cachedCurrentUser(),
   ]);
-  const [bricks, wallBlocks, sponsorships, activeBannerCount] = await Promise.all([
+  const now = new Date();
+  const [bricks, wallBlocks, sponsorships, userBanners] = await Promise.all([
     db.wallBlock.findMany({
       where: { advertiserId: user.id, status: "ACTIVE" },
       orderBy: { createdAt: "asc" },
@@ -133,20 +134,33 @@ export default async function PublicProfilePage({
           where: {
             status: "APPROVED",
             business: { slug: user.business.slug },
+            event: { status: "APPROVED" },
           },
           orderBy: { sortOrder: "asc" },
           take: 6,
           select: {
             id: true,
-            message: true,
+            offer: true,
             event: { select: { slug: true, title: true } },
           },
         })
       : Promise.resolve([]),
-    db.banner.count({
-      where: { advertiserId: user.id, active: true },
+    db.banner.findMany({
+      where: {
+        advertiserId: user.id,
+        active: true,
+        status: "ACTIVE",
+        AND: [
+          { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+          { OR: [{ endsAt: null }, { endsAt: { gte: now } }] },
+        ],
+      },
+      select: { impressions: true, impressionCap: true },
     }),
   ]);
+  const activeBannerCount = userBanners.filter(
+    (b) => b.impressionCap === null || b.impressions < b.impressionCap,
+  ).length;
   const totalBricksOwned = bricks.reduce((sum, b) => sum + (b.w * b.h) / 100, 0);
   const facts = profileFactsList(user.profileFacts);
   const viewerFreeBlock = viewer
@@ -433,7 +447,7 @@ export default async function PublicProfilePage({
                     href={`/events/${sp.event.slug}`}
                     className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-1 text-white shadow-sm hover:brightness-105"
                   >
-                    ⭐ {sp.message || `Official Sponsor · ${sp.event.title}`}
+                    ⭐ {sp.offer ? `${sp.offer} · ${sp.event.title}` : `Official Sponsor · ${sp.event.title}`}
                   </Link>
                 ))}
                 {plan !== "FREE" ? (
