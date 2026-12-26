@@ -212,7 +212,11 @@ export function extractGooglePhotosUrl(profileFacts: unknown): string | null {
   if (typeof raw !== "string") return null;
   const trimmed = raw.trim();
   if (!trimmed || !isAlbumLink(trimmed)) return null;
-  return trimmed;
+  try {
+    return new URL(trimmed).toString();
+  } catch {
+    return null;
+  }
 }
 
 export function didYouKnowForProfile(
