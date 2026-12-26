@@ -107,6 +107,7 @@ const getBusiness = cache((slug: string) =>
           username: true,
           avatarUrl: true,
           foundingNumber: true,
+          personalProfileHidden: true,
           eliteEntries: {
             where: { status: "PUBLISHED" },
             orderBy: [{ rankCents: "desc" }, { publishedAt: "desc" }],
@@ -605,7 +606,7 @@ export default async function BusinessProfilePage({
                     ⭐ GoDesi Elite →
                   </Link>
                 ) : null}
-                {business.owner?.username ? (
+                {business.owner?.username && !business.owner.personalProfileHidden ? (
                   <Link
                     href={`/${business.owner.username}`}
                     className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
