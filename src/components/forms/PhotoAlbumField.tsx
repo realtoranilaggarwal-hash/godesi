@@ -19,9 +19,11 @@ export const ALBUM_LINK_STEPS = [
 export function PhotoAlbumField({
   defaultValue = "",
   hint,
+  allowSchemeless = false,
 }: {
   defaultValue?: string;
   hint?: ReactNode;
+  allowSchemeless?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -35,7 +37,7 @@ export function PhotoAlbumField({
     >
       <input
         name="albumUrl"
-        type="url"
+        type={allowSchemeless ? "text" : "url"}
         inputMode="url"
         defaultValue={defaultValue}
         placeholder="https://photos.app.goo.gl/..."

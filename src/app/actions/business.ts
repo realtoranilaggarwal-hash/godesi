@@ -42,12 +42,26 @@ import { titleCase } from "@/lib/titlecase";
 import { isVehicleCard } from "@/lib/vehicles";
 import { readVehicleForm } from "@/lib/vehicleForm";
 
-const optionalUrl = z
-  .string()
-  .trim()
-  .url("Enter a valid URL")
-  .optional()
-  .or(z.literal("").transform(() => undefined));
+function normalizeOptionalUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (
+    !/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed) &&
+    /^[^\s/@]+\.[^\s]+/.test(trimmed)
+  ) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
+const optionalUrl = z.preprocess(
+  (raw) => (typeof raw === "string" ? normalizeOptionalUrl(raw) : raw),
+  z
+    .string()
+    .url("Enter a valid URL")
+    .optional()
+    .or(z.literal("").transform(() => undefined)),
+);
 
 const profileSchema = z.object({
   name: z.string().trim().min(2, "Business name is required"),
@@ -145,7 +159,7 @@ const profileSchema = z.object({
 function readVideoLinks(raw: string | undefined) {
   const links: string[] = [];
   for (const line of (raw ?? "").split(/[\n,]/)) {
-    const link = line.trim();
+    const link = normalizeOptionalUrl(line);
     if (!link || links.includes(link)) continue;
     if (!isSupportedVideoUrl(link)) {
       return { error: `"${link}" is not a YouTube or Vimeo link.` };
