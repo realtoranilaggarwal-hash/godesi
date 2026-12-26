@@ -93,6 +93,13 @@ async function signupCode(
   };
 }
 
+const BLOCKED_EMAIL_DOMAINS = new Set(["godesi.in"]);
+
+function isBlockedEmail(email: string): boolean {
+  const domain = email.toLowerCase().split("@")[1] ?? "";
+  return BLOCKED_EMAIL_DOMAINS.has(domain) || domain.endsWith(".godesi.in");
+}
+
 export async function signupAction(
   _prev: ActionState,
   formData: FormData,
@@ -115,6 +122,9 @@ export async function signupAction(
     )
       return { error: "Please tick the I'm-not-a-robot box." };
     const email = parsed.data.email.toLowerCase();
+    if (isBlockedEmail(email)) {
+      return { error: "This email domain is not permitted on GoDesi.com." };
+    }
     const ip = clientIp();
     const verdict = await screenSignup({
       name: parsed.data.name,
@@ -211,6 +221,9 @@ export async function loginAction(
   try {
     const email = String(formData.get("email") ?? "").toLowerCase();
     const password = String(formData.get("password") ?? "");
+    if (isBlockedEmail(email)) {
+      return { error: "This account is not permitted on GoDesi.com." };
+    }
     const user = await db.user.findUnique({ where: { email } });
     if (!user || !(await verifyPassword(password, user.passwordHash))) {
       return {
