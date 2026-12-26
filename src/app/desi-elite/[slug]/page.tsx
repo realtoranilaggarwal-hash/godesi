@@ -158,11 +158,18 @@ export default async function EliteProfilePage({
                 entry.user?.business?.status === "APPROVED"
                   ? entry.user.business
                   : null;
+              const candidateBizUrl = [entry.profileUrl, entry.websiteUrl].find(
+                (url): url is string =>
+                  Boolean(
+                    url &&
+                      /^https?:\/\/(www\.)?godesi\.com\/business\/[^/?#]+/i.test(
+                        url,
+                      ),
+                  ),
+              );
               const fallbackBizPath =
-                !approvedBiz &&
-                entry.profileUrl &&
-                entry.profileUrl.includes("/business/")
-                  ? entry.profileUrl.replace(/^https?:\/\/[^/]+/, "")
+                !approvedBiz && candidateBizUrl
+                  ? new URL(candidateBizUrl).pathname
                   : null;
               const businessHref = approvedBiz
                 ? `/business/${approvedBiz.slug}`
