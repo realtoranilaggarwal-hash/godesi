@@ -280,7 +280,13 @@ export async function importSource(source: Source): Promise<WireResult> {
     // eslint-disable-next-line no-await-in-loop
     const existing = await db.event.findUnique({
       where: { sourceId_sourceUid: { sourceId: source.id, sourceUid: entry.uid } },
-      select: { id: true, claimedAt: true, _count: { select: { tiers: true } } },
+      select: {
+        id: true,
+        claimedAt: true,
+        _count: {
+          select: { tiers: { where: { hidden: false, kind: "TICKET" } } },
+        },
+      },
     });
 
     if (existing) {
