@@ -2,8 +2,9 @@ import Link from "next/link";
 import { NYE_2027_MINI_BLOGS } from "@/lib/nyeBlogPosts";
 
 export function NyeMiniBlogButtons({ eventSlug }: { eventSlug: string }) {
-  const featured = NYE_2027_MINI_BLOGS.find((p) => p.featured);
-  const others = NYE_2027_MINI_BLOGS.filter((p) => !p.featured);
+  const platinum = NYE_2027_MINI_BLOGS.find((p) => p.tier === "platinum");
+  const golds = NYE_2027_MINI_BLOGS.filter((p) => p.tier === "gold");
+  const others = NYE_2027_MINI_BLOGS.filter((p) => !p.tier);
 
   return (
     <section
@@ -27,34 +28,69 @@ export function NyeMiniBlogButtons({ eventSlug }: { eventSlug: string }) {
         </Link>
       </div>
 
-      {featured ? (
+      {platinum ? (
         <Link
-          href={`/events/${eventSlug}/blog/${featured.slug}`}
-          className="mt-4 flex flex-col items-center gap-4 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-[#3a090e] via-[#5c1118] to-[#3a090e] p-4 text-white shadow-md transition hover:scale-[1.01] hover:shadow-lg sm:flex-row sm:p-5"
+          href={`/events/${eventSlug}/blog/${platinum.slug}`}
+          className="mt-4 flex flex-col items-center gap-4 rounded-2xl border-2 border-slate-300 bg-gradient-to-r from-[#0b1730] via-[#132952] to-[#0b1730] p-4 text-white shadow-lg transition hover:scale-[1.01] hover:shadow-xl sm:flex-row sm:p-5"
         >
-          <div className="flex shrink-0 items-center justify-center rounded-xl border-2 border-amber-300 bg-[#fffaf0] px-4 py-2.5 shadow">
+          <div className="flex shrink-0 items-center justify-center rounded-xl border-2 border-slate-200 bg-white px-5 py-3 shadow">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={featured.image}
-              alt={featured.buttonLabel}
-              className="h-16 w-auto max-w-[230px] object-contain sm:h-20 sm:max-w-[270px]"
+              src={platinum.image}
+              alt={platinum.buttonLabel}
+              className="h-16 w-auto max-w-[240px] object-contain sm:h-20 sm:max-w-[280px]"
             />
           </div>
           <div className="min-w-0 flex-1 text-center sm:text-left">
-            <span className="inline-block rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#3a090e]">
-              {featured.badge}
+            <span className="inline-block rounded-full bg-gradient-to-r from-slate-100 via-white to-slate-200 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-900 shadow-sm">
+              ★ {platinum.badge}
             </span>
-            <p className="mt-1.5 text-base font-extrabold text-amber-100 sm:text-lg">
-              {featured.title}
+            <p className="mt-1.5 text-base font-extrabold text-white sm:text-lg">
+              {platinum.title}
             </p>
-            <p className="mt-1 text-xs text-amber-50/85 line-clamp-2">
-              {featured.excerpt}
+            <p className="mt-1 text-xs text-slate-200 line-clamp-2">
+              {platinum.excerpt}
             </p>
             <span className="mt-2 inline-block text-xs font-bold text-amber-300 underline">
-              Read thank-you story →
+              Read Platinum Sponsor spotlight →
             </span>
           </div>
         </Link>
+      ) : null}
+
+      {golds.length > 0 ? (
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {golds.map((gold) => (
+            <Link
+              key={gold.slug}
+              href={`/events/${eventSlug}/blog/${gold.slug}`}
+              className="flex flex-col items-center gap-3 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-[#3a090e] via-[#5c1118] to-[#3a090e] p-3.5 text-white shadow-md transition hover:scale-[1.01] hover:shadow-lg sm:flex-row sm:p-4"
+            >
+              <div className="flex shrink-0 items-center justify-center rounded-xl border-2 border-amber-300 bg-[#fffaf0] px-3 py-2 shadow">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={gold.image}
+                  alt={gold.buttonLabel}
+                  className="h-14 w-auto max-w-[140px] object-contain"
+                />
+              </div>
+              <div className="min-w-0 flex-1 text-center sm:text-left">
+                <span className="inline-block rounded-full bg-amber-300 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#3a090e]">
+                  {gold.badge}
+                </span>
+                <p className="mt-1 text-sm font-extrabold text-amber-100">
+                  {gold.buttonLabel}
+                </p>
+                <p className="mt-0.5 text-[11px] text-amber-50/85 line-clamp-2">
+                  {gold.excerpt}
+                </p>
+                <span className="mt-1.5 inline-block text-[11px] font-bold text-amber-300 underline">
+                  Read thank-you story →
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
       ) : null}
 
       <div className="mt-3 flex flex-wrap gap-2">

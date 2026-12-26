@@ -28,10 +28,10 @@ async function main() {
   await ensureDefaultFeeds();
 
   const admin = await db.user.upsert({
-    where: { email: "admin@godesi.in" },
+    where: { email: "admin@godesi.com" },
     update: { role: "ADMIN", passwordHash: password },
     create: {
-      email: "admin@godesi.in",
+      email: "admin@godesi.com",
       name: "Godesi Admin",
       role: "ADMIN",
       passwordHash: password,

@@ -5,7 +5,9 @@ export type NyeMiniBlogPost = {
   title: string;
   excerpt: string;
   image: string;
-  /** True for top-tier $2,000 sponsor (Suhag Jewelers) so logo & card render noticeably bigger. */
+  /** Sponsor spotlight tier: platinum renders full-width at top, gold renders in the 2-up row below. */
+  tier?: "platinum" | "gold";
+  /** True for top-tier spotlight sponsors so logo & card render noticeably bigger. */
   featured?: boolean;
   /** Optional promotional banner shown inside the article. */
   bannerImage?: string;
@@ -33,6 +35,26 @@ export const NYE_2027_SUPPORTER_NAMES: string[] = [
 
 export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
   {
+    slug: "meridian-oil-and-gas-nye-2027-platinum-sponsor",
+    buttonLabel: "Meridian Oil & Gas",
+    badge: "Official Platinum Sponsor",
+    title: "Thank You Meridian Oil & Gas — Official Platinum Sponsor of NYE 2027!",
+    excerpt:
+      "Proudly presenting Meridian Oil & Gas (Energy in Motion.) as our Official Platinum Sponsor for the Grand New Year's Eve 2027 Party and GoDesi community network.",
+    image: "/banners/meridian/meridian-logo.webp",
+    bannerImage: "/banners/meridian/meridian-728x90.webp",
+    tier: "platinum",
+    featured: true,
+    ctaLabel: "Visit Meridian Oil & Gas",
+    ctaHref: "https://meridianoilandgas.com",
+    publishedAt: "2026-12-25",
+    paragraphs: [
+      "We are honored to welcome Meridian Oil & Gas, led by Founder & CEO Seshu Ganta, as the Official Platinum Sponsor of the Grand New Year's Eve 2027 Party at Royal Albert's Palace and across GoDesi.com and NewYearEvesParty.com.",
+      "Meridian Oil & Gas is a Texas-based onshore oil development company headquartered in McKinney, TX, drilling and operating its own oil wells in LaSalle Parish, Louisiana (3 wells drilled, 16 more planned), acquiring leases in Oklahoma, and evaluating prospects in Texas alongside a 40-year geologist and on-site field operations manager.",
+      "Learn more about their onshore energy operations, real wells, and real equipment at meridianoilandgas.com — and connect with Founder Seshu Ganta on GoDesi Elite.",
+    ],
+  },
+  {
     slug: "suhag-jewelers-nye-2027-gold-sponsor",
     buttonLabel: "Suhag Jewelers",
     badge: "Official Gold Sponsor",
@@ -41,6 +63,7 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
       "A heartfelt thank you to Suhag Jewelers on Oak Tree Road, Iselin NJ — our proud Official Gold Sponsor helping bring the Grand New Year's Eve 2027 celebration to life.",
     image: "/banners/suhag/suhag-square.jpg",
     bannerImage: "/banners/suhag/suhag-728x90.png",
+    tier: "gold",
     featured: true,
     ctaLabel: "Visit Suhag Jewelers",
     ctaHref: "https://suhagjewelers.com/",
@@ -49,6 +72,26 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
       "We are deeply grateful to Suhag Jewelers for stepping up as an Official Gold Sponsor of the Grand New Year's Eve 2027 Party at Royal Albert's Palace in Edison, NJ. Their generous support helps make this community celebration bigger, brighter, and more memorable for every family attending.",
       "Located in the heart of Oak Tree Road at 1367 Oak Tree Rd, Iselin, NJ, Suhag Jewelers is renowned across the tri-state area for certified 22KT gold jewelry, 18KT designer diamond pieces, custom bridal sets, and trusted craftsmanship.",
       "Before the New Year's Eve celebrations begin — or anytime you are shopping for weddings, anniversaries, or festive gifts — stop by Suhag Jewelers or explore their collection online at suhagjewelers.com and let them know you saw them on GoDesi and NewYearEvesParty.com!",
+    ],
+  },
+  {
+    slug: "ahuja-perfumes-nye-2027-gold-sponsor",
+    buttonLabel: "Ahuja Perfumes",
+    badge: "Official Gold Sponsor",
+    title: "Thank You Ahuja Perfumes (Ahuja Brands) — Official Gold Sponsor of NYE 2027!",
+    excerpt:
+      "A warm thank you to Ahuja Perfumes / Ahuja Brands (Edison, NJ) — our Official Gold Sponsor bringing luxury Private Line & Majestic Eau De Parfum fragrances to NYE 2027.",
+    image: "/banners/ahuja-brands/ahuja-300x250.webp",
+    bannerImage: "/banners/ahuja-brands/ahuja-wide-1.webp",
+    tier: "gold",
+    featured: true,
+    ctaLabel: "Explore Ahuja Perfumes",
+    ctaHref: "https://ahujabrands.com/",
+    publishedAt: "2026-12-25",
+    paragraphs: [
+      "We are thrilled to recognize Ahuja Perfumes (Ahuja Brands), led by Harman Ahuja in Edison, NJ, as an Official Gold Sponsor of the Grand New Year's Eve 2027 Party at Royal Albert's Palace.",
+      "Ahuja Brands crafts signature luxury fragrances — including the Private Line and Majestic Eau De Parfum collections — designed to silence the noise for connoisseurs who appreciate rare essences and lasting depth. Together with GiftExpress.com (est. 2016), they bring over 5,000 genuine brand-name fragrances to customers nationwide.",
+      "Explore Ahuja Brands at ahujabrands.com or on GoDesi.com, and look out for their luxury gift hampers and spotlight at our New Year's Eve 2027 Gala!",
     ],
   },
   {

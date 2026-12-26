@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { createSession, hashPassword } from "@/lib/auth";
+import { createSession, hashPassword, isBlockedEmail } from "@/lib/auth";
 import { fetchGoogleProfile, googleAuthEnabled } from "@/lib/googleAuth";
 import { creditReferral } from "@/lib/referrals";
 import { welcomeFoundingMember } from "@/lib/founding";
@@ -28,6 +28,7 @@ export async function GET(request: Request) {
   const suspended = NextResponse.redirect(
     new URL("/login?error=suspended", url),
   );
+  if (isBlockedEmail(profile.email)) return suspended;
 
   const existing = await db.user.findUnique({ where: { email: profile.email } });
   const user =

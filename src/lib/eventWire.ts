@@ -280,14 +280,25 @@ export async function importSource(source: Source): Promise<WireResult> {
     // eslint-disable-next-line no-await-in-loop
     const existing = await db.event.findUnique({
       where: { sourceId_sourceUid: { sourceId: source.id, sourceUid: entry.uid } },
-      select: { id: true },
+      select: {
+        id: true,
+        claimedAt: true,
+        _count: {
+          select: { tiers: { where: { kind: "TICKET" } } },
+        },
+      },
     });
 
     if (existing) {
       // `status` is deliberately left alone: an event the desk has removed must
-      // not come back to life on the next run.
+      // not come back to life on the next run. Preserve `price` and `seatsTotal`
+      // once an event is claimed or has ticket tiers configured.
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { status, ...refreshable } = data;
+      const { status, price, seatsTotal, ...baseRefreshable } = data;
+      const refreshable =
+        existing.claimedAt || existing._count.tiers > 0
+          ? baseRefreshable
+          : { ...baseRefreshable, price, seatsTotal };
       // eslint-disable-next-line no-await-in-loop
       await db.event.update({ where: { id: existing.id }, data: refreshable });
       result.updated += 1;

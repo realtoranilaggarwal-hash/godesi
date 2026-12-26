@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { createSession, hashPassword } from "@/lib/auth";
+import { createSession, hashPassword, isBlockedEmail } from "@/lib/auth";
 import { type ActionState, fieldError } from "@/lib/actions";
 import { emailEnabled, noAccountEmail, sendEmail } from "@/lib/email";
 import { consumeEmailOtp, issueEmailOtp } from "@/lib/otp";
@@ -39,7 +39,7 @@ export async function requestPasswordResetAction(
 
   try {
     const account = await findAccount(email);
-    if (account && !account.bannedAt) {
+    if (account && !account.bannedAt && !isBlockedEmail(account.email)) {
       // A cooldown refusal falls through: the code sent a moment ago is
       // still valid, and the page must read the same for every address.
       const result = await issueEmailOtp(account.email, "reset");
@@ -79,7 +79,7 @@ export async function resetPasswordAction(
 
   try {
     const account = await findAccount(email);
-    if (!account || account.bannedAt) {
+    if (!account || account.bannedAt || isBlockedEmail(account.email)) {
       return {
         error: "That code is not right — check the email and try again.",
       };
