@@ -199,6 +199,7 @@ export function BusinessProfileForm({
 
   return (
     <form
+      method="post"
       onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
