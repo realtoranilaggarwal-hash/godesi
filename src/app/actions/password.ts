@@ -39,7 +39,7 @@ export async function requestPasswordResetAction(
 
   try {
     const account = await findAccount(email);
-    if (account && !account.bannedAt) {
+    if (account && !account.bannedAt && !isBlockedEmail(account.email)) {
       // A cooldown refusal falls through: the code sent a moment ago is
       // still valid, and the page must read the same for every address.
       const result = await issueEmailOtp(account.email, "reset");
