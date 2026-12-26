@@ -484,6 +484,39 @@ export default async function PublicProfilePage({
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {user.business && user.business.status === "APPROVED" ? (
+            <section className="space-y-2">
+              <h2 className="text-lg font-bold">Business</h2>
+              <Link
+                href={`/business/${user.business.slug}`}
+                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                {user.business.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.business.logoUrl}
+                    alt={user.business.name}
+                    className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1"
+                  />
+                ) : (
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-xl">
+                    🏪
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words font-bold text-slate-900">
+                    {user.business.name}
+                  </span>
+                  <span className="block break-words text-sm text-slate-600">
+                    {user.business.category} · {user.business.city}
+                  </span>
+                </span>
+                <span className="shrink-0 text-xs font-bold text-indigo-700">
+                  View →
+                </span>
+              </Link>
+            </section>
+          ) : null}
           {user.username ? (
             <ProfileChatter
               authorId={user.id}
@@ -980,36 +1013,6 @@ export default async function PublicProfilePage({
                   </Link>
                 ))}
               </div>
-            </section>
-          ) : null}
-          {user.business && user.business.status === "APPROVED" ? (
-            <section className="space-y-2">
-              <h2 className="text-lg font-bold">Business</h2>
-              <Link
-                href={`/business/${user.business.slug}`}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                {user.business.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={user.business.logoUrl}
-                    alt={user.business.name}
-                    className="h-12 w-12 rounded-xl border border-slate-200 object-cover"
-                  />
-                ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-xl">
-                    🏪
-                  </span>
-                )}
-                <span>
-                  <span className="block font-bold text-slate-900">
-                    {user.business.name}
-                  </span>
-                  <span className="block text-sm text-slate-600">
-                    {user.business.category} · {user.business.city}
-                  </span>
-                </span>
-              </Link>
             </section>
           ) : null}
 

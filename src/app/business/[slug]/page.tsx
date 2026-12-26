@@ -563,18 +563,53 @@ export default async function BusinessProfilePage({
             <div className="biz-head-body">
             {locationBlock}
             <div className="biz-head-name flex flex-col gap-4 sm:flex-row sm:items-start">
-              <LogoTile
-              name={business.name}
-              icon={business.categoryRef?.icon}
-              imageUrl={business.logoUrl}
-              categorySlug={business.categorySlug}
-              className={`h-20 w-20 ${
-                ownerPlan === "PREMIUM"
-                  ? "ring-4 ring-amber-400 ring-offset-2"
-                  : ""
-              }`}
-              emojiClassName="text-4xl"
-            />
+              <div className="flex items-center gap-3 sm:block">
+                <div className="relative shrink-0">
+                  <LogoTile
+                    name={business.name}
+                    icon={business.categoryRef?.icon}
+                    imageUrl={business.logoUrl}
+                    categorySlug={business.categorySlug}
+                    className={`h-20 w-20 ${
+                      ownerPlan === "PREMIUM" || business.owner?.eliteEntries?.[0]
+                        ? "ring-4 ring-amber-400 ring-offset-2"
+                        : ""
+                    }`}
+                    emojiClassName="text-4xl"
+                  />
+                  {business.owner?.eliteEntries?.[0] ? (
+                    <Link
+                      href={`/desi-elite/${business.owner.eliteEntries[0].slug}`}
+                      title="GoDesi Elite · Desi Who's Who"
+                      aria-label="GoDesi Elite profile"
+                      className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500 text-sm text-white shadow-md ring-2 ring-white transition hover:scale-110"
+                    >
+                      ⭐
+                    </Link>
+                  ) : null}
+                </div>
+                {business.owner?.eliteEntries?.[0] ||
+                (business.owner?.username && !business.owner.personalProfileHidden) ? (
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:hidden">
+                    {business.owner?.eliteEntries?.[0] ? (
+                      <Link
+                        href={`/desi-elite/${business.owner.eliteEntries[0].slug}`}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-1.5 text-xs font-black text-white shadow-sm hover:brightness-105"
+                      >
+                        ⭐ GoDesi Elite →
+                      </Link>
+                    ) : null}
+                    {business.owner?.username && !business.owner.personalProfileHidden ? (
+                      <Link
+                        href={`/${business.owner.username}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                      >
+                        👤 {business.owner.name} →
+                      </Link>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="min-w-0 break-words text-2xl font-bold">{business.name}</h1>
@@ -601,7 +636,7 @@ export default async function BusinessProfilePage({
                 {business.owner?.eliteEntries?.[0] ? (
                   <Link
                     href={`/desi-elite/${business.owner.eliteEntries[0].slug}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-2.5 py-0.5 text-xs font-black text-white shadow-sm hover:brightness-105"
+                    className="hidden items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-2.5 py-0.5 text-xs font-black text-white shadow-sm hover:brightness-105 sm:inline-flex"
                   >
                     ⭐ GoDesi Elite →
                   </Link>
@@ -609,7 +644,7 @@ export default async function BusinessProfilePage({
                 {business.owner?.username && !business.owner.personalProfileHidden ? (
                   <Link
                     href={`/${business.owner.username}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                    className="hidden items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 hover:bg-slate-50 sm:inline-flex"
                   >
                     👤 {business.owner.name} →
                   </Link>
