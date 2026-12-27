@@ -296,13 +296,21 @@ export default async function BusinessProfilePage({
     : undefined;
   const showGoldBar =
     isJeweler && (Boolean(goldDeal) || (await hasGoldBanner(business)));
+  const now = new Date();
   const businessBanners = await db.banner.findMany({
     where: {
+      active: true,
       status: "ACTIVE",
       NOT: { imageUrl: { contains: "/api/banners/gold-price" } },
-      OR: [
-        { title: { startsWith: business.name, mode: "insensitive" } },
-        { linkUrl: { contains: `/business/${business.slug}`, mode: "insensitive" } },
+      AND: [
+        { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+        { OR: [{ endsAt: null }, { endsAt: { gte: now } }] },
+        {
+          OR: [
+            { title: { startsWith: business.name, mode: "insensitive" } },
+            { linkUrl: { contains: `/business/${business.slug}`, mode: "insensitive" } },
+          ],
+        },
       ],
     },
     orderBy: [{ slot: "asc" }, { createdAt: "desc" }],
