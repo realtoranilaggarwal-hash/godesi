@@ -74,5 +74,5 @@ export function videoEmbedUrl(raw: string | null | undefined): string | null {
 }
 
 export function isSupportedVideoUrl(raw: string) {
-  return isDirectVideoUrl(raw) || videoEmbedUrl(raw) !== null;
+  return videoEmbedUrl(raw) !== null;
 }
