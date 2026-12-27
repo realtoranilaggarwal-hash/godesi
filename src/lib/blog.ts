@@ -85,7 +85,7 @@ export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
     author: {
       name: "Anil Aggarwal — Promoter of New Year's Eve Party & Realtor®, Broker Manager",
     },
-    body: `video: https://youtube.com/shorts/DEa15xfaqLA
+    body: `![video:Watch Realtor Anil Aggarwal — Why I Host Our New Year's Eve Celebration](https://youtube.com/shorts/DEa15xfaqLA)
 
 Stop Buying Eyeballs. Start Building Relationships.
 
