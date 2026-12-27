@@ -17,7 +17,6 @@ import { ReferEarnTile } from "@/components/ReferEarnTile";
 import { WebsiteOfferTile } from "@/components/WebsiteOfferTile";
 import { ActivityWall } from "@/components/ActivityWall";
 import { HASHTAG_LINKS, PLATFORM_LABELS, SOCIAL_TAG } from "@/lib/social";
-import { wallItems } from "@/lib/wall";
 import { categoryPickerGroups } from "@/components/CategoryNav";
 import { AstroToday } from "@/components/AstroToday";
 import { planRank } from "@/lib/plans";
@@ -145,7 +144,6 @@ export default async function HomePage() {
     spaCount,
     memberRows,
     user,
-    buzzLive,
   ] = await Promise.all([
     searchBusinesses({ take: 8, sort: "recent" }),
     homeEvents(),
@@ -155,7 +153,6 @@ export default async function HomePage() {
     homeSpaCount(),
     homeMembers(),
     cachedCurrentUser(),
-    wallItems(3),
   ]);
   // Cached rows come back JSON-serialised, so dates are strings again.
   const eventIds = new Set(eventRows.map((event) => event.id));
@@ -362,30 +359,6 @@ export default async function HomePage() {
                     </Link>
                   </div>
                 </div>
-
-                {buzzLive.length ? (
-                  <div className="mt-1.5 grid gap-1.5 sm:grid-cols-3">
-                    {buzzLive.map((item) => (
-                      <Link
-                        key={item.id}
-                        href="/buzz"
-                        className="flex min-w-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1 transition hover:border-indigo-300 hover:bg-indigo-50/40"
-                      >
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[11px]">
-                          {item.icon}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[11px] font-bold text-slate-900">
-                            {item.title}
-                          </p>
-                          <p className="truncate text-[10px] text-slate-500">
-                            {item.text}
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                ) : null}
 
                 <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-semibold">
                   <span className="text-slate-500">Follow:</span>
