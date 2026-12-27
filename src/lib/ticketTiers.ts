@@ -13,6 +13,7 @@ export const SINGLES_927_SLUG = "singles-new-years-eve-party-2027-nj";
 export const SINGLES_927_TIER_ID = "cmw6lr9ae0003w4csuv5pfntm";
 export const SINGLES_927_BUMP_AT_ISO = "2026-12-27T02:25:00.000Z";
 const SINGLES_927_BUMP_AT_MS = Date.parse(SINGLES_927_BUMP_AT_ISO);
+export const SINGLES_927_BASE_PRICE = 75;
 export const SINGLES_927_BUMP_DOLLARS = 10;
 export const SINGLES_927_TARGET_PRICE = 85;
 
@@ -60,10 +61,10 @@ export function effectiveTierPrice(
   }
   if (
     tier.id === SINGLES_927_TIER_ID &&
-    tier.price < SINGLES_927_TARGET_PRICE &&
+    tier.price === SINGLES_927_BASE_PRICE &&
     now.getTime() >= SINGLES_927_BUMP_AT_MS
   ) {
-    return Math.min(tier.price + SINGLES_927_BUMP_DOLLARS, SINGLES_927_TARGET_PRICE);
+    return SINGLES_927_TARGET_PRICE;
   }
   if (!isExtendedEarlyTier(tier) || isPriceFrozenTier(tier)) return tier.price;
   const ext = earlyExtensionInfo(now);
