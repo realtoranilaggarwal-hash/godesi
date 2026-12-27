@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export type WallVendor = {
   id: string;
@@ -21,6 +21,52 @@ const TOP = 50;
 const fold = (text: string) => text.toLowerCase().replace(/[-_]+/g, " ");
 const displayName = (v: WallVendor) => v.business ?? v.name;
 const bricksOf = (v: WallVendor) => Math.floor(v.pixels / 100);
+
+function ExpandableDesc({
+  text,
+  isOpen,
+  onToggle,
+}: {
+  text: string;
+  isOpen: boolean;
+  onToggle: () => void;
+}) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [clipped, setClipped] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || isOpen) return;
+    const measure = () => setClipped(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [text, isOpen]);
+
+  return (
+    <div>
+      <p
+        ref={ref}
+        className={`text-xs leading-relaxed text-slate-600 ${
+          isOpen ? "" : "line-clamp-1"
+        }`}
+      >
+        {text}
+      </p>
+      {isOpen || clipped ? (
+        <button
+          type="button"
+          onClick={onToggle}
+          className="mt-0.5 text-[11px] font-bold text-indigo-600 hover:underline"
+        >
+          {isOpen ? "Show less" : "More"}
+        </button>
+      ) : null}
+    </div>
+  );
+}
 
 /** Wall of Fame vendor directory with search, sorting, and 1-line expandable descriptions. */
 export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
@@ -205,7 +251,6 @@ export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
               const bricks = bricksOf(vendor);
               const rowKey = vendor.id;
               const isOpen = !!expanded[rowKey];
-              const canExpand = !!vendor.desc && vendor.desc.length > 65;
 
               return (
                 <li
@@ -257,24 +302,11 @@ export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
 
                     <div className="min-w-0">
                       {vendor.desc ? (
-                        <div>
-                          <p
-                            className={`text-xs leading-relaxed text-slate-600 ${
-                              isOpen ? "" : "line-clamp-1"
-                            }`}
-                          >
-                            {vendor.desc}
-                          </p>
-                          {canExpand ? (
-                            <button
-                              type="button"
-                              onClick={() => toggleDesc(rowKey)}
-                              className="mt-0.5 text-[11px] font-bold text-indigo-600 hover:underline"
-                            >
-                              {isOpen ? "Show less" : "More"}
-                            </button>
-                          ) : null}
-                        </div>
+                        <ExpandableDesc
+                          text={vendor.desc}
+                          isOpen={isOpen}
+                          onToggle={() => toggleDesc(rowKey)}
+                        />
                       ) : (
                         <span className="text-xs text-slate-300">—</span>
                       )}
@@ -341,24 +373,11 @@ export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
                       </div>
 
                       {vendor.desc ? (
-                        <div>
-                          <p
-                            className={`text-xs leading-relaxed text-slate-600 ${
-                              isOpen ? "" : "line-clamp-1"
-                            }`}
-                          >
-                            {vendor.desc}
-                          </p>
-                          {canExpand ? (
-                            <button
-                              type="button"
-                              onClick={() => toggleDesc(rowKey)}
-                              className="mt-0.5 text-[11px] font-bold text-indigo-600 hover:underline"
-                            >
-                              {isOpen ? "Show less" : "More"}
-                            </button>
-                          ) : null}
-                        </div>
+                        <ExpandableDesc
+                          text={vendor.desc}
+                          isOpen={isOpen}
+                          onToggle={() => toggleDesc(rowKey)}
+                        />
                       ) : null}
                     </div>
                   </div>
