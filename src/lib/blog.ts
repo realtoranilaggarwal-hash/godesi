@@ -70,19 +70,24 @@ export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
     title:
       "Why Realtor Anil Aggarwal Is Choosing Community Over Billboards: Investing in People, Relationships and the Future",
     excerpt:
-      "Stop Buying Eyeballs. Start Building Relationships. How Realtor® Anil Aggarwal is investing in GoDesi.com and our sold-out New Year's Eve Celebration at Royal Albert Palace, NJ to build lasting community partnerships.",
+      "As promoter of our sold-out New Year's Eve Party at Royal Albert Palace, NJ, here is why I do it: Stop Buying Eyeballs. Start Building Relationships — investing in GoDesi.com, families, and community partnerships.",
     coverUrl: "/banners/realtor-anil-wall-1000x200.webp",
     tags: [
       "anil-aggarwal",
       "realtor-anil",
       "nye-2027",
+      "nye-promoter",
       "sponsor",
       "godesi-elite",
       "nj-real-estate",
     ],
-    publishedAt: new Date("2026-12-27T05:30:00Z"),
-    author: { name: "Anil Aggarwal — Realtor® & Broker Manager, Vylla Home" },
-    body: `Stop Buying Eyeballs. Start Building Relationships.
+    publishedAt: new Date("2026-12-27T16:30:00Z"),
+    author: {
+      name: "Anil Aggarwal — Promoter of New Year's Eve Party & Realtor®, Broker Manager",
+    },
+    body: `video: https://youtube.com/shorts/DEa15xfaqLA
+
+Stop Buying Eyeballs. Start Building Relationships.
 
 In today’s competitive business world, companies spend thousands of dollars on billboards, newspaper advertisements, digital ads and marketing campaigns. But there is one thing traditional advertising often cannot buy: a genuine human connection.
 
