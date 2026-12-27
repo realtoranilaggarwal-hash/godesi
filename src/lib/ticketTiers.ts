@@ -8,6 +8,15 @@ export const EARLY_EXTENSION_END_ISO = "2026-12-26T05:00:00.000Z";
 const EARLY_EXTENSION_END_MS = Date.parse(EARLY_EXTENSION_END_ISO);
 export const DAILY_BUMP_DOLLARS = 2;
 
+/** Scheduled +$10 price increase for godesi.com/927 Balcony / Plaza Hall seat ($75 -> $85). */
+export const SINGLES_927_SLUG = "singles-new-years-eve-party-2027-nj";
+export const SINGLES_927_TIER_ID = "cmw6lr9ae0003w4csuv5pfntm";
+export const SINGLES_927_BUMP_AT_ISO = "2026-12-27T02:25:00.000Z";
+const SINGLES_927_BUMP_AT_MS = Date.parse(SINGLES_927_BUMP_AT_ISO);
+export const SINGLES_927_BASE_PRICE = 75;
+export const SINGLES_927_BUMP_DOLLARS = 10;
+export const SINGLES_927_TARGET_PRICE = 85;
+
 export type EarlyExtensionInfo = {
   dayNumber: number;
   bumpDollars: number;
@@ -37,17 +46,44 @@ export function isPriceFrozenTier(tier: { name?: string | null }): boolean {
   return Boolean(tier.name && /\bkids?\b/i.test(tier.name));
 }
 
-/** Live ticket price in major units (USD), including the Dec 16–25 daily +$2 extension bump (excluding Kids). */
+/** Live ticket price in major units (USD), including scheduled tier price increases. */
 export function effectiveTierPrice(
-  tier: Windowed & { price: number; kind?: string | null; name?: string | null },
+  tier: Windowed & {
+    id?: string | null;
+    price: number;
+    kind?: string | null;
+    name?: string | null;
+  },
   now = new Date(),
 ): number {
   if (tier.name && parseAssignedBalconySeat(tier.name)) {
     return assignedBalconyPrice(now);
   }
+  if (
+    tier.id === SINGLES_927_TIER_ID &&
+    tier.price === SINGLES_927_BASE_PRICE &&
+    now.getTime() >= SINGLES_927_BUMP_AT_MS
+  ) {
+    return SINGLES_927_TARGET_PRICE;
+  }
   if (!isExtendedEarlyTier(tier) || isPriceFrozenTier(tier)) return tier.price;
   const ext = earlyExtensionInfo(now);
   return ext ? tier.price + ext.bumpDollars : tier.price;
+}
+
+/** Live headline event price in major units (USD), matching scheduled tier price increases. */
+export function effectiveEventPrice(
+  event: { slug?: string | null; price: number },
+  now = new Date(),
+): number {
+  if (
+    event.slug === SINGLES_927_SLUG &&
+    event.price === SINGLES_927_BASE_PRICE &&
+    now.getTime() >= SINGLES_927_BUMP_AT_MS
+  ) {
+    return SINGLES_927_TARGET_PRICE;
+  }
+  return event.price;
 }
 
 export const ARCHIVED_TIER_KINDS = ["ARCHIVED", "ARCHIVED_SPONSOR"] as const;

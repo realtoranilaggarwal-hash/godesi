@@ -9,6 +9,7 @@ import { FreeRibbon } from "@/components/FreeRibbon";
 import { thumbImage } from "@/lib/proxyImage";
 import { eventTheme, placeLine } from "@/lib/eventTheme";
 import { gradientFor } from "@/lib/categories";
+import { effectiveEventPrice } from "@/lib/ticketTiers";
 
 export type EventListItem = {
   id: string;
@@ -60,6 +61,7 @@ export function EventCard({
   const left = seatsLeft(event);
   const past = hasEnded(event);
   const imported = Boolean(event.sourceId);
+  const displayPrice = effectiveEventPrice(event);
   const tile = variant === "tile";
   const compact = variant === "compact" || tile;
   const theme = eventTheme(
@@ -237,8 +239,8 @@ export function EventCard({
             <span
               className={`font-bold text-indigo-600 ${tile ? "text-sm" : ""}`}
             >
-              {event.price ? (
-                <Money value={event.price} currency={event.currency} />
+              {displayPrice ? (
+                <Money value={displayPrice} currency={event.currency} />
               ) : imported ? (
                 // The organiser sets their own entry terms; we do not know them.
                 "See organiser"
