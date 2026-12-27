@@ -58,10 +58,11 @@ export const INVOICES: Invoice[] = [
     key: "dsl-limo-service-1yr-9a4e7c2b1f6d",
     client: "DSL Limo Service — Parlin NJ",
     email: "info@dsllimoservice.com",
-    title: "GoDesi 1-Year Package (1 Year Only) + 5 Side Banners — $100",
+    title: "GoDesi 1-Year Package + 5 Side Banners — $100/year",
     description:
-      "One-time $100 package for 1 year only (no auto-renewal): Featured GoDesi business profile for DSL Limo Service (godesi.com/business/dsl-limo-service-parlin) plus 5 side banners on GoDesi.com linking to your page.",
+      "$100/year package (auto-renews annually, cancel anytime): Featured GoDesi business profile for DSL Limo Service (godesi.com/business/dsl-limo-service-parlin) plus 5 side banners on GoDesi.com linking to your page.",
     amountMinor: 10000,
+    renewsYearly: true,
   },
   {
     key: "meridian-platinum-nye-10000-9e3b5d2a7f1c",
