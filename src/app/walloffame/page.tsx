@@ -8,7 +8,11 @@ import { requestCurrency } from "@/lib/currency";
 import { db } from "@/lib/db";
 import { Alert } from "@/components/ui";
 import { PixelWall } from "@/components/PixelWall";
-import { founderBrick } from "@/lib/memberBricks";
+import {
+  FOUNDING_BRICK_NOTE,
+  FOUNDING_BRICK_PICKED_NOTE,
+  founderBrick,
+} from "@/lib/memberBricks";
 import { WallVendorList } from "@/components/WallVendorList";
 
 export const dynamic = "force-dynamic";
@@ -78,6 +82,10 @@ export default async function WallOfFamePage({
       desc: string | null;
     }
   >();
+  const BOILERPLATE_NOTES = new Set([
+    FOUNDING_BRICK_NOTE,
+    FOUNDING_BRICK_PICKED_NOTE,
+  ]);
   for (const block of blocks) {
     if (block.status !== "ACTIVE") continue;
     const name = block.advertiser?.name ?? block.title;
@@ -91,7 +99,11 @@ export default async function WallOfFamePage({
         desc: null,
       };
     entry.pixels += block.w * block.h;
-    if (!entry.desc && block.description) entry.desc = block.description;
+    const cleanDesc =
+      block.description && !BOILERPLATE_NOTES.has(block.description.trim())
+        ? block.description.trim()
+        : null;
+    if (!entry.desc && cleanDesc) entry.desc = cleanDesc;
     vendors.set(key, entry);
   }
 
@@ -101,7 +113,7 @@ export default async function WallOfFamePage({
   const [cards, pointsByUser] = await Promise.all([
     db.business.findMany({
       where: { ownerId: { in: vendorIds } },
-      select: { ownerId: true, name: true, category: true },
+      select: { ownerId: true, name: true, category: true, description: true },
       orderBy: { createdAt: "asc" },
     }),
     db.pointsEntry.groupBy({
@@ -119,16 +131,16 @@ export default async function WallOfFamePage({
   );
 
   const board = Array.from(vendors.values())
-    .map((vendor) => ({
-      ...vendor,
-      business: vendor.userId
-        ? (cardByUser.get(vendor.userId)?.name ?? null)
-        : null,
-      category: vendor.userId
-        ? (cardByUser.get(vendor.userId)?.category ?? "Founding member")
-        : null,
-      points: vendor.userId ? (walletByUser.get(vendor.userId) ?? 0) : null,
-    }))
+    .map((vendor) => {
+      const card = vendor.userId ? cardByUser.get(vendor.userId) : undefined;
+      return {
+        ...vendor,
+        desc: vendor.desc ?? card?.description?.trim() ?? null,
+        business: card?.name ?? null,
+        category: card?.category ?? null,
+        points: vendor.userId ? (walletByUser.get(vendor.userId) ?? 0) : null,
+      };
+    })
     .sort((a, b) => b.pixels - a.pixels);
 
   return (
