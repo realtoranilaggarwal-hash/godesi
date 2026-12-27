@@ -134,6 +134,10 @@ function rotate(banners: RotatingBanner[], take: number) {
  * with impressions left on an impression pack. More advertisers than there are
  * slots is fine — the extras rotate in on later page views.
  */
+function isGoldPriceBanner(imageUrl: string | null | undefined) {
+  return Boolean(imageUrl && imageUrl.includes("/api/banners/gold-price"));
+}
+
 export async function activeBanners(
   slot: BannerSlot | BannerSlot[],
   limit?: number,
@@ -142,6 +146,7 @@ export async function activeBanners(
   const eligible = (await inventory()).filter(
     (banner) =>
       slots.includes(banner.slot) &&
+      !isGoldPriceBanner(banner.imageUrl) &&
       (banner.impressionCap === null ||
         banner.impressions < banner.impressionCap),
   );
@@ -157,6 +162,7 @@ export async function bookedBanners(slot: BannerSlot) {
   return (await inventory()).filter(
     (banner) =>
       banner.slot === slot &&
+      !isGoldPriceBanner(banner.imageUrl) &&
       banner.endsAt !== null &&
       (banner.impressionCap === null ||
         banner.impressions < banner.impressionCap),
