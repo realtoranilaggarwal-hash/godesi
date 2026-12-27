@@ -16,6 +16,7 @@ import { SpaSpotlight } from "@/components/SpaSpotlight";
 import { ReferEarnTile } from "@/components/ReferEarnTile";
 import { WebsiteOfferTile } from "@/components/WebsiteOfferTile";
 import { ActivityWall } from "@/components/ActivityWall";
+import { HASHTAG_LINKS, PLATFORM_LABELS, SOCIAL_TAG } from "@/lib/social";
 import { categoryPickerGroups } from "@/components/CategoryNav";
 import { AstroToday } from "@/components/AstroToday";
 import { planRank } from "@/lib/plans";
@@ -330,6 +331,48 @@ export default async function HomePage() {
                     >
                       {tag}
                     </Link>
+                  ))}
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/80 via-white to-white p-2.5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <h2 className="text-xs font-black text-slate-900 sm:text-sm">
+                    🌍 #{SOCIAL_TAG} — Community Buzz
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <a
+                      href={`https://x.com/intent/tweet?text=${encodeURIComponent(
+                        `Listing my business on Godesi — the desi directory & marketplace: https://godesi.com #${SOCIAL_TAG}`,
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="whitespace-nowrap rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 hover:bg-indigo-50"
+                    >
+                      Post #{SOCIAL_TAG}
+                    </a>
+                    <Link
+                      href="/buzz"
+                      className="whitespace-nowrap rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm hover:bg-indigo-700"
+                    >
+                      Open buzz →
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="mt-1.5 flex flex-wrap items-center gap-1 text-[10px] font-semibold">
+                  <span className="text-slate-500">Follow:</span>
+                  {Object.entries(HASHTAG_LINKS).map(([platform, href]) => (
+                    <a
+                      key={platform}
+                      href={href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-slate-100 px-1.5 py-0.5 text-slate-700 hover:bg-slate-200"
+                    >
+                      {PLATFORM_LABELS[platform as keyof typeof PLATFORM_LABELS]}{" "}
+                      ↗
+                    </a>
                   ))}
                 </div>
               </section>
