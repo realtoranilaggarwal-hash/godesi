@@ -16,11 +16,20 @@ export async function uniqueBlogSlug(title: string) {
  */
 export function blogBlocks(body: string) {
   return body
+    .replace(/\r\n?/g, "\n")
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean)
     .map((block) => {
       const lines = block.split("\n").map((line) => line.trim());
+      const video = block.match(/^!\[video:([^\]]*)\]\(([^)\s]+)\)$/);
+      if (video) {
+        return {
+          type: "video" as const,
+          caption: video[1],
+          src: video[2],
+        };
+      }
       const image = block.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
       if (image) {
         return {
@@ -54,6 +63,50 @@ export type StaticBlogPost = {
 };
 
 export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
+  {
+    id: "static-meridian-oil-and-gas-platinum-sponsor-nye-2027",
+    slug: "meridian-oil-and-gas-platinum-sponsor-nye-2027",
+    kind: "POST",
+    title:
+      "GoDesi.com Welcomes Meridian Oil & Gas and Seshu Ganta — Official Platinum Sponsor of Our Grand New Year's Eve Party",
+    excerpt:
+      "GoDesi.com is proud to welcome Meridian Oil & Gas, LLC and its Founder & CEO, Seshu Ganta, as the Official Platinum Sponsor of our Grand New Year's Eve Party at the Royal Albert Palace Ballroom, Fords, NJ.",
+    coverUrl: "/banners/meridian/meridian-stacked-logo.png",
+    tags: [
+      "meridian-oil-and-gas",
+      "seshu-ganta",
+      "platinum-sponsor",
+      "nye-2027",
+      "godesi-elite",
+    ],
+    publishedAt: new Date("2026-12-27T03:00:00Z"),
+    author: { name: "Team GoDesi.com — Anil & Rachna Aggarwal" },
+    body: `GoDesi.com is proud to welcome Meridian Oil & Gas, LLC and its Founder & CEO, Seshu Ganta, as the Official Platinum Sponsor of our Grand New Year's Eve Party at the Royal Albert Palace Ballroom, Fords, New Jersey.
+
+![video:Meridian Oil & Gas — Official Platinum Sponsor Explainer](/videos/meridian-oil-gas-explainer.mp4)
+
+We sincerely appreciate Seshu and the Meridian team for supporting our community and helping make this celebration a grand success for our families. Their support reflects the true GoDesi spirit — successful Desi professionals coming together, supporting one another, and building stronger opportunities for our community.
+
+About Meridian Oil & Gas
+
+Meridian Oil & Gas puts American oil to work — exploration, drilling, and production, managed from lease to production, start to finish. The team studies the geology, secures leases, plans budgets, oversees drilling and completion, and carries each well into production.
+
+Members of the Meridian team have drilled 2,000+ horizontal wells, with activity across Texas, Oklahoma, and Louisiana, California under evaluation for 2027, and 100+ wells planned. Every prospect is reviewed by more than one geologist, and most leases are backed by well data or 3D seismic.
+
+Current projects include the Louisiana Three Deep Well Drilling Program in LaSalle Parish, where all three wells are drilled and oil has started producing; a Louisiana shallow-well program and an Oklahoma horizontal well in the Oswego formation, both in progress for Q1 2027; and Bakersfield, Kern County, California, currently under evaluation.
+
+Founder & CEO Seshu Ganta leads prospect selection, project budgets, and partnerships, bringing 15+ years of data-driven discipline from technology.
+
+As Meridian says: "Drill Down Your Taxes. Pump Up Your Income." U.S. tax law may allow deductions for drilling costs, and when wells produce, oil sales could bring income again and again. Not just a number on a screen — real wells and real oil, here in America.
+
+Learn more: Scan the QR code in our video, or visit Meridian Oil & Gas on GoDesi.com at https://godesi.com/business/meridian-oil-and-gas-mckinney and Seshu Ganta's GoDesi Elite profile at https://godesi.com/desi-elite/seshu-ganta-meridian-oil-and-gas. You can also reach Seshu on WhatsApp at +1 732-429-6629 or email sales@meridianoilandgas.com.
+
+Thank you, Seshu Ganta and Meridian Oil & Gas, for believing in GoDesi.com and standing with our community. We are honored to celebrate the New Year with you.
+
+— Team GoDesi.com, Anil & Rachna Aggarwal
+
+Disclaimer: This post is for general information and education only. It is not a public solicitation, an offer to sell, or a solicitation to buy any security. Any offer is made only through official offering documents to investors who qualify under the law. Investments involve risk, including loss of capital. Income and tax benefits are not guaranteed and depend on your own situation — please ask your own tax and legal advisors.`,
+  },
   {
     id: "static-godesi-farmaish-jhoomio-best-singer-awards-2027",
     slug: "godesi-farmaish-jhoomio-best-singer-awards-2027",

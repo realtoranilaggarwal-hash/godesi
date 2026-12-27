@@ -298,13 +298,18 @@ export default async function BusinessProfilePage({
       : maskContactDetails(business.description)
     : null;
   /** Older cards saved a single link before the showreel field existed. */
+  const maxVideos = business.owner
+    ? ownerPlan === "PREMIUM"
+      ? 15
+      : videoLimit(business.owner)
+    : 1;
   const videos = (
     business.videoUrls.length
       ? business.videoUrls
       : business.videoUrl
         ? [business.videoUrl]
         : []
-  ).slice(0, business.owner ? videoLimit(business.owner) : 1);
+  ).slice(0, maxVideos);
   const mediaUnlocked = showsAlbumAndPlaylist(business.owner);
   const picks = visibleServicePicks(
     business.subcategorySlug,

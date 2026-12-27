@@ -1,7 +1,22 @@
-import { videoEmbedUrl } from "@/lib/video";
+import { isDirectVideoUrl, videoEmbedUrl } from "@/lib/video";
 
-/** Responsive 16:9 YouTube/Vimeo player; renders nothing for unsupported links. */
+/** Responsive YouTube/Vimeo/Google Drive iframe or direct MP4 player; renders nothing for unsupported links. */
 export function VideoEmbed({ url, title }: { url: string | null; title: string }) {
+  if (url && isDirectVideoUrl(url)) {
+    return (
+      <div className="flex items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-black">
+        <video
+          src={url.trim()}
+          controls
+          playsInline
+          preload="metadata"
+          aria-label={title}
+          className="max-h-[460px] w-full object-contain"
+        />
+      </div>
+    );
+  }
+
   const src = videoEmbedUrl(url);
   if (!src) return null;
 
