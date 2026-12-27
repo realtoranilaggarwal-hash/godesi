@@ -6,6 +6,7 @@ import { wallet } from "@/lib/rewardsQueries";
 import { wallCreditMinor } from "@/lib/adOrders";
 import { requestCurrency } from "@/lib/currency";
 import { db } from "@/lib/db";
+import { maskContactDetails } from "@/lib/moderation";
 import { Alert } from "@/components/ui";
 import { PixelWall } from "@/components/PixelWall";
 import {
@@ -135,7 +136,11 @@ export default async function WallOfFamePage({
       const card = vendor.userId ? cardByUser.get(vendor.userId) : undefined;
       return {
         ...vendor,
-        desc: vendor.desc ?? card?.description?.trim() ?? null,
+        desc:
+          vendor.desc ??
+          (card?.description?.trim()
+            ? maskContactDetails(card.description.trim())
+            : null),
         business: card?.name ?? null,
         category: card?.category ?? null,
         points: vendor.userId ? (walletByUser.get(vendor.userId) ?? 0) : null,
