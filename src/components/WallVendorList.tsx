@@ -44,6 +44,17 @@ export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
 
   const hasQuery = query.trim().length > 0;
 
+  const overallRank = useMemo(() => {
+    const map = new Map<string, number>();
+    [...vendors]
+      .sort(
+        (a, b) =>
+          b.pixels - a.pixels || displayName(a).localeCompare(displayName(b)),
+      )
+      .forEach((vendor, i) => map.set(vendor.id, i + 1));
+    return map;
+  }, [vendors]);
+
   const sorted = useMemo(() => {
     const terms = fold(query).trim().split(/\s+/).filter(Boolean);
     const filtered = terms.length
@@ -174,7 +185,18 @@ export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
 
           <ol className="divide-y divide-slate-100">
             {shown.map((vendor, index) => {
-              const rank = index + 1;
+              const rank =
+                sortKey === "bricks" && sortDir === "desc"
+                  ? (overallRank.get(vendor.id) ?? index + 1)
+                  : index + 1;
+              const rankBadge =
+                sortKey === "bricks" && sortDir === "desc" && rank <= 3
+                  ? rank === 1
+                    ? "🥇"
+                    : rank === 2
+                      ? "🥈"
+                      : "🥉"
+                  : `${rank}.`;
               const title = displayName(vendor);
               const byline =
                 vendor.business && !fold(vendor.business).includes(fold(vendor.name))
@@ -193,13 +215,7 @@ export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
                   {/* Desktop row */}
                   <div className="hidden grid-cols-[2.5rem_minmax(10rem,1.4fr)_minmax(7rem,0.9fr)_6.5rem_minmax(12rem,2fr)_4.5rem] items-start gap-3 md:grid">
                     <span className="pt-0.5 text-base font-black text-slate-400">
-                      {sortKey === "bricks" && sortDir === "desc" && rank <= 3
-                        ? rank === 1
-                          ? "🥇"
-                          : rank === 2
-                            ? "🥈"
-                            : "🥉"
-                        : `${rank}.`}
+                      {rankBadge}
                     </span>
 
                     <div className="min-w-0">
@@ -279,13 +295,7 @@ export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
                   {/* Mobile row — full unobstructed Name + clean 1-line expandable Description */}
                   <div className="flex items-start gap-2.5 md:hidden">
                     <span className="w-7 shrink-0 pt-0.5 text-sm font-black text-slate-400">
-                      {sortKey === "bricks" && sortDir === "desc" && rank <= 3
-                        ? rank === 1
-                          ? "🥇"
-                          : rank === 2
-                            ? "🥈"
-                            : "🥉"
-                        : `${rank}.`}
+                      {rankBadge}
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-start justify-between gap-2">
