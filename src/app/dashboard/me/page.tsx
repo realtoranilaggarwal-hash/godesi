@@ -15,6 +15,7 @@ import { pointValues, wallet } from "@/lib/rewardsQueries";
 import { togglePersonalProfileVisibilityAction } from "@/app/actions/profile";
 import { LifePartnerGuide } from "@/components/LifePartnerGuide";
 import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
+import { ProfileDidYouKnowBonus } from "@/components/ProfileDidYouKnowBonus";
 import {
   extractBirthMonth,
   extractGooglePhotosUrl,
@@ -117,6 +118,8 @@ export default async function PersonalProfilePage() {
         </Card>
 
         <BecomeEliteGuide eliteSlug={eliteEntry?.slug} username={user.username} compact />
+
+        <ProfileDidYouKnowBonus compact />
 
         {wantsLifePartner ? (
           <LifePartnerGuide

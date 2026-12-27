@@ -10,6 +10,7 @@ import { findBlockedTerm } from "@/lib/moderation";
 import { notify } from "@/lib/notifications";
 import { storeImage, uploadsEnabled, validateImage } from "@/lib/uploads";
 import { properName } from "@/lib/names";
+import { maybeAutoReplyChatterPost } from "@/lib/chatterAi";
 import {
   CHATTER_AUTO_HIDE_REPORTS,
   CHATTER_MAX,
@@ -244,6 +245,17 @@ export async function createChatterPostAction(
         title: `${properName(user.name)} commented on ${event.title}`,
         body: chatterExcerpt(parsed.data.body, 120),
         href: eventCommentsPath(event.slug),
+      });
+    }
+    if (!parentId && !event && !profileUser) {
+      await maybeAutoReplyChatterPost({
+        postId: createdId,
+        authorId: user.id,
+        authorName: user.name,
+        body: parsed.data.body,
+        topic: parsed.data.topic,
+        city: parsed.data.city || null,
+        language: parsed.data.language,
       });
     }
     refreshChatter(createdId, parentId);

@@ -441,6 +441,25 @@ export default async function EventPage({
   const sponsors = allSponsors.filter(
     (sponsor) => sponsor.status === "APPROVED",
   );
+  const organizerJobs =
+    event.startsAt > new Date()
+      ? await db.job.findMany({
+        where: {
+          posterId: event.organizerId,
+          status: "OPEN",
+        },
+        orderBy: { createdAt: "desc" },
+        take: 4,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          description: true,
+          city: true,
+          openings: true,
+        },
+      })
+    : [];
   const clubMembership =
     user && event.club
       ? await db.clubMember.findUnique({
@@ -1419,6 +1438,53 @@ export default async function EventPage({
             ) : null}
             {isOwnerOrDesk ? (
               <SponsorRequestsPanel eventId={event.id} sponsors={allSponsors} />
+            ) : null}
+            {organizerJobs.length ? (
+              <section
+                id="event-opportunities"
+                className="scroll-mt-44 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/50 p-4 shadow-sm"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-black text-slate-900">
+                    🙋 Volunteer &amp; Job Opportunities for This Event
+                  </h2>
+                  <Link
+                    href="/jobs"
+                    className="text-xs font-bold text-emerald-800 underline"
+                  >
+                    All GoDesi Jobs →
+                  </Link>
+                </div>
+                <div className="mt-3 space-y-2.5">
+                  {organizerJobs.map((job) => (
+                    <div
+                      key={job.id}
+                      className="flex flex-col gap-2 rounded-xl border border-emerald-200/80 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-slate-900">
+                          {job.title}
+                        </p>
+                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                          {job.description}
+                        </p>
+                        <p className="mt-1 text-[11px] font-semibold text-emerald-800">
+                          {job.city ? `📍 ${job.city}` : "On-site"}
+                          {job.openings > 1
+                            ? ` · ${job.openings} spots open`
+                            : ""}
+                        </p>
+                      </div>
+                      <Link
+                        href={`/jobs/${job.slug}`}
+                        className="inline-flex shrink-0 items-center justify-center rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
+                      >
+                        Apply / Volunteer →
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </section>
             ) : null}
             {event.reviews.length ? (
               <details id="reviews" className={`${foldBox} scroll-mt-44`}>

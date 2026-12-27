@@ -23,6 +23,7 @@ import { Badge, Card, Stars } from "@/components/ui";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { PlaylistGallery } from "@/components/PlaylistGallery";
 import { PhotoAlbumGallery } from "@/components/PhotoAlbumGallery";
+import { ProfileDidYouKnowBonus } from "@/components/ProfileDidYouKnowBonus";
 import { dailySky, readingFor } from "@/lib/horoscope";
 import {
   birthMonthTrait,
@@ -1474,6 +1475,8 @@ export default async function PublicProfilePage({
           signedIn={!!viewer}
         />
       </section>
+
+      <ProfileDidYouKnowBonus />
     </div>
   );
 }
