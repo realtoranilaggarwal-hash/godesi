@@ -62,6 +62,60 @@ export function SignupForm({
       <Field label="Password" hint="At least 8 characters">
         <input name="password" type="password" required minLength={8} className={inputClass} />
       </Field>
+
+      <div className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-3">
+        <div>
+          <p className="text-sm font-bold text-indigo-950">
+            ✨ Tell the GoDesi community about you (optional)
+          </p>
+          <p className="text-xs text-indigo-800">
+            Shown right on your profile so it stands out from day one — we also
+            add fun facts about your city &amp; birthplace automatically.
+          </p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Current city &amp; state" hint="e.g. Edison, NJ">
+            <input
+              name="location"
+              maxLength={120}
+              placeholder="Edison, NJ"
+              className={inputClass}
+            />
+          </Field>
+          <Field label="Where were you born?" hint="City or state — e.g. Punjab, Gujarat, Mumbai">
+            <input
+              name="bornIn"
+              maxLength={120}
+              placeholder="e.g. Gujarat, India"
+              className={inputClass}
+            />
+          </Field>
+        </div>
+        <Field
+          label="What are you looking for on GoDesi?"
+          hint="Clients, business partners, community friends, job leads, events…"
+        >
+          <input
+            name="lookingFor"
+            maxLength={500}
+            placeholder="e.g. Connecting with NJ Desi business owners & families"
+            className={inputClass}
+          />
+        </Field>
+        <Field
+          label="What do you want members to know about you?"
+          hint="A short intro for your profile page"
+        >
+          <textarea
+            name="bio"
+            rows={2}
+            maxLength={500}
+            placeholder="e.g. Real estate broker, foodie, love hosting community events"
+            className={inputClass}
+          />
+        </Field>
+      </div>
+
       <Field
         label="Referred by or promo code (optional)"
         hint="A friend's GoDesi username, or a code from a GoDesi video for bonus GoDesi Coins"

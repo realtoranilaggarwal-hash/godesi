@@ -36,6 +36,8 @@ export type PersonalProfileValues = {
   playlistUrl: string | null;
   googlePhotosUrl: string | null;
   birthMonth: string | null;
+  bornIn: string | null;
+  rssFeedUrl: string | null;
   openToWork: boolean;
   personalProfileHidden: boolean;
   whatsappNumber: string | null;
@@ -149,13 +151,31 @@ export function PersonalProfileForm({
         </Field>
       </div>
 
-      <Field label="Location" hint="City, state or country">
-        <input
-          name="location"
-          defaultValue={profile.location ?? ""}
-          className={inputClass}
-        />
-      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="Current city &amp; state"
+          hint="City, state or country — we show local facts on your profile"
+        >
+          <input
+            name="location"
+            placeholder="e.g. Edison, NJ"
+            defaultValue={profile.location ?? ""}
+            className={inputClass}
+          />
+        </Field>
+        <Field
+          label="🗺️ Where were you born / Hometown"
+          hint="City or state — unlocks interesting heritage & state facts on your profile"
+        >
+          <input
+            name="bornIn"
+            maxLength={120}
+            placeholder="e.g. Punjab, Gujarat, Mumbai, or Jersey City, NJ"
+            defaultValue={profile.bornIn ?? ""}
+            className={inputClass}
+          />
+        </Field>
+      </div>
 
       <Field
         label="Headline"
@@ -322,6 +342,19 @@ export function PersonalProfileForm({
           type="url"
           placeholder="https://photos.app.goo.gl/..."
           defaultValue={profile.googlePhotosUrl ?? ""}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field
+        label="📡 Vlog / Blog / Podcast RSS Feed (optional)"
+        hint="Paste an https:// RSS or Atom feed (Substack, Medium, WordPress, podcast, or YouTube feed) — GoDesi automatically pulls your latest posts/vlogs onto your profile."
+      >
+        <input
+          name="rssFeedUrl"
+          type="url"
+          placeholder="https://yourblog.substack.com/feed"
+          defaultValue={profile.rssFeedUrl ?? ""}
           className={inputClass}
         />
       </Field>

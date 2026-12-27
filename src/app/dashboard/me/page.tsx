@@ -19,6 +19,7 @@ import {
   extractBirthMonth,
   extractGooglePhotosUrl,
 } from "@/lib/birthMonthProfile";
+import { extractBornIn, extractRssFeedUrl } from "@/lib/placeFacts";
 import { upcomingSinglesMingleEvents } from "@/lib/singlesEvents";
 
 export const dynamic = "force-dynamic";
@@ -180,6 +181,8 @@ export default async function PersonalProfilePage() {
               playlistUrl: user.playlistUrl,
               googlePhotosUrl: extractGooglePhotosUrl(user.profileFacts),
               birthMonth: extractBirthMonth(user.profileFacts),
+              bornIn: extractBornIn(user.profileFacts),
+              rssFeedUrl: extractRssFeedUrl(user.profileFacts),
               openToWork: user.openToWork,
               personalProfileHidden: user.personalProfileHidden,
               whatsappNumber: user.whatsappNumber,

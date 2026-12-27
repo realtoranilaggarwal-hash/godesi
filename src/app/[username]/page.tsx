@@ -30,6 +30,15 @@ import {
   extractBirthMonth,
   extractGooglePhotosUrl,
 } from "@/lib/birthMonthProfile";
+import {
+  extractBornIn,
+  extractRssFeedUrl,
+  placeFactFor,
+} from "@/lib/placeFacts";
+import {
+  fetchMemberRssItems,
+  resolveMemberFeedUrl,
+} from "@/lib/memberRss";
 import { LatestNews } from "@/components/LatestNews";
 import { NewsRadioCard } from "@/components/NewsRadioCard";
 import { DesiRadioPickerCard } from "@/components/QuickRadioPicker";
@@ -105,7 +114,8 @@ export default async function PublicProfilePage({
   const profile = await load(params.username);
   if (!profile) notFound();
 
-  const { user, events, leads, reviews, listings, gigs, clubs } = profile;
+  const { user, events, leads, reviews, listings, gigs, clubs, deals, blogPosts } =
+    profile;
   const elite = user.eliteEntries?.[0] ?? null;
   if (user.personalProfileHidden) {
     const visitor = await cachedCurrentUser();
@@ -277,6 +287,39 @@ export default async function PublicProfilePage({
     user.keptPlaylistUrl,
     canShowMedia,
   );
+  const bornIn = extractBornIn(user.profileFacts);
+  const bornFact = placeFactFor(bornIn);
+  const locationFact = placeFactFor(user.location);
+  const placeSpotlights: {
+    heading: string;
+    placeInput: string;
+    fact: NonNullable<typeof bornFact>;
+  }[] = [];
+  if (bornIn && bornFact) {
+    placeSpotlights.push({
+      heading: "Born in",
+      placeInput: bornIn,
+      fact: bornFact,
+    });
+  }
+  if (
+    user.location &&
+    locationFact &&
+    locationFact.label !== bornFact?.label
+  ) {
+    placeSpotlights.push({
+      heading: "Lives in",
+      placeInput: user.location,
+      fact: locationFact,
+    });
+  }
+  const memberFeedUrl = resolveMemberFeedUrl({
+    rssFeedUrl: extractRssFeedUrl(user.profileFacts),
+    youtubeUrl: user.youtubeUrl,
+  });
+  const rssItems = memberFeedUrl
+    ? await fetchMemberRssItems(memberFeedUrl, 4)
+    : [];
   const shareUrl = `${siteUrl()}/${user.username}`;
   const activity =
     events.length +
@@ -717,6 +760,179 @@ export default async function PublicProfilePage({
               <p className="mt-1 whitespace-pre-line text-sm text-slate-700">
                 {user.lookingFor}
               </p>
+            </Card>
+          ) : isOwner ? (
+            <Card className="border-amber-200 bg-gradient-to-r from-amber-50 via-white to-rose-50">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-black text-amber-950">
+                    ✨ Make your profile stand out — tell members what you&apos;re looking for!
+                  </p>
+                  <p className="mt-0.5 text-xs text-amber-900">
+                    Add your intro, what you&apos;re looking for, your city &amp; birthplace (for fun local facts), or a blog/vlog RSS feed.
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard/me"
+                  className="shrink-0 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700"
+                >
+                  Complete my profile →
+                </Link>
+              </div>
+            </Card>
+          ) : null}
+
+          {placeSpotlights.length ? (
+            <Card className="border-sky-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50">
+              <h2 className="text-lg font-bold text-slate-900">
+                🗺️ Roots &amp; City Spotlight
+              </h2>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {placeSpotlights.map((spot) => (
+                  <div
+                    key={spot.heading}
+                    className="rounded-xl border border-sky-200/80 bg-white/90 p-3"
+                  >
+                    <p className="text-xs font-black uppercase tracking-wide text-sky-700">
+                      {spot.fact.emoji} {spot.heading}: {spot.placeInput}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-900">
+                      {spot.fact.label} — {spot.fact.tagline}
+                    </p>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-slate-700">
+                      {spot.fact.facts.map((fact) => (
+                        <li key={fact}>{fact}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ) : bornIn ? (
+            <Card className="border-sky-200 bg-sky-50/60">
+              <p className="text-sm font-bold text-sky-950">
+                🗺️ Born in / Roots: {bornIn}
+              </p>
+            </Card>
+          ) : null}
+
+          {deals.length ? (
+            <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-white">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  🏷️ Deals &amp; Offers Added ({deals.length})
+                </h2>
+                <Link
+                  href="/deals"
+                  className="text-xs font-bold text-emerald-700 underline"
+                >
+                  All GoDesi deals →
+                </Link>
+              </div>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                {deals.map((deal) => (
+                  <div
+                    key={deal.id}
+                    className="rounded-xl border border-emerald-200/80 bg-white p-3"
+                  >
+                    <p className="text-sm font-bold text-slate-900">
+                      {deal.title}
+                    </p>
+                    {deal.details ? (
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-600">
+                        {deal.details}
+                      </p>
+                    ) : null}
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                      {deal.code ? (
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono font-bold text-emerald-900">
+                          Code: {deal.code}
+                        </span>
+                      ) : null}
+                      {user.business?.slug ? (
+                        <Link
+                          href={`/business/${user.business.slug}`}
+                          className="font-bold text-indigo-700 underline"
+                        >
+                          Claim offer →
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ) : null}
+
+          {blogPosts.length ? (
+            <Card>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  📝 Articles &amp; Guides Added ({blogPosts.length})
+                </h2>
+                <Link
+                  href="/blog"
+                  className="text-xs font-bold text-indigo-700 underline"
+                >
+                  GoDesi Blog →
+                </Link>
+              </div>
+              <div className="mt-3 space-y-2">
+                {blogPosts.map((post) => (
+                  <Link
+                    key={post.slug}
+                    href={`/blog/${post.slug}`}
+                    className="block rounded-xl border border-slate-200 bg-slate-50/70 p-3 transition hover:border-indigo-300 hover:bg-indigo-50/40"
+                  >
+                    <p className="text-sm font-bold text-slate-900">
+                      {post.title}
+                    </p>
+                    {post.excerpt ? (
+                      <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                        {post.excerpt}
+                      </p>
+                    ) : null}
+                  </Link>
+                ))}
+              </div>
+            </Card>
+          ) : null}
+
+          {rssItems.length ? (
+            <Card className="border-fuchsia-200 bg-gradient-to-br from-fuchsia-50/60 via-white to-indigo-50/50">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  📡 Latest Vlogs &amp; Posts (Auto-pulled via RSS)
+                </h2>
+                {memberFeedUrl ? (
+                  <a
+                    href={memberFeedUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-bold text-fuchsia-700 underline"
+                  >
+                    RSS Feed ↗
+                  </a>
+                ) : null}
+              </div>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                {rssItems.map((item) => (
+                  <a
+                    key={item.link}
+                    href={item.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex flex-col justify-between rounded-xl border border-fuchsia-200/70 bg-white p-3 transition hover:border-fuchsia-400 hover:shadow-sm"
+                  >
+                    <p className="line-clamp-2 text-sm font-bold text-slate-900">
+                      {item.title}
+                    </p>
+                    <p className="mt-1.5 text-[11px] font-semibold text-fuchsia-700">
+                      {item.publishedAt ? `${item.publishedAt} · ` : ""}Read / Watch ↗
+                    </p>
+                  </a>
+                ))}
+              </div>
             </Card>
           ) : null}
 
