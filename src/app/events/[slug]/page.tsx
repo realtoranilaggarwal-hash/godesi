@@ -85,12 +85,17 @@ import { SponsorRequestsPanel } from "@/components/SponsorRequestsPanel";
 import { sponsorsForEvent } from "@/lib/sponsors";
 import {
   DAILY_BUMP_DOLLARS,
+  SINGLES_927_BUMP_AT_ISO,
+  SINGLES_927_BUMP_DOLLARS,
+  SINGLES_927_SLUG,
+  SINGLES_927_TARGET_PRICE,
   earlyExtensionInfo,
   effectiveTierPrice,
   isExtendedEarlyTier,
   tierOnSale,
   tierWindowLabel,
 } from "@/lib/ticketTiers";
+import { PriceIncreaseNotice } from "@/components/PriceIncreaseNotice";
 import { venmoPayUrl, venmoQrDataUrl, zelleQrDataUrl } from "@/lib/offlinePay";
 import { assignedBalconyPrice, parseAssignedBalconySeat } from "@/lib/balconySeats";
 
@@ -1167,6 +1172,18 @@ export default async function EventPage({
                     </div>
                   );
                 })()}
+                {event.slug === SINGLES_927_SLUG ? (
+                  <PriceIncreaseNotice
+                    bumpAtIso={SINGLES_927_BUMP_AT_ISO}
+                    fromPrice={SINGLES_927_TARGET_PRICE - SINGLES_927_BUMP_DOLLARS}
+                    toPrice={SINGLES_927_TARGET_PRICE}
+                    bumpDollars={SINGLES_927_BUMP_DOLLARS}
+                    initialPastCutoff={
+                      now.getTime() >= Date.parse(SINGLES_927_BUMP_AT_ISO)
+                    }
+                    timeZone={event.timeZone || "America/New_York"}
+                  />
+                ) : null}
                 {ticketTiers.length ? (
                   <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {regularTicketTiers.map((tier) => {
@@ -1700,6 +1717,22 @@ export default async function EventPage({
               </p>
             ) : (
               <div className="mt-3">
+                {event.slug === SINGLES_927_SLUG ? (
+                  <div className="mb-3">
+                    <PriceIncreaseNotice
+                      bumpAtIso={SINGLES_927_BUMP_AT_ISO}
+                      fromPrice={
+                        SINGLES_927_TARGET_PRICE - SINGLES_927_BUMP_DOLLARS
+                      }
+                      toPrice={SINGLES_927_TARGET_PRICE}
+                      bumpDollars={SINGLES_927_BUMP_DOLLARS}
+                      initialPastCutoff={
+                        now.getTime() >= Date.parse(SINGLES_927_BUMP_AT_ISO)
+                      }
+                      timeZone={event.timeZone || "America/New_York"}
+                    />
+                  </div>
+                ) : null}
                 <TicketForm
                   eventId={event.id}
                   ambassadorCode={ambassadorCode}
