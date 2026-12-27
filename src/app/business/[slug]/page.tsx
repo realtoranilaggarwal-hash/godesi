@@ -290,7 +290,14 @@ export default async function BusinessProfilePage({
     ? effectivePlan(business.owner) !== "FREE" && !business.hideContact
     : false;
   const contactVisible = isOwner || viewer?.role === "ADMIN" || paidContact;
-  const isJeweler = /jewel/i.test(business.category);
+  const isJeweler = [
+    business.category,
+    business.categoryRef?.name,
+    business.categoryRef?.slug,
+    business.subcategoryRef?.name,
+    business.subcategoryRef?.slug,
+    ...extraCategories.flatMap((c) => [c.name, c.slug]),
+  ].some((value) => Boolean(value && /jewel/i.test(value)));
   const goldDeal = isJeweler
     ? business.deals.find((deal) => deal.goldPriceCents)
     : undefined;
