@@ -1,5 +1,25 @@
 /**
- * Turns a pasted YouTube or Vimeo link into a privacy-friendly embed URL.
+ * Direct MP4/WebM video hosted on GoDesi (`/videos/...`) or our Vercel Blob CDN.
+ */
+export function isDirectVideoUrl(raw: string | null | undefined): boolean {
+  if (!raw) return false;
+  const trimmed = raw.trim();
+  if (/^\/videos\/[\w./-]+\.(?:mp4|webm|mov)$/i.test(trimmed)) return true;
+  try {
+    const url = new URL(trimmed);
+    const host = url.hostname.replace(/^www\./, "").toLowerCase();
+    return (
+      url.protocol === "https:" &&
+      (host === "godesi.com" || host.endsWith(".public.blob.vercel-storage.com")) &&
+      /\.(?:mp4|webm|mov)$/i.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Turns a pasted YouTube, Vimeo, or Google Drive link into a privacy-friendly embed URL.
  * Anything we do not recognise returns null, so callers fall back to a plain link.
  */
 export function videoEmbedUrl(raw: string | null | undefined): string | null {
@@ -45,9 +65,14 @@ export function videoEmbedUrl(raw: string | null | undefined): string | null {
     return id ? `https://player.vimeo.com/video/${id}` : null;
   }
 
+  if (host === "drive.google.com") {
+    const id = url.pathname.match(/^\/file\/d\/([\w-]{10,})(?:\/|$)/)?.[1];
+    return id ? `https://drive.google.com/file/d/${id}/preview` : null;
+  }
+
   return null;
 }
 
 export function isSupportedVideoUrl(raw: string) {
-  return videoEmbedUrl(raw) !== null;
+  return isDirectVideoUrl(raw) || videoEmbedUrl(raw) !== null;
 }

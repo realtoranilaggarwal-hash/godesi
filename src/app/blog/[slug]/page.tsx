@@ -92,7 +92,25 @@ export default async function BlogPostPage({
 
           <div className="mt-5 space-y-4 text-[15px] leading-7 text-slate-700">
             {blocks.map((block, index) =>
-              block.type === "image" ? (
+              block.type === "video" ? (
+                <figure key={index} className="my-4 flex flex-col items-center space-y-1.5">
+                  <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-md">
+                    <video
+                      src={block.src}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label={block.caption || post.title}
+                      className="max-h-[640px] w-full object-contain"
+                    />
+                  </div>
+                  {block.caption ? (
+                    <figcaption className="text-center text-xs text-slate-500">
+                      {block.caption}
+                    </figcaption>
+                  ) : null}
+                </figure>
+              ) : block.type === "image" ? (
                 <figure key={index} className="space-y-1">
                   <Image
                     src={block.src}
