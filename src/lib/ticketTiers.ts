@@ -71,6 +71,21 @@ export function effectiveTierPrice(
   return ext ? tier.price + ext.bumpDollars : tier.price;
 }
 
+/** Live headline event price in major units (USD), matching scheduled tier price increases. */
+export function effectiveEventPrice(
+  event: { slug?: string | null; price: number },
+  now = new Date(),
+): number {
+  if (
+    event.slug === SINGLES_927_SLUG &&
+    event.price === SINGLES_927_BASE_PRICE &&
+    now.getTime() >= SINGLES_927_BUMP_AT_MS
+  ) {
+    return SINGLES_927_TARGET_PRICE;
+  }
+  return event.price;
+}
+
 export const ARCHIVED_TIER_KINDS = ["ARCHIVED", "ARCHIVED_SPONSOR"] as const;
 
 export function isArchivedTier(tier: { kind?: string | null }): boolean {
