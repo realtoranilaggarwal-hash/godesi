@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { normalizeWhatsApp } from "@/lib/format";
+import { maybeAward24hBonus } from "@/lib/fastActionBonus";
 import { type ActionState, fieldError } from "@/lib/actions";
 import { containsContactDetails, findBlockedTerm } from "@/lib/moderation";
 import {
@@ -135,6 +136,7 @@ export async function saveMeetupProfileAction(
       create: { userId: user.id, ...data },
       update: data,
     });
+    await maybeAward24hBonus(user.id, "connect").catch(() => undefined);
 
     revalidatePath("/connect");
     return {

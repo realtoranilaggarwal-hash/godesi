@@ -31,10 +31,11 @@ export function ProfileDidYouKnowBonus({
       </div>
 
       <p className="mt-1 text-xs text-slate-700 sm:text-sm">
-        Complete any of the 3 opportunities below within the{" "}
-        <strong className="text-rose-700">next 24 hours</strong> to unlock{" "}
-        <strong>bonus GoDesi Coins</strong> and get featured across the Desi
-        community:
+        Complete any of the 3 opportunities below within{" "}
+        <strong className="text-rose-700">24 hours of joining GoDesi</strong> to
+        automatically earn{" "}
+        <strong>+25 bonus GoDesi Coins each</strong> and get featured across
+        the Desi community:
       </p>
 
       <div

@@ -444,22 +444,26 @@ export default async function EventPage({
   const organizerJobs =
     event.startsAt > new Date()
       ? await db.job.findMany({
-        where: {
-          posterId: event.organizerId,
-          status: "OPEN",
-        },
-        orderBy: { createdAt: "desc" },
-        take: 4,
-        select: {
-          id: true,
-          slug: true,
-          title: true,
-          description: true,
-          city: true,
-          openings: true,
-        },
-      })
-    : [];
+          where: {
+            posterId: event.organizerId,
+            status: "OPEN",
+            category: "events",
+            ...(event.city
+              ? { city: { contains: event.city, mode: "insensitive" } }
+              : {}),
+          },
+          orderBy: { createdAt: "desc" },
+          take: 4,
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            description: true,
+            city: true,
+            openings: true,
+          },
+        })
+      : [];
   const clubMembership =
     user && event.club
       ? await db.clubMember.findUnique({

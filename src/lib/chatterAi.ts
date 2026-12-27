@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { findBlockedTerm } from "@/lib/moderation";
 import { notify } from "@/lib/notifications";
 import { chatterExcerpt, chatterPath } from "@/lib/chatter";
 import { properName } from "@/lib/names";
@@ -85,6 +86,7 @@ export async function maybeAutoReplyChatterPost({
 
     if (!replyText || replyText.length < 20) return false;
     const cleanReply = `✨ GoDesi AI: ${replyText.replace(/^✨?\s*GoDesi AI:\s*/i, "").slice(0, 560)}`;
+    if (findBlockedTerm(cleanReply)) return false;
 
     await db.$transaction([
       db.chatterPost.create({

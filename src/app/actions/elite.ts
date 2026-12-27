@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { requireUser, requireStaff } from "@/lib/auth";
 import { type ActionState, fieldError } from "@/lib/actions";
 import { notify } from "@/lib/notifications";
+import { maybeAward24hBonus } from "@/lib/fastActionBonus";
 import { sendEmail, shell } from "@/lib/email";
 import { normalizeWhatsApp, siteUrl, whatsappLink } from "@/lib/format";
 import { isSupportedVideoUrl } from "@/lib/video";
@@ -184,6 +185,8 @@ export async function submitEliteAction(
         data: { elitePrepaid: false },
       });
     }
+
+    await maybeAward24hBonus(user.id, "elite").catch(() => undefined);
 
     revalidatePath("/admin/desi-elite");
     revalidatePath("/dashboard");

@@ -60,6 +60,7 @@ async function rateLimitError(userId: string) {
       where: {
         authorId: userId,
         createdAt: { gte: new Date(Date.now() - rule.windowMs) },
+        NOT: { body: { startsWith: "✨ GoDesi AI:" } },
       },
     });
     if (count >= rule.max) {

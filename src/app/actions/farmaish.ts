@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { isClubOrganizer } from "@/lib/clubAccess";
 import { rememberVenue, venuePath } from "@/lib/venues";
 import { siteUrl } from "@/lib/format";
+import { maybeAward24hBonus } from "@/lib/fastActionBonus";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import {
   canManageFarmaishBoard,
@@ -167,6 +168,7 @@ export async function createFarmaishBoardAction(formData: FormData) {
     select: { slug: true },
   });
 
+  await maybeAward24hBonus(user.id, "farmaish").catch(() => undefined);
   revalidatePath("/farmaish");
   if (linkedVenuePath) {
     revalidatePath(linkedVenuePath);
