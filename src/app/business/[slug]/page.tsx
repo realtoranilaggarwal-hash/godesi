@@ -296,7 +296,6 @@ export default async function BusinessProfilePage({
     : undefined;
   const showGoldBar =
     isJeweler && (Boolean(goldDeal) || (await hasGoldBanner(business)));
-  const now = new Date();
   const businessBanners = await db.banner.findMany({
     where: {
       active: true,
@@ -1391,7 +1390,7 @@ export default async function BusinessProfilePage({
                 </Link>
               ) : null}
             </div>
-            {viewer?.role === "ADMIN" && !isOwner ? (
+            {isJeweler && viewer?.role === "ADMIN" && !isOwner ? (
               <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
                 <p className="mb-2 text-sm font-semibold text-amber-900">
                   🪙 Admin: today&apos;s gold price for this jeweler
@@ -1415,8 +1414,8 @@ export default async function BusinessProfilePage({
                     code={deal.code}
                     linkUrl={deal.linkUrl}
                     expiresAt={deal.expiresAt}
-                    goldPriceCents={deal.goldPriceCents}
-                    goldPriceUpdatedAt={deal.goldPriceUpdatedAt}
+                    goldPriceCents={isJeweler ? deal.goldPriceCents : null}
+                    goldPriceUpdatedAt={isJeweler ? deal.goldPriceUpdatedAt : null}
                     imageUrl={deal.imageUrl}
                   />
                 ))}
