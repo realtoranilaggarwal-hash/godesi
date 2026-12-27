@@ -16,6 +16,7 @@ export async function uniqueBlogSlug(title: string) {
  */
 export function blogBlocks(body: string) {
   return body
+    .replace(/\r\n?/g, "\n")
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean)
