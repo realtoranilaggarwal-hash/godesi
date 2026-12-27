@@ -678,7 +678,7 @@ export default async function PublicProfilePage({
             </Card>
           ) : (
             <Card className="border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-teal-50">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-black text-emerald-950">
                     📣 Get Custom-Designed Banners &amp; Marketing on GoDesi
@@ -693,7 +693,7 @@ export default async function PublicProfilePage({
                     for banners &amp; marketing.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2">
                   <a
                     href="tel:+17328778585"
                     className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
