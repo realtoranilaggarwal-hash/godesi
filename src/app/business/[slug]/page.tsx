@@ -89,6 +89,8 @@ import { AUTHOR_PROFILE_HREF } from "@/lib/courses/types";
 import { sponsorCodesForBusiness } from "@/lib/sponsors";
 import { LOCAL_FEATURE_MIN_USD, localFeaturePath } from "@/lib/localFeature";
 import { businessCanShowFeed, businessFeedItems } from "@/lib/businessFeed";
+import { STATIC_BLOG_POSTS } from "@/lib/blog";
+import { NYE_2027_MINI_BLOGS } from "@/lib/nyeBlogPosts";
 import { FitBeside } from "@/components/FitBeside";
 
 export const dynamic = "force-dynamic";
@@ -288,8 +290,56 @@ export default async function BusinessProfilePage({
     ? effectivePlan(business.owner) !== "FREE" && !business.hideContact
     : false;
   const contactVisible = isOwner || viewer?.role === "ADMIN" || paidContact;
-  const goldDeal = business.deals.find((deal) => deal.goldPriceCents);
-  const showGoldBar = Boolean(goldDeal) || (await hasGoldBanner(business));
+  const isJeweler = /jewel/i.test(business.category);
+  const goldDeal = isJeweler
+    ? business.deals.find((deal) => deal.goldPriceCents)
+    : undefined;
+  const showGoldBar =
+    isJeweler && (Boolean(goldDeal) || (await hasGoldBanner(business)));
+  const businessBanners = await db.banner.findMany({
+    where: {
+      status: "ACTIVE",
+      NOT: { imageUrl: { contains: "/api/banners/gold-price" } },
+      OR: [
+        { title: { startsWith: business.name, mode: "insensitive" } },
+        { linkUrl: { contains: `/business/${business.slug}`, mode: "insensitive" } },
+      ],
+    },
+    orderBy: [{ slot: "asc" }, { createdAt: "desc" }],
+    take: 10,
+    select: {
+      id: true,
+      slot: true,
+      title: true,
+      imageUrl: true,
+      linkUrl: true,
+    },
+  });
+  const needleName = business.name.toLowerCase();
+  const needleSlug = business.slug.toLowerCase();
+  const relatedBlogLinks: { href: string; title: string; excerpt: string; badge: string }[] = [
+    ...STATIC_BLOG_POSTS.filter(
+      (post) =>
+        post.title.toLowerCase().includes(needleName) ||
+        post.body.toLowerCase().includes(needleSlug) ||
+        post.body.toLowerCase().includes(needleName),
+    ).map((post) => ({
+      href: `/blog/${post.slug}`,
+      title: post.title,
+      excerpt: post.excerpt,
+      badge: "GoDesi Blog",
+    })),
+    ...NYE_2027_MINI_BLOGS.filter(
+      (post) =>
+        post.title.toLowerCase().includes(needleName) ||
+        post.buttonLabel.toLowerCase().includes(needleName),
+    ).map((post) => ({
+      href: `/events/new-year-eves-party-2027-edison/blog?post=${post.slug}`,
+      title: post.title,
+      excerpt: post.excerpt,
+      badge: "NYE 2027 Sponsor Story",
+    })),
+  ];
   // Free listings agreed to WhatsApp-only contact, so details typed into the
   // description are masked rather than left as a paid-field workaround.
   const description = business.description
@@ -1179,6 +1229,79 @@ export default async function BusinessProfilePage({
                   updatedAt={goldDeal?.goldPriceUpdatedAt ?? null}
                   size="lg"
                 />
+              </div>
+            </Card>
+          ) : null}
+
+          {relatedBlogLinks.length ? (
+            <Card id="featured-articles" className="border-indigo-200 bg-indigo-50/40">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  📝 Featured Articles &amp; Blog Stories ({relatedBlogLinks.length})
+                </h2>
+                <Link
+                  href="/blog"
+                  className="text-xs font-bold text-indigo-700 underline"
+                >
+                  All GoDesi Blog →
+                </Link>
+              </div>
+              <div className="mt-3 space-y-2.5">
+                {relatedBlogLinks.map((article) => (
+                  <Link
+                    key={article.href}
+                    href={article.href}
+                    className="block rounded-xl border border-indigo-200/80 bg-white p-3 transition hover:border-indigo-400"
+                  >
+                    <span className="inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-800">
+                      {article.badge}
+                    </span>
+                    <p className="mt-1 text-sm font-bold text-slate-900">
+                      {article.title}
+                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                      {article.excerpt}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </Card>
+          ) : null}
+
+          {businessBanners.length ? (
+            <Card id="custom-banners" className="border-amber-200 bg-gradient-to-br from-amber-50/60 via-white to-rose-50/40">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-slate-900">
+                  🎨 Custom Banners Designed on GoDesi ({businessBanners.length})
+                </h2>
+                <a
+                  href="tel:+17328778585"
+                  className="text-xs font-bold text-indigo-700 underline"
+                >
+                  Need banners? Call (732) 877-8585
+                </a>
+              </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {businessBanners.map((b) => (
+                  <a
+                    key={b.id}
+                    href={b.linkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition hover:border-amber-400"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={b.imageUrl}
+                      alt={b.title}
+                      loading="lazy"
+                      className="max-h-44 w-full rounded-lg object-contain"
+                    />
+                    <p className="mt-1.5 truncate text-[11px] font-semibold text-slate-600 group-hover:text-slate-900">
+                      {b.slot} · {b.title}
+                    </p>
+                  </a>
+                ))}
               </div>
             </Card>
           ) : null}
