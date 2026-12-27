@@ -334,7 +334,7 @@ export default async function BusinessProfilePage({
         post.title.toLowerCase().includes(needleName) ||
         post.buttonLabel.toLowerCase().includes(needleName),
     ).map((post) => ({
-      href: `/events/new-year-eves-party-2027-edison/blog?post=${post.slug}`,
+      href: `/events/new-year-eves-party-2027-edison/blog/${post.slug}`,
       title: post.title,
       excerpt: post.excerpt,
       badge: "NYE 2027 Sponsor Story",
