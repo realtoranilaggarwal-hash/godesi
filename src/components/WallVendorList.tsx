@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 export type WallVendor = {
+  id: string;
   name: string;
   business: string | null;
   href: string;
@@ -180,7 +181,7 @@ export function WallVendorList({ vendors }: { vendors: WallVendor[] }) {
                   ? vendor.name
                   : null;
               const bricks = bricksOf(vendor);
-              const rowKey = `${vendor.name}|${vendor.href}|${vendor.business ?? ""}`;
+              const rowKey = vendor.id;
               const isOpen = !!expanded[rowKey];
               const canExpand = !!vendor.desc && vendor.desc.length > 65;
 

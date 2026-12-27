@@ -76,6 +76,7 @@ export default async function WallOfFamePage({
   const vendors = new Map<
     string,
     {
+      id: string;
       userId: string | null;
       name: string;
       href: string;
@@ -93,6 +94,7 @@ export default async function WallOfFamePage({
     const key = block.advertiserId ?? `${name}|${block.linkUrl}`;
     const entry =
       vendors.get(key) ?? {
+        id: key,
         userId: block.advertiserId,
         name,
         href: block.linkUrl,
