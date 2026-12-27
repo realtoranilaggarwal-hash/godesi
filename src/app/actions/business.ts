@@ -12,7 +12,6 @@ import { isStaff, requireUser } from "@/lib/auth";
 import { businessCanShowFeed } from "@/lib/businessFeed";
 import { type ActionState, fieldError } from "@/lib/actions";
 import {
-  MAX_VIDEO_LIMIT,
   effectivePlan,
   extraCategoryLimit,
   servicePickLimit,
@@ -35,7 +34,7 @@ import { slugify } from "@/lib/slug";
 import { normalizeWhatsApp } from "@/lib/format";
 import { awardPoints } from "@/lib/rewardsQueries";
 import { syncFounderBrickLink } from "@/lib/memberBricks";
-import { isSupportedVideoUrl } from "@/lib/video";
+import { isDirectVideoUrl, isSupportedVideoUrl } from "@/lib/video";
 import { isAlbumLink } from "@/lib/photoAlbum";
 import { isPlaylistLink, resolvePlaylistField } from "@/lib/youtubePlaylist";
 import { titleCase } from "@/lib/titlecase";
@@ -96,9 +95,16 @@ const profileSchema = z.object({
   instagramUrl: optionalUrl,
   facebookUrl: optionalUrl,
   youtubeUrl: optionalUrl,
-  videoUrl: optionalUrl.refine(
-    (value) => !value || isSupportedVideoUrl(value),
-    "Paste a YouTube or Vimeo video link",
+  videoUrl: z.preprocess(
+    (raw) => (typeof raw === "string" ? normalizeOptionalUrl(raw) : raw),
+    z
+      .string()
+      .refine(
+        (value) => !value || isSupportedVideoUrl(value) || isDirectVideoUrl(value),
+        "Paste a YouTube, Vimeo, or Google Drive video link",
+      )
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
   ),
   videoUrls: z.string().optional(),
   albumUrl: optionalUrl.refine(
@@ -161,8 +167,8 @@ function readVideoLinks(raw: string | undefined) {
   for (const line of (raw ?? "").split(/[\n,]/)) {
     const link = normalizeOptionalUrl(line);
     if (!link || links.includes(link)) continue;
-    if (!isSupportedVideoUrl(link)) {
-      return { error: `"${link}" is not a YouTube or Vimeo link.` };
+    if (!isSupportedVideoUrl(link) && !isDirectVideoUrl(link)) {
+      return { error: `"${link}" is not a supported video link.` };
     }
     links.push(link);
   }
@@ -401,13 +407,15 @@ export async function saveBusinessProfileAction(
 
     const pasted = readVideoLinks(parsed.data.videoUrls);
     if ("error" in pasted) return { error: pasted.error };
+    const maxSaveVideos =
+      staffEdit || effectivePlan(user) === "PREMIUM" ? 15 : videoLimit(user);
     const videos = (
       pasted.links.length
         ? pasted.links
         : parsed.data.videoUrl
           ? [parsed.data.videoUrl]
           : []
-    ).slice(0, staffEdit ? MAX_VIDEO_LIMIT : videoLimit(user));
+    ).slice(0, maxSaveVideos);
 
     const ownCard = staffEdit
       ? null
