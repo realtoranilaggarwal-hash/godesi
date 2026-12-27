@@ -145,6 +145,15 @@ export async function signupAction(
 
     const role: Role = parsed.data.role === "CLIENT" ? "CLIENT" : "BUSINESS";
     const claimed = await claimedUsername(formData.get("username"));
+    const cleanOptional = (key: string, max: number) =>
+      String(formData.get(key) ?? "")
+        .replace(/\r\n/g, "\n")
+        .trim()
+        .slice(0, max) || null;
+    const signupLocation = cleanOptional("location", 120);
+    const signupLookingFor = cleanOptional("lookingFor", 500);
+    const signupBio = cleanOptional("bio", 500);
+    const signupBornIn = cleanOptional("bornIn", 120);
     const account = {
       name: parsed.data.name.trim(),
       email,
@@ -152,6 +161,10 @@ export async function signupAction(
       signupIp: ip,
       role,
       passwordHash: await hashPassword(parsed.data.password),
+      ...(signupLocation ? { location: signupLocation } : {}),
+      ...(signupLookingFor ? { lookingFor: signupLookingFor } : {}),
+      ...(signupBio ? { bio: signupBio } : {}),
+      ...(signupBornIn ? { profileFacts: { bornIn: signupBornIn } } : {}),
       offerInterests,
       offerPhone,
       offerInterestsAt: offerInterests.length ? new Date() : null,

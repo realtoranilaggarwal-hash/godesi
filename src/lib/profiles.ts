@@ -246,6 +246,7 @@ export async function publicProfile(username: string) {
       },
       business: {
         select: {
+          id: true,
           slug: true,
           name: true,
           city: true,
@@ -259,7 +260,9 @@ export async function publicProfile(username: string) {
   });
   if (!user) return null;
 
-  const [events, leads, reviews, listings, gigs, clubs] = await Promise.all([
+  const now = new Date();
+  const [events, leads, reviews, listings, gigs, clubs, deals, blogPosts] =
+    await Promise.all([
     db.event.findMany({
       where: {
         status: "APPROVED",
@@ -332,9 +335,49 @@ export async function publicProfile(username: string) {
         },
       },
     }),
+    user.business?.id && user.business.status === "APPROVED"
+      ? db.deal.findMany({
+          where: {
+            businessId: user.business.id,
+            active: true,
+            OR: [{ expiresAt: null }, { expiresAt: { gte: now } }],
+          },
+          orderBy: { createdAt: "desc" },
+          take: 6,
+          select: {
+            id: true,
+            title: true,
+            details: true,
+            code: true,
+            linkUrl: true,
+            expiresAt: true,
+          },
+        })
+      : Promise.resolve([]),
+    db.blogPost.findMany({
+      where: { authorId: user.id, published: true },
+      orderBy: { publishedAt: "desc" },
+      take: 6,
+      select: {
+        slug: true,
+        title: true,
+        excerpt: true,
+        publishedAt: true,
+      },
+    }),
   ]);
 
-  return { user, events, leads, reviews, listings, gigs, clubs };
+  return {
+    user,
+    events,
+    leads,
+    reviews,
+    listings,
+    gigs,
+    clubs,
+    deals,
+    blogPosts,
+  };
 }
 
 export type PostedBy = {

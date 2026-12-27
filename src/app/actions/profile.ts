@@ -23,6 +23,7 @@ import { isAlbumLink } from "@/lib/photoAlbum";
 import { institutionSlug, MIN_YEAR } from "@/lib/alumni";
 import { PROFILE_QUESTIONS } from "@/lib/profileQuiz";
 import { normalizeBirthMonth } from "@/lib/birthMonthProfile";
+import { isSafeRssUrl } from "@/lib/memberRss";
 
 const optionalUrl = z
   .string()
@@ -129,6 +130,16 @@ export async function savePersonalProfileAction(
     if (rawBirthMonth && !birthMonth) {
       return { error: "Please select a valid birth month." };
     }
+    const bornIn = value("bornIn").trim().slice(0, 120) || null;
+    const rawRss = value("rssFeedUrl").trim();
+    if (rawRss && !isSafeRssUrl(rawRss)) {
+      return {
+        error:
+          "RSS / vlog feed link must be a valid public https:// URL (e.g. https://yourblog.substack.com/feed).",
+      };
+    }
+    const rssFeedUrl = rawRss ? rawRss.slice(0, 300) : null;
+
     const existingFacts =
       user.profileFacts && typeof user.profileFacts === "object"
         ? { ...(user.profileFacts as Record<string, unknown>) }
@@ -137,6 +148,10 @@ export async function savePersonalProfileAction(
     else delete existingFacts.birthMonth;
     if (googlePhotosUrl) existingFacts.googlePhotosUrl = googlePhotosUrl;
     else delete existingFacts.googlePhotosUrl;
+    if (bornIn) existingFacts.bornIn = bornIn;
+    else delete existingFacts.bornIn;
+    if (rssFeedUrl) existingFacts.rssFeedUrl = rssFeedUrl;
+    else delete existingFacts.rssFeedUrl;
 
     const username = normalizeUsername(parsed.data.username);
     const invalid = usernameError(username);
@@ -328,7 +343,7 @@ export async function saveProfileQuizAction(input: Record<string, string>) {
       ? (user.profileFacts as Record<string, unknown>)
       : {};
   const preserved: Record<string, string> = {};
-  for (const key of ["birthMonth", "googlePhotosUrl"] as const) {
+  for (const key of ["birthMonth", "googlePhotosUrl", "bornIn", "rssFeedUrl"] as const) {
     if (typeof existing[key] === "string" && existing[key].trim()) {
       preserved[key] = existing[key];
     }
