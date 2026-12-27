@@ -10,7 +10,6 @@ import { sendEmail } from "@/lib/email";
 const TO = "info@dsllimoservice.com";
 const SITE = "https://godesi.com";
 const PAGE = `${SITE}/business/dsl-limo-service-parlin`;
-const CLAIM = `${PAGE}?claim=1`;
 const PAY = `${SITE}/pay/dsl-limo-service-1yr-9a4e7c2b1f6d`;
 
 const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#1f2937;line-height:1.55">
@@ -28,12 +27,8 @@ const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:au
 <p style="margin:12px 0 0"><a href="${PAY}" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px">Pay $100 Invoice →</a></p>
 <p style="margin:10px 0 0;font-size:13px;color:#64748b">Secure card payment via Stripe. You will receive a receipt by email.</p>
 </div>
-<p><b>To edit your page yourself anytime, claim it free:</b></p>
-<ol style="padding-left:20px">
-<li>Open <a href="${CLAIM}">your claim link</a>.</li>
-<li>Sign in with Google or email using <b>${TO}</b>.</li>
-<li>Update your photos, offers, services, or contact details anytime — or just reply to this email with your banner designs/photos and we will set up all 5 side banners for you.</li>
-</ol>
+<p><b>Want to update your page or send banner artwork?</b></p>
+<p>Just reply to this email with your banner designs/photos or any profile updates and we will set up all 5 side banners and apply your changes for you — or sign up on <a href="${SITE}">GoDesi.com</a> using <b>${TO}</b> and reply so we can grant you direct edit access at no extra cost.</p>
 <p>Thank you,<br><b>Anil Aggarwal</b><br>GoDesi.com · (732) 983-7958</p>
 </div>`;
 
