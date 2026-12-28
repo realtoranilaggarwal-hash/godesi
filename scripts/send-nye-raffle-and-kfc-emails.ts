@@ -92,19 +92,21 @@ async function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+const NYE_EVENT_SLUGS = [NYE_2027_EVENT_SLUG, "singles-new-years-eve-party-2027-nj"];
+
 async function main() {
   const send = process.argv.includes("--send");
-  const event = await db.event.findUnique({
-    where: { slug: NYE_2027_EVENT_SLUG },
-    select: { id: true, title: true },
+  const events = await db.event.findMany({
+    where: { slug: { in: NYE_EVENT_SLUGS } },
+    select: { id: true, slug: true, title: true },
   });
-  if (!event) {
-    console.error(`Event not found: ${NYE_2027_EVENT_SLUG}`);
+  if (!events.length) {
+    console.error(`No NYE events found for slugs: ${NYE_EVENT_SLUGS.join(", ")}`);
     process.exit(1);
   }
 
   const tickets = await db.ticket.findMany({
-    where: { eventId: event.id, status: "CONFIRMED" },
+    where: { eventId: { in: events.map((e) => e.id) }, status: "CONFIRMED" },
     select: { buyerEmail: true, buyerName: true },
   });
 
