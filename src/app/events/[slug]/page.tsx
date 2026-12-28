@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import {
   couponTierLimits,
   describeCoupon,
+  isPerSeatFixedCoupon,
   maxTicketsPerBooking,
   normalizeCouponCode,
 } from "@/lib/coupons";
@@ -652,7 +653,7 @@ export default async function EventPage({
       return Math.round(tier.price * (100 - linkCoupon.amount)) / 100;
     }
     if (
-      linkCoupon.discountKind === "FIXED" &&
+      isPerSeatFixedCoupon(linkCoupon) &&
       (linkCoupon.currency ?? "").toUpperCase() === event.currency.toUpperCase()
     ) {
       return Math.max(0, Math.round((tier.price - linkCoupon.amount) * 100) / 100);
