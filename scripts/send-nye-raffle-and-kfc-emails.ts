@@ -158,12 +158,17 @@ async function main() {
     await sleep(650);
   }
 
-  await sendEmail({
+  const copyOk = await sendEmail({
     to: "godesibiz@gmail.com",
     subject: `[Copy] ${giftsSubject}`,
     html: giftsHtml,
   });
-  console.log(`Done: sent=${sentCount}, failed=${failedCount} (+ copy to godesibiz@gmail.com)`);
+  console.log(
+    `Done: kfc=${kfcOk ? "OK" : "FAILED"}, sent=${sentCount}, failed=${failedCount}, copy=${copyOk ? "OK" : "FAILED"}`,
+  );
+  if (!kfcOk || failedCount > 0 || !copyOk) {
+    process.exitCode = 1;
+  }
 }
 
 main()
