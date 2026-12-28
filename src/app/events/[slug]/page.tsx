@@ -81,6 +81,7 @@ import { StickyTicketButton } from "@/components/StickyTicketButton";
 import { DeleteEventButton } from "@/components/forms/DeleteEventButton";
 import { EventSponsors } from "@/components/EventSponsors";
 import { NyeMiniBlogButtons } from "@/components/NyeMiniBlogButtons";
+import { NyeRaffleAndGifts } from "@/components/NyeRaffleAndGifts";
 import { SponsorRequestsPanel } from "@/components/SponsorRequestsPanel";
 import { sponsorsForEvent } from "@/lib/sponsors";
 import {
@@ -2065,6 +2066,8 @@ export default async function EventPage({
             <NyeExtras />
           </Card>
         ) : null}
+
+        {isNye2027(event.slug) ? <NyeRaffleAndGifts /> : null}
 
         {isNye2027(event.slug) ? (
           <NyeMiniBlogButtons eventSlug={event.slug} />
