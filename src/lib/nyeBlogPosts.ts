@@ -277,6 +277,24 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
       "Discover local New Jersey services, listings, and community resources at njfind.com.",
     ],
   },
+  {
+    slug: "karaoke-fun-club-toms-river-nye-2027-supporter",
+    buttonLabel: "Karaoke Fun Club — Toms River, NJ",
+    badge: "Community Supporter",
+    title: "Thank You Karaoke Fun Club of Toms River, NJ (KFC) — Community Supporter of NYE 2027!",
+    excerpt:
+      "A warm thank you to Karaoke Fun Club of Toms River, NJ — led by President Annette and Vice President Ankur — for supporting the Grand New Year's Eve 2027 celebration!",
+    image: "/images/supporters/kfc-karaoke-fun-club.jpg",
+    bannerImage: "/images/supporters/kfc-karaoke-fun-club.jpg",
+    ctaLabel: "Visit Karaoke Fun Club on GoDesi",
+    ctaHref: "/clubs/karaoke-fun-club-toms-river",
+    publishedAt: "2026-12-27",
+    paragraphs: [
+      "We are thrilled to welcome Karaoke Fun Club of Toms River, NJ (KFC) — 'One Club, One Family, Endless Fun!' — as an official Community Supporter of the Grand New Year's Eve 2027 Party at Royal Albert's Palace!",
+      "Led by Annette (President, (732) 814-7775) and Ankur (Vice President, (732) 581-1878), Karaoke Fun Club brings people together for fun karaoke sessions, solo & duet performances, Bollywood & English songs, friendship, music, and a welcoming community for everyone.",
+      "Explore their club page on GoDesi at godesi.com/clubs/karaoke-fun-club-toms-river and come sing with them!",
+    ],
+  },
 ];
 
 export function getNyeMiniBlogBySlug(postSlug: string) {
