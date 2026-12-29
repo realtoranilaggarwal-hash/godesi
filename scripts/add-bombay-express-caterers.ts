@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 /**
  * Bombay Express & Vaisnav Caterers (Edison, NJ) — creates or updates their
  * Premium Featured GoDesi business listing and 5 sitewide banners (Leaderboard,
- * Sidebar, Mobile, Skyscraper, Hero). Safe to re-run.
+ * Sidebar, Mobile, Skyscraper, Halfpage). Safe to re-run.
  *
  *   DATABASE_URL=... npx tsx scripts/add-bombay-express-caterers.ts
  */
@@ -27,7 +27,6 @@ const BANNERS = [
   {
     id: "bombay-express-728",
     slot: "LEADERBOARD" as const,
-    position: 12,
     title:
       "Bombay Express & Vaisnav Caterers — Pure Veg & Jain Indian Catering in Edison, NJ",
     imageUrl: "/banners/bombay-express/bombay-express-728x90.svg",
@@ -35,7 +34,6 @@ const BANNERS = [
   {
     id: "bombay-express-300",
     slot: "SIDEBAR" as const,
-    position: 12,
     title:
       "Bombay Express & Vaisnav Caterers — Gujarati, Punjabi, Chaat & Wedding Catering (Edison, NJ)",
     imageUrl: "/banners/bombay-express/bombay-express-300x250.svg",
@@ -43,7 +41,6 @@ const BANNERS = [
   {
     id: "bombay-express-320",
     slot: "MOBILE" as const,
-    position: 12,
     title:
       "Bombay Express & Vaisnav Caterers — Pure Veg Indian Catering · (732) 986-6241",
     imageUrl: "/banners/bombay-express/bombay-express-320x100.svg",
@@ -51,18 +48,16 @@ const BANNERS = [
   {
     id: "bombay-express-160",
     slot: "SKYSCRAPER" as const,
-    position: 12,
     title:
       "Bombay Express & Vaisnav Caterers — Weddings, Parties & Corporate Catering in Edison, NJ",
     imageUrl: "/banners/bombay-express/bombay-express-160x600.svg",
   },
   {
-    id: "bombay-express-970",
-    slot: "HERO" as const,
-    position: 12,
+    id: "bombay-express-300x600",
+    slot: "HALFPAGE" as const,
     title:
       "Bombay Express & Vaisnav Caterers — 100% Pure Vegetarian & Jain Catering · Edison, NJ",
-    imageUrl: "/banners/bombay-express/bombay-express-970x250.svg",
+    imageUrl: "/banners/bombay-express/bombay-express-300x600.svg",
   },
 ];
 
@@ -91,8 +86,8 @@ async function main() {
     instagramUrl: "https://www.instagram.com/bombayexpress_aj/",
     facebookUrl: "https://www.facebook.com/p/Bombay-Express-100057659282327/",
     yelpUrl: "https://m.yelp.com/biz/bombay-express-and-vaishnav-caterers-edison",
-    logoUrl: "/banners/bombay-express/logo.svg",
-    coverUrl: "/banners/bombay-express/bombay-express-970x250.svg",
+    logoUrl: "/banners/bombay-express/logo.png",
+    coverUrl: "/banners/bombay-express/cover.png",
     status: "APPROVED" as const,
     featured: true,
     featuredRank: 2,
@@ -127,9 +122,21 @@ async function main() {
   }
 
   for (const banner of BANNERS) {
+    const existingBanner = await db.banner.findUnique({
+      where: { id: banner.id },
+      select: { position: true, slot: true },
+    });
+    let position = existingBanner?.slot === banner.slot ? existingBanner.position : undefined;
+    if (position === undefined) {
+      const agg = await db.banner.aggregate({
+        where: { slot: banner.slot },
+        _max: { position: true },
+      });
+      position = (agg._max.position ?? 0) + 1;
+    }
     const row = {
       slot: banner.slot,
-      position: banner.position,
+      position,
       title: banner.title,
       imageUrl: banner.imageUrl,
       linkUrl: LINK,
@@ -143,7 +150,7 @@ async function main() {
       create: { id: banner.id, ...row },
       update: row,
     });
-    console.log("BANNER:", banner.id, banner.slot, banner.imageUrl);
+    console.log("BANNER:", banner.id, banner.slot, position, banner.imageUrl);
   }
 }
 
