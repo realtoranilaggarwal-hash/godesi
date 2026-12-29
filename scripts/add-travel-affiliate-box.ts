@@ -1,6 +1,6 @@
 /**
  * Appends a short "Travelling to India?" box with Travelpayouts partner links
- * (Yesim eSIM, Klook, KKday, Tiqets, EconomyBookings) to the India-travel guides. Re-runnable: a post
+ * (Yesim eSIM, KKday, Tiqets, EconomyBookings) to the India-travel guides. Re-runnable: a post
  * that already has the box is left alone.
  *
  *   DATABASE_URL=... npx tsx scripts/add-travel-affiliate-box.ts
@@ -14,7 +14,7 @@ const NOTE =
 
 const INDIA_TRIP = `${MARK}
 - Phone data: skip the airport SIM queue. A [Yesim](https://yesim.tpo.li/HzlXXcYH) or [Saily](https://saily.tpo.li/8ve5z4Sy) travel eSIM works on most newer phones as soon as you land.
-- Tours and day trips: book temple visits, city tours and airport transfers in India on [Klook](https://klook.tpo.li/voOMXIKP) or [KKday](https://kkday.tpo.li/pkRIrFFW).
+- Tours and day trips: book temple visits, city tours and airport transfers in India on [KKday](https://kkday.tpo.li/pkRIrFFW).
 - Rental car: compare car hire at Indian airports on [Localrent](https://localrent.tpo.li/AQQouusf) or [EconomyBookings](https://economybookings.tpo.li/TbDdQi6o).
 
 ${NOTE}`;
@@ -22,7 +22,7 @@ ${NOTE}`;
 const NYC_DAY = `Making a day of it?
 - Driving in from out of town? Compare rental cars on [EconomyBookings](https://economybookings.tpo.li/TbDdQi6o).
 - Visiting family from India? A [Yesim](https://yesim.tpo.li/F5AhylOr) or [Saily](https://saily.tpo.li/8ve5z4Sy) travel eSIM gets them US phone data the moment they land.
-- Add New York sights and tours to the trip with [Klook](https://klook.tpo.li/Jkdu68C6), or skip the ticket lines at museums and attractions with [Tiqets](https://tiqets.tpo.li/stbzuORH).
+- Skip the ticket lines at New York museums and attractions with [Tiqets](https://tiqets.tpo.li/stbzuORH).
 
 ${NOTE}`;
 
