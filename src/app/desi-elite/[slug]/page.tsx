@@ -84,6 +84,7 @@ export default async function EliteProfilePage({
 
   const badge = ELITE_BADGES[entry.badge];
   const embed = videoEmbedUrl(entry.videoUrl ?? entry.interviewUrl);
+  const playlistEmbed = videoEmbedUrl(entry.playlistUrl);
   const achievements = (entry.achievements ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -214,6 +215,20 @@ export default async function EliteProfilePage({
             <iframe
               src={embed}
               title={`${entry.fullName} interview`}
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+        </Card>
+      ) : null}
+
+      {playlistEmbed ? (
+        <Card>
+          <h2 className="mb-2 text-lg font-bold">🎬 Videos &amp; Interviews</h2>
+          <div className="aspect-video overflow-hidden rounded-xl border border-slate-200">
+            <iframe
+              src={playlistEmbed}
+              title={`${entry.fullName} videos and interviews`}
               allowFullScreen
               className="h-full w-full"
             />

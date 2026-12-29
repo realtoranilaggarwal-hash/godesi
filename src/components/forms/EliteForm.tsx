@@ -137,7 +137,7 @@ export function EliteForm({
         <textarea name="achievements" rows={4} className={inputClass} />
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Years of experience">
           <input
             name="yearsExperience"
@@ -152,6 +152,17 @@ export function EliteForm({
         </Field>
         <Field label="Video (YouTube / Vimeo)" hint="Shown on your published profile.">
           <input name="videoUrl" type="url" className={inputClass} />
+        </Field>
+        <Field
+          label="YouTube playlist"
+          hint="Optional playlist of your videos or interviews."
+        >
+          <input
+            name="playlistUrl"
+            type="url"
+            placeholder="https://www.youtube.com/playlist?list=..."
+            className={inputClass}
+          />
         </Field>
       </div>
 

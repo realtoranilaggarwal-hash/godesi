@@ -26,6 +26,7 @@ export async function GET(
       photoUrl: true,
       photoCredit: true,
       videoUrl: true,
+      playlistUrl: true,
       interviewUrl: true,
       badge: true,
       awards: true,

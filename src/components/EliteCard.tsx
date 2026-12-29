@@ -16,7 +16,10 @@ export function EliteCard({
   size?: "large" | "medium" | "small";
 }) {
   const badge = ELITE_BADGES[entry.badge];
-  const hasVideo = Boolean(videoEmbedUrl(entry.videoUrl ?? entry.interviewUrl));
+  const hasVideo = Boolean(
+    videoEmbedUrl(entry.videoUrl ?? entry.interviewUrl) ??
+      videoEmbedUrl(entry.playlistUrl),
+  );
   // Written by our team from public record, waiting for the person to take over.
   const unclaimed = Boolean(entry.sourceUrl) && entry.userId === null;
   const profileHref = `/desi-elite/${entry.slug}${unclaimed ? "?claim=1" : ""}`;

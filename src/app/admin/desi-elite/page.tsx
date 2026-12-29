@@ -296,6 +296,12 @@ export default async function EliteAdminPage({
               className={inputClass}
             />
             <input
+              name="playlistUrl"
+              defaultValue={entry.playlistUrl ?? ""}
+              placeholder="Playlist URL (YouTube)"
+              className={inputClass}
+            />
+            <input
               name="interviewDate"
               type="date"
               title="Interview date (US Eastern)"

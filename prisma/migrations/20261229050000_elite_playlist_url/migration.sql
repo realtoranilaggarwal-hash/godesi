@@ -1,0 +1,1 @@
+ALTER TABLE "EliteEntry" ADD COLUMN IF NOT EXISTS "playlistUrl" TEXT;

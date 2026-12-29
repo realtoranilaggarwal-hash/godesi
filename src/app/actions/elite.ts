@@ -57,6 +57,7 @@ const schema = z.object({
     .or(z.literal("").transform(() => undefined)),
   websiteUrl: optionalUrl,
   videoUrl: optionalUrl,
+  playlistUrl: optionalUrl,
   photoUrl: optionalUrl,
   contactPhone: z.string().trim().max(30).optional(),
   contactEmail: z
@@ -89,6 +90,7 @@ export async function submitEliteAction(
       yearsExperience: formData.get("yearsExperience") || undefined,
       websiteUrl: formData.get("websiteUrl") || undefined,
       videoUrl: formData.get("videoUrl") || undefined,
+      playlistUrl: formData.get("playlistUrl") || undefined,
       photoUrl: formData.get("photoUrl") || undefined,
       contactPhone: formData.get("contactPhone") || undefined,
       contactEmail: formData.get("contactEmail") || undefined,
@@ -105,6 +107,9 @@ export async function submitEliteAction(
     }
     if (data.videoUrl && !isSupportedVideoUrl(data.videoUrl)) {
       return { error: "Video must be a YouTube or Vimeo link." };
+    }
+    if (data.playlistUrl && !isSupportedVideoUrl(data.playlistUrl)) {
+      return { error: "Playlist must be a YouTube playlist link." };
     }
 
     const interviewTypes = formData
@@ -165,6 +170,7 @@ export async function submitEliteAction(
             : null,
         websiteUrl: data.websiteUrl ?? null,
         videoUrl: data.videoUrl ?? null,
+        playlistUrl: data.playlistUrl ?? null,
         photoUrl: data.photoUrl ?? null,
         socialLinks,
         proofUrls,
@@ -344,6 +350,7 @@ export async function updateEliteAction(formData: FormData) {
   const assignedTo = String(formData.get("assignedTo") ?? "").trim();
   const adminNote = String(formData.get("adminNote") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
+  const playlistUrl = String(formData.get("playlistUrl") ?? "").trim();
   const awards = String(formData.get("awards") ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -378,6 +385,7 @@ export async function updateEliteAction(formData: FormData) {
       assignedTo: assignedTo || null,
       adminNote: adminNote || null,
       videoUrl: videoUrl || entry.videoUrl,
+      playlistUrl: playlistUrl || null,
       awards,
       awardTitle: awardTitle || null,
       awardYear: awardYearRaw ? Number(awardYearRaw) : null,

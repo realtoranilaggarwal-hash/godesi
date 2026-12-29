@@ -3129,6 +3129,8 @@ model EliteEntry {
   photoUrl        String?
   /// YouTube/Vimeo link shown on the published profile.
   videoUrl        String?
+  /// YouTube playlist of this person's videos/interviews.
+  playlistUrl     String?
   /// Certificates, awards and press proof the applicant uploaded or linked.
   proofUrls       String[] @default([])
 
