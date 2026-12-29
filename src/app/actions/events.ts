@@ -28,7 +28,7 @@ import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { formatMinor, siteUrl, toMinor } from "@/lib/format";
 import { getOrStartCouponIpLock, markCouponIpLockClaimed } from "@/lib/couponDecay";
 
-const NO_DECAY_COUPONS = new Set(["CHIC10", "SAMAJ"]);
+const NO_DECAY_COUPONS = new Set(["CHIC10", "SAMAJ", "TIT"]);
 import { escapeHtml, sendEmail } from "@/lib/email";
 import { isSupportedVideoUrl } from "@/lib/video";
 import { isAlbumLink } from "@/lib/photoAlbum";

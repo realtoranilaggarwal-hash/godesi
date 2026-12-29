@@ -28,7 +28,7 @@ export type TicketTierOption = {
 const SELECT_TIER_EVENT = "godesi:select-tier";
 const tierStorageKey = (eventId: string) => `godesi:tier:${eventId}`;
 const COUPON_DECAY_STEP_MS = 60_000;
-const NO_DECAY_COUPONS = new Set(["CHIC10", "SAMAJ"]);
+const NO_DECAY_COUPONS = new Set(["CHIC10", "SAMAJ", "TIT"]);
 const couponLockKey = (eventId: string, code: string) =>
   `godesi_coupon_decay_v1:${eventId}:${code.trim().toUpperCase()}`;
 
