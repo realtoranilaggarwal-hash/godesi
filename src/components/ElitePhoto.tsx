@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DEFAULT_FALLBACK = "/placeholder-logo.svg";
 
@@ -21,11 +21,23 @@ export function ElitePhoto({
 }) {
   const initial = src?.trim() ? src.trim() : fallbackSrc;
   const [failed, setFailed] = useState(initial === fallbackSrc);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const isDefault = initial === fallbackSrc;
+    setFailed(isDefault);
+    const img = imgRef.current;
+    if (!isDefault && img && img.complete && img.naturalWidth === 0) {
+      setFailed(true);
+    }
+  }, [initial, fallbackSrc]);
+
   const effectiveSrc = failed ? fallbackSrc : initial;
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={imgRef}
       src={effectiveSrc}
       alt={alt}
       title={title}
