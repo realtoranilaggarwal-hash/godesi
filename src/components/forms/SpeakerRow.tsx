@@ -382,6 +382,19 @@ export function SpeakerRow({
             Unlink
           </button>
         </div>
+      ) : eliteId && !pickedBusiness && !picked ? (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <p className="font-medium text-slate-700">
+            Linked to an unpublished GoDesi Elite profile
+          </p>
+          <button
+            type="button"
+            onClick={unlink}
+            className="text-xs font-semibold text-slate-500 hover:underline"
+          >
+            Unlink
+          </button>
+        </div>
       ) : pickedBusiness ? (
         <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
           <BusinessAvatar match={pickedBusiness} />
