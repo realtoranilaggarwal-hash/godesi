@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { syncFounderBrickLink } from "@/lib/memberBricks";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { requireStaff, requireUser } from "@/lib/auth";
 import { type ActionState, fieldError, uniqueViolation } from "@/lib/actions";
 import {
   normalizeUsername,
@@ -46,6 +46,22 @@ function limitedText(label: string, max: number) {
     .optional();
 }
 
+function isValidAvatarUrl(value: string): boolean {
+  if (value === "") return true;
+  if (value.startsWith("/") && !value.startsWith("//") && !/\s/.test(value)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(value);
+    return (
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      Boolean(parsed.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 const schema = z.object({
   name: z.string().trim().min(2, "Your name is required"),
   username: z.string().trim().min(3, "Pick a username"),
@@ -59,9 +75,9 @@ const schema = z.object({
   avatarUrl: z
     .string()
     .trim()
-    .url("Upload a photo or paste a valid image URL")
+    .refine(isValidAvatarUrl, "Upload a photo or paste a valid image URL")
     .optional()
-    .or(z.literal("").transform(() => undefined)),
+    .transform((v) => (v ? v : undefined)),
 });
 
 export async function savePersonalProfileAction(
@@ -377,4 +393,56 @@ export async function setPersonalProfileHiddenAction(formData: FormData) {
   if (user.username) revalidatePath(`/${user.username}`);
   revalidateTag("home-members");
   revalidateTag("wall-items");
+}
+
+const staffAvatarSchema = z.object({
+  userId: z.string().trim().min(1),
+  avatarUrl: z
+    .string()
+    .trim()
+    .refine(
+      isValidAvatarUrl,
+      "Please upload a photo or enter a valid image URL",
+    ),
+});
+
+/** Staff-only: update or clear any member's profile picture from their public profile. */
+export async function staffUpdateAvatarAction(
+  userId: string,
+  avatarUrl: string | null,
+): Promise<{ ok?: true; avatarUrl?: string | null; error?: string }> {
+  try {
+    await requireStaff();
+    const parsed = staffAvatarSchema.safeParse({
+      userId,
+      avatarUrl: avatarUrl ?? "",
+    });
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Invalid image URL" };
+    }
+    const cleanUrl = parsed.data.avatarUrl || null;
+    const target = await db.user.findUnique({
+      where: { id: parsed.data.userId },
+      select: { id: true, username: true },
+    });
+    if (!target) return { error: "Member not found" };
+
+    await db.user.update({
+      where: { id: target.id },
+      data: { avatarUrl: cleanUrl },
+    });
+    if (target.username) revalidatePath(`/${target.username}`);
+    revalidatePath("/");
+    revalidatePath("/members");
+    revalidatePath("/alumni");
+    revalidatePath("/dashboard/me");
+    revalidateTag("home-members");
+    revalidateTag("wall-items");
+    return { ok: true, avatarUrl: cleanUrl };
+  } catch (error) {
+    if (error instanceof Error && error.message === "FORBIDDEN") {
+      return { error: "Staff access required" };
+    }
+    return fieldError(error);
+  }
 }
