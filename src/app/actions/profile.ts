@@ -46,6 +46,22 @@ function limitedText(label: string, max: number) {
     .optional();
 }
 
+function isValidAvatarUrl(value: string): boolean {
+  if (value === "") return true;
+  if (value.startsWith("/") && !value.startsWith("//") && !/\s/.test(value)) {
+    return true;
+  }
+  try {
+    const parsed = new URL(value);
+    return (
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      Boolean(parsed.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 const schema = z.object({
   name: z.string().trim().min(2, "Your name is required"),
   username: z.string().trim().min(3, "Pick a username"),
@@ -59,9 +75,9 @@ const schema = z.object({
   avatarUrl: z
     .string()
     .trim()
-    .url("Upload a photo or paste a valid image URL")
+    .refine(isValidAvatarUrl, "Upload a photo or paste a valid image URL")
     .optional()
-    .or(z.literal("").transform(() => undefined)),
+    .transform((v) => (v ? v : undefined)),
 });
 
 export async function savePersonalProfileAction(
@@ -385,10 +401,7 @@ const staffAvatarSchema = z.object({
     .string()
     .trim()
     .refine(
-      (v) =>
-        v === "" ||
-        (v.startsWith("/") && !v.startsWith("//")) ||
-        /^https?:\/\/.+/i.test(v),
+      isValidAvatarUrl,
       "Please upload a photo or enter a valid image URL",
     ),
 });
