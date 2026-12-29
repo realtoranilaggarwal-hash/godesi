@@ -61,12 +61,133 @@ export const ELITE_CATEGORIES = [
   "Law & Immigration",
   "Education",
   "Arts, Media & Music",
+  "Singers & Musicians",
+  "Keynote Speakers & Lecturers",
+  "Spiritual & Motivational Speakers",
+  "Anchors, Hosts & Entertainers",
+  "Coaches, Trainers & Mentors",
+  "Authors & Thought Leaders",
   "Food & Hospitality",
   "Community & Non-profit",
   "Religion & Culture",
   "Sports & Fitness",
   "Public Service & Politics",
   "Other",
+];
+
+/** Services an Elite professional / artist / speaker can be booked for. */
+export const ELITE_BOOKING_SERVICES = [
+  "Singing / Live Performance",
+  "Keynote Speaking",
+  "Guest Lecture / Workshop",
+  "Event Hosting / Emcee",
+  "Panel / Podcast Guest",
+  "Private Coaching / Consultation",
+] as const;
+
+export type EliteBookingInfo = {
+  services: string[];
+  fee: string;
+  note: string;
+};
+
+/** Reads optional speaking/singing/lecture booking info stored inside storySheet JSON. */
+export function readEliteBooking(storySheet: unknown): EliteBookingInfo | null {
+  if (!storySheet || typeof storySheet !== "object" || Array.isArray(storySheet)) {
+    return null;
+  }
+  const raw = (storySheet as Record<string, unknown>).booking;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const services = Array.isArray(obj.services)
+    ? obj.services
+        .map(String)
+        .filter((s) => (ELITE_BOOKING_SERVICES as readonly string[]).includes(s))
+    : [];
+  const fee = typeof obj.fee === "string" ? obj.fee.trim().slice(0, 200) : "";
+  const note = typeof obj.note === "string" ? obj.note.trim().slice(0, 300) : "";
+  if (!services.length && !fee && !note) return null;
+  return { services, fee, note };
+}
+
+/** Merges booking info into an existing storySheet JSON object without clobbering interview answers. */
+export function withEliteBooking(
+  existing: unknown,
+  booking: EliteBookingInfo | null,
+): Prisma.InputJsonValue | undefined {
+  const base =
+    existing && typeof existing === "object" && !Array.isArray(existing)
+      ? { ...(existing as Record<string, unknown>) }
+      : {};
+  if (!booking || (!booking.services.length && !booking.fee && !booking.note)) {
+    if (!Object.keys(base).length) return undefined;
+    delete base.booking;
+    return base as Prisma.InputJsonValue;
+  }
+  return {
+    ...base,
+    booking: {
+      services: booking.services,
+      fee: booking.fee,
+      note: booking.note,
+    },
+  } as Prisma.InputJsonValue;
+}
+
+/** Resolves a GoDesi /business/[slug] path from either the linked user's business or entry URLs. */
+export function resolveEliteBusinessLink(entry: {
+  businessName?: string | null;
+  profileUrl?: string | null;
+  websiteUrl?: string | null;
+  user?: {
+    business?: { slug: string; name: string; status: string } | null;
+  } | null;
+}): { href: string; label: string } | null {
+  const approvedBiz =
+    entry.user?.business?.status === "APPROVED" ? entry.user.business : null;
+  if (approvedBiz) {
+    return { href: `/business/${approvedBiz.slug}`, label: approvedBiz.name };
+  }
+  for (const url of [entry.profileUrl, entry.websiteUrl]) {
+    if (!url) continue;
+    if (/^https?:\/\/(www\.)?godesi\.com\/business\/[^/?#]+/i.test(url)) {
+      try {
+        return {
+          href: new URL(url).pathname,
+          label: entry.businessName || "Business Profile",
+        };
+      } catch {
+        // ignore malformed URL
+      }
+    }
+  }
+  return null;
+}
+
+export const ELITE_LEVELS: {
+  badge: EliteBadge;
+  title: string;
+  tagline: string;
+  howToReach: string;
+}[] = [
+  {
+    badge: "BASIC",
+    title: "Elite Member",
+    tagline: "Published GoDesi Elite recognition profile & directory listing.",
+    howToReach: "Apply or get nominated (free to apply).",
+  },
+  {
+    badge: "PREMIUM",
+    title: "💎 Premium Elite",
+    tagline: "Larger portrait, direct WhatsApp & website links, and priority placement.",
+    howToReach: "Upgrade with an Elite interview or placement boost package.",
+  },
+  {
+    badge: "FEATURED",
+    title: "⭐ Featured Elite",
+    tagline: "Top-of-directory spotlight, gold star badge across personal & business profiles, and embedded interview video.",
+    howToReach: "Upgrade anytime via Stripe ($250 launch offer or placement boost).",
+  },
 ];
 
 export type ElitePackageId =

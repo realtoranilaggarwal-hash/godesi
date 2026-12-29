@@ -2,24 +2,40 @@ import Link from "next/link";
 import type { EliteEntry } from "@prisma/client";
 import { Card } from "@/components/ui";
 import { PlaceLink } from "@/components/PlaceLink";
-import { ELITE_BADGES, showsContact } from "@/lib/elite";
+import {
+  ELITE_BADGES,
+  readEliteBooking,
+  resolveEliteBusinessLink,
+  showsContact,
+} from "@/lib/elite";
 import { whatsappLink } from "@/lib/format";
 import { StaffEditLink } from "@/components/StaffEditLink";
 import { videoEmbedUrl } from "@/lib/video";
 import { thumbImage } from "@/lib/proxyImage";
+
+export type EliteCardEntry = EliteEntry & {
+  user?: {
+    username: string | null;
+    name: string;
+    business?: { slug: string; name: string; status: string } | null;
+  } | null;
+};
 
 /** Featured entries lead with their video, Basic entries stay small and quiet. */
 export function EliteCard({
   entry,
   size = "medium",
 }: {
-  entry: EliteEntry;
+  entry: EliteCardEntry;
   size?: "large" | "medium" | "small";
 }) {
   const badge = ELITE_BADGES[entry.badge];
   const embed = size === "large" && entry.videoUrl ? videoEmbedUrl(entry.videoUrl) : null;
   // Written by our team from public record, waiting for the person to take over.
   const unclaimed = Boolean(entry.sourceUrl) && entry.userId === null;
+  const personalHref = entry.user?.username ? `/${entry.user.username}` : null;
+  const businessLink = resolveEliteBusinessLink(entry);
+  const booking = readEliteBooking(entry.storySheet);
 
   return (
     <Card className={`relative flex flex-col gap-2 ${badge.card}`}>
@@ -110,6 +126,34 @@ export function EliteCard({
             >
               Website
             </a>
+          ) : null}
+        </div>
+      ) : null}
+
+      {booking ? (
+        <p className="rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-900">
+          🎤 {booking.services.slice(0, 2).join(" · ") || "Available for booking"}
+          {booking.fee ? ` — ${booking.fee}` : ""}
+        </p>
+      ) : null}
+
+      {personalHref || businessLink ? (
+        <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+          {personalHref ? (
+            <Link
+              href={personalHref}
+              className="rounded-lg bg-indigo-50 px-2.5 py-1 text-indigo-700 hover:bg-indigo-100"
+            >
+              👤 Professional profile →
+            </Link>
+          ) : null}
+          {businessLink ? (
+            <Link
+              href={businessLink.href}
+              className="rounded-lg border border-amber-300 bg-amber-50/70 px-2.5 py-1 text-amber-950 hover:bg-amber-100"
+            >
+              🏢 {businessLink.label} →
+            </Link>
           ) : null}
         </div>
       ) : null}

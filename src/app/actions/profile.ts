@@ -5,6 +5,8 @@ import { syncFounderBrickLink } from "@/lib/memberBricks";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireStaff, requireUser } from "@/lib/auth";
+import { notify } from "@/lib/notifications";
+import { properName } from "@/lib/names";
 import { type ActionState, fieldError, uniqueViolation } from "@/lib/actions";
 import {
   normalizeUsername,
@@ -443,6 +445,83 @@ export async function staffUpdateAvatarAction(
     if (error instanceof Error && error.message === "FORBIDDEN") {
       return { error: "Staff access required" };
     }
+    return fieldError(error);
+  }
+}
+
+/** Connect / follow (or disconnect) another member on GoDesi using ChatterFollow. */
+export async function toggleMemberConnectAction(
+  targetUserId: string,
+  eliteSlug?: string | null,
+): Promise<{
+  connected?: boolean;
+  followerCount?: number;
+  error?: string;
+}> {
+  try {
+    const user = await requireUser();
+    const targetId = targetUserId.trim();
+    if (!targetId || targetId === user.id) {
+      return { error: "You cannot connect with yourself." };
+    }
+
+    const target = await db.user.findUnique({
+      where: { id: targetId },
+      select: { id: true, username: true, bannedAt: true },
+    });
+    if (!target || target.bannedAt) {
+      return { error: "Member not found." };
+    }
+
+    const blocked = await db.chatterBlock.findFirst({
+      where: {
+        OR: [
+          { blockerId: user.id, blockedId: target.id },
+          { blockerId: target.id, blockedId: user.id },
+        ],
+      },
+      select: { blockerId: true },
+    });
+    if (blocked) {
+      return { error: "Unable to connect with this member." };
+    }
+
+    const key = {
+      followerId_followingId: { followerId: user.id, followingId: target.id },
+    };
+    const existing = await db.chatterFollow.findUnique({
+      where: key,
+      select: { followerId: true },
+    });
+
+    let connected: boolean;
+    if (existing) {
+      await db.chatterFollow.delete({ where: key });
+      connected = false;
+    } else {
+      await db.chatterFollow.create({
+        data: { followerId: user.id, followingId: target.id },
+      });
+      connected = true;
+      await notify({
+        userId: target.id,
+        title: `${properName(user.name)} connected with you on GoDesi`,
+        href: user.username ? `/${user.username}` : "/professionals",
+      }).catch(() => null);
+    }
+
+    const followerCount = await db.chatterFollow.count({
+      where: { followingId: target.id },
+    });
+
+    if (target.username) revalidatePath(`/${target.username}`);
+    if (user.username) revalidatePath(`/${user.username}`);
+    if (eliteSlug) revalidatePath(`/desi-elite/${eliteSlug}`);
+    revalidatePath("/professionals");
+    revalidatePath("/desi-elite");
+
+    return { connected, followerCount };
+  } catch (error) {
     return fieldError(error);
   }
 }
