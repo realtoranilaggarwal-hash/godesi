@@ -16,7 +16,10 @@ import { isSupportedPlaylistUrl, isSupportedVideoUrl } from "@/lib/video";
 import {
   INTERVIEW_TYPES,
   ELITE_CATEGORIES,
+  ELITE_BOOKING_SERVICES,
   elitePackageOrNull,
+  readEliteBooking,
+  withEliteBooking,
 } from "@/lib/elite";
 import { uniqueEliteSlug } from "@/lib/eliteSlug";
 import { STORY_QUESTIONS, readStoryAnswers } from "@/lib/storySheet";
@@ -116,6 +119,23 @@ export async function submitEliteAction(
       .getAll("interviewTypes")
       .map(String)
       .filter((value) => INTERVIEW_TYPES.includes(value));
+    const bookingServices = formData
+      .getAll("bookingServices")
+      .map(String)
+      .filter((value) =>
+        (ELITE_BOOKING_SERVICES as readonly string[]).includes(value),
+      );
+    const bookingFee = String(formData.get("bookingFee") ?? "")
+      .trim()
+      .slice(0, 200);
+    const bookingNote = String(formData.get("bookingNote") ?? "")
+      .trim()
+      .slice(0, 300);
+    const initialStorySheet = withEliteBooking(null, {
+      services: bookingServices,
+      fee: bookingFee,
+      note: bookingNote,
+    });
     const socialLinks = String(formData.get("socialLinks") ?? "")
       .split(/[\s,]+/)
       .map((value) => value.trim())
@@ -182,6 +202,7 @@ export async function submitEliteAction(
         nominationType: data.nominationType,
         nomineeName: data.nomineeName ?? null,
         nomineeContact: data.nomineeContact ?? null,
+        ...(initialStorySheet ? { storySheet: initialStorySheet } : {}),
       },
     });
 
@@ -257,9 +278,12 @@ export async function saveStorySheetAction(
       else delete answers[question.id];
     }
 
+    const preservedBooking = readEliteBooking(entry.storySheet);
     await db.eliteEntry.update({
       where: { id: entry.id },
-      data: { storySheet: answers },
+      data: {
+        storySheet: withEliteBooking(answers, preservedBooking) ?? answers,
+      },
     });
     revalidatePath("/desi-elite/prepare");
     revalidatePath("/admin/desi-elite");

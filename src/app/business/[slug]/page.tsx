@@ -275,6 +275,21 @@ export default async function BusinessProfilePage({
       : [];
 
   const isOwner = viewer?.id === business.ownerId;
+  const matchedEliteByBizUrl = !business.owner?.eliteEntries?.[0]
+    ? await db.eliteEntry.findFirst({
+        where: {
+          status: "PUBLISHED",
+          profileUrl: {
+            contains: `/business/${business.slug}`,
+            mode: "insensitive",
+          },
+        },
+        orderBy: [{ badge: "desc" }, { rankCents: "desc" }],
+        select: { slug: true, fullName: true, badge: true },
+      })
+    : null;
+  const businessElite =
+    business.owner?.eliteEntries?.[0] ?? matchedEliteByBizUrl ?? null;
   const sponsorCodes = isOwner ? [] : await sponsorCodesForBusiness(business.id);
   const feedItems =
     business.rssFeedUrl && businessCanShowFeed(business)
@@ -640,15 +655,15 @@ export default async function BusinessProfilePage({
                     imageUrl={business.logoUrl}
                     categorySlug={business.categorySlug}
                     className={`h-20 w-20 ${
-                      ownerPlan === "PREMIUM" || business.owner?.eliteEntries?.[0]
+                      ownerPlan === "PREMIUM" || businessElite
                         ? "ring-4 ring-amber-400 ring-offset-2"
                         : ""
                     }`}
                     emojiClassName="text-4xl"
                   />
-                  {business.owner?.eliteEntries?.[0] ? (
+                  {businessElite ? (
                     <Link
-                      href={`/desi-elite/${business.owner.eliteEntries[0].slug}`}
+                      href={`/desi-elite/${businessElite.slug}`}
                       title="GoDesi Elite · Desi Who's Who"
                       aria-label="GoDesi Elite profile"
                       className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500 text-sm text-white shadow-md ring-2 ring-white transition hover:scale-110"
@@ -657,15 +672,15 @@ export default async function BusinessProfilePage({
                     </Link>
                   ) : null}
                 </div>
-                {business.owner?.eliteEntries?.[0] ||
+                {businessElite ||
                 (business.owner?.username && !business.owner.personalProfileHidden) ? (
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:hidden">
-                    {business.owner?.eliteEntries?.[0] ? (
+                    {businessElite ? (
                       <Link
-                        href={`/desi-elite/${business.owner.eliteEntries[0].slug}`}
+                        href={`/desi-elite/${businessElite.slug}`}
                         className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-1.5 text-xs font-black text-white shadow-sm hover:brightness-105"
                       >
-                        ⭐ GoDesi Elite →
+                        ⭐ GoDesi Elite Member →
                       </Link>
                     ) : null}
                     {business.owner?.username && !business.owner.personalProfileHidden ? (
@@ -702,14 +717,23 @@ export default async function BusinessProfilePage({
                 ) : (
                   <Badge tone="slate">Unclaimed</Badge>
                 )}
-                {business.owner?.eliteEntries?.[0] ? (
+                {businessElite ? (
                   <Link
-                    href={`/desi-elite/${business.owner.eliteEntries[0].slug}`}
+                    href={`/desi-elite/${businessElite.slug}`}
                     className="hidden items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-2.5 py-0.5 text-xs font-black text-white shadow-sm hover:brightness-105 sm:inline-flex"
                   >
-                    ⭐ GoDesi Elite →
+                    ⭐ GoDesi Elite Member →
                   </Link>
-                ) : null}
+                ) : (
+                  <Link
+                    href={`/desi-elite/apply?nominate=other&name=${encodeURIComponent(
+                      business.owner?.name ?? business.name,
+                    )}&business=${encodeURIComponent(business.name)}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
+                  >
+                    🏆 Nominate for GoDesi Elite →
+                  </Link>
+                )}
                 {business.owner?.username && !business.owner.personalProfileHidden ? (
                   <Link
                     href={`/${business.owner.username}`}

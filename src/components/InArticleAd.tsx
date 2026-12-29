@@ -14,6 +14,7 @@ export function InArticleAd({ className = "" }: { className?: string }) {
   const filled = useRef(false);
 
   useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) return;
     const element = slot.current;
     if (!element) return;
 
@@ -39,7 +40,7 @@ export function InArticleAd({ className = "" }: { className?: string }) {
   if (!client || !slotId) return null;
 
   return (
-    <div className={className}>
+    <div className={`hidden md:block ${className}`}>
       <ins
         ref={slot}
         className="adsbygoogle block"

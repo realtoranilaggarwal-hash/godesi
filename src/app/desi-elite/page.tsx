@@ -8,7 +8,12 @@ import {
   newestProfessionals,
   professionalCount,
 } from "@/lib/professionalsQueries";
-import { ELITE_CATEGORIES, ELITE_ORDER, eliteWhere } from "@/lib/elite";
+import {
+  ELITE_CATEGORIES,
+  ELITE_LEVELS,
+  ELITE_ORDER,
+  eliteWhere,
+} from "@/lib/elite";
 import { WHOS_WHO_YOUTUBE } from "@/lib/media";
 import { HelpClipCard } from "@/components/HelpClipCard";
 
@@ -49,6 +54,15 @@ export default async function EliteDirectoryPage({
       where,
       orderBy: [{ badge: "desc" }, ...ELITE_ORDER],
       take: 200,
+      include: {
+        user: {
+          select: {
+            username: true,
+            name: true,
+            business: { select: { slug: true, name: true, status: true } },
+          },
+        },
+      },
     }),
     newestProfessionals(6),
     professionalCount(),
@@ -132,6 +146,36 @@ export default async function EliteDirectoryPage({
           />
         </div>
       </section>
+
+      <Card className="border-indigo-200 bg-gradient-to-r from-indigo-50/70 via-white to-amber-50/70">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-black text-slate-900">
+              ⭐ Elite Levels &amp; Upgrade to Featured
+            </h2>
+            <p className="text-xs text-slate-600">
+              Professionals, speakers, singers, and founders can apply free and upgrade anytime to Featured Elite.
+            </p>
+          </div>
+          <LinkButton href="/desi-elite/apply#upgrade">
+            Upgrade to Featured →
+          </LinkButton>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          {ELITE_LEVELS.map((lvl) => (
+            <div
+              key={lvl.badge}
+              className="rounded-xl border border-slate-200 bg-white p-3"
+            >
+              <p className="text-xs font-black text-slate-900">{lvl.title}</p>
+              <p className="mt-0.5 text-[11px] text-slate-600">{lvl.tagline}</p>
+              <p className="mt-1 text-[11px] font-semibold text-amber-800">
+                {lvl.howToReach}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       <nav
         aria-label="Filter by category"

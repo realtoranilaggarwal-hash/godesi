@@ -1,18 +1,31 @@
 import Link from "next/link";
 import type { EliteEntry } from "@prisma/client";
 import { PlaceLink } from "@/components/PlaceLink";
-import { ELITE_BADGES, showsContact } from "@/lib/elite";
+import {
+  ELITE_BADGES,
+  readEliteBooking,
+  resolveEliteBusinessLink,
+  showsContact,
+} from "@/lib/elite";
 import { whatsappLink } from "@/lib/format";
 import { StaffEditLink } from "@/components/StaffEditLink";
 import { playlistEmbedUrl, videoEmbedUrl } from "@/lib/video";
 import { thumbImage } from "@/lib/proxyImage";
 import { ElitePhoto } from "@/components/ElitePhoto";
 
+export type EliteCardEntry = EliteEntry & {
+  user?: {
+    username: string | null;
+    name: string;
+    business?: { slug: string; name: string; status: string } | null;
+  } | null;
+};
+
 /** Uniform AAE-style portrait card for every GoDesi Elite member. */
 export function EliteCard({
   entry,
 }: {
-  entry: EliteEntry;
+  entry: EliteCardEntry;
   size?: "large" | "medium" | "small";
 }) {
   const badge = ELITE_BADGES[entry.badge];
@@ -24,6 +37,9 @@ export function EliteCard({
   const unclaimed = Boolean(entry.sourceUrl) && entry.userId === null;
   const profileHref = `/desi-elite/${entry.slug}${unclaimed ? "?claim=1" : ""}`;
   const photoSrc = entry.photoUrl ? thumbImage(entry.photoUrl, 384) : null;
+  const personalHref = entry.user?.username ? `/${entry.user.username}` : null;
+  const businessLink = resolveEliteBusinessLink(entry);
+  const booking = readEliteBooking(entry.storySheet);
 
   return (
     <article
@@ -117,6 +133,34 @@ export function EliteCard({
               >
                 Website
               </a>
+            ) : null}
+          </div>
+        ) : null}
+
+        {booking ? (
+          <p className="rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-900">
+            🎤 {booking.services.slice(0, 2).join(" · ") || "Available for booking"}
+            {booking.fee ? ` — ${booking.fee}` : ""}
+          </p>
+        ) : null}
+
+        {personalHref || businessLink ? (
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+            {personalHref ? (
+              <Link
+                href={personalHref}
+                className="rounded-lg bg-indigo-50 px-2.5 py-1 text-indigo-700 hover:bg-indigo-100"
+              >
+                👤 Professional profile →
+              </Link>
+            ) : null}
+            {businessLink ? (
+              <Link
+                href={businessLink.href}
+                className="rounded-lg border border-amber-300 bg-amber-50/70 px-2.5 py-1 text-amber-950 hover:bg-amber-100"
+              >
+                🏢 {businessLink.label} →
+              </Link>
             ) : null}
           </div>
         ) : null}

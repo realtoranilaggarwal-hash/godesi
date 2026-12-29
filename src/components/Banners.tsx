@@ -122,7 +122,7 @@ function AdvertiseHere({
   network?: boolean;
 }) {
   const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
-  const adsenseSlot = network ? ADSENSE_SLOTS[slot] : undefined;
+  const adsenseSlot = network && !isPhoneRequest() ? ADSENSE_SLOTS[slot] : undefined;
 
   if (client && adsenseSlot) {
     return (

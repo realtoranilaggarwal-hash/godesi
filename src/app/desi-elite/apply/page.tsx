@@ -28,7 +28,12 @@ const ERRORS: Record<string, string> = {
 export default async function EliteApplyPage({
   searchParams,
 }: {
-  searchParams: { nominate?: string; error?: string };
+  searchParams: {
+    nominate?: string;
+    error?: string;
+    name?: string;
+    business?: string;
+  };
 }) {
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=${encodeURIComponent("/desi-elite/apply")}`);
@@ -110,12 +115,14 @@ export default async function EliteApplyPage({
       ) : null}
 
       {existing ? (
-        <ElitePackages
-          entryId={existing.id}
-          interviewPaid={existing.interviewPaid}
-          videoPackage={existing.videoPackage}
-          paidCents={existing.paidCents}
-        />
+        <div id="upgrade">
+          <ElitePackages
+            entryId={existing.id}
+            interviewPaid={existing.interviewPaid}
+            videoPackage={existing.videoPackage}
+            paidCents={existing.paidCents}
+          />
+        </div>
       ) : (
         <Card className="border-amber-200 bg-amber-50">
           <p className="text-sm font-bold text-amber-900">
@@ -132,9 +139,10 @@ export default async function EliteApplyPage({
         <EliteForm
           defaultName={user.name}
           defaultEmail={user.email}
-          defaultBusiness={business?.name ?? ""}
+          defaultBusiness={searchParams.business ?? business?.name ?? ""}
           defaultCity={business?.city ?? user.location ?? ""}
           defaultCountry={business?.country ?? requestCountry()}
+          defaultNomineeName={searchParams.name ?? ""}
           profileUrl={user.username ? `${siteUrl()}/${user.username}` : null}
           initialNomination={
             searchParams.nominate === "other" || existing ? "OTHER" : "SELF"

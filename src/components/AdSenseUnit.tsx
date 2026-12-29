@@ -39,6 +39,10 @@ export function AdSenseUnit({
 
   /** AdSense throws when the slot is still 0px wide, so wait for a real width. */
   useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      setUnfilled(true);
+      return;
+    }
     const element = slot.current;
     if (!element) return;
 

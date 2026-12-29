@@ -10,7 +10,11 @@ import { FormError } from "@/components/forms/FormError";
 import { ImageDropzone } from "@/components/ImageDropzone";
 import { PhoneInput } from "@/components/forms/PhoneInput";
 import { DIAL_CODE_HINT } from "@/lib/dialCodes";
-import { INTERVIEW_TYPES, ELITE_CATEGORIES } from "@/lib/elite";
+import {
+  INTERVIEW_TYPES,
+  ELITE_CATEGORIES,
+  ELITE_BOOKING_SERVICES,
+} from "@/lib/elite";
 
 export function EliteForm({
   defaultName = "",
@@ -18,6 +22,7 @@ export function EliteForm({
   defaultBusiness = "",
   defaultCity = "",
   defaultCountry = "",
+  defaultNomineeName = "",
   profileUrl,
   initialNomination = "SELF",
 }: {
@@ -26,6 +31,7 @@ export function EliteForm({
   defaultBusiness?: string;
   defaultCity?: string;
   defaultCountry?: string;
+  defaultNomineeName?: string;
   /** godesi.com/<username>, shown so applicants know what we link to. */
   profileUrl?: string | null;
   initialNomination?: "SELF" | "OTHER";
@@ -65,7 +71,12 @@ export function EliteForm({
         {nominatingOther ? (
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <Field label="Nominee's name" required>
-              <input name="nomineeName" required className={inputClass} />
+              <input
+                name="nomineeName"
+                required
+                defaultValue={defaultNomineeName}
+                className={inputClass}
+              />
             </Field>
             <Field
               label="Nominee's email or WhatsApp"
@@ -203,6 +214,47 @@ export function EliteForm({
         <div className="mt-3">
           <Field label="Media links" hint="Articles, interviews or videos about you.">
             <textarea name="mediaLinks" rows={2} className={inputClass} />
+          </Field>
+        </div>
+      </fieldset>
+
+      <fieldset className="rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
+        <legend className="px-1 text-sm font-bold text-slate-900">
+          🎤 Speaking, Singing &amp; Lecture Booking (optional)
+        </legend>
+        <p className="mb-3 text-xs text-slate-600">
+          Available for singing, keynote speaking, guest lectures, event hosting, or coaching? List your categories and typical fee so event organizers can book you directly.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {ELITE_BOOKING_SERVICES.map((service) => (
+            <label key={service} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="bookingServices" value={service} />
+              {service}
+            </label>
+          ))}
+        </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Field
+            label="Fee / rate"
+            hint="e.g. $1,500 per keynote, $2,500 live singing set, or Contact for quote"
+          >
+            <input
+              name="bookingFee"
+              maxLength={200}
+              placeholder="$1,500 per event / Contact for quote"
+              className={inputClass}
+            />
+          </Field>
+          <Field
+            label="Booking note (optional)"
+            hint="Travel, virtual availability, or preferred event types."
+          >
+            <input
+              name="bookingNote"
+              maxLength={300}
+              placeholder="Available nationwide & virtual"
+              className={inputClass}
+            />
           </Field>
         </div>
       </fieldset>
