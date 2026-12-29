@@ -1,13 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { TelegramJoin } from "@/components/TelegramJoin";
-import { QUORA_SPACE, socialLinks } from "@/lib/site";
+import { socialLinks } from "@/lib/site";
 import { FooterBanner } from "@/components/Banners";
 import { TrafficCounter } from "@/components/TrafficCounter";
 import { LocalePicker } from "@/components/LocalePicker";
 import { displayCurrency } from "@/lib/displayCurrency";
-import { WEBSITE_OFFER } from "@/lib/websiteOffer";
-import { partnerPackages } from "@/lib/partnerPackage";
 import { trafficReportUrl } from "@/lib/traffic";
 import { cachedCurrentUser } from "@/lib/auth";
 import { FooterScrollTop } from "@/components/FooterScrollTop";
@@ -15,14 +13,6 @@ import { FooterScrollTop } from "@/components/FooterScrollTop";
 const statsUrl = trafficReportUrl();
 
 /** Five roughly equal columns, so no single list runs far past the others. */
-function partnershipLabel() {
-  const { starter, premium } = partnerPackages();
-  const prices = `$${starter.priceUsd.toLocaleString("en-US")} / $${premium.priceUsd.toLocaleString("en-US")}`;
-  return starter.includesNye
-    ? `New Year's Eve partnership — ${prices}`
-    : `Elite partnership — ${prices}`;
-}
-
 const sections = (
   username?: string | null,
 ): {
@@ -39,19 +29,14 @@ const sections = (
         { href: "/categories", label: "Categories" },
         { href: "/guide", label: "City guides" },
         { href: "/clubs", label: "Clubs" },
-        { href: "/farmaish", label: "🎤 Farmaish (Song Requests)" },
         { href: "/deals", label: "🏷️ Deals & offers" },
-        { href: "/coupons", label: "🎟️ Coupons: buy, sell, free" },
         { href: "/shop", label: "🛍️ Desi shop" },
         { href: "/events", label: "Events" },
-        { href: "/classifieds", label: "📣 Free desi classifieds" },
+        { href: "/farmaish", label: "🎤 Farmaish (Song Requests)" },
         { href: "/gigs", label: "Gigs — services $5–$100" },
-        { href: "/jobs", label: "Jobs & mini jobs" },
         { href: "/leads", label: "Leads" },
         { href: "/resources", label: "Links" },
         { href: "/news", label: "News" },
-        { href: "/find", label: "Search everything" },
-        { href: "/travel", label: "✈️ Travel — flights & hotels" },
         { href: "/venues", label: "Venues" },
       ],
     },
@@ -59,36 +44,24 @@ const sections = (
       title: "For business",
       links: [
         { href: "/advertise", label: "Advertise on Godesi" },
-        {
-          href: "/marketing-shop",
-          label: "🎯 Marketing Shop — your logo on flags & stickers",
-        },
-        username
-          ? {
-              href: `/${username}`,
-              label: `godesi.com/${username}`,
-              editHref: "/claim?edit=1",
-            }
-          : { href: "/claim", label: "Claim godesi.com/yourname" },
-        { href: "/claim-business", label: "How to claim your business" },
+        ...(!username
+          ? [{ href: "/claim", label: "Claim godesi.com/yourname" }]
+          : []),
         { href: "/dashboard", label: "Dashboard" },
         { href: "/tools", label: "🧰 Free business tools" },
-        {
-          href: "/website",
-          label: `Custom websites from $${WEBSITE_OFFER.customPriceUsd}`,
-        },
-        { href: "/signup", label: "List your business free" },
-        { href: "/badge", label: "🏅 “Listed on Godesi” badge" },
+        ...(username
+          ? [
+              {
+                href: `/${username}`,
+                label: `godesi.com/${username}`,
+                editHref: "/claim?edit=1",
+              },
+            ]
+          : []),
+        { href: "/claim-business", label: "How to claim your business" },
         { href: "/pricing", label: "Membership plans" },
-        { href: "/advertise/proposal", label: partnershipLabel() },
         { href: "/dashboard/deals", label: "Post a deal" },
-        { href: "/listings/new?kind=MARKETPLACE", label: "Post a free classified ad" },
-        { href: "/jobs/new", label: "Post a job" },
         { href: "/events/new", label: "Post an event" },
-        { href: "/dashboard/gigs", label: "Sell a gig" },
-        { href: "/clubs/new", label: "Start a club" },
-        { href: "/walloffame", label: "🧱 Wall of Fame — $10 a brick" },
-        { href: "/website/examples", label: "Website before & after examples" },
         { href: "/why-godesi", label: "Why Godesi" },
         { href: "/why-list", label: "Why list on Godesi?" },
       ],
@@ -101,23 +74,14 @@ const sections = (
         { href: "/connect", label: "Connect" },
         { href: "/alumni", label: "Find your batchmates" },
         { href: "/chatter", label: "💬 GoDesi Chatter" },
-        { href: QUORA_SPACE, label: "GoDesi on Quora" },
         { href: "/professionals", label: "GoDesi Professionals" },
         { href: "/buzz", label: "#godesi social wall" },
         { href: "/earn", label: "💸 Money & side hustles" },
-        { href: "/marketing-shop", label: "🛒 Marketing Shop" },
-        { href: "/people", label: "People on GoDesi" },
-        { href: "/rishta/new", label: "Post a Rishta profile" },
-        { href: "/rewards", label: "Refer & earn rewards" },
-        { href: "/rishta", label: "💍 Rishta — marriage profiles" },
-        { href: "/news/report", label: "Share news" },
       ],
     },
     {
       title: "Live, media & daily",
       links: [
-        { href: "/live/submit", label: "Add your radio or TV channel" },
-        { href: "/desi-elite/apply", label: "Apply for GoDesi Elite" },
         { href: "/astrology", label: "🔮 Astrology guides" },
         { href: "/pooja", label: "🙏 Book a video pooja" },
         { href: "/crypto-fear-greed", label: "😱 Crypto Fear & Greed" },
@@ -125,15 +89,11 @@ const sections = (
         { href: "/festivals", label: "🪔 Festival calendar" },
         { href: "/games", label: "🎮 Free games" },
         { href: "/desi-elite", label: "GoDesi Elite" },
-        { href: "/desi-elite/awards", label: "🏆 GoDesi Elite Awards" },
         { href: "/media", label: "🎙️ GoDesi Media" },
-        { href: "/media/join", label: "Join the media team" },
-        { href: "/live-radio", label: "🎧 Listen live — desi radio" },
         { href: "/markets", label: "📈 Markets today" },
         { href: "/leaderboard", label: "🏅 Top contributors" },
         { href: "/trending", label: "🔥 Trending hashtags" },
         { href: "/visa-bulletin", label: "🛂 Visa Bulletin for India" },
-        { href: "/live-tv", label: "📺 Watch live — desi TV" },
       ],
     },
     {
