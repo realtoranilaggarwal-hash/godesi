@@ -87,12 +87,6 @@ export const TRAVEL_PARTNER_GROUPS: TravelPartnerGroup[] = [
     emoji: "🎡",
     partners: [
       {
-        name: "Klook",
-        emoji: "🎢",
-        blurb: "Tours, trains, SIMs and attraction tickets across Asia.",
-        url: "https://klook.tpo.li/i4EpjUQO",
-      },
-      {
         name: "KKday",
         emoji: "🗺️",
         blurb: "Local experiences and day tours, strong in Asia.",
