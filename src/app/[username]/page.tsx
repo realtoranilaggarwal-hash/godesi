@@ -74,6 +74,7 @@ import { TrackVisit } from "@/components/TrackVisit";
 import { BusinessProfileGuide } from "@/components/BusinessProfileGuide";
 import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
 import { MemberEbookShelf } from "@/components/MemberEbookShelf";
+import { StaffAvatarEditor } from "@/components/StaffAvatarEditor";
 import { freePickUsed } from "@/app/actions/memberEbook";
 import { memberEbookKey, memberEbooksFor } from "@/lib/memberEbooks";
 
@@ -260,6 +261,7 @@ export default async function PublicProfilePage({
       (currency === "INR" ? 8500 : 100)
     : 0;
   const isOwner = viewer?.id === user.id;
+  const viewerIsStaff = Boolean(viewer && isStaff(viewer));
   const ebooks = memberEbooksFor(user.username);
   const [ebookPickUsed, ownedEbooks] =
     ebooks.length && viewer
@@ -380,6 +382,14 @@ export default async function PublicProfilePage({
           </span>
         </div>
       ) : null}
+      {viewerIsStaff ? (
+        <StaffAvatarEditor
+          userId={user.id}
+          memberName={properName(user.name)}
+          currentAvatarUrl={user.avatarUrl}
+          businessLogoUrl={user.business?.logoUrl ?? null}
+        />
+      ) : null}
       {isOwner && !user.business ? (
         <BusinessProfileGuide
           name={user.name}
@@ -391,32 +401,49 @@ export default async function PublicProfilePage({
       ) : null}
       <Card className="overflow-hidden !p-0">
         <div className="h-2 bg-gradient-to-r from-orange-400 via-rose-500 to-fuchsia-600" />
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-4">
-            <div className="relative shrink-0">
-              {user.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={user.avatarUrl}
-                  alt={user.name}
-                  className={`h-20 w-20 rounded-full border-4 border-white object-cover shadow sm:h-24 sm:w-24 ${elite ? "ring-4 ring-amber-400" : ""}`}
+            <div className="flex w-24 shrink-0 flex-col items-center gap-3 sm:w-28">
+              <div className="relative shrink-0">
+                {user.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    className={`h-20 w-20 rounded-full border-4 border-white object-cover shadow sm:h-24 sm:w-24 ${elite ? "ring-4 ring-amber-400" : ""}`}
+                  />
+                ) : (
+                  <div
+                    className={`flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-3xl font-black text-white shadow sm:h-24 sm:w-24 ${elite ? "ring-4 ring-amber-400" : ""}`}
+                  >
+                    {user.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                {elite ? (
+                  <Link
+                    href={`/desi-elite/${elite.slug}`}
+                    title="GoDesi Elite · Desi Who's Who"
+                    className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-amber-400 to-rose-500 text-base shadow-md transition hover:scale-110"
+                  >
+                    ⭐
+                  </Link>
+                ) : null}
+              </div>
+              <a
+                href={`/api/qr/u/${user.username}?download=1`}
+                title="Download this QR code"
+                className="flex w-full flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 text-center text-[10px] font-semibold leading-tight text-slate-600 shadow-sm hover:border-indigo-300"
+              >
+                <Image
+                  src={`/api/qr/u/${user.username}`}
+                  alt={`QR code for ${user.name}`}
+                  width={84}
+                  height={84}
+                  unoptimized
+                  className="rounded-lg"
                 />
-              ) : (
-                <div
-                  className={`flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-indigo-500 to-fuchsia-600 text-3xl font-black text-white shadow sm:h-24 sm:w-24 ${elite ? "ring-4 ring-amber-400" : ""}`}
-                >
-                  {user.name.slice(0, 1).toUpperCase()}
-                </div>
-              )}
-              {elite ? (
-                <Link
-                  href={`/desi-elite/${elite.slug}`}
-                  title="GoDesi Elite · Desi Who's Who"
-                  className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-amber-400 to-rose-500 text-base shadow-md transition hover:scale-110"
-                >
-                  ⭐
-                </Link>
-              ) : null}
+                Personal QR · download
+              </a>
             </div>
             <div className="min-w-0">
               <h1 className="text-2xl font-black text-slate-900">
@@ -468,26 +495,11 @@ export default async function PublicProfilePage({
               </div>
             </div>
           </div>
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-col items-start gap-3 sm:items-end">
             <ShareButtons
               url={shareUrl}
               title={`${properName(user.name)} on Godesi`}
             />
-            <a
-              href={`/api/qr/u/${user.username}?download=1`}
-              title="Download this QR code"
-              className="flex shrink-0 flex-col items-center gap-1 rounded-2xl border border-slate-200 bg-white p-2 text-[11px] font-semibold text-slate-600 hover:border-indigo-300"
-            >
-              <Image
-                src={`/api/qr/u/${user.username}`}
-                alt={`QR code for ${user.name}`}
-                width={96}
-                height={96}
-                unoptimized
-                className="rounded-lg"
-              />
-              Personal QR · download
-            </a>
           </div>
         </div>
         {user.bio ? (
@@ -530,32 +542,34 @@ export default async function PublicProfilePage({
         <div className="space-y-6 lg:col-span-2">
           {user.business && user.business.status === "APPROVED" ? (
             <section className="space-y-2">
-              <h2 className="text-lg font-bold">Business</h2>
+              <h2 className="text-xl font-black tracking-tight text-slate-900">
+                🏪 Business
+              </h2>
               <Link
                 href={`/business/${user.business.slug}`}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                className="flex items-center gap-4 rounded-2xl border-2 border-indigo-500 bg-gradient-to-r from-indigo-50/90 via-white to-amber-50/80 p-5 shadow-md ring-1 ring-indigo-200/70 transition hover:-translate-y-0.5 hover:border-indigo-600 hover:shadow-lg"
               >
                 {user.business.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.business.logoUrl}
                     alt={user.business.name}
-                    className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1"
+                    className="h-16 w-16 shrink-0 rounded-xl border-2 border-indigo-200 bg-white object-contain p-0.5 shadow-sm"
                   />
                 ) : (
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-xl">
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-2xl shadow-sm">
                     🏪
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block break-words font-bold text-slate-900">
+                  <span className="block break-words text-lg font-black text-slate-950">
                     {user.business.name}
                   </span>
-                  <span className="block break-words text-sm text-slate-600">
+                  <span className="block break-words text-sm font-bold text-slate-700">
                     {user.business.category} · {user.business.city}
                   </span>
                 </span>
-                <span className="shrink-0 text-xs font-bold text-indigo-700">
+                <span className="shrink-0 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-black text-white shadow-sm">
                   View →
                 </span>
               </Link>
@@ -659,6 +673,68 @@ export default async function PublicProfilePage({
             </Card>
           ) : null}
 
+          {user.lookingFor ? (
+            <Card className="bg-gradient-to-r from-amber-50 to-rose-50">
+              <h2 className="text-lg font-bold">What I am looking for</h2>
+              <p className="mt-1 whitespace-pre-line text-sm text-slate-700">
+                {user.lookingFor}
+              </p>
+            </Card>
+          ) : isOwner ? (
+            <Card className="border-amber-200 bg-gradient-to-r from-amber-50 via-white to-rose-50">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-black text-amber-950">
+                    ✨ Make your profile stand out — tell members what you&apos;re looking for!
+                  </p>
+                  <p className="mt-0.5 text-xs text-amber-900">
+                    Add your intro, what you&apos;re looking for, your city &amp; birthplace (for fun local facts), or a blog/vlog RSS feed.
+                  </p>
+                </div>
+                <Link
+                  href="/dashboard/me"
+                  className="shrink-0 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700"
+                >
+                  Complete my profile →
+                </Link>
+              </div>
+            </Card>
+          ) : null}
+
+          {placeSpotlights.length ? (
+            <Card className="border-sky-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50">
+              <h2 className="text-lg font-bold text-slate-900">
+                🗺️ Roots &amp; City Spotlight
+              </h2>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {placeSpotlights.map((spot) => (
+                  <div
+                    key={spot.heading}
+                    className="rounded-xl border border-sky-200/80 bg-white/90 p-3"
+                  >
+                    <p className="text-xs font-black uppercase tracking-wide text-sky-700">
+                      {spot.fact.emoji} {spot.heading}: {spot.placeInput}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-900">
+                      {spot.fact.label} — {spot.fact.tagline}
+                    </p>
+                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-slate-700">
+                      {spot.fact.facts.map((fact) => (
+                        <li key={fact}>{fact}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          ) : bornIn ? (
+            <Card className="border-sky-200 bg-sky-50/60">
+              <p className="text-sm font-bold text-sky-950">
+                🗺️ Born in / Roots: {bornIn}
+              </p>
+            </Card>
+          ) : null}
+
           {liveBanners.length > 0 ? (
             <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-amber-50/60">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -754,68 +830,6 @@ export default async function PublicProfilePage({
               </div>
             </Card>
           )}
-
-          {user.lookingFor ? (
-            <Card className="bg-gradient-to-r from-amber-50 to-rose-50">
-              <h2 className="text-lg font-bold">What I am looking for</h2>
-              <p className="mt-1 whitespace-pre-line text-sm text-slate-700">
-                {user.lookingFor}
-              </p>
-            </Card>
-          ) : isOwner ? (
-            <Card className="border-amber-200 bg-gradient-to-r from-amber-50 via-white to-rose-50">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-black text-amber-950">
-                    ✨ Make your profile stand out — tell members what you&apos;re looking for!
-                  </p>
-                  <p className="mt-0.5 text-xs text-amber-900">
-                    Add your intro, what you&apos;re looking for, your city &amp; birthplace (for fun local facts), or a blog/vlog RSS feed.
-                  </p>
-                </div>
-                <Link
-                  href="/dashboard/me"
-                  className="shrink-0 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-amber-700"
-                >
-                  Complete my profile →
-                </Link>
-              </div>
-            </Card>
-          ) : null}
-
-          {placeSpotlights.length ? (
-            <Card className="border-sky-200 bg-gradient-to-br from-sky-50 via-white to-indigo-50">
-              <h2 className="text-lg font-bold text-slate-900">
-                🗺️ Roots &amp; City Spotlight
-              </h2>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {placeSpotlights.map((spot) => (
-                  <div
-                    key={spot.heading}
-                    className="rounded-xl border border-sky-200/80 bg-white/90 p-3"
-                  >
-                    <p className="text-xs font-black uppercase tracking-wide text-sky-700">
-                      {spot.fact.emoji} {spot.heading}: {spot.placeInput}
-                    </p>
-                    <p className="mt-1 text-sm font-bold text-slate-900">
-                      {spot.fact.label} — {spot.fact.tagline}
-                    </p>
-                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-slate-700">
-                      {spot.fact.facts.map((fact) => (
-                        <li key={fact}>{fact}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          ) : bornIn ? (
-            <Card className="border-sky-200 bg-sky-50/60">
-              <p className="text-sm font-bold text-sky-950">
-                🗺️ Born in / Roots: {bornIn}
-              </p>
-            </Card>
-          ) : null}
 
           {deals.length ? (
             <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-white">

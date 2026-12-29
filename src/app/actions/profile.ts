@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { syncFounderBrickLink } from "@/lib/memberBricks";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { requireStaff, requireUser } from "@/lib/auth";
 import { type ActionState, fieldError, uniqueViolation } from "@/lib/actions";
 import {
   normalizeUsername,
@@ -377,4 +377,59 @@ export async function setPersonalProfileHiddenAction(formData: FormData) {
   if (user.username) revalidatePath(`/${user.username}`);
   revalidateTag("home-members");
   revalidateTag("wall-items");
+}
+
+const staffAvatarSchema = z.object({
+  userId: z.string().trim().min(1),
+  avatarUrl: z
+    .string()
+    .trim()
+    .refine(
+      (v) =>
+        v === "" ||
+        (v.startsWith("/") && !v.startsWith("//")) ||
+        /^https?:\/\/.+/i.test(v),
+      "Please upload a photo or enter a valid image URL",
+    ),
+});
+
+/** Staff-only: update or clear any member's profile picture from their public profile. */
+export async function staffUpdateAvatarAction(
+  userId: string,
+  avatarUrl: string | null,
+): Promise<{ ok?: true; avatarUrl?: string | null; error?: string }> {
+  try {
+    await requireStaff();
+    const parsed = staffAvatarSchema.safeParse({
+      userId,
+      avatarUrl: avatarUrl ?? "",
+    });
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0]?.message ?? "Invalid image URL" };
+    }
+    const cleanUrl = parsed.data.avatarUrl || null;
+    const target = await db.user.findUnique({
+      where: { id: parsed.data.userId },
+      select: { id: true, username: true },
+    });
+    if (!target) return { error: "Member not found" };
+
+    await db.user.update({
+      where: { id: target.id },
+      data: { avatarUrl: cleanUrl },
+    });
+    if (target.username) revalidatePath(`/${target.username}`);
+    revalidatePath("/");
+    revalidatePath("/members");
+    revalidatePath("/alumni");
+    revalidatePath("/dashboard/me");
+    revalidateTag("home-members");
+    revalidateTag("wall-items");
+    return { ok: true, avatarUrl: cleanUrl };
+  } catch (error) {
+    if (error instanceof Error && error.message === "FORBIDDEN") {
+      return { error: "Staff access required" };
+    }
+    return fieldError(error);
+  }
 }
