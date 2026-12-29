@@ -31,6 +31,7 @@ export function EventVenueFields({
   online,
   initialVenue = "",
   initialHall = "",
+  onCityChange,
 }: {
   venues: VenueOption[];
   /** Online-only events do not need an address or a map link. */
@@ -39,6 +40,8 @@ export function EventVenueFields({
   initialVenue?: string;
   /** Hall name pre-selected from a venue/hall page. */
   initialHall?: string;
+  /** Called when picking a saved venue fills the City field. */
+  onCityChange?: (city: string) => void;
 }) {
   const trimmedVenue = initialVenue.trim();
   const lowerVenue = trimmedVenue.toLowerCase();
@@ -87,6 +90,7 @@ export function EventVenueFields({
       }
     };
     set("city", venue.city);
+    onCityChange?.(venue.city);
     set("state", venue.state);
     set("country", venue.country);
     set("address", venue.address);

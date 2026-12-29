@@ -223,6 +223,7 @@ export function EventForm({
           online={online}
           initialVenue={defaultVenue}
           initialHall={defaultHall}
+          onCityChange={setEventCity}
         />
         {online ? null : (
           <>
