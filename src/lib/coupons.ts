@@ -128,6 +128,42 @@ export function couponEligibleMinor(
   });
 }
 
+/** Fixed ticket codes whose amount applies per eligible seat rather than once per order. */
+const PER_SEAT_FIXED_CODES = new Set(["DUSHAHRA"]);
+
+export function isPerSeatFixedCoupon(
+  coupon: Pick<Coupon, "code" | "scope" | "discountKind">,
+) {
+  return (
+    coupon.scope === "TICKETS" &&
+    coupon.discountKind === "FIXED" &&
+    PER_SEAT_FIXED_CODES.has(coupon.code)
+  );
+}
+
+/** Per-line discount in minor units for a per-seat FIXED ticket code (no cross-tier spillover). */
+export function perSeatFixedLineDiscounts(
+  coupon: Pick<Coupon, "amount" | "currency" | "tierLimits">,
+  lines: CouponTicketLine[],
+  currency: string,
+) {
+  if ((coupon.currency ?? "").toUpperCase() !== currency.toUpperCase()) {
+    return lines.map(() => 0);
+  }
+  const perSeatMinor = toMinor(coupon.amount);
+  const limits = couponTierLimits(coupon);
+  return lines.map((line) => {
+    const qty = limits.length
+      ? (() => {
+          const limit = limits.find((item) => item.tierId === line.tierId);
+          return limit ? Math.min(line.quantity, limit.maxQuantity) : 0;
+        })()
+      : line.quantity;
+    if (qty <= 0) return 0;
+    return Math.min(line.unitMinor, perSeatMinor) * qty;
+  });
+}
+
 /** Discount in minor units, never more than the amount being charged. */
 export function discountFor({
   coupon,
@@ -232,11 +268,19 @@ export async function checkCoupon({
     );
   }
 
-  const discountMinor = discountFor({
-    coupon,
-    subtotalMinor: Math.min(eligibleMinor, subtotalMinor),
-    currency,
-  });
+  const discountMinor = isPerSeatFixedCoupon(coupon)
+    ? Math.min(
+        subtotalMinor,
+        perSeatFixedLineDiscounts(coupon, ticketLines ?? [], currency).reduce(
+          (sum, value) => sum + value,
+          0,
+        ),
+      )
+    : discountFor({
+        coupon,
+        subtotalMinor: Math.min(eligibleMinor, subtotalMinor),
+        currency,
+      });
   if (discountMinor <= 0 && requireDiscount) {
     return { ok: false, error: "That coupon does not apply to this amount." };
   }

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import {
   couponTierLimits,
   describeCoupon,
+  isPerSeatFixedCoupon,
   maxTicketsPerBooking,
   normalizeCouponCode,
 } from "@/lib/coupons";
@@ -639,16 +640,26 @@ export default async function EventPage({
         rawLinkCoupon.sentToEmail.toLowerCase() === user!.email!.toLowerCase()))
       ? rawLinkCoupon
       : null;
-  /** A percent share-link code's price for a ticket type it covers, shown before checkout. */
+  /** A share-link code's discounted price for a ticket type it covers, shown before checkout. */
   const linkCouponLimits = linkCoupon ? couponTierLimits(linkCoupon) : [];
   const linkCouponCap = (tierId: string) =>
     linkCouponLimits.find((limit) => limit.tierId === tierId)?.maxQuantity ?? null;
-  const linkCouponPrice = (tier: { id: string; price: number }) =>
-    linkCoupon &&
-    linkCoupon.discountKind === "PERCENT" &&
-    (!linkCouponLimits.length || linkCouponLimits.some((limit) => limit.tierId === tier.id))
-      ? Math.round(tier.price * (100 - linkCoupon.amount)) / 100
-      : null;
+  const linkCouponPrice = (tier: { id: string; price: number }) => {
+    if (!linkCoupon) return null;
+    if (linkCouponLimits.length && !linkCouponLimits.some((limit) => limit.tierId === tier.id)) {
+      return null;
+    }
+    if (linkCoupon.discountKind === "PERCENT") {
+      return Math.round(tier.price * (100 - linkCoupon.amount)) / 100;
+    }
+    if (
+      isPerSeatFixedCoupon(linkCoupon) &&
+      (linkCoupon.currency ?? "").toUpperCase() === event.currency.toUpperCase()
+    ) {
+      return Math.max(0, Math.round((tier.price - linkCoupon.amount) * 100) / 100);
+    }
+    return null;
+  };
   const loginReturnQuery = new URLSearchParams();
   if (compCounts && comp) loginReturnQuery.set("comp", comp.code);
   else if (linkCoupon) loginReturnQuery.set("coupon", linkCoupon.code);

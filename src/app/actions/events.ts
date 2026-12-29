@@ -34,6 +34,8 @@ import {
   checkCoupon,
   couponTierLimits,
   couponEligibleMinor,
+  isPerSeatFixedCoupon,
+  perSeatFixedLineDiscounts,
   MAX_COMP_TICKETS,
   maxTicketsPerBooking,
   normalizeCouponCode,
@@ -723,6 +725,7 @@ export async function bookTicketAction(
     let couponId: string | null = null;
     let decayedCouponId: string | null = null;
     let eligibleMinor = priced.map((line) => line.subtotalMinor);
+    let perLineDiscounts: number[] | null = null;
     if (parsed.data.couponCode) {
       const check = await checkCoupon({
         code: parsed.data.couponCode,
@@ -735,7 +738,13 @@ export async function bookTicketAction(
       });
       if (!check.ok) return { error: check.error };
       eligibleMinor = couponEligibleMinor(check.coupon, ticketLines);
-      if (
+      if (isPerSeatFixedCoupon(check.coupon)) {
+        perLineDiscounts = perSeatFixedLineDiscounts(check.coupon, ticketLines, event.currency);
+        discountMinor = Math.min(
+          perLineDiscounts.reduce((sum, n) => sum + n, 0),
+          subtotalMinor,
+        );
+      } else if (
         check.coupon.discountKind === "PERCENT" &&
         check.coupon.amount > 0 &&
         check.coupon.amount < 100 &&
@@ -762,13 +771,16 @@ export async function bookTicketAction(
     }
 
     /**
-     * The discount comes off the lines the code covers, in order, and the coupon is
-     * recorded on the first ticket only, so one booking counts as one redemption.
+     * The discount comes off the lines the code covers, in order (or per-line for
+     * per-seat fixed codes), and the coupon is recorded on the first ticket only,
+     * so one booking counts as one redemption.
      */
     let discountLeft = discountMinor;
     const premiumClub = clubIsPremium(event.club);
     const orderLines = priced.map((line, index) => {
-      const lineDiscount = Math.min(discountLeft, eligibleMinor[index]);
+      const lineDiscount = perLineDiscounts
+        ? Math.min(perLineDiscounts[index] ?? 0, line.subtotalMinor)
+        : Math.min(discountLeft, eligibleMinor[index]);
       discountLeft -= lineDiscount;
       const amountMinor = line.subtotalMinor - lineDiscount;
       return {
