@@ -30,6 +30,7 @@ export function SpeakerRow({
   defaultEliteEntryId = "",
   city = "",
   category = "",
+  onEliteChange,
   onRemove,
 }: {
   defaultName?: string;
@@ -48,6 +49,8 @@ export function SpeakerRow({
   city?: string;
   /** Event category, used to prioritize matching available Elite speakers. */
   category?: string;
+  /** Notifies the parent form when this row's linked Elite speaker ID changes. */
+  onEliteChange?: (eliteId: string) => void;
   onRemove?: () => void;
 }) {
   const [name, setName] = useState(defaultName);
@@ -145,6 +148,7 @@ export function SpeakerRow({
     setUserId(match.id);
     setBusinessId("");
     setEliteId("");
+    onEliteChange?.("");
     setName(match.name);
     setMatches([]);
     setBusinesses([]);
@@ -160,6 +164,7 @@ export function SpeakerRow({
     setBusinessId(match.id);
     setUserId("");
     setEliteId("");
+    onEliteChange?.("");
     setName(match.name);
     setMatches([]);
     setBusinesses([]);
@@ -175,6 +180,7 @@ export function SpeakerRow({
     setUserId("");
     setBusinessId("");
     setEliteId(match.id);
+    onEliteChange?.(match.id);
     setName(match.fullName);
     setMatches([]);
     setBusinesses([]);
@@ -190,6 +196,7 @@ export function SpeakerRow({
     setUserId("");
     setBusinessId("");
     setEliteId("");
+    onEliteChange?.("");
     setName(match.name);
     setMatches([]);
     setBusinesses([]);
@@ -205,6 +212,7 @@ export function SpeakerRow({
     setUserId("");
     setBusinessId("");
     setEliteId("");
+    onEliteChange?.("");
   };
 
   const copyInvite = async () => {

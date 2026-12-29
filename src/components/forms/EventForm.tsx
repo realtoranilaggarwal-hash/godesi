@@ -86,7 +86,7 @@ export function EventForm({
   const [mode, setMode] = useState<string>("OFFLINE");
   const [frequency, setFrequency] = useState<string>("ONE_TIME");
   const [speakers, setSpeakers] = useState<
-    { key: number; elite?: EliteSpeakerMatch }[]
+    { key: number; elite?: EliteSpeakerMatch; eliteId?: string }[]
   >([{ key: 0 }]);
   const [suggestedElite, setSuggestedElite] = useState<EliteSpeakerMatch[]>([]);
   const [sessions, setSessions] = useState([0]);
@@ -133,11 +133,13 @@ export function EventForm({
   const addSuggestedSpeaker = (match: EliteSpeakerMatch) => {
     setSpeakers((rows) => [
       ...rows,
-      { key: (rows.at(-1)?.key ?? 0) + 1, elite: match },
+      { key: (rows.at(-1)?.key ?? 0) + 1, elite: match, eliteId: match.id },
     ]);
   };
   const addedEliteIds = new Set(
-    speakers.map((row) => row.elite?.id).filter(Boolean),
+    speakers
+      .map((row) => row.eliteId ?? row.elite?.id)
+      .filter((id): id is string => Boolean(id)),
   );
   const availableSuggestions = suggestedElite.filter(
     (item) => !addedEliteIds.has(item.id),
@@ -491,6 +493,15 @@ export function EventForm({
             defaultElite={row.elite ?? null}
             defaultEliteEntryId={row.elite?.id}
             city={eventCity}
+            onEliteChange={(nextEliteId) =>
+              setSpeakers((rows) =>
+                rows.map((item) =>
+                  item.key === row.key
+                    ? { ...item, eliteId: nextEliteId }
+                    : item,
+                ),
+              )
+            }
             onRemove={
               speakers.length > 1
                 ? () =>
