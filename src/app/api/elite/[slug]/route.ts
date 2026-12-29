@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { siteUrl } from "@/lib/format";
+import { isSupportedVideoUrl } from "@/lib/video";
 
 /** One published GoDesi Elite profile for desiwhoswho.com; contact details stay private. */
 export async function GET(
@@ -43,11 +44,13 @@ export async function GET(
   };
   if (!entry) return NextResponse.json(null, { status: 404, headers });
   const { userId, interviewUrl, videoUrl, ...rest } = entry;
+  const publicInterviewUrl =
+    interviewUrl && isSupportedVideoUrl(interviewUrl) ? interviewUrl : null;
   const base = siteUrl();
   return NextResponse.json(
     {
       ...rest,
-      videoUrl: videoUrl ?? interviewUrl ?? null,
+      videoUrl: videoUrl ?? publicInterviewUrl,
       claimed: userId !== null,
       url: `${base}/desi-elite/${entry.slug}`,
       claimUrl: `${base}/desi-elite/${entry.slug}?claim=1`,
