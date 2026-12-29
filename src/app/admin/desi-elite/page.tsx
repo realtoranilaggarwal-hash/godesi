@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser, isStaff } from "@/lib/auth";
 import { Card, inputClass } from "@/components/ui";
+import { PlaylistUrlInput } from "@/components/PlaylistUrlInput";
 import { deleteEliteAction, updateEliteAction } from "@/app/actions/elite";
 import { reviewEliteClaimAction } from "@/app/actions/eliteClaims";
 import { ELITE_BADGES, ELITE_STATUS_LABELS } from "@/lib/elite";
@@ -295,13 +296,8 @@ export default async function EliteAdminPage({
               placeholder="Video (YouTube/Vimeo)"
               className={inputClass}
             />
-            <input
-              name="playlistUrl"
-              type="url"
-              pattern="https?://(www\.|m\.)?(youtube\.com|youtube-nocookie\.com|youtu\.be)/.*[?&]list=[A-Za-z0-9_\-]{10,}.*"
-              title="Must be a YouTube playlist link (containing list=...)"
+            <PlaylistUrlInput
               defaultValue={entry.playlistUrl ?? ""}
-              placeholder="Playlist URL (YouTube)"
               className={inputClass}
             />
             <input
