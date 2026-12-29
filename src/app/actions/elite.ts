@@ -12,7 +12,7 @@ import { notify } from "@/lib/notifications";
 import { maybeAward24hBonus } from "@/lib/fastActionBonus";
 import { sendEmail, shell } from "@/lib/email";
 import { normalizeWhatsApp, siteUrl, whatsappLink } from "@/lib/format";
-import { isSupportedVideoUrl } from "@/lib/video";
+import { isSupportedPlaylistUrl, isSupportedVideoUrl } from "@/lib/video";
 import {
   INTERVIEW_TYPES,
   ELITE_CATEGORIES,
@@ -108,7 +108,7 @@ export async function submitEliteAction(
     if (data.videoUrl && !isSupportedVideoUrl(data.videoUrl)) {
       return { error: "Video must be a YouTube or Vimeo link." };
     }
-    if (data.playlistUrl && !isSupportedVideoUrl(data.playlistUrl)) {
+    if (data.playlistUrl && !isSupportedPlaylistUrl(data.playlistUrl)) {
       return { error: "Playlist must be a YouTube playlist link." };
     }
 
@@ -351,6 +351,9 @@ export async function updateEliteAction(formData: FormData) {
   const adminNote = String(formData.get("adminNote") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
   const playlistUrl = String(formData.get("playlistUrl") ?? "").trim();
+  if (playlistUrl && !isSupportedPlaylistUrl(playlistUrl)) {
+    throw new Error("Playlist must be a YouTube playlist link.");
+  }
   const awards = String(formData.get("awards") ?? "")
     .split("\n")
     .map((line) => line.trim())
