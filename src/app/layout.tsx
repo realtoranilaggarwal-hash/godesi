@@ -21,6 +21,7 @@ import { UnregisterServiceWorkers } from "@/components/UnregisterServiceWorkers"
 import { QuoraSignupEvent } from "@/components/QuoraSignupEvent";
 import { MetaPixel } from "@/components/MetaPixel";
 import { currentUserId } from "@/lib/auth";
+import { isPhoneRequest } from "@/lib/device";
 import { adFreeViewer } from "@/lib/profileCompletion";
 import { siteUrl } from "@/lib/format";
 import { TELEGRAM_GROUP } from "@/lib/site";
@@ -61,6 +62,7 @@ export default async function RootLayout({
   // New members finishing their profile get a clean site: no banners,
   // reward nudges or sponsored units until the profile is 100% (see /start).
   const adFree = await adFreeViewer();
+  const isPhone = isPhoneRequest();
   const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
   const umamiId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
   const umamiSrc =
@@ -83,9 +85,10 @@ export default async function RootLayout({
               value: "db09a437-e3be-4119-b4a7-18842a4658d9",
             } as Record<string, string>)}
           />
-          {adsenseClient ? (
+          {adsenseClient && !isPhone ? (
             /* Plain script tag so AdSense's site verifier finds it in the
-               raw HTML (next/script injects after hydration). */
+               raw HTML (next/script injects after hydration). Skipped on phones
+               so Auto Ads / overlay units never clutter mobile view. */
             /* eslint-disable-next-line @next/next/no-sync-scripts */
             <script
               async
