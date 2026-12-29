@@ -155,6 +155,31 @@ export default async function EliteProfilePage({
                 ))}
               </ul>
             ) : null}
+            {entry.availableForEvents ? (
+              <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-900">
+                🎤 Available for speaking &amp; performances
+              </p>
+            ) : null}
+            {entry.talents.length ? (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  Talent:
+                </span>
+                {entry.talents.map((talent) => (
+                  <span
+                    key={talent}
+                    className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800"
+                  >
+                    {talent}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {entry.availableForEvents && entry.talentNote ? (
+              <p className="mt-2 rounded-xl bg-emerald-50/70 px-3 py-2 text-xs leading-relaxed text-emerald-950">
+                {entry.talentNote}
+              </p>
+            ) : null}
             {(() => {
               const personalHref = entry.user?.username
                 ? `/${entry.user.username}`

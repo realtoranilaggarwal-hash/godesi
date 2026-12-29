@@ -3131,6 +3131,12 @@ model EliteEntry {
   videoUrl        String?
   /// YouTube playlist of this person's videos/interviews.
   playlistUrl     String?
+  /// Speaking/performing talents (e.g. "Keynote speaking", "Singing").
+  talents         String[] @default([])
+  /// Opt-in to be suggested to event organizers as a speaker/performer.
+  availableForEvents Boolean @default(false)
+  /// Short free-text describing topics spoken on or performances offered.
+  talentNote      String?
   /// Certificates, awards and press proof the applicant uploaded or linked.
   proofUrls       String[] @default([])
 

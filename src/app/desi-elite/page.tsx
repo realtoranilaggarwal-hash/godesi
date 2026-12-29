@@ -24,6 +24,7 @@ type SearchParams = {
   city?: string;
   country?: string;
   badge?: string;
+  available?: string;
   q?: string;
 };
 
@@ -34,6 +35,21 @@ function buildCategoryHref(params: SearchParams, category?: string) {
   if (params.city) query.set("city", params.city);
   if (params.country) query.set("country", params.country);
   if (params.badge) query.set("badge", params.badge);
+  if (params.available === "1" || params.available === "true") {
+    query.set("available", "1");
+  }
+  const qs = query.toString();
+  return qs ? `/desi-elite?${qs}` : "/desi-elite";
+}
+
+function buildAvailableHref(params: SearchParams, nextAvailable: boolean) {
+  const query = new URLSearchParams();
+  if (params.category) query.set("category", params.category);
+  if (params.q) query.set("q", params.q);
+  if (params.city) query.set("city", params.city);
+  if (params.country) query.set("country", params.country);
+  if (params.badge) query.set("badge", params.badge);
+  if (nextAvailable) query.set("available", "1");
   const qs = query.toString();
   return qs ? `/desi-elite?${qs}` : "/desi-elite";
 }
@@ -55,12 +71,15 @@ export default async function EliteDirectoryPage({
   ]);
 
   const activeCategory = searchParams.category ?? "";
+  const availableOnly =
+    searchParams.available === "1" || searchParams.available === "true";
   const hasFilters = Boolean(
     searchParams.q ||
       searchParams.category ||
       searchParams.city ||
       searchParams.country ||
-      searchParams.badge,
+      searchParams.badge ||
+      availableOnly,
   );
 
   return (
@@ -138,6 +157,17 @@ export default async function EliteDirectoryPage({
         className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
       >
         <Link
+          href={buildAvailableHref(searchParams, !availableOnly)}
+          aria-pressed={availableOnly}
+          className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+            availableOnly
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "border border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+          }`}
+        >
+          🎤 Available for events
+        </Link>
+        <Link
           href={buildCategoryHref(searchParams)}
           className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
             !activeCategory
@@ -168,6 +198,9 @@ export default async function EliteDirectoryPage({
       <form className="grid gap-2 sm:grid-cols-4" action="/desi-elite">
         {activeCategory ? (
           <input type="hidden" name="category" value={activeCategory} />
+        ) : null}
+        {availableOnly ? (
+          <input type="hidden" name="available" value="1" />
         ) : null}
         <input
           name="q"
@@ -203,6 +236,7 @@ export default async function EliteDirectoryPage({
           {entries.length.toLocaleString()}{" "}
           {entries.length === 1 ? "profile" : "profiles"}
           {activeCategory ? ` in ${activeCategory}` : ""}
+          {availableOnly ? " · Available for events" : ""}
           {searchParams.city ? ` · ${searchParams.city}` : ""}
           {searchParams.q ? ` · “${searchParams.q}”` : ""}
         </p>
