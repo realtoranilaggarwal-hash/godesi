@@ -49,7 +49,6 @@ export async function readSpeakers(
   ]);
 
   const speakers: SpeakerInput[] = [];
-  const seenElite = new Set<string>();
   for (
     let index = 0;
     index < names.length && speakers.length < MAX_SPEAKERS;
@@ -69,23 +68,18 @@ export async function readSpeakers(
       (keepElite.has(elite[index]) || linkableElite.has(elite[index]))
         ? elite[index]
         : null;
-    const resolvedEliteId =
-      userId || businessId
-        ? null
-        : famous[index]
-          ? await eliteForFamousSpeaker(famous[index]).catch(() => null)
-          : allowedElite;
-    if (resolvedEliteId) {
-      if (seenElite.has(resolvedEliteId)) continue;
-      seenElite.add(resolvedEliteId);
-    }
     speakers.push({
       name: names[index].slice(0, 120),
       bio: bios[index]?.slice(0, 600) || null,
       photoUrl: photos[index] || null,
       userId,
       businessId,
-      eliteEntryId: resolvedEliteId,
+      eliteEntryId:
+        userId || businessId
+          ? null
+          : famous[index]
+            ? await eliteForFamousSpeaker(famous[index]).catch(() => null)
+            : allowedElite,
     });
   }
   return speakers;
