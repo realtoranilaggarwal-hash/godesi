@@ -19,16 +19,29 @@ export const metadata: Metadata = {
     "The GoDesi Elite directory: featured, premium and member profiles of desi entrepreneurs, professionals and community leaders, with interviews and video.",
 };
 
+type SearchParams = {
+  category?: string;
+  city?: string;
+  country?: string;
+  badge?: string;
+  q?: string;
+};
+
+function buildCategoryHref(params: SearchParams, category?: string) {
+  const query = new URLSearchParams();
+  if (category) query.set("category", category);
+  if (params.q) query.set("q", params.q);
+  if (params.city) query.set("city", params.city);
+  if (params.country) query.set("country", params.country);
+  if (params.badge) query.set("badge", params.badge);
+  const qs = query.toString();
+  return qs ? `/desi-elite?${qs}` : "/desi-elite";
+}
+
 export default async function EliteDirectoryPage({
   searchParams,
 }: {
-  searchParams: {
-    category?: string;
-    city?: string;
-    country?: string;
-    badge?: string;
-    q?: string;
-  };
+  searchParams: SearchParams;
 }) {
   const where = eliteWhere(searchParams);
   const [entries, professionals, professionalTotal] = await Promise.all([
@@ -41,96 +54,127 @@ export default async function EliteDirectoryPage({
     professionalCount(),
   ]);
 
-  const featured = entries.filter((entry) => entry.badge === "FEATURED");
-  const premium = entries.filter((entry) => entry.badge === "PREMIUM");
-  const basic = entries.filter((entry) => entry.badge === "BASIC");
+  const activeCategory = searchParams.category ?? "";
+  const hasFilters = Boolean(
+    searchParams.q ||
+      searchParams.category ||
+      searchParams.city ||
+      searchParams.country ||
+      searchParams.badge,
+  );
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <Card className="min-w-0 flex-1 border-amber-200 bg-gradient-to-br from-amber-50 via-white to-rose-50">
-          <p className="text-xs font-bold uppercase tracking-wide text-amber-700">
-            <Link href="/media" className="hover:underline">
-              GoDesi Media
-            </Link>{" "}
-            · Desi Who&apos;s Who
-          </p>
-          <h1 className="text-2xl font-black sm:text-3xl">🏆 GoDesi Elite</h1>
-          <p className="mt-2 max-w-3xl text-sm text-slate-700">
-            Recognition for desi entrepreneurs, professionals and community
-            leaders worldwide. Apply or nominate someone — our team reviews the
-            entry, interviews them for{" "}
-            <a
-              href={WHOS_WHO_YOUTUBE}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold underline"
-            >
-              Desi Who&apos;s Who
-            </a>{" "}
-            and publishes a profile with video. Some profiles are written by us
-            from public record and marked <b>unclaimed</b> until the person
-            takes theirs over. Not ready for that? Completing your profile lists
-            you free in{" "}
-            <Link href="/professionals" className="font-bold underline">
-              GoDesi Professionals
-            </Link>{" "}
-            straight away.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <LinkButton href="/desi-elite/apply">Apply now</LinkButton>
-            <LinkButton
-              href="/desi-elite/apply?nominate=other"
-              className="bg-white text-slate-900 ring-1 ring-slate-300"
-            >
-              Nominate someone
-            </LinkButton>
-            <LinkButton
-              href="/desi-elite/awards"
-              className="bg-white text-slate-900 ring-1 ring-slate-300"
-            >
-              🏆 Elite Awards
-            </LinkButton>
-            <LinkButton
-              href="/media"
-              className="bg-white text-slate-900 ring-1 ring-slate-300"
-            >
-              🎙️ GoDesi Media
-            </LinkButton>
-            <Link
-              href="/desi-elite/rss"
-              className="self-center text-sm font-semibold text-slate-500 hover:underline"
-            >
-              RSS
-            </Link>
+      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 px-5 py-8 text-white shadow-lg sm:px-8 sm:py-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 flex-1 space-y-3">
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-400">
+              <Link href="/media" className="hover:underline">
+                GoDesi Media
+              </Link>{" "}
+              · Desi Who&apos;s Who
+            </p>
+            <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+              GoDesi Elite Directory
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
+              Recognised desi founders, executives, physicians, artists and
+              community leaders worldwide — with{" "}
+              <a
+                href={WHOS_WHO_YOUTUBE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-amber-300 underline"
+              >
+                Desi Who&apos;s Who
+              </a>{" "}
+              interviews and video profiles. Apply or nominate someone;
+              unclaimed profiles written from public record can be taken over
+              free.
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Link
+                href="/desi-elite/apply"
+                className="rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-black text-slate-950 shadow hover:bg-amber-300"
+              >
+                Apply now
+              </Link>
+              <Link
+                href="/desi-elite/apply?nominate=other"
+                className="rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20"
+              >
+                Nominate someone
+              </Link>
+              <Link
+                href="/desi-elite/awards"
+                className="rounded-xl border border-white/20 px-3.5 py-2.5 text-sm font-semibold text-slate-100 hover:bg-white/10"
+              >
+                🏆 Elite Awards
+              </Link>
+              <Link
+                href="/media"
+                className="rounded-xl border border-white/20 px-3.5 py-2.5 text-sm font-semibold text-slate-100 hover:bg-white/10"
+              >
+                🎙️ GoDesi Media
+              </Link>
+              <Link
+                href="/desi-elite/rss"
+                className="px-2 text-xs font-semibold text-slate-300 hover:text-white hover:underline"
+              >
+                RSS
+              </Link>
+            </div>
           </div>
-        </Card>
-        <HelpClipCard
-          categorySlug="section:elite"
-          sitewide={false}
-          className="w-full shrink-0 sm:w-[240px]"
-        />
-      </div>
+          <HelpClipCard
+            categorySlug="section:elite"
+            sitewide={false}
+            className="w-full shrink-0 lg:w-[240px]"
+          />
+        </div>
+      </section>
 
-      <form className="grid gap-2 sm:grid-cols-5" action="/desi-elite">
+      <nav
+        aria-label="Filter by category"
+        className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible"
+      >
+        <Link
+          href={buildCategoryHref(searchParams)}
+          className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+            !activeCategory
+              ? "bg-slate-900 text-white shadow-sm"
+              : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50"
+          }`}
+        >
+          All categories
+        </Link>
+        {ELITE_CATEGORIES.map((category) => {
+          const active = activeCategory === category;
+          return (
+            <Link
+              key={category}
+              href={buildCategoryHref(searchParams, category)}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                active
+                  ? "bg-slate-900 text-white shadow-sm"
+                  : "border border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50"
+              }`}
+            >
+              {category}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <form className="grid gap-2 sm:grid-cols-4" action="/desi-elite">
+        {activeCategory ? (
+          <input type="hidden" name="category" value={activeCategory} />
+        ) : null}
         <input
           name="q"
           defaultValue={searchParams.q ?? ""}
-          placeholder="Search name or work"
+          placeholder="Search name, company or bio"
           className={inputClass}
         />
-        <select
-          name="category"
-          defaultValue={searchParams.category ?? ""}
-          className={inputClass}
-        >
-          <option value="">All categories</option>
-          {ELITE_CATEGORIES.map((category) => (
-            <option key={category} value={category}>
-              {category}
-            </option>
-          ))}
-        </select>
         <input
           name="city"
           defaultValue={searchParams.city ?? ""}
@@ -142,17 +186,35 @@ export default async function EliteDirectoryPage({
           defaultValue={searchParams.badge ?? ""}
           className={inputClass}
         >
-          <option value="">All members</option>
+          <option value="">All tiers</option>
           <option value="FEATURED">Featured only</option>
           <option value="PREMIUM">Premium only</option>
         </select>
         <button
           type="submit"
-          className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white"
+          className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800"
         >
           Filter
         </button>
       </form>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p className="font-semibold text-slate-700">
+          {entries.length.toLocaleString()}{" "}
+          {entries.length === 1 ? "profile" : "profiles"}
+          {activeCategory ? ` in ${activeCategory}` : ""}
+          {searchParams.city ? ` · ${searchParams.city}` : ""}
+          {searchParams.q ? ` · “${searchParams.q}”` : ""}
+        </p>
+        {hasFilters ? (
+          <Link
+            href="/desi-elite"
+            className="text-xs font-bold text-indigo-600 hover:underline"
+          >
+            Clear filters
+          </Link>
+        ) : null}
+      </div>
 
       {!entries.length ? (
         <Card>
@@ -167,46 +229,13 @@ export default async function EliteDirectoryPage({
             .
           </p>
         </Card>
-      ) : null}
-
-      {featured.length ? (
-        <section>
-          <h2 className="mb-3 text-lg font-black text-slate-900">
-            ⭐ Featured Elite Members
-          </h2>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {featured.map((entry) => (
-              <EliteCard key={entry.id} entry={entry} size="large" />
-            ))}
-          </div>
+      ) : (
+        <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {entries.map((entry) => (
+            <EliteCard key={entry.id} entry={entry} />
+          ))}
         </section>
-      ) : null}
-
-      {premium.length ? (
-        <section>
-          <h2 className="mb-3 text-lg font-black text-slate-900">
-            💎 Premium Members
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {premium.map((entry) => (
-              <EliteCard key={entry.id} entry={entry} />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {basic.length ? (
-        <section>
-          <h2 className="mb-3 text-lg font-black text-slate-900">
-            📂 Elite Directory
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {basic.map((entry) => (
-              <EliteCard key={entry.id} entry={entry} size="small" />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      )}
 
       {professionals.length ? (
         <section>

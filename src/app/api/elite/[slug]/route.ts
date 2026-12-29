@@ -25,6 +25,7 @@ export async function GET(
       photoUrl: true,
       photoCredit: true,
       videoUrl: true,
+      interviewUrl: true,
       badge: true,
       awards: true,
       awardTitle: true,
@@ -41,11 +42,12 @@ export async function GET(
     "cache-control": "public, s-maxage=600, stale-while-revalidate=3600",
   };
   if (!entry) return NextResponse.json(null, { status: 404, headers });
-  const { userId, ...rest } = entry;
+  const { userId, interviewUrl, videoUrl, ...rest } = entry;
   const base = siteUrl();
   return NextResponse.json(
     {
       ...rest,
+      videoUrl: videoUrl ?? interviewUrl ?? null,
       claimed: userId !== null,
       url: `${base}/desi-elite/${entry.slug}`,
       claimUrl: `${base}/desi-elite/${entry.slug}?claim=1`,

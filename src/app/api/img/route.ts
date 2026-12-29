@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const UPSTREAM_TIMEOUT_MS = 5000;
 
 const BLOCKED_HOSTS =
   /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?)/i;
@@ -36,11 +37,17 @@ export async function GET(request: NextRequest) {
         accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
         referer: `${url.protocol}//${url.host}/`,
       },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       next: { revalidate: 86400 },
     });
 
     if (!upstream.ok || !upstream.body) {
-      return new NextResponse("upstream error", { status: 502 });
+      const status =
+        upstream.status === 404 || upstream.status === 410 ? 404 : 502;
+      return new NextResponse("upstream error", {
+        status,
+        headers: { "cache-control": "public, max-age=300" },
+      });
     }
 
     // Only thumbnails: anything else would turn this into a free relay for any file.

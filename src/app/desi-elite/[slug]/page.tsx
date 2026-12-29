@@ -7,8 +7,10 @@ import { Card, LinkButton } from "@/components/ui";
 import { ClaimEliteForm } from "@/components/forms/ClaimEliteForm";
 import { PlaceLink } from "@/components/PlaceLink";
 import { StaffEditLink } from "@/components/StaffEditLink";
+import { ElitePhoto } from "@/components/ElitePhoto";
 import { ELITE_BADGES, showsContact } from "@/lib/elite";
 import { videoEmbedUrl } from "@/lib/video";
+import { proxyImage } from "@/lib/proxyImage";
 import { whatsappLink } from "@/lib/format";
 import { metaDescription, pageTitle } from "@/lib/seo";
 
@@ -105,12 +107,14 @@ export default async function EliteProfilePage({
         />
         <div className="flex flex-col gap-4 pt-3 sm:flex-row sm:items-center">
           <div className="shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={entry.photoUrl ?? "/placeholder-logo.svg"}
-              alt={entry.fullName}
-              className="h-32 w-24 rounded-2xl border border-slate-200 bg-slate-100 object-contain"
-            />
+            <div className="aspect-[4/5] w-28 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 sm:w-36">
+              <ElitePhoto
+                src={entry.photoUrl ? proxyImage(entry.photoUrl) : null}
+                alt={entry.fullName}
+                className="h-full w-full object-cover object-top"
+                fallbackClassName="h-full w-full object-contain p-5 opacity-90"
+              />
+            </div>
             {entry.photoCredit ? (
               <p className="mt-1 max-w-[9rem] text-[10px] leading-tight text-slate-500">
                 {entry.photoCredit}
