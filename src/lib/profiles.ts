@@ -24,6 +24,8 @@ export const RESERVED_USERNAMES = new Set([
   "events",
   "nye2027",
   "9227",
+  "bombayexpress",
+  "bombay-express",
   "favicon.ico",
   "leaderboard",
   "leads",
