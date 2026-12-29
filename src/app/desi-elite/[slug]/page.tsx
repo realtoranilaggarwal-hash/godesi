@@ -9,7 +9,7 @@ import { PlaceLink } from "@/components/PlaceLink";
 import { StaffEditLink } from "@/components/StaffEditLink";
 import { ElitePhoto } from "@/components/ElitePhoto";
 import { ELITE_BADGES, showsContact } from "@/lib/elite";
-import { videoEmbedUrl } from "@/lib/video";
+import { playlistEmbedUrl, videoEmbedUrl } from "@/lib/video";
 import { proxyImage } from "@/lib/proxyImage";
 import { whatsappLink } from "@/lib/format";
 import { metaDescription, pageTitle } from "@/lib/seo";
@@ -84,7 +84,7 @@ export default async function EliteProfilePage({
 
   const badge = ELITE_BADGES[entry.badge];
   const embed = videoEmbedUrl(entry.videoUrl ?? entry.interviewUrl);
-  const playlistEmbed = videoEmbedUrl(entry.playlistUrl);
+  const playlistEmbed = playlistEmbedUrl(entry.playlistUrl);
   const achievements = (entry.achievements ?? "")
     .split("\n")
     .map((line) => line.trim())

@@ -4,7 +4,7 @@ import { PlaceLink } from "@/components/PlaceLink";
 import { ELITE_BADGES, showsContact } from "@/lib/elite";
 import { whatsappLink } from "@/lib/format";
 import { StaffEditLink } from "@/components/StaffEditLink";
-import { videoEmbedUrl } from "@/lib/video";
+import { playlistEmbedUrl, videoEmbedUrl } from "@/lib/video";
 import { thumbImage } from "@/lib/proxyImage";
 import { ElitePhoto } from "@/components/ElitePhoto";
 
@@ -18,7 +18,7 @@ export function EliteCard({
   const badge = ELITE_BADGES[entry.badge];
   const hasVideo = Boolean(
     videoEmbedUrl(entry.videoUrl ?? entry.interviewUrl) ??
-      videoEmbedUrl(entry.playlistUrl),
+      playlistEmbedUrl(entry.playlistUrl),
   );
   // Written by our team from public record, waiting for the person to take over.
   const unclaimed = Boolean(entry.sourceUrl) && entry.userId === null;
