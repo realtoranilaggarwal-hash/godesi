@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormState } from "react-dom";
 import { createEventAction } from "@/app/actions/events";
 import { emptyState } from "@/lib/actions";
@@ -31,6 +31,7 @@ import { PhotoAlbumField } from "@/components/forms/PhotoAlbumField";
 import { LiveStreamFields } from "@/components/forms/LiveStreamFields";
 import { AskReferredByField } from "@/components/forms/AskReferredByField";
 import { SpeakerRow } from "@/components/forms/SpeakerRow";
+import type { EliteSpeakerMatch } from "@/lib/peopleLookup";
 import {
   ClubEventFields,
   type ClubOption,
@@ -84,7 +85,10 @@ export function EventForm({
   const [state, formAction] = useFormState(createEventAction, emptyState);
   const [mode, setMode] = useState<string>("OFFLINE");
   const [frequency, setFrequency] = useState<string>("ONE_TIME");
-  const [speakers, setSpeakers] = useState([0]);
+  const [speakers, setSpeakers] = useState<
+    { key: number; elite?: EliteSpeakerMatch; eliteId?: string }[]
+  >([{ key: 0 }]);
+  const [suggestedElite, setSuggestedElite] = useState<EliteSpeakerMatch[]>([]);
   const [sessions, setSessions] = useState([0]);
   const [tiers, setTiers] = useState([0, 1, 2]);
   const [extraCategories, setExtraCategories] = useState<string[]>([]);
@@ -100,6 +104,46 @@ export function EventForm({
           item.name.toLowerCase() === initialVenueKey,
       )
     : undefined;
+  const [eventCity, setEventCity] = useState(initialVenueMatch?.city ?? "");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({ suggested: "1" });
+        if (eventCity.trim()) params.set("city", eventCity.trim());
+        const response = await fetch(`/api/people?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = (await response.json()) as {
+          elite?: EliteSpeakerMatch[];
+        };
+        setSuggestedElite(data.elite ?? []);
+      } catch {
+        /* ignore aborted or offline fetch */
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [eventCity]);
+
+  const addSuggestedSpeaker = (match: EliteSpeakerMatch) => {
+    setSpeakers((rows) => [
+      ...rows,
+      { key: (rows.at(-1)?.key ?? 0) + 1, elite: match, eliteId: match.id },
+    ]);
+  };
+  const addedEliteIds = new Set(
+    speakers
+      .map((row) => row.eliteId ?? row.elite?.id)
+      .filter((id): id is string => Boolean(id)),
+  );
+  const availableSuggestions = suggestedElite.filter(
+    (item) => !addedEliteIds.has(item.id),
+  );
 
   const toggleCategory = (slug: string) =>
     setExtraCategories((current) =>
@@ -181,6 +225,7 @@ export function EventForm({
           online={online}
           initialVenue={defaultVenue}
           initialHall={defaultHall}
+          onCityChange={setEventCity}
         />
         {online ? null : (
           <>
@@ -189,6 +234,7 @@ export function EventForm({
                 name="city"
                 required
                 defaultValue={initialVenueMatch?.city ?? ""}
+                onChange={(event) => setEventCity(event.target.value)}
                 className={inputClass}
               />
             </Field>
@@ -405,16 +451,63 @@ export function EventForm({
         </legend>
         <p className="text-xs text-slate-500">
           Type a name and we check whether they already have a godesi.com
-          profile, so the event links to the real person. Well-known people are
-          suggested too — pick one and they get a GoDesi Elite profile.
+          profile, so the event links to the real person. Opted-in GoDesi Elite
+          speakers &amp; performers and well-known people are suggested too.
         </p>
+        {availableSuggestions.length ? (
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-amber-900">
+              🎤 Suggested GoDesi Elite speakers &amp; performers
+              {eventCity.trim() ? ` near ${eventCity.trim()}` : ""}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {availableSuggestions.slice(0, 6).map((match) => (
+                <button
+                  key={match.id}
+                  type="button"
+                  onClick={() => addSuggestedSpeaker(match)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-slate-800 shadow-sm hover:border-amber-500 hover:bg-amber-50"
+                  title={match.talentNote ?? match.talents.join(", ")}
+                >
+                  <span>+ {match.fullName}</span>
+                  {match.talents[0] ? (
+                    <span className="text-[11px] font-medium text-amber-800">
+                      · {match.talents[0]}
+                    </span>
+                  ) : null}
+                  {match.city ? (
+                    <span className="text-[11px] text-slate-500">
+                      ({match.city})
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {speakers.map((row) => (
           <SpeakerRow
-            key={row}
+            key={row.key}
+            defaultName={row.elite?.fullName}
+            defaultBio={row.elite?.talentNote ?? ""}
+            defaultElite={row.elite ?? null}
+            defaultEliteEntryId={row.elite?.id}
+            city={eventCity}
+            onEliteChange={(nextEliteId) =>
+              setSpeakers((rows) =>
+                rows.map((item) =>
+                  item.key === row.key
+                    ? { ...item, eliteId: nextEliteId }
+                    : item,
+                ),
+              )
+            }
             onRemove={
               speakers.length > 1
                 ? () =>
-                    setSpeakers((rows) => rows.filter((item) => item !== row))
+                    setSpeakers((rows) =>
+                      rows.filter((item) => item.key !== row.key),
+                    )
                 : undefined
             }
           />
@@ -422,7 +515,10 @@ export function EventForm({
         <button
           type="button"
           onClick={() =>
-            setSpeakers((rows) => [...rows, (rows.at(-1) ?? 0) + 1])
+            setSpeakers((rows) => [
+              ...rows,
+              { key: (rows.at(-1)?.key ?? 0) + 1 },
+            ])
           }
           className="text-sm font-semibold text-indigo-600 hover:underline"
         >

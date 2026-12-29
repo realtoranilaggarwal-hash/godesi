@@ -17,6 +17,7 @@ import {
   INTERVIEW_TYPES,
   ELITE_CATEGORIES,
   ELITE_BOOKING_SERVICES,
+  ELITE_TALENTS,
   elitePackageOrNull,
   readEliteBooking,
   withEliteBooking,
@@ -61,6 +62,11 @@ const schema = z.object({
   websiteUrl: optionalUrl,
   videoUrl: optionalUrl,
   playlistUrl: optionalUrl,
+  talentNote: z
+    .string()
+    .trim()
+    .max(300, "Keep the talent note under 300 characters")
+    .optional(),
   photoUrl: optionalUrl,
   contactPhone: z.string().trim().max(30).optional(),
   contactEmail: z
@@ -94,6 +100,7 @@ export async function submitEliteAction(
       websiteUrl: formData.get("websiteUrl") || undefined,
       videoUrl: formData.get("videoUrl") || undefined,
       playlistUrl: formData.get("playlistUrl") || undefined,
+      talentNote: formData.get("talentNote") || undefined,
       photoUrl: formData.get("photoUrl") || undefined,
       contactPhone: formData.get("contactPhone") || undefined,
       contactEmail: formData.get("contactEmail") || undefined,
@@ -136,6 +143,15 @@ export async function submitEliteAction(
       fee: bookingFee,
       note: bookingNote,
     });
+    const talents = Array.from(
+      new Set(
+        formData
+          .getAll("talents")
+          .map(String)
+          .filter((value) => ELITE_TALENTS.includes(value)),
+      ),
+    );
+    const availableForEvents = formData.get("availableForEvents") === "on";
     const socialLinks = String(formData.get("socialLinks") ?? "")
       .split(/[\s,]+/)
       .map((value) => value.trim())
@@ -191,6 +207,9 @@ export async function submitEliteAction(
         websiteUrl: data.websiteUrl ?? null,
         videoUrl: data.videoUrl ?? null,
         playlistUrl: data.playlistUrl ?? null,
+        talents,
+        availableForEvents,
+        talentNote: data.talentNote ?? null,
         photoUrl: data.photoUrl ?? null,
         socialLinks,
         proofUrls,
@@ -375,6 +394,18 @@ export async function updateEliteAction(formData: FormData) {
   const adminNote = String(formData.get("adminNote") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
   const playlistUrl = String(formData.get("playlistUrl") ?? "").trim();
+  const talents = Array.from(
+    new Set(
+      formData
+        .getAll("talents")
+        .map(String)
+        .filter((value) => ELITE_TALENTS.includes(value)),
+    ),
+  );
+  const availableForEvents = formData.get("availableForEvents") === "on";
+  const talentNote = String(formData.get("talentNote") ?? "")
+    .trim()
+    .slice(0, 300);
   const awards = String(formData.get("awards") ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -414,6 +445,9 @@ export async function updateEliteAction(formData: FormData) {
         : isSupportedPlaylistUrl(playlistUrl)
           ? playlistUrl
           : entry.playlistUrl,
+      talents,
+      availableForEvents,
+      talentNote: talentNote || null,
       awards,
       awardTitle: awardTitle || null,
       awardYear: awardYearRaw ? Number(awardYearRaw) : null,

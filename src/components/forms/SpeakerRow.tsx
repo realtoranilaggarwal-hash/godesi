@@ -3,7 +3,11 @@
 import { useEffect, useState } from "react";
 import { inputClass } from "@/components/ui";
 import { ImageField } from "@/components/forms/ImageField";
-import type { BusinessMatch, ProfileMatch } from "@/lib/peopleLookup";
+import type {
+  BusinessMatch,
+  EliteSpeakerMatch,
+  ProfileMatch,
+} from "@/lib/peopleLookup";
 import type { FamousMatch } from "@/lib/famousPeople";
 
 const INVITE_PATH = "/claim";
@@ -22,7 +26,11 @@ export function SpeakerRow({
   defaultUserId = "",
   defaultProfile = null,
   defaultBusiness = null,
+  defaultElite = null,
   defaultEliteEntryId = "",
+  city = "",
+  category = "",
+  onEliteChange,
   onRemove,
 }: {
   defaultName?: string;
@@ -33,27 +41,42 @@ export function SpeakerRow({
   defaultProfile?: ProfileMatch | null;
   /** The GoDesi business listing an existing speaker/partner is already linked to. */
   defaultBusiness?: BusinessMatch | null;
+  /** The GoDesi Elite profile an existing or suggested speaker is linked to. */
+  defaultElite?: EliteSpeakerMatch | null;
   /** The Elite profile an existing speaker is already linked to. */
   defaultEliteEntryId?: string;
+  /** Event city, used to prioritize local available Elite speakers. */
+  city?: string;
+  /** Event category, used to prioritize matching available Elite speakers. */
+  category?: string;
+  /** Notifies the parent form when this row's linked Elite speaker ID changes. */
+  onEliteChange?: (eliteId: string) => void;
   onRemove?: () => void;
 }) {
   const [name, setName] = useState(defaultName);
+  const [bio, setBio] = useState(defaultBio);
   const [matches, setMatches] = useState<ProfileMatch[]>([]);
   const [businesses, setBusinesses] = useState<BusinessMatch[]>([]);
+  const [eliteMatches, setEliteMatches] = useState<EliteSpeakerMatch[]>([]);
   const [picked, setPicked] = useState<ProfileMatch | null>(defaultProfile);
   const [pickedBusiness, setPickedBusiness] = useState<BusinessMatch | null>(
     defaultBusiness,
   );
+  const [pickedElite, setPickedElite] = useState<EliteSpeakerMatch | null>(
+    defaultElite,
+  );
   const [userId, setUserId] = useState(defaultProfile?.id ?? defaultUserId);
   const [businessId, setBusinessId] = useState(defaultBusiness?.id ?? "");
-  const [eliteId, setEliteId] = useState(defaultEliteEntryId);
+  const [eliteId, setEliteId] = useState(
+    defaultElite?.id ?? defaultEliteEntryId,
+  );
   const [searched, setSearched] = useState(false);
   const [copied, setCopied] = useState(false);
   const [famous, setFamous] = useState<FamousMatch[]>([]);
   const [pickedFamous, setPickedFamous] = useState<FamousMatch | null>(null);
 
   useEffect(() => {
-    if (picked || pickedBusiness || pickedFamous) return;
+    if (picked || pickedBusiness || pickedElite || pickedFamous) return;
     const query = name.trim();
     if (query.replace(/\s/g, "").length < 4) {
       setFamous([]);
@@ -77,31 +100,36 @@ export function SpeakerRow({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [name, picked, pickedBusiness, pickedFamous]);
+  }, [name, picked, pickedBusiness, pickedElite, pickedFamous]);
 
   useEffect(() => {
-    if (picked || pickedBusiness) return;
+    if (picked || pickedBusiness || pickedElite) return;
     const query = name.trim();
     if (query.length < 3) {
       setMatches([]);
       setBusinesses([]);
+      setEliteMatches([]);
       setSearched(false);
       return;
     }
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(
-          `/api/people?q=${encodeURIComponent(query)}`,
-          { signal: controller.signal },
-        );
+        const params = new URLSearchParams({ q: query });
+        if (city.trim()) params.set("city", city.trim());
+        if (category.trim()) params.set("category", category.trim());
+        const response = await fetch(`/api/people?${params.toString()}`, {
+          signal: controller.signal,
+        });
         if (!response.ok) return;
         const data = (await response.json()) as {
           matches: ProfileMatch[];
           businesses?: BusinessMatch[];
+          elite?: EliteSpeakerMatch[];
         };
         setMatches(data.matches ?? []);
         setBusinesses(data.businesses ?? []);
+        setEliteMatches(data.elite ?? []);
         setSearched(true);
       } catch {
         /* typing on, or offline — nothing to show */
@@ -111,54 +139,94 @@ export function SpeakerRow({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [name, picked, pickedBusiness]);
+  }, [name, city, category, picked, pickedBusiness, pickedElite]);
+
+  const clearAutoBio = () => {
+    if (pickedElite?.talentNote && bio === pickedElite.talentNote) {
+      setBio("");
+    }
+  };
 
   const choose = (match: ProfileMatch) => {
+    clearAutoBio();
     setPicked(match);
     setPickedBusiness(null);
+    setPickedElite(null);
     setPickedFamous(null);
     setUserId(match.id);
     setBusinessId("");
     setEliteId("");
+    onEliteChange?.("");
     setName(match.name);
     setMatches([]);
     setBusinesses([]);
+    setEliteMatches([]);
     setFamous([]);
   };
 
   const chooseBusiness = (match: BusinessMatch) => {
+    clearAutoBio();
     setPickedBusiness(match);
     setPicked(null);
+    setPickedElite(null);
     setPickedFamous(null);
     setBusinessId(match.id);
     setUserId("");
     setEliteId("");
+    onEliteChange?.("");
     setName(match.name);
     setMatches([]);
     setBusinesses([]);
+    setEliteMatches([]);
     setFamous([]);
   };
 
-  const chooseFamous = (match: FamousMatch) => {
-    setPickedFamous(match);
-    setPicked(null);
-    setPickedBusiness(null);
-    setUserId("");
-    setBusinessId("");
-    setEliteId("");
-    setName(match.name);
-    setMatches([]);
-    setBusinesses([]);
-    setFamous([]);
-  };
-
-  const unlink = () => {
+  const chooseElite = (match: EliteSpeakerMatch) => {
+    if (!bio.trim() || (pickedElite?.talentNote && bio === pickedElite.talentNote)) {
+      setBio(match.talentNote ?? "");
+    }
+    setPickedElite(match);
     setPicked(null);
     setPickedBusiness(null);
     setPickedFamous(null);
     setUserId("");
     setBusinessId("");
+    setEliteId(match.id);
+    onEliteChange?.(match.id);
+    setName(match.fullName);
+    setMatches([]);
+    setBusinesses([]);
+    setEliteMatches([]);
+    setFamous([]);
+  };
+
+  const chooseFamous = (match: FamousMatch) => {
+    clearAutoBio();
+    setPickedFamous(match);
+    setPicked(null);
+    setPickedBusiness(null);
+    setPickedElite(null);
+    setUserId("");
+    setBusinessId("");
     setEliteId("");
+    onEliteChange?.("");
+    setName(match.name);
+    setMatches([]);
+    setBusinesses([]);
+    setEliteMatches([]);
+    setFamous([]);
+  };
+
+  const unlink = () => {
+    clearAutoBio();
+    setPicked(null);
+    setPickedBusiness(null);
+    setPickedElite(null);
+    setPickedFamous(null);
+    setUserId("");
+    setBusinessId("");
+    setEliteId("");
+    onEliteChange?.("");
   };
 
   const copyInvite = async () => {
@@ -188,7 +256,8 @@ export function SpeakerRow({
           value={name}
           onChange={(event) => {
             setName(event.target.value);
-            if (picked || pickedBusiness || pickedFamous || eliteId) unlink();
+            if (picked || pickedBusiness || pickedElite || pickedFamous || eliteId)
+              unlink();
           }}
           placeholder="Name or business — e.g. Dr. Meera Iyer, DS Photography"
           className={inputClass}
@@ -242,7 +311,7 @@ export function SpeakerRow({
         </div>
       ) : null}
 
-      {!picked && !pickedBusiness && !pickedFamous && famous.length ? (
+      {!picked && !pickedBusiness && !pickedElite && !pickedFamous && famous.length ? (
         <div className="rounded-lg border border-amber-300 bg-white p-2 text-sm">
           <p className="px-1 pb-1 text-xs font-bold uppercase tracking-wide text-amber-700">
             ⭐ Well-known person? Pick them for a GoDesi Elite profile
@@ -284,7 +353,49 @@ export function SpeakerRow({
         </div>
       ) : null}
 
-      {pickedFamous ? null : pickedBusiness ? (
+      {pickedFamous ? null : pickedElite ? (
+        <div className="flex items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm">
+          <EliteAvatar match={pickedElite} />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-amber-950">
+              🎤 Linked to GoDesi Elite speaker
+            </p>
+            <a
+              href={`/desi-elite/${pickedElite.slug}`}
+              target="_blank"
+              rel="noreferrer"
+              className="block truncate text-amber-800 underline"
+            >
+              godesi.com/desi-elite/{pickedElite.slug}
+            </a>
+            {pickedElite.talents.length ? (
+              <p className="truncate text-xs text-amber-900">
+                {pickedElite.talents.join(" · ")}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={unlink}
+            className="text-xs font-semibold text-slate-500 hover:underline"
+          >
+            Unlink
+          </button>
+        </div>
+      ) : eliteId && !pickedBusiness && !picked ? (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+          <p className="font-medium text-slate-700">
+            Linked to an unpublished GoDesi Elite profile
+          </p>
+          <button
+            type="button"
+            onClick={unlink}
+            className="text-xs font-semibold text-slate-500 hover:underline"
+          >
+            Unlink
+          </button>
+        </div>
+      ) : pickedBusiness ? (
         <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm">
           <BusinessAvatar match={pickedBusiness} />
           <div className="min-w-0 flex-1">
@@ -332,8 +443,54 @@ export function SpeakerRow({
             Unlink
           </button>
         </div>
-      ) : matches.length || businesses.length ? (
+      ) : matches.length || businesses.length || eliteMatches.length ? (
         <div className="space-y-2">
+          {eliteMatches.length ? (
+            <div className="rounded-lg border border-amber-300 bg-white p-2 text-sm">
+              <p className="px-1 pb-1 text-xs font-bold uppercase tracking-wide text-amber-800">
+                🎤 Available GoDesi Elite speakers &amp; performers
+              </p>
+              <ul className="divide-y divide-slate-100">
+                {eliteMatches.map((match) => (
+                  <li
+                    key={match.id}
+                    className="flex items-center gap-3 px-1 py-1.5"
+                  >
+                    <EliteAvatar match={match} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-slate-900">
+                        {match.fullName}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {[
+                          match.businessName,
+                          match.talents.slice(0, 3).join(", "),
+                          match.city,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    <a
+                      href={`/desi-elite/${match.slug}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-semibold text-slate-500 hover:underline"
+                    >
+                      View
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => chooseElite(match)}
+                      className="rounded-full bg-amber-500 px-3 py-1 text-xs font-bold text-white hover:bg-amber-600"
+                    >
+                      Use speaker
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {matches.length ? (
             <div className="rounded-lg border border-indigo-200 bg-white p-2 text-sm">
               <p className="px-1 pb-1 text-xs font-bold uppercase tracking-wide text-indigo-700">
@@ -436,7 +593,8 @@ export function SpeakerRow({
       <textarea
         name="speakerBio"
         rows={2}
-        defaultValue={defaultBio}
+        value={bio}
+        onChange={(event) => setBio(event.target.value)}
         placeholder="Short bio — role, company, what they will talk about"
         className={inputClass}
         aria-label="Speaker bio"
@@ -448,7 +606,7 @@ export function SpeakerRow({
             ? "Photo (optional — their profile photo is used)"
             : pickedBusiness
               ? "Photo (optional — their business logo is used)"
-              : pickedFamous
+              : pickedElite || pickedFamous
                 ? "Photo (optional — their Elite photo is used)"
                 : "Photo"
         }
@@ -502,6 +660,21 @@ function FamousAvatar({ match }: { match: FamousMatch }) {
   ) : (
     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-400 to-rose-500 text-sm font-black text-white">
       {match.name.slice(0, 1).toUpperCase()}
+    </div>
+  );
+}
+
+function EliteAvatar({ match }: { match: EliteSpeakerMatch }) {
+  return match.photoUrl ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={match.photoUrl}
+      alt=""
+      className="h-9 w-9 shrink-0 rounded-full object-cover object-top"
+    />
+  ) : (
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-amber-500 to-rose-500 text-sm font-black text-white">
+      {match.fullName.slice(0, 1).toUpperCase()}
     </div>
   );
 }

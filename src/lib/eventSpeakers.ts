@@ -1,8 +1,11 @@
 import type { Prisma } from "@prisma/client";
 import {
+  availableEliteIds,
+  ELITE_SPEAKER_FIELDS,
   publicBusinessIds,
   publicProfileIds,
   type BusinessMatch,
+  type EliteSpeakerMatch,
   type ProfileMatch,
 } from "@/lib/peopleLookup";
 import { eliteForFamousSpeaker } from "@/lib/famousPeople";
@@ -21,7 +24,9 @@ const MAX_SPEAKERS = 12;
 /**
  * Repeated speaker rows; rows without a name are skipped. `keepElite` lists
  * the Elite profiles already linked to this event's speakers, so an edit keeps
- * those links without letting a form attach any other Elite profile.
+ * those links without letting a form attach arbitrary Elite profiles (only
+ * kept links, published `availableForEvents` Elite suggestions, or famous
+ * speaker matches can be attached).
  */
 export async function readSpeakers(
   formData: FormData,
@@ -37,9 +42,10 @@ export async function readSpeakers(
   const famous = read("speakerWiki");
   const elite = read("speakerElite");
   const businesses = read("speakerBusiness");
-  const [linkable, linkableBusinesses] = await Promise.all([
+  const [linkable, linkableBusinesses, linkableElite] = await Promise.all([
     publicProfileIds(users),
     publicBusinessIds(businesses),
+    availableEliteIds(elite),
   ]);
 
   const speakers: SpeakerInput[] = [];
@@ -57,8 +63,11 @@ export async function readSpeakers(
         keepBusinesses.has(businesses[index]))
         ? businesses[index]
         : null;
-    const keptElite =
-      elite[index] && keepElite.has(elite[index]) ? elite[index] : null;
+    const allowedElite =
+      elite[index] &&
+      (keepElite.has(elite[index]) || linkableElite.has(elite[index]))
+        ? elite[index]
+        : null;
     speakers.push({
       name: names[index].slice(0, 120),
       bio: bios[index]?.slice(0, 600) || null,
@@ -70,7 +79,7 @@ export async function readSpeakers(
           ? null
           : famous[index]
             ? await eliteForFamousSpeaker(famous[index]).catch(() => null)
-            : keptElite,
+            : allowedElite,
     });
   }
   return speakers;
@@ -104,6 +113,13 @@ export const EDIT_SPEAKERS = {
         logoUrl: true,
       },
     },
+    eliteEntry: {
+      select: {
+        ...ELITE_SPEAKER_FIELDS,
+        status: true,
+        availableForEvents: true,
+      },
+    },
   },
 } satisfies Prisma.EventSpeakerFindManyArgs;
 
@@ -112,6 +128,7 @@ export type SpeakerDefaults = {
   bio: string;
   photoUrl: string;
   eliteEntryId: string;
+  elite: EliteSpeakerMatch | null;
   profile: ProfileMatch | null;
   business: BusinessMatch | null;
 };
@@ -121,12 +138,24 @@ export function speakerDefaults(
     select: typeof EDIT_SPEAKERS.select;
   }>[],
 ): SpeakerDefaults[] {
-  return rows.map((row) => ({
-    name: row.name,
-    bio: row.bio ?? "",
-    photoUrl: row.photoUrl ?? "",
-    eliteEntryId: row.eliteEntryId ?? "",
-    profile: row.user?.username ? row.user : null,
-    business: row.business ?? null,
-  }));
+  return rows.map((row) => {
+    let elite: EliteSpeakerMatch | null = null;
+    if (row.eliteEntry?.status === "PUBLISHED") {
+      const { status: _status, availableForEvents, ...fields } = row.eliteEntry;
+      void _status;
+      elite = {
+        ...fields,
+        talentNote: availableForEvents ? fields.talentNote : null,
+      };
+    }
+    return {
+      name: row.name,
+      bio: row.bio ?? "",
+      photoUrl: row.photoUrl ?? "",
+      eliteEntryId: row.eliteEntryId ?? "",
+      elite,
+      profile: row.user?.username ? row.user : null,
+      business: row.business ?? null,
+    };
+  });
 }

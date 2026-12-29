@@ -65,6 +65,11 @@ export function EliteCard({
           className="absolute right-3 top-3"
           label="✏️ Edit"
         />
+        {entry.availableForEvents ? (
+          <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-emerald-600/95 px-2.5 py-0.5 text-[11px] font-bold text-white shadow backdrop-blur-sm">
+            🎤 Available
+          </span>
+        ) : null}
         {hasVideo ? (
           <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-slate-950/80 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
             ▶ Video
@@ -104,6 +109,24 @@ export function EliteCard({
             🏅 {entry.awards.slice(0, 2).join(" · ")}
             {entry.awards.length > 2 ? ` +${entry.awards.length - 2}` : ""}
           </p>
+        ) : null}
+
+        {entry.talents.length ? (
+          <ul className="mt-0.5 flex flex-wrap gap-1">
+            {entry.talents.slice(0, 3).map((talent) => (
+              <li
+                key={talent}
+                className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-800"
+              >
+                {talent}
+              </li>
+            ))}
+            {entry.talents.length > 3 ? (
+              <li className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                +{entry.talents.length - 3}
+              </li>
+            ) : null}
+          </ul>
         ) : null}
 
         {entry.shortBio ? (

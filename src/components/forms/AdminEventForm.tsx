@@ -593,7 +593,9 @@ export function AdminEventForm({
                 defaultPhotoUrl={saved?.photoUrl}
                 defaultProfile={saved?.profile ?? null}
                 defaultBusiness={saved?.business ?? null}
+                defaultElite={saved?.elite ?? null}
                 defaultEliteEntryId={saved?.eliteEntryId}
+                city={event.city}
                 onRemove={() =>
                   setSpeakerRows((rows) => rows.filter((item) => item !== row))
                 }

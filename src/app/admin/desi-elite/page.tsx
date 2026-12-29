@@ -7,7 +7,11 @@ import { Card, inputClass } from "@/components/ui";
 import { PlaylistUrlInput } from "@/components/PlaylistUrlInput";
 import { deleteEliteAction, updateEliteAction } from "@/app/actions/elite";
 import { reviewEliteClaimAction } from "@/app/actions/eliteClaims";
-import { ELITE_BADGES, ELITE_STATUS_LABELS } from "@/lib/elite";
+import {
+  ELITE_BADGES,
+  ELITE_STATUS_LABELS,
+  ELITE_TALENTS,
+} from "@/lib/elite";
 import { readStoryAnswers, storyProgress } from "@/lib/storySheet";
 import { DEFAULT_EVENT_ZONE, wallClockIn } from "@/lib/time";
 
@@ -181,6 +185,13 @@ export default async function EliteAdminPage({
                 {entry.interviewTypes.join(", ") || "not stated"} · Contact:{" "}
                 {entry.contactPhone ?? "—"} {entry.contactEmail ?? ""}
               </p>
+              {entry.availableForEvents || entry.talents.length ? (
+                <p className="text-xs text-emerald-700">
+                  {entry.availableForEvents ? "🎤 Available for events" : ""}
+                  {entry.availableForEvents && entry.talents.length ? " · " : ""}
+                  {entry.talents.join(", ")}
+                </p>
+              ) : null}
               {entry.nomineeContact ? (
                 <p className="text-xs text-slate-500">
                   Nominee contact: {entry.nomineeContact}
@@ -367,8 +378,47 @@ export default async function EliteAdminPage({
               name="adminNote"
               defaultValue={entry.adminNote ?? ""}
               placeholder="Internal note"
-              className={`${inputClass} sm:col-span-5`}
+              className={`${inputClass} sm:col-span-6`}
             />
+            <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:col-span-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                  Talent &amp; availability
+                </span>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900">
+                  <input
+                    type="checkbox"
+                    name="availableForEvents"
+                    defaultChecked={entry.availableForEvents}
+                  />
+                  Available for events (suggest to organizers)
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                {ELITE_TALENTS.map((talent) => (
+                  <label
+                    key={talent}
+                    className="flex items-center gap-1.5 text-xs text-slate-700"
+                  >
+                    <input
+                      type="checkbox"
+                      name="talents"
+                      value={talent}
+                      defaultChecked={entry.talents.includes(talent)}
+                    />
+                    {talent}
+                  </label>
+                ))}
+              </div>
+              <textarea
+                name="talentNote"
+                rows={2}
+                maxLength={300}
+                defaultValue={entry.talentNote ?? ""}
+                placeholder="What do they speak/perform about? (max 300 chars)"
+                className={inputClass}
+              />
+            </div>
           </form>
 
           <form action={deleteEliteAction} className="mt-2">
