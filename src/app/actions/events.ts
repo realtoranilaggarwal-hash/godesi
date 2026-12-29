@@ -27,6 +27,8 @@ import { instantFrom, isEventZone, LEGACY_EVENT_ZONE, zoneForPlace } from "@/lib
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { formatMinor, siteUrl, toMinor } from "@/lib/format";
 import { getOrStartCouponIpLock, markCouponIpLockClaimed } from "@/lib/couponDecay";
+
+const NO_DECAY_COUPONS = new Set(["CHIC10", "SAMAJ", "TIT"]);
 import { escapeHtml, sendEmail } from "@/lib/email";
 import { isSupportedVideoUrl } from "@/lib/video";
 import { isAlbumLink } from "@/lib/photoAlbum";
@@ -748,7 +750,7 @@ export async function bookTicketAction(
         check.coupon.discountKind === "PERCENT" &&
         check.coupon.amount > 0 &&
         check.coupon.amount < 100 &&
-        check.coupon.code !== "CHIC10"
+        !NO_DECAY_COUPONS.has(check.coupon.code)
       ) {
         const decay = await getOrStartCouponIpLock({
           couponId: check.coupon.id,
@@ -1683,7 +1685,7 @@ export async function previewTicketCouponAction(input: {
     check.coupon.discountKind === "PERCENT" &&
     check.coupon.amount > 0 &&
     check.coupon.amount < 100 &&
-    check.coupon.code !== "CHIC10"
+    !NO_DECAY_COUPONS.has(check.coupon.code)
   ) {
     const decay = await getOrStartCouponIpLock({
       couponId: check.coupon.id,
