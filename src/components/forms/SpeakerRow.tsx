@@ -54,6 +54,7 @@ export function SpeakerRow({
   onRemove?: () => void;
 }) {
   const [name, setName] = useState(defaultName);
+  const [bio, setBio] = useState(defaultBio);
   const [matches, setMatches] = useState<ProfileMatch[]>([]);
   const [businesses, setBusinesses] = useState<BusinessMatch[]>([]);
   const [eliteMatches, setEliteMatches] = useState<EliteSpeakerMatch[]>([]);
@@ -140,7 +141,14 @@ export function SpeakerRow({
     };
   }, [name, city, category, picked, pickedBusiness, pickedElite]);
 
+  const clearAutoBio = () => {
+    if (pickedElite?.talentNote && bio === pickedElite.talentNote) {
+      setBio("");
+    }
+  };
+
   const choose = (match: ProfileMatch) => {
+    clearAutoBio();
     setPicked(match);
     setPickedBusiness(null);
     setPickedElite(null);
@@ -157,6 +165,7 @@ export function SpeakerRow({
   };
 
   const chooseBusiness = (match: BusinessMatch) => {
+    clearAutoBio();
     setPickedBusiness(match);
     setPicked(null);
     setPickedElite(null);
@@ -173,6 +182,9 @@ export function SpeakerRow({
   };
 
   const chooseElite = (match: EliteSpeakerMatch) => {
+    if (!bio.trim() || (pickedElite?.talentNote && bio === pickedElite.talentNote)) {
+      setBio(match.talentNote ?? "");
+    }
     setPickedElite(match);
     setPicked(null);
     setPickedBusiness(null);
@@ -189,6 +201,7 @@ export function SpeakerRow({
   };
 
   const chooseFamous = (match: FamousMatch) => {
+    clearAutoBio();
     setPickedFamous(match);
     setPicked(null);
     setPickedBusiness(null);
@@ -205,6 +218,7 @@ export function SpeakerRow({
   };
 
   const unlink = () => {
+    clearAutoBio();
     setPicked(null);
     setPickedBusiness(null);
     setPickedElite(null);
@@ -566,7 +580,8 @@ export function SpeakerRow({
       <textarea
         name="speakerBio"
         rows={2}
-        defaultValue={defaultBio}
+        value={bio}
+        onChange={(event) => setBio(event.target.value)}
         placeholder="Short bio — role, company, what they will talk about"
         className={inputClass}
         aria-label="Speaker bio"
