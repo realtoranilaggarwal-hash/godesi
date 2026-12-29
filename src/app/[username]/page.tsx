@@ -75,6 +75,12 @@ import { BusinessProfileGuide } from "@/components/BusinessProfileGuide";
 import { BecomeEliteGuide } from "@/components/BecomeEliteGuide";
 import { MemberEbookShelf } from "@/components/MemberEbookShelf";
 import { StaffAvatarEditor } from "@/components/StaffAvatarEditor";
+import { MemberConnectButton } from "@/components/MemberConnectButton";
+import {
+  MemberConnectionsCard,
+  type ConnectedMember,
+} from "@/components/MemberConnectionsCard";
+import { ELITE_BADGES } from "@/lib/elite";
 import { freePickUsed } from "@/app/actions/memberEbook";
 import { memberEbookKey, memberEbooksFor } from "@/lib/memberEbooks";
 
@@ -262,6 +268,87 @@ export default async function PublicProfilePage({
     : 0;
   const isOwner = viewer?.id === user.id;
   const viewerIsStaff = Boolean(viewer && isStaff(viewer));
+  const [
+    profileFollowersRaw,
+    profileFollowingRaw,
+    profileFollowerCount,
+    profileFollowingCount,
+    viewerConnected,
+  ] = await Promise.all([
+    db.chatterFollow.findMany({
+      where: { followingId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+      select: {
+        follower: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            avatarUrl: true,
+            headline: true,
+            eliteEntries: {
+              where: { status: "PUBLISHED" },
+              take: 1,
+              select: { slug: true },
+            },
+          },
+        },
+      },
+    }),
+    db.chatterFollow.findMany({
+      where: { followerId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+      select: {
+        following: {
+          select: {
+            id: true,
+            name: true,
+            username: true,
+            avatarUrl: true,
+            headline: true,
+            eliteEntries: {
+              where: { status: "PUBLISHED" },
+              take: 1,
+              select: { slug: true },
+            },
+          },
+        },
+      },
+    }),
+    db.chatterFollow.count({ where: { followingId: user.id } }),
+    db.chatterFollow.count({ where: { followerId: user.id } }),
+    viewer && viewer.id !== user.id
+      ? db.chatterFollow
+          .findUnique({
+            where: {
+              followerId_followingId: {
+                followerId: viewer.id,
+                followingId: user.id,
+              },
+            },
+            select: { followerId: true },
+          })
+          .then(Boolean)
+      : Promise.resolve(false),
+  ]);
+  const profileFollowers: ConnectedMember[] = profileFollowersRaw.map((row) => ({
+    id: row.follower.id,
+    name: row.follower.name,
+    username: row.follower.username,
+    avatarUrl: row.follower.avatarUrl,
+    headline: row.follower.headline,
+    eliteSlug: row.follower.eliteEntries?.[0]?.slug ?? null,
+  }));
+  const profileFollowing: ConnectedMember[] = profileFollowingRaw.map((row) => ({
+    id: row.following.id,
+    name: row.following.name,
+    username: row.following.username,
+    avatarUrl: row.following.avatarUrl,
+    headline: row.following.headline,
+    eliteSlug: row.following.eliteEntries?.[0]?.slug ?? null,
+  }));
   const ebooks = memberEbooksFor(user.username);
   const [ebookPickUsed, ownedEbooks] =
     ebooks.length && viewer
@@ -463,9 +550,9 @@ export default async function PublicProfilePage({
                 {elite ? (
                   <Link
                     href={`/desi-elite/${elite.slug}`}
-                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-0.5 text-xs font-black text-white shadow-sm hover:brightness-105"
+                    className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-black shadow-sm hover:brightness-105 ${ELITE_BADGES[elite.badge].ribbon}`}
                   >
-                    ⭐ GoDesi Elite · Desi Who&apos;s Who →
+                    {ELITE_BADGES[elite.badge].label} · GoDesi Elite →
                   </Link>
                 ) : null}
                 <span title="Members can hide their personal profile on GoDesi and show only their business.">
@@ -496,6 +583,16 @@ export default async function PublicProfilePage({
             </div>
           </div>
           <div className="flex flex-col items-start gap-3 sm:items-end">
+            {!isOwner ? (
+              <MemberConnectButton
+                targetUserId={user.id}
+                initialConnected={viewerConnected}
+                initialCount={profileFollowerCount}
+                signedIn={Boolean(viewer)}
+                loginNextPath={`/${user.username}`}
+                eliteSlug={elite?.slug ?? null}
+              />
+            ) : null}
             <ShareButtons
               url={shareUrl}
               title={`${properName(user.name)} on Godesi`}
@@ -575,6 +672,41 @@ export default async function PublicProfilePage({
               </Link>
             </section>
           ) : null}
+          {!elite && !isOwner ? (
+            <Card className="border-amber-200 bg-gradient-to-r from-amber-50 via-white to-rose-50">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-black text-amber-950">
+                    🏆 Nominate {properName(user.name)} for GoDesi Elite
+                  </p>
+                  <p className="mt-0.5 text-xs text-amber-900">
+                    Know {properName(user.name)} as a leader, founder, speaker, or community standout? Nominate them for GoDesi Elite recognition.
+                  </p>
+                </div>
+                <Link
+                  href={`/desi-elite/apply?nominate=other&name=${encodeURIComponent(
+                    properName(user.name),
+                  )}${
+                    user.business?.name
+                      ? `&business=${encodeURIComponent(user.business.name)}`
+                      : ""
+                  }`}
+                  className="shrink-0 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 px-3.5 py-2 text-xs font-black text-white shadow-sm hover:brightness-105"
+                >
+                  🏆 Nominate for Elite →
+                </Link>
+              </div>
+            </Card>
+          ) : null}
+
+          <MemberConnectionsCard
+            memberName={user.name}
+            followers={profileFollowers}
+            following={profileFollowing}
+            followerCount={profileFollowerCount}
+            followingCount={profileFollowingCount}
+          />
+
           {user.username ? (
             <ProfileChatter
               authorId={user.id}

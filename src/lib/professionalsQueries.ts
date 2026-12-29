@@ -7,15 +7,22 @@ import { db } from "@/lib/db";
  * substantial behind it. Nobody is approved by hand, so the list grows itself.
  */
 export const COMPLETE_PROFILE = {
-  emailVerifiedAt: { not: null },
   bannedAt: null,
   username: { not: null },
   personalProfileHidden: false,
-  headline: { not: null },
   OR: [
-    { bio: { not: null } },
-    { experience: { not: null } },
-    { skills: { isEmpty: false } },
+    {
+      emailVerifiedAt: { not: null },
+      headline: { not: null },
+      OR: [
+        { bio: { not: null } },
+        { experience: { not: null } },
+        { skills: { isEmpty: false } },
+      ],
+    },
+    {
+      eliteEntries: { some: { status: "PUBLISHED" } },
+    },
   ],
 } satisfies Prisma.UserWhereInput;
 
@@ -31,7 +38,31 @@ const CARD_FIELDS = {
   lookingFor: true,
   foundingNumber: true,
   plan: true,
-} as const;
+  business: {
+    select: {
+      slug: true,
+      name: true,
+      status: true,
+    },
+  },
+  eliteEntries: {
+    where: { status: "PUBLISHED" },
+    orderBy: [{ badge: "desc" }, { rankCents: "desc" }],
+    take: 1,
+    select: {
+      slug: true,
+      badge: true,
+      category: true,
+      storySheet: true,
+    },
+  },
+  _count: {
+    select: {
+      chatterFollowers: true,
+      chatterFollowing: true,
+    },
+  },
+} satisfies Prisma.UserSelect;
 
 export type ProfessionalCardData = Prisma.UserGetPayload<{
   select: typeof CARD_FIELDS;

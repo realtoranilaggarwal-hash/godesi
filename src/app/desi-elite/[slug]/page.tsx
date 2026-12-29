@@ -7,7 +7,18 @@ import { Card, LinkButton } from "@/components/ui";
 import { ClaimEliteForm } from "@/components/forms/ClaimEliteForm";
 import { PlaceLink } from "@/components/PlaceLink";
 import { StaffEditLink } from "@/components/StaffEditLink";
-import { ELITE_BADGES, showsContact } from "@/lib/elite";
+import { ElitePackages } from "@/components/ElitePackages";
+import { MemberConnectButton } from "@/components/MemberConnectButton";
+import {
+  MemberConnectionsCard,
+  type ConnectedMember,
+} from "@/components/MemberConnectionsCard";
+import {
+  ELITE_BADGES,
+  readEliteBooking,
+  resolveEliteBusinessLink,
+  showsContact,
+} from "@/lib/elite";
 import { videoEmbedUrl } from "@/lib/video";
 import { whatsappLink } from "@/lib/format";
 import { metaDescription, pageTitle } from "@/lib/seo";
@@ -62,21 +73,108 @@ export default async function EliteProfilePage({
   const entry = await getEntry(params.slug);
   if (!entry) notFound();
 
-  const [viewer, talks] = await Promise.all([
-    getCurrentUser(),
-    db.eventSpeaker.findMany({
-      where: {
-        eliteEntryId: entry.id,
-        event: { status: "APPROVED", startsAt: { gte: new Date() } },
-      },
-      select: {
-        id: true,
-        event: { select: { slug: true, title: true, startsAt: true, city: true } },
-      },
-      orderBy: { event: { startsAt: "asc" } },
-      take: 6,
-    }),
-  ]);
+  const [viewer, talks, followersRaw, followingRaw, followerCount, followingCount] =
+    await Promise.all([
+      getCurrentUser(),
+      db.eventSpeaker.findMany({
+        where: {
+          eliteEntryId: entry.id,
+          event: { status: "APPROVED", startsAt: { gte: new Date() } },
+        },
+        select: {
+          id: true,
+          event: {
+            select: { slug: true, title: true, startsAt: true, city: true },
+          },
+        },
+        orderBy: { event: { startsAt: "asc" } },
+        take: 6,
+      }),
+      entry.userId
+        ? db.chatterFollow.findMany({
+            where: { followingId: entry.userId },
+            orderBy: { createdAt: "desc" },
+            take: 12,
+            select: {
+              follower: {
+                select: {
+                  id: true,
+                  name: true,
+                  username: true,
+                  avatarUrl: true,
+                  headline: true,
+                  eliteEntries: {
+                    where: { status: "PUBLISHED" },
+                    take: 1,
+                    select: { slug: true },
+                  },
+                },
+              },
+            },
+          })
+        : Promise.resolve([]),
+      entry.userId
+        ? db.chatterFollow.findMany({
+            where: { followerId: entry.userId },
+            orderBy: { createdAt: "desc" },
+            take: 12,
+            select: {
+              following: {
+                select: {
+                  id: true,
+                  name: true,
+                  username: true,
+                  avatarUrl: true,
+                  headline: true,
+                  eliteEntries: {
+                    where: { status: "PUBLISHED" },
+                    take: 1,
+                    select: { slug: true },
+                  },
+                },
+              },
+            },
+          })
+        : Promise.resolve([]),
+      entry.userId
+        ? db.chatterFollow.count({ where: { followingId: entry.userId } })
+        : Promise.resolve(0),
+      entry.userId
+        ? db.chatterFollow.count({ where: { followerId: entry.userId } })
+        : Promise.resolve(0),
+    ]);
+  const viewerConnected =
+    viewer && entry.userId && viewer.id !== entry.userId
+      ? Boolean(
+          await db.chatterFollow.findUnique({
+            where: {
+              followerId_followingId: {
+                followerId: viewer.id,
+                followingId: entry.userId,
+              },
+            },
+            select: { followerId: true },
+          }),
+        )
+      : false;
+  const followers: ConnectedMember[] = followersRaw.map((row) => ({
+    id: row.follower.id,
+    name: row.follower.name,
+    username: row.follower.username,
+    avatarUrl: row.follower.avatarUrl,
+    headline: row.follower.headline,
+    eliteSlug: row.follower.eliteEntries?.[0]?.slug ?? null,
+  }));
+  const following: ConnectedMember[] = followingRaw.map((row) => ({
+    id: row.following.id,
+    name: row.following.name,
+    username: row.following.username,
+    avatarUrl: row.following.avatarUrl,
+    headline: row.following.headline,
+    eliteSlug: row.following.eliteEntries?.[0]?.slug ?? null,
+  }));
+  const booking = readEliteBooking(entry.storySheet);
+  const isEntryOwner = Boolean(viewer && entry.userId && viewer.id === entry.userId);
   // Compiled by our team from public record and nobody has taken it over yet.
   const unclaimed = Boolean(entry.sourceUrl) && entry.userId === null;
 
@@ -154,46 +252,36 @@ export default async function EliteProfilePage({
               const personalHref = entry.user?.username
                 ? `/${entry.user.username}`
                 : null;
-              const approvedBiz =
-                entry.user?.business?.status === "APPROVED"
-                  ? entry.user.business
-                  : null;
-              const candidateBizUrl = [entry.profileUrl, entry.websiteUrl].find(
-                (url): url is string =>
-                  Boolean(
-                    url &&
-                      /^https?:\/\/(www\.)?godesi\.com\/business\/[^/?#]+/i.test(
-                        url,
-                      ),
-                  ),
-              );
-              const fallbackBizPath =
-                !approvedBiz && candidateBizUrl
-                  ? new URL(candidateBizUrl).pathname
-                  : null;
-              const businessHref = approvedBiz
-                ? `/business/${approvedBiz.slug}`
-                : fallbackBizPath;
-              const businessLabel =
-                approvedBiz?.name ?? entry.businessName ?? "Business Profile";
+              const businessLink = resolveEliteBusinessLink(entry);
+              const canConnect = Boolean(entry.userId && viewer?.id !== entry.userId);
 
-              if (!personalHref && !businessHref) return null;
+              if (!personalHref && !businessLink && !canConnect) return null;
               return (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {canConnect && entry.userId ? (
+                    <MemberConnectButton
+                      targetUserId={entry.userId}
+                      initialConnected={viewerConnected}
+                      initialCount={followerCount}
+                      signedIn={Boolean(viewer)}
+                      loginNextPath={`/desi-elite/${entry.slug}`}
+                      eliteSlug={entry.slug}
+                    />
+                  ) : null}
                   {personalHref ? (
                     <Link
                       href={personalHref}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700"
                     >
-                      👤 Personal Profile (godesi.com{personalHref}) →
+                      👤 Personal / Professional Profile →
                     </Link>
                   ) : null}
-                  {businessHref ? (
+                  {businessLink ? (
                     <Link
-                      href={businessHref}
+                      href={businessLink.href}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-50"
                     >
-                      🏢 {businessLabel} →
+                      🏢 {businessLink.label} →
                     </Link>
                   ) : null}
                 </div>
@@ -242,6 +330,54 @@ export default async function EliteProfilePage({
             ))}
           </ul>
         </Card>
+      ) : null}
+
+      {booking ? (
+        <Card className="border-indigo-200 bg-gradient-to-br from-indigo-50/60 via-white to-amber-50/50">
+          <h2 className="mb-2 text-lg font-bold text-slate-900">
+            🎤 Speaking, Singing &amp; Lecture Booking
+          </h2>
+          {booking.services.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {booking.services.map((service) => (
+                <span
+                  key={service}
+                  className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-900"
+                >
+                  {service}
+                </span>
+              ))}
+            </div>
+          ) : null}
+          {booking.fee ? (
+            <p className="mt-2 text-sm font-bold text-slate-900">
+              Typical fee / rate:{" "}
+              <span className="text-emerald-700">{booking.fee}</span>
+            </p>
+          ) : null}
+          {booking.note ? (
+            <p className="mt-1 text-xs text-slate-600">{booking.note}</p>
+          ) : null}
+        </Card>
+      ) : null}
+
+      {entry.userId ? (
+        <MemberConnectionsCard
+          memberName={entry.fullName}
+          followers={followers}
+          following={following}
+          followerCount={followerCount}
+          followingCount={followingCount}
+        />
+      ) : null}
+
+      {isEntryOwner && entry.badge !== "FEATURED" ? (
+        <ElitePackages
+          entryId={entry.id}
+          interviewPaid={entry.interviewPaid}
+          videoPackage={entry.videoPackage}
+          paidCents={entry.paidCents}
+        />
       ) : null}
 
       <Card>
@@ -315,8 +451,11 @@ export default async function EliteProfilePage({
         ) : (
           <p className="text-sm text-slate-600">
             Contact details are shown on Premium and Featured entries.{" "}
-            <Link href="/pricing" className="font-bold text-indigo-600 underline">
-              Upgrade
+            <Link
+              href="/desi-elite/apply#upgrade"
+              className="font-bold text-indigo-600 underline"
+            >
+              Upgrade to Premium or Featured
             </Link>{" "}
             to display yours.
           </p>
