@@ -114,7 +114,11 @@ export const EDIT_SPEAKERS = {
       },
     },
     eliteEntry: {
-      select: ELITE_SPEAKER_FIELDS,
+      select: {
+        ...ELITE_SPEAKER_FIELDS,
+        status: true,
+        availableForEvents: true,
+      },
     },
   },
 } satisfies Prisma.EventSpeakerFindManyArgs;
@@ -134,13 +138,24 @@ export function speakerDefaults(
     select: typeof EDIT_SPEAKERS.select;
   }>[],
 ): SpeakerDefaults[] {
-  return rows.map((row) => ({
-    name: row.name,
-    bio: row.bio ?? "",
-    photoUrl: row.photoUrl ?? "",
-    eliteEntryId: row.eliteEntryId ?? "",
-    elite: row.eliteEntry ?? null,
-    profile: row.user?.username ? row.user : null,
-    business: row.business ?? null,
-  }));
+  return rows.map((row) => {
+    let elite: EliteSpeakerMatch | null = null;
+    if (row.eliteEntry?.status === "PUBLISHED") {
+      const { status: _status, availableForEvents, ...fields } = row.eliteEntry;
+      void _status;
+      elite = {
+        ...fields,
+        talentNote: availableForEvents ? fields.talentNote : null,
+      };
+    }
+    return {
+      name: row.name,
+      bio: row.bio ?? "",
+      photoUrl: row.photoUrl ?? "",
+      eliteEntryId: row.eliteEntryId ?? "",
+      elite,
+      profile: row.user?.username ? row.user : null,
+      business: row.business ?? null,
+    };
+  });
 }
