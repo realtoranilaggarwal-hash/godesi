@@ -297,6 +297,9 @@ export default async function EliteAdminPage({
             />
             <input
               name="playlistUrl"
+              type="url"
+              pattern="https?://(www\.|m\.)?(youtube\.com|youtube-nocookie\.com|youtu\.be)/.*[?&]list=[A-Za-z0-9_\-]{10,}.*"
+              title="Must be a YouTube playlist link (containing list=...)"
               defaultValue={entry.playlistUrl ?? ""}
               placeholder="Playlist URL (YouTube)"
               className={inputClass}

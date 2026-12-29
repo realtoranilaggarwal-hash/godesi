@@ -351,9 +351,6 @@ export async function updateEliteAction(formData: FormData) {
   const adminNote = String(formData.get("adminNote") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
   const playlistUrl = String(formData.get("playlistUrl") ?? "").trim();
-  if (playlistUrl && !isSupportedPlaylistUrl(playlistUrl)) {
-    throw new Error("Playlist must be a YouTube playlist link.");
-  }
   const awards = String(formData.get("awards") ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -388,7 +385,11 @@ export async function updateEliteAction(formData: FormData) {
       assignedTo: assignedTo || null,
       adminNote: adminNote || null,
       videoUrl: videoUrl || entry.videoUrl,
-      playlistUrl: playlistUrl || null,
+      playlistUrl: !playlistUrl
+        ? null
+        : isSupportedPlaylistUrl(playlistUrl)
+          ? playlistUrl
+          : entry.playlistUrl,
       awards,
       awardTitle: awardTitle || null,
       awardYear: awardYearRaw ? Number(awardYearRaw) : null,
