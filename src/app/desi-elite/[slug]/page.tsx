@@ -7,6 +7,7 @@ import { Card, LinkButton } from "@/components/ui";
 import { ClaimEliteForm } from "@/components/forms/ClaimEliteForm";
 import { PlaceLink } from "@/components/PlaceLink";
 import { StaffEditLink } from "@/components/StaffEditLink";
+import { ElitePhoto } from "@/components/ElitePhoto";
 import { ElitePackages } from "@/components/ElitePackages";
 import { MemberConnectButton } from "@/components/MemberConnectButton";
 import {
@@ -19,7 +20,8 @@ import {
   resolveEliteBusinessLink,
   showsContact,
 } from "@/lib/elite";
-import { videoEmbedUrl } from "@/lib/video";
+import { playlistEmbedUrl, videoEmbedUrl } from "@/lib/video";
+import { proxyImage } from "@/lib/proxyImage";
 import { whatsappLink } from "@/lib/format";
 import { metaDescription, pageTitle } from "@/lib/seo";
 
@@ -180,6 +182,7 @@ export default async function EliteProfilePage({
 
   const badge = ELITE_BADGES[entry.badge];
   const embed = videoEmbedUrl(entry.videoUrl ?? entry.interviewUrl);
+  const playlistEmbed = playlistEmbedUrl(entry.playlistUrl);
   const achievements = (entry.achievements ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -203,12 +206,14 @@ export default async function EliteProfilePage({
         />
         <div className="flex flex-col gap-4 pt-3 sm:flex-row sm:items-center">
           <div className="shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={entry.photoUrl ?? "/placeholder-logo.svg"}
-              alt={entry.fullName}
-              className="h-32 w-24 rounded-2xl border border-slate-200 bg-slate-100 object-contain"
-            />
+            <div className="aspect-[4/5] w-28 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 sm:w-36">
+              <ElitePhoto
+                src={entry.photoUrl ? proxyImage(entry.photoUrl) : null}
+                alt={entry.fullName}
+                className="h-full w-full object-cover object-top"
+                fallbackClassName="h-full w-full object-contain p-5 opacity-90"
+              />
+            </div>
             {entry.photoCredit ? (
               <p className="mt-1 max-w-[9rem] text-[10px] leading-tight text-slate-500">
                 {entry.photoCredit}
@@ -247,6 +252,31 @@ export default async function EliteProfilePage({
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {entry.availableForEvents ? (
+              <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-900">
+                🎤 Available for speaking &amp; performances
+              </p>
+            ) : null}
+            {entry.talents.length ? (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  Talent:
+                </span>
+                {entry.talents.map((talent) => (
+                  <span
+                    key={talent}
+                    className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800"
+                  >
+                    {talent}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {entry.availableForEvents && entry.talentNote ? (
+              <p className="mt-2 rounded-xl bg-emerald-50/70 px-3 py-2 text-xs leading-relaxed text-emerald-950">
+                {entry.talentNote}
+              </p>
             ) : null}
             {(() => {
               const personalHref = entry.user?.username
@@ -298,6 +328,20 @@ export default async function EliteProfilePage({
             <iframe
               src={embed}
               title={`${entry.fullName} interview`}
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+        </Card>
+      ) : null}
+
+      {playlistEmbed ? (
+        <Card>
+          <h2 className="mb-2 text-lg font-bold">🎬 Videos &amp; Interviews</h2>
+          <div className="aspect-video overflow-hidden rounded-xl border border-slate-200">
+            <iframe
+              src={playlistEmbed}
+              title={`${entry.fullName} videos and interviews`}
               allowFullScreen
               className="h-full w-full"
             />

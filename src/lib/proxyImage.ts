@@ -19,7 +19,12 @@ export function proxyImage(url: string) {
  * edge. Widths must be one of next.config's device/image sizes.
  */
 export function thumbImage(url: string, width: 384 | 640 | 750 | 1080 = 640) {
-  const source = proxyImage(url);
-  if (source.startsWith("/_next/image")) return source;
+  const trimmed = url.trim();
+  if (!trimmed) return "/placeholder-logo.svg";
+  if (/\.svg(?:$|\?)/i.test(trimmed)) return trimmed;
+  const source = proxyImage(trimmed);
+  if (source.startsWith("/_next/image") || source.startsWith("/api/img?")) {
+    return source;
+  }
   return `/_next/image?url=${encodeURIComponent(source)}&w=${width}&q=70`;
 }

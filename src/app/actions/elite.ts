@@ -12,11 +12,12 @@ import { notify } from "@/lib/notifications";
 import { maybeAward24hBonus } from "@/lib/fastActionBonus";
 import { sendEmail, shell } from "@/lib/email";
 import { normalizeWhatsApp, siteUrl, whatsappLink } from "@/lib/format";
-import { isSupportedVideoUrl } from "@/lib/video";
+import { isSupportedPlaylistUrl, isSupportedVideoUrl } from "@/lib/video";
 import {
   INTERVIEW_TYPES,
   ELITE_CATEGORIES,
   ELITE_BOOKING_SERVICES,
+  ELITE_TALENTS,
   elitePackageOrNull,
   readEliteBooking,
   withEliteBooking,
@@ -60,6 +61,12 @@ const schema = z.object({
     .or(z.literal("").transform(() => undefined)),
   websiteUrl: optionalUrl,
   videoUrl: optionalUrl,
+  playlistUrl: optionalUrl,
+  talentNote: z
+    .string()
+    .trim()
+    .max(300, "Keep the talent note under 300 characters")
+    .optional(),
   photoUrl: optionalUrl,
   contactPhone: z.string().trim().max(30).optional(),
   contactEmail: z
@@ -92,6 +99,8 @@ export async function submitEliteAction(
       yearsExperience: formData.get("yearsExperience") || undefined,
       websiteUrl: formData.get("websiteUrl") || undefined,
       videoUrl: formData.get("videoUrl") || undefined,
+      playlistUrl: formData.get("playlistUrl") || undefined,
+      talentNote: formData.get("talentNote") || undefined,
       photoUrl: formData.get("photoUrl") || undefined,
       contactPhone: formData.get("contactPhone") || undefined,
       contactEmail: formData.get("contactEmail") || undefined,
@@ -108,6 +117,9 @@ export async function submitEliteAction(
     }
     if (data.videoUrl && !isSupportedVideoUrl(data.videoUrl)) {
       return { error: "Video must be a YouTube or Vimeo link." };
+    }
+    if (data.playlistUrl && !isSupportedPlaylistUrl(data.playlistUrl)) {
+      return { error: "Playlist must be a YouTube playlist link." };
     }
 
     const interviewTypes = formData
@@ -131,6 +143,15 @@ export async function submitEliteAction(
       fee: bookingFee,
       note: bookingNote,
     });
+    const talents = Array.from(
+      new Set(
+        formData
+          .getAll("talents")
+          .map(String)
+          .filter((value) => ELITE_TALENTS.includes(value)),
+      ),
+    );
+    const availableForEvents = formData.get("availableForEvents") === "on";
     const socialLinks = String(formData.get("socialLinks") ?? "")
       .split(/[\s,]+/)
       .map((value) => value.trim())
@@ -185,6 +206,10 @@ export async function submitEliteAction(
             : null,
         websiteUrl: data.websiteUrl ?? null,
         videoUrl: data.videoUrl ?? null,
+        playlistUrl: data.playlistUrl ?? null,
+        talents,
+        availableForEvents,
+        talentNote: data.talentNote ?? null,
         photoUrl: data.photoUrl ?? null,
         socialLinks,
         proofUrls,
@@ -368,6 +393,19 @@ export async function updateEliteAction(formData: FormData) {
   const assignedTo = String(formData.get("assignedTo") ?? "").trim();
   const adminNote = String(formData.get("adminNote") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
+  const playlistUrl = String(formData.get("playlistUrl") ?? "").trim();
+  const talents = Array.from(
+    new Set(
+      formData
+        .getAll("talents")
+        .map(String)
+        .filter((value) => ELITE_TALENTS.includes(value)),
+    ),
+  );
+  const availableForEvents = formData.get("availableForEvents") === "on";
+  const talentNote = String(formData.get("talentNote") ?? "")
+    .trim()
+    .slice(0, 300);
   const awards = String(formData.get("awards") ?? "")
     .split("\n")
     .map((line) => line.trim())
@@ -402,6 +440,14 @@ export async function updateEliteAction(formData: FormData) {
       assignedTo: assignedTo || null,
       adminNote: adminNote || null,
       videoUrl: videoUrl || entry.videoUrl,
+      playlistUrl: !playlistUrl
+        ? null
+        : isSupportedPlaylistUrl(playlistUrl)
+          ? playlistUrl
+          : entry.playlistUrl,
+      talents,
+      availableForEvents,
+      talentNote: talentNote || null,
       awards,
       awardTitle: awardTitle || null,
       awardYear: awardYearRaw ? Number(awardYearRaw) : null,

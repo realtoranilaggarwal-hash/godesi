@@ -14,6 +14,7 @@ import {
   INTERVIEW_TYPES,
   ELITE_CATEGORIES,
   ELITE_BOOKING_SERVICES,
+  ELITE_TALENTS,
 } from "@/lib/elite";
 
 export function EliteForm({
@@ -148,7 +149,7 @@ export function EliteForm({
         <textarea name="achievements" rows={4} className={inputClass} />
       </Field>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Years of experience">
           <input
             name="yearsExperience"
@@ -164,11 +165,66 @@ export function EliteForm({
         <Field label="Video (YouTube / Vimeo)" hint="Shown on your published profile.">
           <input name="videoUrl" type="url" className={inputClass} />
         </Field>
+        <Field
+          label="YouTube playlist"
+          hint="Optional playlist of your videos or interviews."
+        >
+          <input
+            name="playlistUrl"
+            type="url"
+            placeholder="https://www.youtube.com/playlist?list=..."
+            className={inputClass}
+          />
+        </Field>
       </div>
 
       <Field label="Social links" hint="Paste as many as you like, separated by spaces.">
         <textarea name="socialLinks" rows={2} className={inputClass} />
       </Field>
+
+      <fieldset className="space-y-3 rounded-2xl border border-slate-200 p-4">
+        <legend className="px-1 text-sm font-bold text-slate-900">
+          Talent &amp; availability (optional)
+        </legend>
+        <p className="text-xs text-slate-500">
+          Share your speaking or performing talents so community organizers can
+          discover you for events.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {ELITE_TALENTS.map((talent) => (
+            <label key={talent} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="talents" value={talent} />
+              {talent}
+            </label>
+          ))}
+        </div>
+        <label className="flex items-start gap-2 rounded-xl bg-emerald-50/70 p-3 text-sm font-semibold text-emerald-950">
+          <input
+            type="checkbox"
+            name="availableForEvents"
+            className="mt-0.5"
+          />
+          <span>
+            Available for events
+            <span className="block text-xs font-normal text-emerald-800">
+              Event organizers can suggest you as a speaker/performer when
+              posting events on GoDesi.
+            </span>
+          </span>
+        </label>
+        <Field
+          label="What do you speak/perform about?"
+          hint="Short note (up to 300 characters) — topics you speak on, songs you perform, etc."
+        >
+          <textarea
+            name="talentNote"
+            rows={2}
+            maxLength={300}
+            placeholder="e.g. Leadership & entrepreneurship keynotes, Bollywood & ghazal vocals"
+            className={inputClass}
+          />
+        </Field>
+      </fieldset>
 
       <fieldset className="rounded-2xl border border-slate-200 p-4">
         <legend className="px-1 text-sm font-bold text-slate-900">

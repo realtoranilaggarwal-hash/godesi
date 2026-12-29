@@ -76,3 +76,37 @@ export function videoEmbedUrl(raw: string | null | undefined): string | null {
 export function isSupportedVideoUrl(raw: string) {
   return videoEmbedUrl(raw) !== null;
 }
+
+/**
+ * Turns a pasted YouTube playlist link (including watch links copied during
+ * playlist playback, with both `v` and `list`) into a `videoseries` embed URL.
+ * Returns null for standalone videos or non-YouTube URLs.
+ */
+export function playlistEmbedUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+
+  let url: URL;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    return null;
+  }
+
+  const host = url.hostname.replace(/^www\./, "").toLowerCase();
+  if (
+    host !== "youtube.com" &&
+    host !== "m.youtube.com" &&
+    host !== "youtube-nocookie.com" &&
+    host !== "youtu.be"
+  ) {
+    return null;
+  }
+
+  const list = url.searchParams.get("list");
+  if (!list || !/^[\w-]{10,}$/.test(list)) return null;
+  return `https://www.youtube-nocookie.com/embed/videoseries?list=${list}`;
+}
+
+export function isSupportedPlaylistUrl(raw: string) {
+  return playlistEmbedUrl(raw) !== null;
+}

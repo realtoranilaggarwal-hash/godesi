@@ -190,6 +190,16 @@ export const ELITE_LEVELS: {
   },
 ];
 
+/** Speaking and performing talents an Elite member can list on their profile. */
+export const ELITE_TALENTS = [
+  "Keynote speaking",
+  "Singing",
+  "Stand-up comedy",
+  "Motivational talk",
+  "Emcee",
+  "Poetry",
+  "Dance",
+];
 export type ElitePackageId =
   | "INTERVIEW"
   | "INTERVIEW_1Y"
@@ -280,6 +290,7 @@ export type EliteFilters = {
   city?: string;
   country?: string;
   badge?: string;
+  available?: string;
   q?: string;
 };
 
@@ -292,12 +303,16 @@ export function eliteWhere(filters: EliteFilters): Prisma.EliteEntryWhereInput {
   if (filters.badge === "FEATURED" || filters.badge === "PREMIUM") {
     where.badge = filters.badge;
   }
+  if (filters.available === "1" || filters.available === "true") {
+    where.availableForEvents = true;
+  }
   if (filters.q) {
     where.OR = [
       { fullName: { contains: filters.q, mode: "insensitive" } },
       { businessName: { contains: filters.q, mode: "insensitive" } },
       { shortBio: { contains: filters.q, mode: "insensitive" } },
       { achievements: { contains: filters.q, mode: "insensitive" } },
+      { talentNote: { contains: filters.q, mode: "insensitive" } },
     ];
   }
   return where;

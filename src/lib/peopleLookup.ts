@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { ELITE_TALENTS } from "@/lib/elite";
 
 /** Members a speaker or tag may stay linked to, even while their page is hidden. */
 const LINKABLE_PROFILE = {
@@ -170,6 +171,142 @@ export async function publicBusinessIds(ids: string[]): Promise<Set<string>> {
   if (!unique.length) return new Set();
   const rows = await db.business.findMany({
     where: { status: "APPROVED", id: { in: unique } },
+    select: { id: true },
+  });
+  return new Set(rows.map((row) => row.id));
+}
+
+export const ELITE_SPEAKER_FIELDS = {
+  id: true,
+  slug: true,
+  fullName: true,
+  businessName: true,
+  category: true,
+  city: true,
+  state: true,
+  photoUrl: true,
+  talents: true,
+  talentNote: true,
+} as const;
+
+export type EliteSpeakerMatch = Prisma.EliteEntryGetPayload<{
+  select: typeof ELITE_SPEAKER_FIELDS;
+}>;
+
+const ELITE_SPEAKER_ORDER: Prisma.EliteEntryOrderByWithRelationInput[] = [
+  { badge: "desc" },
+  { rankCents: "desc" },
+  { publishedAt: "desc" },
+];
+
+/**
+ * Published GoDesi Elite members who opted in (`availableForEvents: true`) to
+ * be suggested to event organizers as speakers or performers.
+ */
+export async function findAvailableEliteSpeakers({
+  query = "",
+  city = "",
+  category = "",
+  take = 6,
+}: {
+  query?: string;
+  city?: string;
+  category?: string;
+  take?: number;
+} = {}): Promise<EliteSpeakerMatch[]> {
+  const baseWhere: Prisma.EliteEntryWhereInput = {
+    status: "PUBLISHED",
+    availableForEvents: true,
+  };
+  const trimmedQuery = query.trim();
+  const trimmedCity = city.trim();
+  const trimmedCategory = category.trim();
+
+  if (trimmedQuery) {
+    const words = trimmedQuery.split(/\s+/).filter(Boolean).slice(0, 4);
+    if (!words.length || words.join("").length < 2) return [];
+    const matchingTalents = ELITE_TALENTS.filter((talent) =>
+      words.some((word) => talent.toLowerCase().includes(word.toLowerCase())),
+    );
+    return db.eliteEntry.findMany({
+      where: {
+        ...baseWhere,
+        OR: [
+          {
+            AND: words.map((word) => ({
+              fullName: { contains: word, mode: "insensitive" as const },
+            })),
+          },
+          { businessName: { contains: trimmedQuery, mode: "insensitive" } },
+          { talentNote: { contains: trimmedQuery, mode: "insensitive" } },
+          { category: { contains: trimmedQuery, mode: "insensitive" } },
+          { city: { contains: trimmedQuery, mode: "insensitive" } },
+          ...(matchingTalents.length
+            ? [{ talents: { hasSome: matchingTalents } }]
+            : []),
+        ],
+      },
+      select: ELITE_SPEAKER_FIELDS,
+      orderBy: ELITE_SPEAKER_ORDER,
+      take,
+    });
+  }
+
+  // Suggestion mode: prioritize matches for the event's city/category, then
+  // backfill with other opted-in Elite speakers so organizers always see picks.
+  const localMatches =
+    trimmedCity || trimmedCategory
+      ? await db.eliteEntry.findMany({
+          where: {
+            ...baseWhere,
+            OR: [
+              ...(trimmedCity
+                ? [{ city: { equals: trimmedCity, mode: "insensitive" as const } }]
+                : []),
+              ...(trimmedCategory
+                ? [
+                    {
+                      category: {
+                        contains: trimmedCategory,
+                        mode: "insensitive" as const,
+                      },
+                    },
+                  ]
+                : []),
+            ],
+          },
+          select: ELITE_SPEAKER_FIELDS,
+          orderBy: ELITE_SPEAKER_ORDER,
+          take,
+        })
+      : [];
+
+  if (localMatches.length >= take) return localMatches;
+
+  const fallback = await db.eliteEntry.findMany({
+    where: {
+      ...baseWhere,
+      ...(localMatches.length
+        ? { id: { notIn: localMatches.map((item) => item.id) } }
+        : {}),
+    },
+    select: ELITE_SPEAKER_FIELDS,
+    orderBy: ELITE_SPEAKER_ORDER,
+    take: take - localMatches.length,
+  });
+  return [...localMatches, ...fallback];
+}
+
+/** Confirms picked Elite IDs are published and opted in for event suggestions. */
+export async function availableEliteIds(ids: string[]): Promise<Set<string>> {
+  const unique = Array.from(new Set(ids.filter(Boolean)));
+  if (!unique.length) return new Set();
+  const rows = await db.eliteEntry.findMany({
+    where: {
+      status: "PUBLISHED",
+      availableForEvents: true,
+      id: { in: unique },
+    },
     select: { id: true },
   });
   return new Set(rows.map((row) => row.id));
