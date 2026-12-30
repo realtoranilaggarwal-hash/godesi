@@ -22,7 +22,7 @@ export const PLATFORM_ICONS: Record<SocialPlatform, string> = {
 
 /** Where "see every #godesi post" goes for each network. */
 export const HASHTAG_LINKS: Record<SocialPlatform, string> = {
-  X: `https://x.com/hashtag/${SOCIAL_TAG}`,
+  X: "https://x.com/search?q=%23GoDesi&src=typed_query",
   INSTAGRAM: `https://www.instagram.com/explore/tags/${SOCIAL_TAG}/`,
   FACEBOOK: `https://www.facebook.com/hashtag/${SOCIAL_TAG}`,
   LINKEDIN: `https://www.linkedin.com/feed/hashtag/?keywords=${SOCIAL_TAG}`,

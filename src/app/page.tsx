@@ -17,6 +17,8 @@ import { ReferEarnTile } from "@/components/ReferEarnTile";
 import { WebsiteOfferTile } from "@/components/WebsiteOfferTile";
 import { ActivityWall } from "@/components/ActivityWall";
 import { HASHTAG_LINKS, PLATFORM_LABELS, SOCIAL_TAG } from "@/lib/social";
+import { socialWallPosts } from "@/lib/socialQueries";
+import { TweetEmbed } from "@/components/TweetEmbed";
 import { categoryPickerGroups } from "@/components/CategoryNav";
 import { AstroToday } from "@/components/AstroToday";
 import { planRank } from "@/lib/plans";
@@ -143,6 +145,7 @@ export default async function HomePage() {
     bollywoodRows,
     spaCount,
     memberRows,
+    homeTweets,
     user,
   ] = await Promise.all([
     searchBusinesses({ take: 8, sort: "recent" }),
@@ -152,6 +155,7 @@ export default async function HomePage() {
     homeBollywood(),
     homeSpaCount(),
     homeMembers(),
+    socialWallPosts(2, "X"),
     cachedCurrentUser(),
   ]);
   // Cached rows come back JSON-serialised, so dates are strings again.
@@ -342,6 +346,14 @@ export default async function HomePage() {
                   </h2>
                   <div className="flex flex-wrap items-center gap-1">
                     <a
+                      href={HASHTAG_LINKS.X}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="whitespace-nowrap rounded-full bg-slate-900 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm hover:bg-slate-700"
+                    >
+                      𝕏 Live #GoDesi ↗
+                    </a>
+                    <a
                       href={`https://x.com/intent/tweet?text=${encodeURIComponent(
                         `Listing my business on Godesi — the desi directory & marketplace: https://godesi.com #${SOCIAL_TAG}`,
                       )}`}
@@ -375,6 +387,20 @@ export default async function HomePage() {
                     </a>
                   ))}
                 </div>
+
+                {homeTweets.length ? (
+                  <div className="mt-2.5 grid items-start gap-2.5 sm:grid-cols-2">
+                    {homeTweets.map((post) => (
+                      <TweetEmbed
+                        key={post.id}
+                        url={post.url}
+                        author={post.author}
+                        handle={post.handle}
+                        text={post.text}
+                      />
+                    ))}
+                  </div>
+                ) : null}
               </section>
 
               {newMembers.length ? (

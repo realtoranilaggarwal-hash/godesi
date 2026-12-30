@@ -71,24 +71,26 @@ export default async function BuzzPage() {
           </div>
         </Card>
 
-        {tweets.length ? (
-          <section>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-lg font-bold">
-                #{SOCIAL_TAG} on X 𝕏{" "}
+        <section>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-bold">
+              #GoDesi on X 𝕏{" "}
+              {tweets.length ? (
                 <span className="text-sm font-semibold text-slate-500">
-                  {tweets.length} post{tweets.length === 1 ? "" : "s"}
+                  {tweets.length} embedded post{tweets.length === 1 ? "" : "s"}
                 </span>
-              </h2>
-              <a
-                href={HASHTAG_LINKS.X}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-bold text-indigo-600 hover:underline"
-              >
-                See every #{SOCIAL_TAG} tweet on X ↗
-              </a>
-            </div>
+              ) : null}
+            </h2>
+            <a
+              href={HASHTAG_LINKS.X}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full bg-slate-900 px-3 py-1 text-xs font-bold text-white hover:bg-slate-700"
+            >
+              View live #GoDesi search on X ↗
+            </a>
+          </div>
+          {tweets.length ? (
             <div className="mt-2 grid items-start gap-3 sm:grid-cols-2">
               {tweets.map((post) => (
                 <TweetEmbed
@@ -100,8 +102,29 @@ export default async function BuzzPage() {
                 />
               ))}
             </div>
-          </section>
-        ) : null}
+          ) : (
+            <Card className="mt-2 flex flex-wrap items-center justify-between gap-3 bg-slate-50">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-slate-900">
+                  Follow live #GoDesi posts on X
+                </p>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Featured #GoDesi X posts added by the GoDesi team render right
+                  here as interactive embeds. Open the live #GoDesi feed on X or
+                  post with #GoDesi to join the conversation.
+                </p>
+              </div>
+              <a
+                href={HASHTAG_LINKS.X}
+                target="_blank"
+                rel="noreferrer"
+                className="shrink-0 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-700"
+              >
+                Open #GoDesi on X ↗
+              </a>
+            </Card>
+          )}
+        </section>
 
         {live.length ? (
           <section>
