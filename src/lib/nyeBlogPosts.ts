@@ -5,8 +5,8 @@ export type NyeMiniBlogPost = {
   title: string;
   excerpt: string;
   image: string;
-  /** Sponsor spotlight tier: platinum renders full-width at top, gold renders in the 2-up row below. */
-  tier?: "platinum" | "gold";
+  /** Sponsor spotlight tier: platinum renders full-width at top, gold & bronze render in featured rows below. */
+  tier?: "platinum" | "gold" | "bronze";
   /** True for top-tier spotlight sponsors so logo & card render noticeably bigger. */
   featured?: boolean;
   /** Optional promotional banner shown inside the article. */
@@ -174,11 +174,13 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
   {
     slug: "virani-jewelers-nye-2027-sponsor",
     buttonLabel: "Virani Jewelers",
-    badge: "Bronze Sponsor",
+    badge: "Official Bronze Sponsor",
     title: "Thank You Virani Jewelers — Official NYE 2027 Bronze Sponsor",
     excerpt:
       "Thank you to Virani Jewelers on Oak Tree Road, Iselin NJ — Official Bronze Sponsor of the New Year's Eve 2027 celebration.",
     image: "/images/wall/virani-jewelers.jpg",
+    tier: "bronze",
+    featured: true,
     ctaLabel: "Visit Virani Jewelers",
     ctaHref: "https://viranijewelers.com/",
     publishedAt: "2026-12-15",

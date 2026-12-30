@@ -35,6 +35,7 @@ export default async function EventBlogIndexPage({
 
   const platinum = NYE_2027_MINI_BLOGS.find((p) => p.tier === "platinum");
   const golds = NYE_2027_MINI_BLOGS.filter((p) => p.tier === "gold");
+  const bronzes = NYE_2027_MINI_BLOGS.filter((p) => p.tier === "bronze");
   const others = NYE_2027_MINI_BLOGS.filter((p) => !p.tier);
 
   return (
@@ -51,7 +52,7 @@ export default async function EventBlogIndexPage({
             NYE 2027 Thank You &amp; Spotlight Blog
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Celebrating our Platinum &amp; Gold sponsors, featured live singer Prakash Parmar, and every community supporter making New Year&apos;s Eve 2027 unforgettable.
+            Celebrating our Platinum, Gold &amp; Bronze sponsors, featured live singer Prakash Parmar, and every community supporter making New Year&apos;s Eve 2027 unforgettable.
           </p>
         </div>
         <Link
@@ -118,6 +119,41 @@ export default async function EventBlogIndexPage({
                 </p>
                 <span className="mt-2 inline-block text-xs font-bold text-amber-300 underline">
                   Read full article →
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
+      {bronzes.length > 0 ? (
+        <div className="mb-8 grid gap-4 sm:grid-cols-2">
+          {bronzes.map((bronze) => (
+            <Link
+              key={bronze.slug}
+              href={`/events/${event.slug}/blog/${bronze.slug}`}
+              className="flex flex-col items-center gap-4 rounded-2xl border-2 border-amber-600/80 bg-gradient-to-r from-[#2e1608] via-[#532912] to-[#241106] p-5 text-white shadow-lg transition hover:scale-[1.005] sm:flex-row"
+            >
+              <div className="flex shrink-0 items-center justify-center rounded-2xl border-2 border-amber-500/70 bg-[#fffaf0] px-4 py-3 shadow-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={bronze.image}
+                  alt={bronze.buttonLabel}
+                  className="h-20 w-auto max-w-[160px] object-contain"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <span className="inline-block rounded-full bg-amber-600 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                  🥉 {bronze.badge}
+                </span>
+                <h2 className="mt-2 text-lg font-extrabold text-amber-100">
+                  {bronze.buttonLabel}
+                </h2>
+                <p className="mt-1 text-xs text-amber-50/90 line-clamp-3">
+                  {bronze.excerpt}
+                </p>
+                <span className="mt-2 inline-block text-xs font-bold text-amber-300 underline">
+                  Read Bronze Sponsor spotlight →
                 </span>
               </div>
             </Link>
