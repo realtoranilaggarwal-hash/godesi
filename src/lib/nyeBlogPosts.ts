@@ -31,6 +31,7 @@ export const NYE_2027_SUPPORTER_NAMES: string[] = [
   "Anil Dhotre",
   "Ravi Kumar Rudramuniswamy",
   "Pandit Lakshman Ji",
+  "Albert Jasani (Owner, Royal Albert's Palace)",
 ];
 
 export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
@@ -314,6 +315,23 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
       "We are thrilled to welcome Karaoke Fun Club of Toms River, NJ (KFC) — 'One Club, One Family, Endless Fun!' — as an official Community Supporter of the Grand New Year's Eve 2027 Party at Royal Albert's Palace!",
       "Led by Annette (President, (732) 814-7775) and Ankur (Vice President, (732) 581-1878), Karaoke Fun Club brings people together for fun karaoke sessions, solo & duet performances, Bollywood & English songs, friendship, music, and a welcoming community for everyone.",
       "Explore their club page on GoDesi at godesi.com/clubs/karaoke-fun-club-toms-river and come sing with them!",
+    ],
+  },
+  {
+    slug: "albert-jasani-royal-alberts-palace-nye-2027-supporter",
+    buttonLabel: "Albert Jasani — Royal Albert's Palace",
+    badge: "Venue Partner & Supporter",
+    title: "Thank You Albert Jasani (Owner, Royal Albert's Palace) — Supporter of NYE 2027!",
+    excerpt:
+      "A warm thank you to Albert Jasani, Owner of Royal Albert's Palace in Fords, NJ and GoDesi Elite member, for supporting the Grand New Year's Eve 2027 celebration!",
+    image: "/images/business/house-royalalbertpalace-logo.png",
+    ctaLabel: "View Albert Jasani on GoDesi",
+    ctaHref: "/albert-jasani",
+    publishedAt: "2026-12-30",
+    paragraphs: [
+      "We extend a warm thank you to Albert Jasani, Owner of Royal Albert's Palace in Fords, NJ and honored GoDesi Elite member, for supporting the Grand New Year's Eve 2027 Party!",
+      "Since opening Royal Albert's Palace in 2000, Albert Jasani has built one of the tri-state area's premier South Asian banquet and grand ballroom venues — hosting weddings, galas, and community celebrations for over 25 years.",
+      "Beyond hospitality, Albert serves as Vice President of Owner Relations & Procurement on the MHO Franchisee Advisory Board and Chairman of the NJNEOA Civilian Advisory Board, and has been recognized for three decades of community leadership and philanthropy.",
     ],
   },
 ];
