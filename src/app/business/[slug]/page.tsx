@@ -304,10 +304,9 @@ export default async function BusinessProfilePage({
   const activeFeatured = Boolean(
     business.featured && (!business.featuredUntil || business.featuredUntil > now),
   );
-  const paidContact =
-    (business.owner
-      ? effectivePlan(business.owner) !== "FREE"
-      : activeFeatured) && !business.hideContact;
+  const paidContact = business.owner
+    ? effectivePlan(business.owner) !== "FREE" && !business.hideContact
+    : false;
   const contactVisible = isOwner || viewer?.role === "ADMIN" || paidContact;
   const isJeweler = [
     business.category,
