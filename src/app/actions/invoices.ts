@@ -15,7 +15,7 @@ export async function startInvoiceCheckout(formData: FormData) {
   const yearly = Boolean(invoice.renewsYearly);
   const session = await getStripe().checkout.sessions.create({
     mode: yearly ? "subscription" : "payment",
-    customer_email: invoice.email,
+    ...(invoice.email ? { customer_email: invoice.email } : {}),
     payment_method_types: ["card"],
     metadata,
     ...(yearly ? { subscription_data: { metadata } } : { payment_intent_data: { metadata } }),

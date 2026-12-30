@@ -6,7 +6,7 @@ import { getStripe, stripeEnabled } from "@/lib/stripe";
 export type Invoice = {
   key: string;
   client: string;
-  email: string;
+  email?: string;
   title: string;
   description: string;
   amountMinor: number;
@@ -57,7 +57,6 @@ export const INVOICES: Invoice[] = [
   {
     key: "bombay-express-500-7d3e9a2c4f1b",
     client: "Bombay Express & Vaisnav Caterers — Edison NJ",
-    email: "godesibiz@gmail.com",
     title: "GoDesi Premium Listing + 5 Sitewide Banners — $500 (+ 2 Free NYE Party Tickets if paid today)",
     description:
       "One-time $500 GoDesi Premium package for Bombay Express & Vaisnav Caterers (godesi.com/bombayexpress): Featured Premium GoDesi listing with logo, videos & WhatsApp button, 5 sitewide banners across GoDesi.com (Leaderboard, Sidebar, Mobile, Skyscraper, Halfpage), PLUS 2 complimentary tickets to the GoDesi New Year's Eve Party 2027 when paid today.",

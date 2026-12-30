@@ -26,7 +26,7 @@ async function main() {
 
   for (const key of TARGET_KEYS) {
     const inv = findInvoice(key);
-    if (!inv) {
+    if (!inv || !inv.email) {
       console.log(`MISSING: ${key}`);
       continue;
     }
