@@ -131,10 +131,10 @@ export function DigitalCardFace({
             <img
               src={business.logoUrl}
               alt=""
-              className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 object-cover"
+              className="h-28 w-28 shrink-0 rounded-2xl border border-slate-200 object-cover shadow-sm sm:h-32 sm:w-32"
             />
           ) : (
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-2xl">
+            <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-4xl sm:h-32 sm:w-32">
               {business.profileType === "PROFESSIONAL" ? "🧑‍💼" : "🏪"}
             </div>
           )}
