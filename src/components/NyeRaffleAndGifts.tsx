@@ -53,11 +53,82 @@ export function NyeRaffleAndGifts() {
         </div>
       </div>
 
+      <div className="mt-4 rounded-xl border border-amber-300 bg-gradient-to-br from-amber-50/80 to-white p-4 shadow-sm">
+        <div className="grid items-center gap-4 md:grid-cols-5">
+          <div className="md:col-span-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+                2 Perfume Appreciation Gifts
+              </span>
+              <span className="text-xs font-semibold text-slate-600">
+                From{" "}
+                <a
+                  href="/business/ahuja-brands-edison"
+                  className="text-amber-700 underline hover:text-amber-900"
+                >
+                  Ahuja Perfumes (Ahuja Brands)
+                </a>
+              </span>
+            </div>
+            <h3 className="mt-2 text-base font-bold text-slate-900">
+              <a
+                href="https://www.giftexpress.com/majestic-oud-ahujas-ah-13000.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-amber-700 hover:underline"
+              >
+                Ahuja Majestic Oud 3.4 oz Eau De Parfum (Unisex)
+              </a>
+            </h3>
+            <p className="mt-1 text-xs text-slate-600">
+              <strong>Ahuja Perfumes</strong> (Official Gold Sponsor) is gifting{" "}
+              <strong>2 bottles of Majestic Oud Eau De Parfum</strong> as special NYE 2027 appreciation gifts:
+            </p>
+            <ul className="mt-2 space-y-1 text-xs text-slate-700">
+              <li>
+                🎤 <strong>Mr. Prakash Parmar</strong> — Supporting Live Singer
+              </li>
+              <li>
+                📸{" "}
+                <a
+                  href="/business/ds-photography-videography-clifton"
+                  className="font-bold text-slate-900 underline hover:text-amber-700"
+                >
+                  DS Photography
+                </a>{" "}
+                — Supporting Photographer
+              </li>
+            </ul>
+            <a
+              href="https://www.giftexpress.com/majestic-oud-ahujas-ah-13000.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block text-xs font-bold text-amber-700 underline hover:text-amber-900"
+            >
+              View Majestic Oud on GiftExpress →
+            </a>
+          </div>
+          <a
+            href="https://www.giftexpress.com/majestic-oud-ahujas-ah-13000.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block overflow-hidden rounded-lg border border-amber-200 bg-white p-1.5 md:col-span-2"
+          >
+            <img
+              src="/images/nye-gifts/ahuja-majestic-oud.jpg"
+              alt="Ahuja Majestic Oud 3.4 oz Eau De Parfum gifted by Ahuja Perfumes"
+              loading="lazy"
+              className="mx-auto max-h-52 w-full rounded object-contain"
+            />
+          </a>
+        </div>
+      </div>
+
       <div className="mt-4 rounded-xl border border-dashed border-amber-300 bg-amber-50/60 p-4">
         <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
           More Sponsor Gifts — Coming Soon
         </p>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        <div className="mt-2">
           <div className="rounded-lg border border-amber-200 bg-white p-3">
             <p className="text-sm font-bold text-slate-900">
               ✨{" "}
@@ -68,18 +139,6 @@ export function NyeRaffleAndGifts() {
             </p>
             <p className="mt-1 text-xs text-slate-600">
               Special festive gifts from Oak Tree Road&apos;s Suhag Jewelers — <em>to be confirmed soon!</em>
-            </p>
-          </div>
-          <div className="rounded-lg border border-amber-200 bg-white p-3">
-            <p className="text-sm font-bold text-slate-900">
-              ✨{" "}
-              <a href="/business/ahuja-brands-edison" className="hover:text-amber-700 hover:underline">
-                Ahuja Perfumes (Ahuja Brands)
-              </a>{" "}
-              <span className="text-[11px] font-semibold text-amber-700">(Official Gold Sponsor)</span>
-            </p>
-            <p className="mt-1 text-xs text-slate-600">
-              Luxury fragrance gifts from Ahuja Perfumes — <em>to be confirmed soon!</em>
             </p>
           </div>
         </div>
