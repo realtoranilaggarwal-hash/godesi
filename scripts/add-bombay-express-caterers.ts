@@ -29,35 +29,35 @@ const BANNERS = [
     slot: "LEADERBOARD" as const,
     title:
       "Bombay Express & Vaisnav Caterers — Pure Veg & Jain Indian Catering in Edison, NJ",
-    imageUrl: "/banners/bombay-express/bombay-express-728x90.svg",
+    imageUrl: "/banners/bombay-express/bombay-express-728x90.png",
   },
   {
     id: "bombay-express-300",
     slot: "SIDEBAR" as const,
     title:
       "Bombay Express & Vaisnav Caterers — Gujarati, Punjabi, Chaat & Wedding Catering (Edison, NJ)",
-    imageUrl: "/banners/bombay-express/bombay-express-300x250.svg",
+    imageUrl: "/banners/bombay-express/bombay-express-300x250.png",
   },
   {
     id: "bombay-express-320",
     slot: "MOBILE" as const,
     title:
       "Bombay Express & Vaisnav Caterers — Pure Veg Indian Catering · (732) 986-6241",
-    imageUrl: "/banners/bombay-express/bombay-express-320x100.svg",
+    imageUrl: "/banners/bombay-express/bombay-express-320x100.png",
   },
   {
     id: "bombay-express-160",
     slot: "SKYSCRAPER" as const,
     title:
       "Bombay Express & Vaisnav Caterers — Weddings, Parties & Corporate Catering in Edison, NJ",
-    imageUrl: "/banners/bombay-express/bombay-express-160x600.svg",
+    imageUrl: "/banners/bombay-express/bombay-express-160x600.png",
   },
   {
     id: "bombay-express-300x600",
     slot: "HALFPAGE" as const,
     title:
       "Bombay Express & Vaisnav Caterers — 100% Pure Vegetarian & Jain Catering · Edison, NJ",
-    imageUrl: "/banners/bombay-express/bombay-express-300x600.svg",
+    imageUrl: "/banners/bombay-express/bombay-express-300x600.png",
   },
 ];
 
@@ -88,6 +88,11 @@ async function main() {
     yelpUrl: "https://m.yelp.com/biz/bombay-express-and-vaishnav-caterers-edison",
     logoUrl: "/banners/bombay-express/logo.png",
     coverUrl: "/banners/bombay-express/cover.png",
+    videoUrl: "https://youtu.be/5cFVZtG9jV8",
+    videoUrls: [
+      "https://youtu.be/5cFVZtG9jV8",
+      "https://youtube.com/shorts/p3W29C524aM",
+    ],
     status: "APPROVED" as const,
     featured: true,
     featuredRank: 2,
