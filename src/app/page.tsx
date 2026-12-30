@@ -145,7 +145,7 @@ export default async function HomePage() {
     bollywoodRows,
     spaCount,
     memberRows,
-    socialPosts,
+    homeTweets,
     user,
   ] = await Promise.all([
     searchBusinesses({ take: 8, sort: "recent" }),
@@ -155,12 +155,9 @@ export default async function HomePage() {
     homeBollywood(),
     homeSpaCount(),
     homeMembers(),
-    socialWallPosts(4),
+    socialWallPosts(2, "X"),
     cachedCurrentUser(),
   ]);
-  const homeTweets = socialPosts
-    .filter((post) => post.platform === "X")
-    .slice(0, 2);
   // Cached rows come back JSON-serialised, so dates are strings again.
   const eventIds = new Set(eventRows.map((event) => event.id));
   const upcoming = [
