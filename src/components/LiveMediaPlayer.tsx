@@ -26,6 +26,14 @@ const PLAYER_SPONSOR_ADS = [
     image: "/banners/suhag/suhag-square.jpg",
   },
   {
+    id: "anil-aggarwal",
+    badge: "Gold Sponsor",
+    title: "Anil Aggarwal — Broker Manager, Realtor®",
+    subtitle: "Vylla Home · Real Estate, Mortgage & Insurance · 732-983-7958",
+    href: "/business/broker-anil-aggarwal-iselin",
+    image: "/banners/anil-aggarwal/anil-aggarwal-square.png",
+  },
+  {
     id: "nye2027",
     badge: "Featured Event",
     title: "Grand New Year's Eve Party 2027",

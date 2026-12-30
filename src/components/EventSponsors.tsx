@@ -47,11 +47,15 @@ export function EventSponsors({
       ) : null}
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {sponsors.map((sponsor) => {
-          const isMajorSponsor =
-            sponsor.business.slug === "suhag-jewelers-iselin";
-          const photo = isMajorSponsor
+          const isSuhag = sponsor.business.slug === "suhag-jewelers-iselin";
+          const isAnil =
+            sponsor.business.slug === "broker-anil-aggarwal-iselin";
+          const isMajorSponsor = isSuhag || isAnil;
+          const photo = isSuhag
             ? "/banners/suhag/suhag-logo.png"
-            : sponsorPhoto(sponsor);
+            : isAnil
+              ? "/banners/anil-aggarwal/anil-aggarwal-card.png"
+              : sponsorPhoto(sponsor);
           const discount = rewardOpen ? sponsorDiscountLabel(sponsor) : null;
           return (
             <li

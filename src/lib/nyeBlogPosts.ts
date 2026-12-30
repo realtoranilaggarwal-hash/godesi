@@ -95,6 +95,27 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
     ],
   },
   {
+    slug: "anil-aggarwal-nye-2027-gold-sponsor",
+    buttonLabel: "Anil Aggarwal (Realtor®)",
+    badge: "Official Gold Sponsor",
+    title:
+      "Thank You Anil Aggarwal (Broker Manager, Realtor® · Vylla Home) — Official Gold Sponsor of NYE 2027!",
+    excerpt:
+      "Proudly recognizing Anil Aggarwal — Broker Manager & Realtor® with Vylla Home (Iselin, NJ) — as an Official Gold Sponsor of the Grand New Year's Eve 2027 Party.",
+    image: "/banners/anil-aggarwal/anil-aggarwal-card.png",
+    bannerImage: "/banners/anil-aggarwal/anil-aggarwal-728x90.png",
+    tier: "gold",
+    featured: true,
+    ctaLabel: "Visit Anil Aggarwal's Profile",
+    ctaHref: "/business/broker-anil-aggarwal-iselin",
+    publishedAt: "2026-12-30",
+    paragraphs: [
+      "We are proud to recognize Anil Aggarwal — Broker Manager & Realtor® at Vylla Home (Real Estate License #1753579, NMLS #2678719, Life Producer Lic #1687981) — as an Official Gold Sponsor of the Grand New Year's Eve 2027 Party at Royal Albert's Palace.",
+      "Based at 1 Austin Ave, Suite C, Iselin, NJ 08830, Anil Aggarwal is a trusted real estate and financial partner across New Jersey — helping families buy, sell, refinance, protect their wealth with life insurance & annuities, and manage rentals through VyllaNJ.com, AnilSellsNJ.com, RefiYourLoans.com, VDoRental.com, FutureFinancePlanning.com, and 401kExposed.com.",
+      "Call or WhatsApp Anil Aggarwal directly at (732) 983-7958 or email anil.aggarwal@vylla.com, and visit his GoDesi digital card at godesi.com/business/broker-anil-aggarwal-iselin!",
+    ],
+  },
+  {
     slug: "what-is-godesi-pass",
     buttonLabel: "What Is the $75 GoDesi Pass?",
     badge: "Pass & Perks Guide",
