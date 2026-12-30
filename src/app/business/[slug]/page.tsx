@@ -301,9 +301,13 @@ export default async function BusinessProfilePage({
    * details off. WhatsApp chat stays open to everyone, as promised by the Free plan.
    */
   const ownerPlan = business.owner ? effectivePlan(business.owner) : "FREE";
-  const paidContact = business.owner
-    ? effectivePlan(business.owner) !== "FREE" && !business.hideContact
-    : false;
+  const activeFeatured = Boolean(
+    business.featured && (!business.featuredUntil || business.featuredUntil > now),
+  );
+  const paidContact =
+    (business.owner
+      ? effectivePlan(business.owner) !== "FREE"
+      : activeFeatured) && !business.hideContact;
   const contactVisible = isOwner || viewer?.role === "ADMIN" || paidContact;
   const isJeweler = [
     business.category,
@@ -381,7 +385,9 @@ export default async function BusinessProfilePage({
     ? ownerPlan === "PREMIUM"
       ? 15
       : videoLimit(business.owner)
-    : 1;
+    : activeFeatured
+      ? 15
+      : 1;
   const videos = (
     business.videoUrls.length
       ? business.videoUrls
