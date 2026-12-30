@@ -50,6 +50,7 @@ export function EventSponsors({
           const isSuhag = sponsor.business.slug === "suhag-jewelers-iselin";
           const isAnil =
             sponsor.business.slug === "broker-anil-aggarwal-iselin";
+          const isVirani = sponsor.business.slug === "virani-jewelers-iselin";
           const isMajorSponsor = isSuhag || isAnil;
           const photo = isSuhag
             ? "/banners/suhag/suhag-logo.png"
@@ -63,12 +64,18 @@ export function EventSponsors({
               className={
                 isMajorSponsor
                   ? "col-span-2 flex flex-col items-center rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 via-white to-rose-50/60 p-4 text-center shadow-md sm:col-span-3"
-                  : "flex flex-col items-center rounded-2xl border border-amber-200 bg-amber-50/60 p-3 text-center"
+                  : isVirani
+                    ? "flex flex-col items-center rounded-2xl border-2 border-amber-600/60 bg-gradient-to-br from-amber-50/80 via-white to-orange-50/60 p-3 text-center shadow-sm"
+                    : "flex flex-col items-center rounded-2xl border border-amber-200 bg-amber-50/60 p-3 text-center"
               }
             >
               {isMajorSponsor ? (
                 <span className="mb-2 rounded-full bg-amber-500 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
                   Official Gold Sponsor
+                </span>
+              ) : isVirani ? (
+                <span className="mb-2 rounded-full bg-amber-700 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                  Official Bronze Sponsor
                 </span>
               ) : null}
               <Link
