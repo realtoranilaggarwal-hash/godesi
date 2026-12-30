@@ -173,16 +173,16 @@ export const NYE_2027_MINI_BLOGS: NyeMiniBlogPost[] = [
   {
     slug: "virani-jewelers-nye-2027-sponsor",
     buttonLabel: "Virani Jewelers",
-    badge: "Sponsor Spotlight",
-    title: "Thank You Virani Jewelers — NYE 2027 Community Sponsor",
+    badge: "Bronze Sponsor",
+    title: "Thank You Virani Jewelers — Official NYE 2027 Bronze Sponsor",
     excerpt:
-      "Thank you to Virani Jewelers on Oak Tree Road, Iselin NJ for supporting the New Year's Eve 2027 celebration and our tri-state Desi community.",
-    image: "/banners/suhag/suhag-320x100.png",
+      "Thank you to Virani Jewelers on Oak Tree Road, Iselin NJ — Official Bronze Sponsor of the New Year's Eve 2027 celebration.",
+    image: "/images/wall/virani-jewelers.jpg",
     ctaLabel: "Visit Virani Jewelers",
     ctaHref: "https://viranijewelers.com/",
     publishedAt: "2026-12-15",
     paragraphs: [
-      "We extend a warm thank you to Virani Jewelers for supporting the GoDesi & NewYearEvesParty.com New Year's Eve 2027 celebration.",
+      "We extend a warm thank you to Virani Jewelers for partnering with us as an Official Bronze Sponsor of the GoDesi & NewYearEvesParty.com New Year's Eve 2027 celebration.",
       "Celebrated for their exquisite 22K gold and bridal jewelry collections on Oak Tree Road in Iselin, NJ, Virani Jewelers continues to be a proud pillar of our local South Asian business community.",
     ],
   },
