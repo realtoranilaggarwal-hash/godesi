@@ -610,20 +610,20 @@ export default async function BusinessProfilePage({
     ) : null;
 
   return (
-    <div className="flex items-start gap-6">
-      <div className="min-w-0 flex-1 space-y-5">
-        <TrackVisit
-          slug={business.slug}
-          fromQr={searchParams.src === "qr"}
-          source={searchParams.src === "sponsor" ? "sponsor" : undefined}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
-
+    <>
+      <TrackVisit
+        slug={business.slug}
+        fromQr={searchParams.src === "qr"}
+        source={searchParams.src === "sponsor" ? "sponsor" : undefined}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <div className="flex items-start gap-6">
+        <div className="min-w-0 flex-1 space-y-4">
         <CardSearchStrip categories={categories} />
 
         <RecentStrip />
@@ -1827,5 +1827,6 @@ export default async function BusinessProfilePage({
         <SidebarBanners network={!thin} />
       </FitBeside>
     </div>
+    </>
   );
 }
