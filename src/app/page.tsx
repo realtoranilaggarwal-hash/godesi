@@ -231,14 +231,24 @@ export default async function HomePage() {
               <p className="text-xs font-semibold text-amber-100">
                 📸 <strong className="text-white">NYE 2027 Party Photos &amp; Live Show on Facebook.com:</strong> See pictures from tonight&apos;s Grand New Year&apos;s Eve Party, post your own shots, and watch the Live Show on Facebook.com!
               </p>
-              <a
-                href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="whitespace-nowrap rounded-lg bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 transition hover:bg-amber-300"
-              >
-                View &amp; Post Photos ↗
-              </a>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <a
+                  href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap rounded-lg bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 transition hover:bg-amber-300"
+                >
+                  View &amp; Post Photos ↗
+                </a>
+                <a
+                  href="https://www.facebook.com/godesicom/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-3 py-1 text-xs font-bold text-white transition hover:bg-white/20"
+                >
+                  📺 Live Show on Facebook ↗
+                </a>
+              </div>
             </div>
 
             <form
