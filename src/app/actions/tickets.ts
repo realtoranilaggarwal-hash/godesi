@@ -203,9 +203,10 @@ export async function adminCancelTicketAndEmailAction(formData: FormData) {
   if (ticket.status === "CANCELLED") return;
   const isOnlineGateway =
     ticket.provider === "stripe" || ticket.provider === "paypal";
-  // Online card/PayPal checkouts and paid charges must be refunded/expired via
-  // the payment gateway rather than voided with an "unpaid" notice.
-  if (isOnlineGateway && (ticket.amountMinor ?? 0) > 0) return;
+  // Online card/PayPal checkouts and paid charges (including coupon-zeroed
+  // tickets inside a Stripe/PayPal order) must be refunded/expired via the
+  // payment gateway rather than voided with an "unpaid" notice.
+  if (isOnlineGateway) return;
 
   if (ticket.status === "PENDING") {
     await releaseAssignedBalconyReservations([ticket.id]);

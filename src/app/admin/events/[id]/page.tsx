@@ -254,8 +254,7 @@ export default async function AdminEditEventPage({
                       <td className="whitespace-nowrap py-2 text-right">
                         {t.status === "CANCELLED" ? (
                           <span className="text-[11px] text-slate-400">Cancelled</span>
-                        ) : (t.provider === "stripe" || t.provider === "paypal") &&
-                          (t.amountMinor ?? 0) > 0 ? (
+                        ) : t.provider === "stripe" || t.provider === "paypal" ? (
                           <span className="text-[11px] text-slate-400">
                             {t.status === "CONFIRMED" ? "Paid online" : "Checkout open"}
                           </span>
