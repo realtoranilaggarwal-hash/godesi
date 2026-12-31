@@ -2075,6 +2075,32 @@ export default async function EventPage({
           </Card>
         ) : null}
 
+        {isNye2027(event.slug) ? (
+          <Card className="border-amber-300 bg-gradient-to-r from-amber-50 via-rose-50 to-indigo-50">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-wider text-amber-800">
+                  Live Shared Photo Album
+                </p>
+                <h2 className="mt-0.5 text-lg font-black text-slate-900">
+                  📸 NYE 2027 Party Photos — View &amp; Post Yours
+                </h2>
+                <p className="mt-1 text-sm text-slate-700">
+                  See pictures from tonight&apos;s Grand New Year&apos;s Eve Party and upload your own photos &amp; videos to our shared Google Photos album.
+                </p>
+              </div>
+              <a
+                href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700"
+              >
+                📸 View &amp; Post Photos ↗
+              </a>
+            </div>
+          </Card>
+        ) : null}
+
         {isNye2027(event.slug) ? <NyeRaffleAndGifts /> : null}
 
         {isNye2027(event.slug) ? (
