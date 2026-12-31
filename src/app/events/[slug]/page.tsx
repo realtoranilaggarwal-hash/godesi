@@ -2083,10 +2083,10 @@ export default async function EventPage({
                   Live Shared Photo Album
                 </p>
                 <h2 className="mt-0.5 text-lg font-black text-slate-900">
-                  📸 NYE 2027 Party Photos — View &amp; Post Yours
+                  📸 NYE 2027 Party Photos &amp; Live Show on Facebook.com
                 </h2>
                 <p className="mt-1 text-sm text-slate-700">
-                  See pictures from tonight&apos;s Grand New Year&apos;s Eve Party and upload your own photos &amp; videos to our shared Google Photos album.
+                  See pictures from tonight&apos;s Grand New Year&apos;s Eve Party, upload your own photos &amp; videos to our shared Google Photos album, and catch the <strong>Live Show on Facebook.com</strong>!
                 </p>
               </div>
               <a
