@@ -1420,7 +1420,6 @@ export async function setEventTicketSalesPausedAction(
     },
     data: { soldOut: paused },
   });
-  await syncEventFromTiers(event.id, { preservePoolCap: true });
   revalidatePath(`/events/${event.slug}`);
   revalidatePath("/dashboard/tickets");
   revalidatePath(`/admin/events/${event.id}`);
