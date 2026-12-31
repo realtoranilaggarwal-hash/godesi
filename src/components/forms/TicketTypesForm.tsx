@@ -7,6 +7,7 @@ import {
   removeTicketTypeAction,
   saveTicketTypeAction,
   saveTicketTypesBulkAction,
+  setEventTicketSalesPausedAction,
   type BulkTicketTierInput,
 } from "@/app/actions/events";
 import { emptyState, type ActionState } from "@/lib/actions";
@@ -20,15 +21,20 @@ export type TicketTypeRow = {
   seatsBooked: number;
   /** Optional YYYY-MM-DD start date in the event's timezone. */
   salesStartDate?: string | null;
+  /** Optional HH:MM start time in the event's timezone (blank = 00:00). */
+  salesStartTime?: string | null;
   /** Optional YYYY-MM-DD inclusive last day on sale in the event's timezone. */
   salesEndDate?: string | null;
-  /** Human-readable window status (e.g. "Sale ended Dec 19" or "Until Dec 25"). */
+  /** Optional HH:MM end time in the event's timezone (blank = end of day). */
+  salesEndTime?: string | null;
+  /** Human-readable window status (e.g. "Sale ended Dec 19" or "Until Dec 31, 7:00 PM"). */
   saleStatusLabel?: string | null;
   saleEnded?: boolean;
   /** Manually marked Sold Out by organiser (shown as "Sold out" to buyers). */
   soldOut?: boolean;
   /** Hidden from the public event page. */
   hidden?: boolean;
+  kind?: string | null;
 };
 
 type RowDraft = {
@@ -36,7 +42,9 @@ type RowDraft = {
   price: string;
   seatsTotal: string;
   salesStart: string;
+  salesStartTime: string;
   salesEnd: string;
+  salesEndTime: string;
   badSalesStart: boolean;
   badSalesEnd: boolean;
   soldOut: boolean;
@@ -58,7 +66,9 @@ function draftFromTier(tier: TicketTypeRow): RowDraft {
     price: String(tier.price),
     seatsTotal: String(tier.seatsTotal),
     salesStart: tier.salesStartDate ?? "",
+    salesStartTime: tier.salesStartTime ?? "",
     salesEnd: tier.salesEndDate ?? "",
+    salesEndTime: tier.salesEndTime ?? "",
     badSalesStart: false,
     badSalesEnd: false,
     soldOut: isEffectivelySoldOut(tier),
@@ -76,7 +86,9 @@ function isRowDirty(tier: TicketTypeRow, draft: RowDraft | undefined): boolean {
     draft.price !== base.price ||
     draft.seatsTotal !== base.seatsTotal ||
     draft.salesStart !== base.salesStart ||
+    draft.salesStartTime !== base.salesStartTime ||
     draft.salesEnd !== base.salesEnd ||
+    draft.salesEndTime !== base.salesEndTime ||
     draft.badSalesStart ||
     draft.badSalesEnd ||
     draft.soldOut !== base.soldOut ||
@@ -179,9 +191,9 @@ function TicketTierTableRow({
 
   function handleSoldOutToggle(checked: boolean) {
     if (!checked && tier.saleEnded && draft.salesEnd === (tier.salesEndDate ?? "")) {
-      // Unchecking Sold Out on a sale-ended tier clears the expired end date so
+      // Unchecking Sold Out on a sale-ended tier clears the expired end date/time so
       // saving actually puts the ticket back on sale.
-      onChange({ soldOut: false, soldOutTouched: true, salesEnd: "" });
+      onChange({ soldOut: false, soldOutTouched: true, salesEnd: "", salesEndTime: "" });
       return;
     }
     onChange({ soldOut: checked, soldOutTouched: true });
@@ -281,36 +293,62 @@ function TicketTierTableRow({
             className="w-24 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-right text-sm font-semibold tabular-nums text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
           />
         </td>
-        <td className="w-40 p-2.5">
+        <td className="w-60 p-2.5">
           <div className="flex flex-col gap-1">
-            <input
-              name="salesStart"
-              type="date"
-              value={draft.salesStart}
-              onChange={(e) =>
-                onChange({
-                  salesStart: e.target.value,
-                  badSalesStart: e.target.validity.badInput,
-                })
-              }
-              aria-label="Sale start date"
-              title="Sale starts (optional)"
-              className="w-[144px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
-            <input
-              name="salesEnd"
-              type="date"
-              value={draft.salesEnd}
-              onChange={(e) =>
-                onChange({
-                  salesEnd: e.target.value,
-                  badSalesEnd: e.target.validity.badInput,
-                })
-              }
-              aria-label="Sale end date"
-              title="Sale ends through (optional; after this date buyers see Sold out)"
-              className="w-[144px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-            />
+            <div className="flex items-center gap-1">
+              <input
+                name="salesStart"
+                type="date"
+                value={draft.salesStart}
+                onChange={(e) =>
+                  onChange({
+                    salesStart: e.target.value,
+                    salesStartTime: e.target.value ? draft.salesStartTime : "",
+                    badSalesStart: e.target.validity.badInput,
+                  })
+                }
+                aria-label="Sale start date"
+                title="Sale starts date (optional)"
+                className="w-[132px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+              <input
+                name="salesStartTime"
+                type="time"
+                value={draft.salesStartTime}
+                disabled={!draft.salesStart}
+                onChange={(e) => onChange({ salesStartTime: e.target.value })}
+                aria-label="Sale start time"
+                title="Sale start time (optional; blank = start of day)"
+                className="w-[96px] rounded-xl border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100 disabled:text-slate-400"
+              />
+            </div>
+            <div className="flex items-center gap-1">
+              <input
+                name="salesEnd"
+                type="date"
+                value={draft.salesEnd}
+                onChange={(e) =>
+                  onChange({
+                    salesEnd: e.target.value,
+                    salesEndTime: e.target.value ? draft.salesEndTime : "",
+                    badSalesEnd: e.target.validity.badInput,
+                  })
+                }
+                aria-label="Sale end date"
+                title="Sale ends date (optional; after this date/time buyers see Sold out)"
+                className="w-[132px] rounded-xl border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              />
+              <input
+                name="salesEndTime"
+                type="time"
+                value={draft.salesEndTime}
+                disabled={!draft.salesEnd}
+                onChange={(e) => onChange({ salesEndTime: e.target.value })}
+                aria-label="Sale end time"
+                title="Sale end time (optional; blank = end of day 11:59 PM)"
+                className="w-[96px] rounded-xl border border-slate-300 bg-white px-1.5 py-1 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:bg-slate-100 disabled:text-slate-400"
+              />
+            </div>
           </div>
         </td>
         <td className="p-2.5 text-center">
@@ -395,11 +433,13 @@ function TicketTierTableRow({
 export function TicketTypesForm({
   eventId,
   currency,
+  timeZone,
   tiers,
   needsPayoutTerms = false,
 }: {
   eventId: string;
   currency: string;
+  timeZone?: string;
   tiers: TicketTypeRow[];
   /** No payout terms on record yet (a free online event): ask with the first paid type. */
   needsPayoutTerms?: boolean;
@@ -450,7 +490,9 @@ export function TicketTypesForm({
       price: d.price,
       seatsTotal: d.seatsTotal,
       salesStart: d.salesStart,
+      salesStartTime: d.salesStartTime,
       salesEnd: d.salesEnd,
+      salesEndTime: d.salesEndTime,
       // Only persist the visual Sold Out checkbox state if the organiser
       // explicitly toggled it; otherwise keep the stored manual flag so
       // restocking seats or extending salesEnd puts the tier back on sale.
@@ -531,27 +573,79 @@ export function TicketTypesForm({
     });
   }
 
+  const ticketTiersOnly = tiers.filter((t) => t.kind !== "SPONSOR");
+  const allSalesStopped =
+    ticketTiersOnly.length > 0 &&
+    ticketTiersOnly.every((t) => isEffectivelySoldOut(t));
+
+  function handleToggleAllSales(pause: boolean) {
+    const scrollY = typeof window !== "undefined" ? window.scrollY : 0;
+    setSavingRowId(null);
+    setBulkFeedback(emptyState);
+    startBulkSave(async () => {
+      const result = await setEventTicketSalesPausedAction(eventId, pause);
+      setBulkFeedback(result);
+      if (result.success) {
+        setRowFeedback({});
+        setDrafts({});
+      }
+      if (typeof window !== "undefined") {
+        requestAnimationFrame(() => window.scrollTo({ top: scrollY }));
+      }
+    });
+  }
+
   return (
     <div className="mt-3 space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-bold text-slate-900">
           Update your ticket details{" "}
           <span className="font-normal text-slate-500">
-            (price in {currency}; checked Sold Out rows show as &ldquo;Sold out&rdquo; to buyers — uncheck to put back on sale)
+            (price in {currency}
+            {timeZone ? ` · times in ${timeZone}` : ""}; leave time blank for full day)
           </span>
         </p>
+        {ticketTiersOnly.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                allSalesStopped
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-emerald-100 text-emerald-800"
+              }`}
+            >
+              {allSalesStopped ? "Ticket sales stopped" : "Ticket sales open"}
+            </span>
+            <button
+              type="button"
+              disabled={isBulkSaving}
+              onClick={() => handleToggleAllSales(!allSalesStopped)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm transition-colors disabled:opacity-60 ${
+                allSalesStopped
+                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                  : "bg-rose-600 text-white hover:bg-rose-700"
+              }`}
+            >
+              {isBulkSaving
+                ? "Updating…"
+                : allSalesStopped
+                  ? "Resume ticket sales"
+                  : "Stop all ticket sales"}
+            </button>
+          </div>
+        ) : null}
       </div>
 
       {tiers.length ? (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full min-w-[960px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[1060px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600">
                 <th className="p-2.5">Ticket name</th>
                 <th className="w-24 whitespace-nowrap p-2.5 text-center">Total qty</th>
                 <th className="w-16 whitespace-nowrap p-2.5 text-center">Sold</th>
                 <th className="w-28 whitespace-nowrap p-2.5 text-right">Price ({currency})</th>
-                <th className="w-40 whitespace-nowrap p-2.5">Sale dates</th>
+                <th className="w-60 whitespace-nowrap p-2.5">Sale start &amp; end (date + time)</th>
                 <th className="w-20 whitespace-nowrap p-2.5 text-center">Sold Out</th>
                 <th className="w-16 whitespace-nowrap p-2.5 text-center">Hide</th>
                 <th className="whitespace-nowrap p-2.5 text-right">Actions</th>
@@ -678,22 +772,38 @@ export function TicketTypesForm({
               />
             </label>
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
-              <span>Sale starts</span>
-              <input
-                name="salesStart"
-                type="date"
-                aria-label="New ticket sale start date"
-                className={`${inputClass} w-36`}
-              />
+              <span>Sale starts (date + time)</span>
+              <div className="flex items-center gap-1">
+                <input
+                  name="salesStart"
+                  type="date"
+                  aria-label="New ticket sale start date"
+                  className={`${inputClass} w-36`}
+                />
+                <input
+                  name="salesStartTime"
+                  type="time"
+                  aria-label="New ticket sale start time"
+                  className={`${inputClass} w-28`}
+                />
+              </div>
             </label>
             <label className="flex flex-col gap-1 text-xs font-semibold text-slate-600">
-              <span>Sale ends (through)</span>
-              <input
-                name="salesEnd"
-                type="date"
-                aria-label="New ticket sale end date"
-                className={`${inputClass} w-36`}
-              />
+              <span>Sale ends (date + time)</span>
+              <div className="flex items-center gap-1">
+                <input
+                  name="salesEnd"
+                  type="date"
+                  aria-label="New ticket sale end date"
+                  className={`${inputClass} w-36`}
+                />
+                <input
+                  name="salesEndTime"
+                  type="time"
+                  aria-label="New ticket sale end time"
+                  className={`${inputClass} w-28`}
+                />
+              </div>
             </label>
             <AddButton />
           </div>

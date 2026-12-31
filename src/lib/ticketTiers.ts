@@ -1,4 +1,5 @@
 import { assignedBalconyPrice, parseAssignedBalconySeat } from "@/lib/balconySeats";
+import { wallClockIn } from "@/lib/time";
 
 type Windowed = { salesStart: Date | string | null; salesEnd: Date | string | null };
 
@@ -121,7 +122,30 @@ export function tierAppearsSoldOut(
   return Boolean(end && end <= now);
 }
 
-/** "Extended to Dec 16 on public demand · +$2/day", "Until Dec 15", "On sale from Dec 26", "Sold out", or "Sale ended <date>". */
+/**
+ * Splits a stored sale-window instant into form-ready `{ date, time }` in the
+ * event's timezone. Midnight `00:00` on `salesEnd` represents a whole-day
+ * inclusive cutoff (stored as next-day 00:00), so it returns the previous day
+ * with an empty time string for backward compatibility.
+ */
+export function splitSaleWindow(
+  instant: Date | string | null | undefined,
+  zone: string,
+  mode: "start" | "end",
+): { date: string | null; time: string | null } {
+  const dt = toDate(instant ?? null);
+  if (!dt) return { date: null, time: null };
+  const wall = wallClockIn(dt, zone);
+  if (wall.time === "00:00") {
+    if (mode === "end") {
+      return { date: wallClockIn(new Date(dt.getTime() - 1), zone).date, time: "" };
+    }
+    return { date: wall.date, time: "" };
+  }
+  return { date: wall.date, time: wall.time };
+}
+
+/** "Extended to Dec 16 on public demand · +$2/day", "Until Dec 15", "Until Dec 31, 7:00 PM", "On sale from Dec 26", "Sold out", or "Sale ended <date>". */
 export function tierWindowLabel(
   tier: Windowed & {
     kind?: string | null;
@@ -137,12 +161,25 @@ export function tierWindowLabel(
   const end = toDate(tier.salesEnd);
   const day = (date: Date) =>
     new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: zone }).format(date);
+  const dayWithOptionalTime = (date: Date, mode: "start" | "end") => {
+    const wall = wallClockIn(date, zone);
+    if (wall.time === "00:00") {
+      return day(mode === "end" ? new Date(date.getTime() - 1) : date);
+    }
+    return new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: zone,
+    }).format(date);
+  };
   if (options?.forBuyer && (tier.soldOut || (end && end <= now))) {
     return "Sold out";
   }
-  if (end && end <= now) return `Sale ended ${day(new Date(end.getTime() - 1))}`;
+  if (end && end <= now) return `Sale ended ${dayWithOptionalTime(end, "end")}`;
   if (tier.soldOut) return "Marked sold out";
-  if (start && start > now) return `On sale from ${day(start)}`;
+  if (start && start > now) return `On sale from ${dayWithOptionalTime(start, "start")}`;
   if (isExtendedEarlyTier(tier)) {
     const ext = earlyExtensionInfo(now);
     if (ext) {
@@ -152,7 +189,7 @@ export function tierWindowLabel(
         : `Extended to ${ext.todayLabel} on public demand · +$${DAILY_BUMP_DOLLARS}/day`;
     }
   }
-  /** The window end is exclusive, so "until" names the last day it is on sale. */
-  if (end) return `Until ${day(new Date(end.getTime() - 1))}`;
+  /** The window end is exclusive, so "until" names the last day (or exact time) it is on sale. */
+  if (end) return `Until ${dayWithOptionalTime(end, "end")}`;
   return null;
 }

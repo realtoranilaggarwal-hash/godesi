@@ -1197,6 +1197,45 @@ function requiredInt(label: string) {
     .transform((v) => Number(v));
 }
 
+const isoTimeField = z
+  .string()
+  .trim()
+  .refine(
+    (v) => v === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(v),
+    "Enter a valid sale time (HH:MM).",
+  );
+
+function resolveSaleWindow(
+  salesStart: string,
+  salesStartTime: string,
+  salesEnd: string,
+  salesEndTime: string,
+  zone: string,
+): { salesStart: Date | null; salesEnd: Date | null; error?: string } {
+  if (salesStartTime && !salesStart) {
+    return { salesStart: null, salesEnd: null, error: "Pick a sale start date when setting a start time." };
+  }
+  if (salesEndTime && !salesEnd) {
+    return { salesStart: null, salesEnd: null, error: "Pick a sale end date when setting an end time." };
+  }
+  const start = salesStart
+    ? instantFrom(salesStart, salesStartTime || "00:00", zone)
+    : null;
+  const end = salesEnd
+    ? salesEndTime
+      ? instantFrom(salesEnd, salesEndTime, zone)
+      : instantFrom(addOneCalendarDay(salesEnd), "00:00", zone)
+    : null;
+  if (start && end && end <= start) {
+    return {
+      salesStart: null,
+      salesEnd: null,
+      error: "Sale end date & time must be after the sale start date & time.",
+    };
+  }
+  return { salesStart: start, salesEnd: end };
+}
+
 const tierSchema = z.object({
   name: z.string().trim().min(1, "Name the ticket type.").max(80),
   price: requiredInt("a price")
@@ -1206,7 +1245,9 @@ const tierSchema = z.object({
     .refine((n) => n >= 0, "Seats cannot be negative.")
     .refine((n) => n <= 200_000, "That is more seats than any venue holds."),
   salesStart: isoDateField.optional().default(""),
+  salesStartTime: isoTimeField.optional().default(""),
   salesEnd: isoDateField.optional().default(""),
+  salesEndTime: isoTimeField.optional().default(""),
 });
 
 /**
@@ -1229,19 +1270,21 @@ export async function saveTicketTypeAction(
     price: String(formData.get("price") ?? ""),
     seatsTotal: String(formData.get("seatsTotal") ?? ""),
     salesStart: String(formData.get("salesStart") ?? ""),
+    salesStartTime: String(formData.get("salesStartTime") ?? ""),
     salesEnd: String(formData.get("salesEnd") ?? ""),
+    salesEndTime: String(formData.get("salesEndTime") ?? ""),
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const zone = event.timeZone || LEGACY_EVENT_ZONE;
-  const salesStart = parsed.data.salesStart
-    ? instantFrom(parsed.data.salesStart, "00:00", zone)
-    : null;
-  const salesEnd = parsed.data.salesEnd
-    ? instantFrom(addOneCalendarDay(parsed.data.salesEnd), "00:00", zone)
-    : null;
-  if (salesStart && salesEnd && salesEnd <= salesStart) {
-    return { error: "Sale end date must be on or after the sale start date." };
-  }
+  const windowResult = resolveSaleWindow(
+    parsed.data.salesStart,
+    parsed.data.salesStartTime,
+    parsed.data.salesEnd,
+    parsed.data.salesEndTime,
+    zone,
+  );
+  if (windowResult.error) return { error: windowResult.error };
+  const { salesStart, salesEnd } = windowResult;
   const tierData = {
     name: parsed.data.name,
     price: parsed.data.price,
@@ -1338,11 +1381,63 @@ export type BulkTicketTierInput = {
   price: string;
   seatsTotal: string;
   salesStart: string;
+  salesStartTime?: string;
   salesEnd: string;
+  salesEndTime?: string;
   soldOut: boolean;
   hidden: boolean;
   acceptPayoutTerms?: boolean;
 };
+
+/**
+ * Immediately stops or resumes ticket sales across all active (non-sponsor)
+ * ticket tiers for an event.
+ */
+export async function setEventTicketSalesPausedAction(
+  eventId: string,
+  paused: boolean,
+): Promise<ActionState> {
+  let event;
+  try {
+    event = await ownedEvent(eventId);
+  } catch (error) {
+    return fieldError(error);
+  }
+  const activeTiers = await db.ticketTier.findMany({
+    where: {
+      eventId: event.id,
+      kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR", "SPONSOR"] },
+    },
+    select: { id: true, salesEnd: true },
+  });
+  if (!activeTiers.length) {
+    return { error: "Add at least one ticket type before stopping or resuming ticket sales." };
+  }
+  await db.ticketTier.updateMany({
+    where: {
+      eventId: event.id,
+      kind: { notIn: ["ARCHIVED", "ARCHIVED_SPONSOR", "SPONSOR"] },
+    },
+    data: { soldOut: paused },
+  });
+  await syncEventFromTiers(event.id, { preservePoolCap: true });
+  revalidatePath(`/events/${event.slug}`);
+  revalidatePath("/dashboard/tickets");
+  revalidatePath(`/admin/events/${event.id}`);
+  if (paused) {
+    return {
+      success: `Stopped ticket sales for all ${activeTiers.length} ticket type${activeTiers.length === 1 ? "" : "s"}. Buyers now see Sold out.`,
+    };
+  }
+  const now = new Date();
+  const stillEnded = activeTiers.filter((t) => t.salesEnd && t.salesEnd <= now).length;
+  return {
+    success:
+      stillEnded > 0
+        ? `Resumed ticket sales (${stillEnded} tier${stillEnded === 1 ? "" : "s"} still have a past sale end date/time).`
+        : `Resumed ticket sales for all ${activeTiers.length} ticket type${activeTiers.length === 1 ? "" : "s"}.`,
+  };
+}
 
 /**
  * Saves one or more existing ticket types in a single round-trip without
@@ -1395,22 +1490,24 @@ export async function saveTicketTypesBulkAction(
       price: String(row.price ?? ""),
       seatsTotal: String(row.seatsTotal ?? ""),
       salesStart: String(row.salesStart ?? ""),
+      salesStartTime: String(row.salesStartTime ?? ""),
       salesEnd: String(row.salesEnd ?? ""),
+      salesEndTime: String(row.salesEndTime ?? ""),
     });
     if (!parsed.success) {
       return { error: `${existing.name}: ${parsed.error.issues[0].message}` };
     }
-    const salesStart = parsed.data.salesStart
-      ? instantFrom(parsed.data.salesStart, "00:00", zone)
-      : null;
-    const salesEnd = parsed.data.salesEnd
-      ? instantFrom(addOneCalendarDay(parsed.data.salesEnd), "00:00", zone)
-      : null;
-    if (salesStart && salesEnd && salesEnd <= salesStart) {
-      return {
-        error: `${parsed.data.name}: Sale end date must be on or after the sale start date.`,
-      };
+    const windowResult = resolveSaleWindow(
+      parsed.data.salesStart,
+      parsed.data.salesStartTime,
+      parsed.data.salesEnd,
+      parsed.data.salesEndTime,
+      zone,
+    );
+    if (windowResult.error) {
+      return { error: `${parsed.data.name}: ${windowResult.error}` };
     }
+    const { salesStart, salesEnd } = windowResult;
     if (parsed.data.seatsTotal < 1 && existing.seatsTotal !== 0) {
       return { error: `${parsed.data.name}: A ticket type needs at least one seat.` };
     }
