@@ -746,7 +746,7 @@ export default async function EventPage({
     <div className="flex gap-6">
       <ScrollTop />
       {past ? null : imported ? (
-        <StickyTicketButton label="RSVP free" />
+        <StickyTicketButton label="RSVP" />
       ) : pushedOnly || (left > 0 && (ticketTiers.length || event.price)) ? (
         <StickyTicketButton label="Buy tickets" />
       ) : left > 0 ? (
@@ -1153,19 +1153,18 @@ export default async function EventPage({
               )}
             </div>
             {imported && !past ? (
-              <div className="rounded-2xl border-2 border-indigo-100 bg-indigo-50/50 p-3">
-                <p className="text-sm font-bold text-indigo-900">
-                  🎟️ Free RSVP on GoDesi
+              <div className="rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-3">
+                <p className="text-sm font-bold text-slate-900">
+                  🎟️ RSVP on GoDesi (External Event)
                 </p>
-                <p className="mt-1 text-xs text-slate-600">
-                  Reserve your spot — we share the guest list with the
-                  organiser.
+                <p className="mt-1 text-xs text-slate-700">
+                  Imported from another website — this is an <strong>RSVP only, not a free ticket</strong>. You must check with the respective organisers before confirming entry, tickets, or pricing.
                 </p>
                 <a
                   href="#tickets"
                   className="mt-3 inline-block rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
                 >
-                  🎟️ RSVP free
+                  🎟️ RSVP
                 </a>
               </div>
             ) : null}
@@ -1660,21 +1659,18 @@ export default async function EventPage({
               </>
             ) : (
               <>
-                <h2 className="font-bold">🎟️ Free RSVP on GoDesi</h2>
-                <p className="mt-2 text-sm text-slate-600">
-                  GoDesi listed this event from the organiser&apos;s public
-                  calendar. RSVP free here — we share the guest list with the
-                  organiser. Please still confirm times and entry with them
-                  before travelling.
-                </p>
+                <h2 className="font-bold">🎟️ RSVP on GoDesi (External Event)</h2>
+                <div className="mt-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-950">
+                  <strong>Important:</strong> This event was imported from an external website. Submitting an <strong>RSVP</strong> here does <strong>not</strong> guarantee free entry or a paid ticket — you must check with the respective organisers before confirming entry, tickets, and pricing.
+                </div>
                 {!user ? (
                   <div className="mt-3 space-y-2">
                     <p className="text-sm text-slate-600">
-                      Sign in (or join free) to RSVP. Your pass is saved in your
+                      Sign in (or join) to submit your RSVP. Your RSVP reference is saved in your
                       account and emailed to you.
                     </p>
                     <LinkButton href={`/login?next=/events/${event.slug}`}>
-                      Sign in to RSVP free
+                      Sign in to RSVP
                     </LinkButton>
                   </div>
                 ) : (
@@ -1689,6 +1685,7 @@ export default async function EventPage({
                       tiers={[]}
                       defaultName={user.name}
                       defaultEmail={user.email}
+                      importedRsvp
                     />
                   </div>
                 )}

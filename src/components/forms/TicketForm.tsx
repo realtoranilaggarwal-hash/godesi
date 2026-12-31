@@ -203,6 +203,7 @@ export function TicketForm({
   initialCounts,
   initialCoupon,
   offlinePay,
+  importedRsvp = false,
 }: {
   eventId: string;
   price: number;
@@ -226,6 +227,8 @@ export function TicketForm({
   promoCodesHref?: string;
   /** Ambassador tracking code from a godesi.com/r/<code> link. */
   ambassadorCode?: string;
+  /** True for events imported from external websites (RSVP only, not confirmed free tickets). */
+  importedRsvp?: boolean;
   /** Tickets to pre-pick, e.g. from a comp email link. */
   initialCounts?: Record<string, number>;
   /** Coupon from a share or comp link: applied and priced as soon as the form opens. */
@@ -821,9 +824,18 @@ export function TicketForm({
               className={inputClass}
             />
           </Field>
-          <Field label="Phone" hint="Optional">
+          <Field
+            label="Phone number"
+            hint={
+              importedRsvp
+                ? "Recommended — so the organiser can reach you"
+                : "Optional"
+            }
+          >
             <input
               name="buyerPhone"
+              type="tel"
+              placeholder="(555) 123-4567"
               value={buyerPhone}
               onChange={(event) => setBuyerPhone(event.target.value)}
               className={inputClass}
@@ -1050,7 +1062,9 @@ export function TicketForm({
                 <span>
                   {line.tier.price
                     ? formatMoney(line.tier.price * line.count, currency)
-                    : "Free"}
+                    : importedRsvp
+                      ? "RSVP"
+                      : "Free"}
                 </span>
               </div>
             ))
@@ -1078,9 +1092,18 @@ export function TicketForm({
         <div className="flex items-baseline justify-between gap-2 border-t border-slate-200 pt-1">
           <span className="font-semibold text-slate-700">Total</span>
           <span className="text-lg font-black text-slate-900">
-            {net ? formatMoneyExact(net + cardFee, currency) : "Free"}
+            {net
+              ? formatMoneyExact(net + cardFee, currency)
+              : importedRsvp
+                ? "RSVP"
+                : "Free"}
           </span>
         </div>
+        {importedRsvp && !net ? (
+          <p className="text-xs font-medium text-amber-800">
+            This is an RSVP for an imported external event — not a free ticket. Please confirm entry, tickets, and pricing directly with the respective organisers.
+          </p>
+        ) : null}
         {cardFee ? (
           <p className="text-xs text-slate-500">
             The card fee is charged by the payment gateway (Stripe), not by GoDesi.com or
@@ -1106,14 +1129,18 @@ export function TicketForm({
             ? "Sending to the organiser..."
             : net
               ? "Opening payment..."
-              : "Getting your tickets..."
+              : importedRsvp
+                ? "Submitting RSVP..."
+                : "Getting your tickets..."
         }
       >
         {net && payMethod !== "card"
           ? `🎟️ I've paid — request ${count} ${ticketWord}`
           : net
           ? `🎟️ Buy ${count} ${ticketWord} — ${formatMoneyExact(net + cardFee, currency)}`
-          : `🎟️ Get ${count} free ${ticketWord}`}
+          : importedRsvp
+            ? `🎟️ Submit RSVP (${count})`
+            : `🎟️ Get ${count} free ${ticketWord}`}
       </SubmitButton>
 
       {paid ? (

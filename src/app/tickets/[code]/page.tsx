@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { cancelMyTicketAction, checkInTicketAction } from "@/app/actions/tickets";
 import { sponsorsForEvent } from "@/lib/sponsors";
 import { isOfflineMethod, offlineMethodLabel } from "@/lib/offlinePay";
+import { WIRE_EMAIL } from "@/lib/eventWire";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Your ticket", robots: { index: false } };
@@ -38,6 +39,7 @@ export default async function TicketPage({
           venue: true,
           city: true,
           organizerId: true,
+          organizer: { select: { email: true } },
           endsAt: true,
         },
       },
@@ -159,7 +161,13 @@ export default async function TicketPage({
         </div>
         <div className="bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-5 py-4 text-white">
           <p className="text-xs font-bold uppercase tracking-widest opacity-80">
-            🎟️ GoDesi.com {ticket.tier?.kind === "SPONSOR" ? "sponsor pass" : "ticket"} · {admits ? `Admit ${admits}` : "No entry included"}
+            🎟️ GoDesi.com{" "}
+            {ticket.tier?.kind === "SPONSOR"
+              ? "sponsor pass"
+              : ticket.event.organizer.email === WIRE_EMAIL
+                ? "RSVP"
+                : "ticket"}{" "}
+            · {admits ? `Admit ${admits}` : "No entry included"}
           </p>
           <h1 className="mt-1 break-words text-xl font-black">{ticket.event.title}</h1>
         </div>
@@ -175,8 +183,15 @@ export default async function TicketPage({
               ? formatMinor(ticket.amountMinor, ticket.currency)
               : ticket.tier?.price
                 ? "Complimentary · paid in full"
-                : "Free"}
+                : ticket.event.organizer.email === WIRE_EMAIL
+                  ? "RSVP (confirm entry & pricing with organiser)"
+                  : "Free"}
           </p>
+          {ticket.event.organizer.email === WIRE_EMAIL ? (
+            <p className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-medium text-amber-950">
+              Imported from an external website — this is an RSVP only, not a confirmed free ticket. You must check with the respective organisers before confirming entry or pricing.
+            </p>
+          ) : null}
           <p className="break-words">👤 {ticket.buyerName}</p>
         </div>
 

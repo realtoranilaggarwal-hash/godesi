@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { can, requireUser } from "@/lib/auth";
+import { escapeHtml, sendEmail, shell } from "@/lib/email";
+import { siteUrl } from "@/lib/format";
+import { WIRE_EMAIL } from "@/lib/eventWire";
 import { approveOfflineGroup } from "@/lib/offlinePay";
 import { releaseAssignedBalconyReservations } from "@/lib/events";
 
@@ -162,4 +165,130 @@ export async function cancelMyTicketAction(formData: FormData) {
   });
   revalidatePath(`/events/${ticket.event.slug}`);
   redirect(`/tickets/${code}?cancelled=1`);
+}
+
+/**
+ * Staff or event organiser cancels a ticket (CONFIRMED or PENDING), releases its
+ * seats, and emails the buyer that their reservation was cancelled.
+ */
+export async function adminCancelTicketAndEmailAction(formData: FormData) {
+  const user = await requireUser();
+  const ticketId = String(formData.get("ticketId") ?? "").trim();
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
+  if (!ticketId) return;
+
+  const ticket = await db.ticket.findUnique({
+    where: { id: ticketId },
+    include: {
+      event: {
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          organizerId: true,
+          organizer: { select: { email: true } },
+        },
+      },
+      tier: { select: { id: true, name: true, kind: true } },
+    },
+  });
+  if (!ticket) return;
+  if (
+    user.role !== "ADMIN" &&
+    !can(user, "events") &&
+    ticket.event.organizerId !== user.id
+  ) {
+    return;
+  }
+  if (ticket.status === "CANCELLED") return;
+
+  const wasConfirmed = ticket.status === "CONFIRMED";
+  await db.$transaction(async (tx) => {
+    const claimed = await tx.ticket.updateMany({
+      where: { id: ticket.id, status: { in: ["CONFIRMED", "PENDING"] } },
+      data: { status: "CANCELLED" },
+    });
+    if (!claimed.count) return;
+    if (wasConfirmed) {
+      if (ticket.tier?.kind !== "SPONSOR") {
+        const ev = await tx.event.findUnique({
+          where: { id: ticket.eventId },
+          select: { seatsBooked: true },
+        });
+        if (ev) {
+          await tx.event.update({
+            where: { id: ticket.eventId },
+            data: { seatsBooked: Math.max(0, ev.seatsBooked - ticket.quantity) },
+          });
+        }
+      }
+      if (ticket.tierId) {
+        const tier = await tx.ticketTier.findUnique({
+          where: { id: ticket.tierId },
+          select: { seatsBooked: true },
+        });
+        if (tier) {
+          await tx.ticketTier.update({
+            where: { id: ticket.tierId },
+            data: { seatsBooked: Math.max(0, tier.seatsBooked - ticket.quantity) },
+          });
+        }
+      }
+    }
+  });
+
+  const isImported = ticket.event.organizer.email === WIRE_EMAIL;
+  const itemWord = isImported ? "RSVP" : "ticket";
+  const defaultReason = isImported
+    ? "This event was imported from an external website and payment/confirmation was not received by the organiser."
+    : "Payment was not received for this reservation.";
+  const noteText = reason || defaultReason;
+  const eventLink = `${siteUrl()}/events/${ticket.event.slug}`;
+
+  await sendEmail({
+    to: ticket.buyerEmail,
+    replyTo: "godesibiz@gmail.com",
+    subject: `Your ${itemWord} for ${ticket.event.title} has been cancelled (${ticket.code})`,
+    html: shell(
+      `${isImported ? "RSVP" : "Tickets"} cancelled`,
+      `<p style="margin:0 0 12px;color:#334155">Hi ${escapeHtml(ticket.buyerName)},</p>
+       <p style="margin:0 0 12px;color:#334155">Your ${itemWord} reservation for <strong>${escapeHtml(ticket.event.title)}</strong> (Code <code>${escapeHtml(ticket.code)}</code> · ${ticket.quantity} seat${ticket.quantity === 1 ? "" : "s"}) has been <strong>cancelled</strong> and is no longer valid for entry.</p>
+       <p style="margin:0 0 12px;color:#334155"><strong>Reason:</strong> ${escapeHtml(noteText)}</p>
+       <p style="margin:0 0 12px;color:#334155">If you have any questions or would like to confirm paid tickets, please check <a href="${eventLink}" style="color:#4f46e5">${eventLink}</a> or reply directly to this email.</p>`,
+    ),
+  });
+
+  revalidatePath(`/admin/events/${ticket.eventId}`);
+  revalidatePath(`/events/${ticket.event.slug}`);
+  revalidatePath(`/tickets/${ticket.code}`);
+}
+
+/**
+ * Staff or event organiser adds or updates a buyer's phone number on a ticket record.
+ */
+export async function adminUpdateTicketPhoneAction(formData: FormData) {
+  const user = await requireUser();
+  const ticketId = String(formData.get("ticketId") ?? "").trim();
+  const phone = String(formData.get("buyerPhone") ?? "").trim().slice(0, 40);
+  if (!ticketId) return;
+
+  const ticket = await db.ticket.findUnique({
+    where: { id: ticketId },
+    include: { event: { select: { id: true, organizerId: true } } },
+  });
+  if (!ticket) return;
+  if (
+    user.role !== "ADMIN" &&
+    !can(user, "events") &&
+    ticket.event.organizerId !== user.id
+  ) {
+    return;
+  }
+
+  await db.ticket.update({
+    where: { id: ticket.id },
+    data: { buyerPhone: phone || null },
+  });
+
+  revalidatePath(`/admin/events/${ticket.eventId}`);
 }

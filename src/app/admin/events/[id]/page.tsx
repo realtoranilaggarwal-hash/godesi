@@ -14,6 +14,11 @@ import { Badge, Card, inputClass } from "@/components/ui";
 import { formatMinor } from "@/lib/format";
 import { EDIT_SPEAKERS, speakerDefaults } from "@/lib/eventSpeakers";
 import { reviewPartnerAction } from "@/app/actions/events";
+import {
+  adminCancelTicketAndEmailAction,
+  adminUpdateTicketPhoneAction,
+} from "@/app/actions/tickets";
+import { WIRE_EMAIL } from "@/lib/eventWire";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Edit event" };
@@ -162,11 +167,14 @@ export default async function AdminEditEventPage({
                     <th className="py-2 pr-3 font-semibold">Amount</th>
                     <th className="py-2 pr-3 font-semibold">Method</th>
                     <th className="py-2 pr-3 font-semibold">Status</th>
-                    <th className="py-2 font-semibold">Code</th>
+                    <th className="py-2 pr-3 font-semibold">Code</th>
+                    <th className="py-2 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {tickets.map((t) => (
+                  {tickets.map((t) => {
+                    const isImportedEvent = event.organizer.email === WIRE_EMAIL;
+                    return (
                     <tr key={t.id} className="align-top">
                       <td className="whitespace-nowrap py-2 pr-3 text-slate-600">
                         {t.createdAt.toLocaleDateString("en-US", {
@@ -185,9 +193,26 @@ export default async function AdminEditEventPage({
                           {t.buyerName}
                         </p>
                         <p className="text-slate-600">{t.buyerEmail}</p>
-                        {t.buyerPhone ? (
-                          <p className="text-slate-500">{t.buyerPhone}</p>
-                        ) : null}
+                        <form
+                          action={adminUpdateTicketPhoneAction}
+                          className="mt-1 flex items-center gap-1"
+                        >
+                          <input type="hidden" name="ticketId" value={t.id} />
+                          <input
+                            type="tel"
+                            name="buyerPhone"
+                            defaultValue={t.buyerPhone ?? ""}
+                            placeholder="Add phone #"
+                            aria-label={`Phone number for ${t.buyerName}`}
+                            className="w-32 rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-700 focus:border-indigo-500 focus:outline-none"
+                          />
+                          <button
+                            type="submit"
+                            className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                          >
+                            Save
+                          </button>
+                        </form>
                       </td>
                       <td className="py-2 pr-3 text-slate-700">
                         {t.tier?.name ?? "Standard"}
@@ -196,10 +221,14 @@ export default async function AdminEditEventPage({
                         {t.quantity}
                       </td>
                       <td className="whitespace-nowrap py-2 pr-3 font-semibold">
-                        {formatMinor(t.amountMinor ?? 0, t.currency)}
+                        {isImportedEvent && (t.amountMinor ?? 0) === 0
+                          ? "RSVP"
+                          : formatMinor(t.amountMinor ?? 0, t.currency)}
                       </td>
                       <td className="whitespace-nowrap py-2 pr-3 uppercase text-slate-600">
-                        {t.provider ?? "—"}
+                        {isImportedEvent && t.provider === "free"
+                          ? "RSVP"
+                          : (t.provider ?? "—")}
                       </td>
                       <td className="whitespace-nowrap py-2 pr-3">
                         <Badge
@@ -214,7 +243,7 @@ export default async function AdminEditEventPage({
                           {t.status}
                         </Badge>
                       </td>
-                      <td className="whitespace-nowrap py-2 font-mono">
+                      <td className="whitespace-nowrap py-2 pr-3 font-mono">
                         <Link
                           href={`/tickets/${t.code}`}
                           className="text-indigo-600 underline"
@@ -222,8 +251,24 @@ export default async function AdminEditEventPage({
                           {t.code.slice(0, 8)}
                         </Link>
                       </td>
+                      <td className="whitespace-nowrap py-2 text-right">
+                        {t.status !== "CANCELLED" ? (
+                          <form action={adminCancelTicketAndEmailAction}>
+                            <input type="hidden" name="ticketId" value={t.id} />
+                            <button
+                              type="submit"
+                              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+                            >
+                              Cancel &amp; email
+                            </button>
+                          </form>
+                        ) : (
+                          <span className="text-[11px] text-slate-400">Cancelled</span>
+                        )}
+                      </td>
                     </tr>
-                  ))}
+                  );
+                  })}
                 </tbody>
               </table>
             </div>
