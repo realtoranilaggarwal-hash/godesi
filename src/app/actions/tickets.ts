@@ -201,14 +201,25 @@ export async function adminCancelTicketAndEmailAction(formData: FormData) {
     return;
   }
   if (ticket.status === "CANCELLED") return;
+  const isOnlineGateway =
+    ticket.provider === "stripe" || ticket.provider === "paypal";
+  // Online card/PayPal checkouts and paid charges must be refunded/expired via
+  // the payment gateway rather than voided with an "unpaid" notice.
+  if (isOnlineGateway && (ticket.amountMinor ?? 0) > 0) return;
+
+  if (ticket.status === "PENDING") {
+    await releaseAssignedBalconyReservations([ticket.id]);
+  }
 
   const wasConfirmed = ticket.status === "CONFIRMED";
+  let cancelled = false;
   await db.$transaction(async (tx) => {
     const claimed = await tx.ticket.updateMany({
       where: { id: ticket.id, status: { in: ["CONFIRMED", "PENDING"] } },
       data: { status: "CANCELLED" },
     });
     if (!claimed.count) return;
+    cancelled = true;
     if (wasConfirmed) {
       if (ticket.tier?.kind !== "SPONSOR") {
         const ev = await tx.event.findUnique({
@@ -236,6 +247,7 @@ export async function adminCancelTicketAndEmailAction(formData: FormData) {
       }
     }
   });
+  if (!cancelled && ticket.status !== "PENDING") return;
 
   const isImported = ticket.event.organizer.email === WIRE_EMAIL;
   const itemWord = isImported ? "RSVP" : "ticket";
