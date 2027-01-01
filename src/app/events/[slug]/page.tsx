@@ -2090,13 +2090,19 @@ export default async function EventPage({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/photos/nye-2027"
+                  className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700"
+                >
+                  📸 Unlock Official 379 Photos →
+                </Link>
                 <a
                   href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700"
+                  className="shrink-0 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-700 shadow-sm hover:bg-indigo-50"
                 >
-                  📸 View &amp; Post Photos ↗
+                  📱 Upload Phone Shots ↗
                 </a>
                 <a
                   href="https://www.facebook.com/godesicom/"

@@ -232,13 +232,19 @@ export default async function HomePage() {
                 📸 <strong className="text-white">NYE 2027 Party Photos &amp; Live Show on Facebook.com:</strong> See pictures from tonight&apos;s Grand New Year&apos;s Eve Party, post your own shots, and watch the Live Show on Facebook.com!
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
+                <Link
+                  href="/photos/nye-2027"
+                  className="whitespace-nowrap rounded-lg bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 transition hover:bg-amber-300"
+                >
+                  📸 Official 379 Photos →
+                </Link>
                 <a
                   href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="whitespace-nowrap rounded-lg bg-amber-400 px-3 py-1 text-xs font-black text-slate-950 transition hover:bg-amber-300"
+                  className="whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-3 py-1 text-xs font-bold text-white transition hover:bg-white/20"
                 >
-                  View &amp; Post Photos ↗
+                  Upload Phone Shots ↗
                 </a>
                 <a
                   href="https://www.facebook.com/godesicom/"
