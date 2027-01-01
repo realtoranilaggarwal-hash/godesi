@@ -46,20 +46,19 @@ export default async function Nye2027PhotosPage() {
         createdAt: true,
       },
     }),
-    db.socialPost.findMany({
+    db.eventPhotoUnlock.findMany({
       where: {
-        active: true,
-        platform: "YOUTUBE",
-        handle: "nye-2027",
+        method: "YOUTUBE",
+        event: { slug: "new-year-eves-party-2027-edison" },
       },
-      orderBy: { postedAt: "desc" },
+      orderBy: { createdAt: "desc" },
       take: 24,
       select: {
         id: true,
-        url: true,
-        author: true,
-        text: true,
-        postedAt: true,
+        postUrl: true,
+        name: true,
+        comment: true,
+        createdAt: true,
       },
     }),
   ]);
@@ -69,14 +68,14 @@ export default async function Nye2027PhotosPage() {
 
   const initialVideos: NyeYoutubeItem[] = [];
   for (const row of youtubeRows) {
-    const m = row.url.match(/(?:v=|shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    const m = (row.postUrl ?? "").match(/(?:v=|shorts\/|live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     if (m) {
       initialVideos.push({
         id: row.id,
         videoId: m[1],
-        caption: row.text,
-        authorName: row.author,
-        createdAt: row.postedAt.toISOString(),
+        caption: row.comment || "NYE 2027 Party Clip",
+        authorName: row.name,
+        createdAt: row.createdAt.toISOString(),
       });
     }
   }

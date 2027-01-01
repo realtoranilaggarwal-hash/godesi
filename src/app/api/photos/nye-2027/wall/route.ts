@@ -7,7 +7,7 @@ const NYE_2027_EVENT_SLUG = "new-year-eves-party-2027-edison";
 function extractYoutubeId(raw: string): string | null {
   const trimmed = raw.trim();
   const match = trimmed.match(
-    /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$/i,
+    /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$/i,
   );
   return match ? match[1] : null;
 }
@@ -51,8 +51,12 @@ export async function POST(req: Request) {
     }
     const caption = String(body.caption ?? "").trim().replace(/\s+/g, " ").slice(0, 140);
     const canonicalUrl = `https://www.youtube.com/watch?v=${videoId}`;
-    const existing = await db.socialPost.findUnique({
-      where: { url: canonicalUrl },
+    const existing = await db.eventPhotoUnlock.findFirst({
+      where: {
+        eventId: event.id,
+        method: "YOUTUBE",
+        postUrl: canonicalUrl,
+      },
       select: { id: true },
     });
     if (existing) {
@@ -61,24 +65,23 @@ export async function POST(req: Request) {
         { status: 409 },
       );
     }
-    const created = await db.socialPost.create({
+    const created = await db.eventPhotoUnlock.create({
       data: {
-        platform: "YOUTUBE",
-        url: canonicalUrl,
-        author: authorName,
-        handle: "nye-2027",
-        text: caption || "NYE 2027 Party Clip",
-        active: true,
+        eventId: event.id,
+        method: "YOUTUBE",
+        name: authorName,
+        comment: caption || "NYE 2027 Party Clip",
+        postUrl: canonicalUrl,
       },
-      select: { id: true, author: true, text: true, postedAt: true },
+      select: { id: true, name: true, comment: true, createdAt: true },
     });
     return NextResponse.json({
       video: {
         id: created.id,
         videoId,
-        caption: created.text,
-        authorName: created.author,
-        createdAt: created.postedAt.toISOString(),
+        caption: created.comment || "NYE 2027 Party Clip",
+        authorName: created.name,
+        createdAt: created.createdAt.toISOString(),
       },
     });
   }
