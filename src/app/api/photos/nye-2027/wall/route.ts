@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 
 const NYE_2027_EVENT_SLUG = "new-year-eves-party-2027-edison";
 
@@ -121,4 +122,37 @@ export async function POST(req: Request) {
       createdAt: created.createdAt.toISOString(),
     },
   });
+}
+
+export async function DELETE(req: Request) {
+  const user = await getCurrentUser();
+  if (!user || (user.role !== "ADMIN" && !can(user, "events"))) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+  const url = new URL(req.url);
+  const id = (url.searchParams.get("id") ?? "").trim();
+  const type = (url.searchParams.get("type") ?? "").trim();
+  if (!id) {
+    return NextResponse.json({ error: "Missing id." }, { status: 400 });
+  }
+
+  if (type === "youtube") {
+    await db.eventPhotoUnlock.deleteMany({
+      where: {
+        id,
+        method: "YOUTUBE",
+        event: { slug: NYE_2027_EVENT_SLUG },
+      },
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  await db.eventReview.updateMany({
+    where: {
+      id,
+      event: { slug: NYE_2027_EVENT_SLUG },
+    },
+    data: { hidden: true },
+  });
+  return NextResponse.json({ ok: true });
 }

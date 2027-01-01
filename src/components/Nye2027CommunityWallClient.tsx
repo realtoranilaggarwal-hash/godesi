@@ -21,10 +21,12 @@ export interface NyeYoutubeItem {
 
 export function Nye2027CommunityWallClient({
   isLoggedIn,
+  isAdmin,
   initialShoutouts,
   initialVideos,
 }: {
   isLoggedIn: boolean;
+  isAdmin: boolean;
   initialShoutouts: NyeShoutoutItem[];
   initialVideos: NyeYoutubeItem[];
 }) {
@@ -87,6 +89,19 @@ export function Nye2027CommunityWallClient({
       setVideoError("Network error — please try again.");
     } finally {
       setPostingVideo(false);
+    }
+  };
+
+  const handleRemove = async (type: "youtube" | "shoutout", id: string) => {
+    const res = await fetch(
+      `/api/photos/nye-2027/wall?type=${type}&id=${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    );
+    if (!res.ok) return;
+    if (type === "youtube") {
+      setVideos((prev) => prev.filter((v) => v.id !== id));
+    } else {
+      setShoutouts((prev) => prev.filter((s) => s.id !== id));
     }
   };
 
@@ -168,7 +183,18 @@ export function Nye2027CommunityWallClient({
                   <span className="font-semibold text-slate-800">
                     {v.caption || "NYE 2027 Party Clip"}
                   </span>
-                  <span className="shrink-0 text-slate-500">— {v.authorName}</span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="text-slate-500">— {v.authorName}</span>
+                    {isAdmin ? (
+                      <button
+                        type="button"
+                        onClick={() => handleRemove("youtube", v.id)}
+                        className="font-bold text-rose-600 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
               </div>
             ))
@@ -254,9 +280,20 @@ export function Nye2027CommunityWallClient({
                   <span className="text-xs font-black text-slate-900">
                     {item.authorName}
                   </span>
-                  <span className="text-xs text-amber-500">
-                    {"★".repeat(Math.max(1, Math.min(5, item.rating)))}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-amber-500">
+                      {"★".repeat(Math.max(1, Math.min(5, item.rating)))}
+                    </span>
+                    {isAdmin ? (
+                      <button
+                        type="button"
+                        onClick={() => handleRemove("shoutout", item.id)}
+                        className="text-[11px] font-bold text-rose-600 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
                   {item.comment}

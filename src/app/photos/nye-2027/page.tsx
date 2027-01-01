@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { getDriveFolderPhotos } from "@/lib/googleDrivePhotos";
 import {
   GODESI_GOOGLE_REVIEW_URL,
@@ -132,6 +133,7 @@ export default async function Nye2027PhotosPage() {
 
       <Nye2027CommunityWallClient
         isLoggedIn={Boolean(user)}
+        isAdmin={Boolean(user && (user.role === "ADMIN" || can(user, "events")))}
         initialShoutouts={initialShoutouts}
         initialVideos={initialVideos}
       />
