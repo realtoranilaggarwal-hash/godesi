@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { getDriveFolderPhotos } from "@/lib/googleDrivePhotos";
 import {
@@ -7,6 +8,7 @@ import {
   NYE_2027_DRIVE_FOLDER_ID,
   NYE_2027_GUEST_ALBUM_URL,
   NYE_2027_PIXIESET_URL,
+  NYE_2027_REVIEW_COOKIE,
   NYE_2028_COUPON_CODE,
   NYE_2028_REVIEW_DISCOUNT_DOLLARS,
   nye2028CurrentPrices,
@@ -27,6 +29,9 @@ export default async function Nye2027PhotosPage() {
     getCurrentUser(),
     getDriveFolderPhotos(NYE_2027_DRIVE_FOLDER_ID),
   ]);
+  const hasUnlocked =
+    Boolean(user) &&
+    cookies().get(NYE_2027_REVIEW_COOKIE)?.value === user?.id;
   const pricing = nye2028CurrentPrices();
 
   return (
@@ -69,22 +74,12 @@ export default async function Nye2027PhotosPage() {
 
       <Nye2027PhotoGateClient
         totalPhotoCount={photos.length}
-        photos={
-          user
-            ? photos
-            : photos.slice(0, 12).map((p) => ({
-                id: p.id,
-                name: "",
-                thumbUrl: p.thumbUrl,
-                fullUrl: "",
-                downloadUrl: "",
-              }))
-        }
+        initialPhotos={hasUnlocked ? photos : []}
+        initialUnlocked={hasUnlocked}
         isLoggedIn={Boolean(user)}
-        userId={user?.id ?? null}
         userName={user?.name ?? null}
         reviewUrl={GODESI_GOOGLE_REVIEW_URL}
-        pixiesetUrl={user ? NYE_2027_PIXIESET_URL : ""}
+        initialPixiesetUrl={hasUnlocked ? NYE_2027_PIXIESET_URL : ""}
         couponCode={NYE_2028_COUPON_CODE}
       />
 

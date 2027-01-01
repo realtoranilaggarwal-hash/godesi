@@ -1,4 +1,5 @@
 export const NYE_2027_DRIVE_FOLDER_ID = "1dIugtFqSK5PiTUjF9mJWUZuyQHjmguUV";
+export const NYE_2027_REVIEW_COOKIE = "godesi_nye2027_review_ok";
 export const NYE_2027_PIXIESET_URL =
   "https://dsphotography709.pixieset.com/grandnewyearsparty2027/";
 export const NYE_2027_GUEST_ALBUM_URL =

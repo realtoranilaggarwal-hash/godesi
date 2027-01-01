@@ -1,76 +1,78 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import type { DrivePhoto } from "@/lib/googleDrivePhotos";
 
+const PLACEHOLDER_TILES = Array.from({ length: 12 }, (_, idx) => idx);
+
 export function Nye2027PhotoGateClient({
   totalPhotoCount,
-  photos,
+  initialPhotos,
+  initialUnlocked,
   isLoggedIn,
-  userId,
   userName,
   reviewUrl,
-  pixiesetUrl,
+  initialPixiesetUrl,
   couponCode,
 }: {
   totalPhotoCount: number;
-  photos: DrivePhoto[];
+  initialPhotos: DrivePhoto[];
+  initialUnlocked: boolean;
   isLoggedIn: boolean;
-  userId: string | null;
   userName: string | null;
   reviewUrl: string;
-  pixiesetUrl: string;
+  initialPixiesetUrl: string;
   couponCode: string;
 }) {
-  const storageKey = userId ? `godesi_nye2027_review_unlocked_${userId}` : "";
-  const [unlocked, setUnlocked] = useState(false);
+  const [photos, setPhotos] = useState<DrivePhoto[]>(initialPhotos);
+  const [pixiesetUrl, setPixiesetUrl] = useState(initialPixiesetUrl);
+  const [unlocked, setUnlocked] = useState(initialUnlocked);
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockError, setUnlockError] = useState<string | null>(null);
   const [clickedReview, setClickedReview] = useState(false);
   const [visibleCount, setVisibleCount] = useState(48);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (!storageKey) return;
+  const handleConfirmReview = async () => {
+    setUnlocking(true);
+    setUnlockError(null);
     try {
-      if (window.localStorage.getItem(storageKey) === "1") {
-        setUnlocked(true);
+      const res = await fetch("/api/photos/nye-2027", { method: "POST" });
+      if (!res.ok) {
+        setUnlockError("Could not unlock gallery — please refresh and try again.");
+        return;
       }
+      const data = (await res.json()) as {
+        photos?: DrivePhoto[];
+        pixiesetUrl?: string;
+      };
+      setPhotos(Array.isArray(data.photos) ? data.photos : []);
+      if (data.pixiesetUrl) setPixiesetUrl(data.pixiesetUrl);
+      setUnlocked(true);
     } catch {
-      // Ignore storage access errors in private browsing modes.
-    }
-  }, [storageKey]);
-
-  const handleConfirmReview = () => {
-    setUnlocked(true);
-    if (storageKey) {
-      try {
-        window.localStorage.setItem(storageKey, "1");
-      } catch {
-        // Ignore storage errors.
-      }
+      setUnlockError("Network error while unlocking gallery. Please try again.");
+    } finally {
+      setUnlocking(false);
     }
   };
 
-  const teaserPhotos = photos.slice(0, 12);
   const visiblePhotos = photos.slice(0, visibleCount);
   const activePhoto = lightboxIndex !== null ? photos[lightboxIndex] ?? null : null;
 
   if (!isLoggedIn || !unlocked) {
     return (
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-          {teaserPhotos.map((photo) => (
+      <div className="relative min-h-[460px] overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 p-4 shadow-sm sm:p-6">
+        <div
+          aria-hidden="true"
+          className="grid grid-cols-2 gap-3 opacity-45 sm:grid-cols-3 md:grid-cols-4"
+        >
+          {PLACEHOLDER_TILES.map((idx) => (
             <div
-              key={photo.id}
-              className="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-200"
+              key={idx}
+              className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-900/90 via-purple-900/80 to-amber-700/60"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.thumbUrl}
-                alt="Locked NYE 2027 party photo preview"
-                loading="lazy"
-                className="h-full w-full scale-110 select-none object-cover blur-md brightness-75 pointer-events-none"
-              />
+              <span className="text-3xl opacity-45">📸</span>
             </div>
           ))}
         </div>
@@ -119,18 +121,23 @@ export function Nye2027PhotoGateClient({
                 </a>
                 <button
                   type="button"
-                  disabled={!clickedReview}
+                  disabled={!clickedReview || unlocking}
                   onClick={handleConfirmReview}
                   className={`block w-full rounded-xl px-5 py-3 text-sm font-black transition ${
-                    clickedReview
+                    clickedReview && !unlocking
                       ? "bg-emerald-600 text-white shadow hover:bg-emerald-700"
                       : "cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400"
                   }`}
                 >
-                  {clickedReview
-                    ? `✅ Step 2: I Submitted My Google Review — Unlock All ${photos.length} Photos`
-                    : "Step 2: Click Step 1 above first to unlock downloads"}
+                  {unlocking
+                    ? "Unlocking gallery..."
+                    : clickedReview
+                      ? `✅ Step 2: I Submitted My Google Review — Unlock All ${totalPhotoCount} Photos`
+                      : "Step 2: Click Step 1 above first to unlock downloads"}
                 </button>
+                {unlockError ? (
+                  <p className="text-xs font-semibold text-rose-600">{unlockError}</p>
+                ) : null}
                 <p className="text-xs text-slate-500">
                   Bonus: Use code <strong className="font-mono text-indigo-700">{couponCode}</strong> for{" "}
                   <strong>$5 OFF</strong> Early-Bird NYE 2028 tickets!
@@ -157,14 +164,16 @@ export function Nye2027PhotoGateClient({
             </strong>
           </p>
         </div>
-        <a
-          href={pixiesetUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
-        >
-          Open Full Pixieset Gallery ↗
-        </a>
+        {pixiesetUrl ? (
+          <a
+            href={pixiesetUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+          >
+            Open Full Pixieset Gallery ↗
+          </a>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
@@ -217,18 +226,18 @@ export function Nye2027PhotoGateClient({
 
       {activePhoto && lightboxIndex !== null ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/90 p-3 sm:p-4"
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative max-h-[92vh] w-full max-w-4xl space-y-3"
+            className="relative flex max-h-[94dvh] w-full max-w-4xl flex-col gap-2.5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between text-white">
-              <span className="text-xs font-semibold text-slate-300">
+            <div className="flex shrink-0 items-center justify-between gap-2 text-white">
+              <span className="truncate text-xs font-semibold text-slate-300">
                 Photo {lightboxIndex + 1} of {photos.length} · {activePhoto.name}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <a
                   href={activePhoto.downloadUrl}
                   target="_blank"
@@ -246,13 +255,15 @@ export function Nye2027PhotoGateClient({
                 </button>
               </div>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={activePhoto.fullUrl}
-              alt={activePhoto.name}
-              className="mx-auto max-h-[78vh] w-auto rounded-2xl object-contain"
-            />
-            <div className="flex justify-between">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activePhoto.fullUrl}
+                alt={activePhoto.name}
+                className="max-h-full max-w-full rounded-2xl object-contain"
+              />
+            </div>
+            <div className="flex shrink-0 justify-between">
               <button
                 type="button"
                 disabled={lightboxIndex === 0}
