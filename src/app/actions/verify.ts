@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { invalidateDirectory } from "@/lib/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -58,6 +59,14 @@ export async function verifyEmailOtpAction(
 
   revalidatePath("/dashboard");
   invalidateDirectory();
-  // New members land on the step-by-step guide, not the busy home page.
-  redirect("/start?verified=1");
+  const afterVerify = cookies().get("godesi_after_verify")?.value;
+  if (afterVerify) {
+    cookies().delete("godesi_after_verify");
+  }
+  const safeRedirect =
+    afterVerify && afterVerify.startsWith("/") && !afterVerify.startsWith("//")
+      ? afterVerify
+      : "/start?verified=1";
+  // New members land on their requested destination (e.g. photo gallery) or the onboarding guide.
+  redirect(safeRedirect);
 }
