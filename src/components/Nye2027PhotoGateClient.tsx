@@ -14,7 +14,6 @@ export function Nye2027PhotoGateClient({
   userName,
   reviewUrl,
   initialPixiesetUrl,
-  couponCode,
 }: {
   totalPhotoCount: number;
   initialPhotos: DrivePhoto[];
@@ -23,7 +22,6 @@ export function Nye2027PhotoGateClient({
   userName: string | null;
   reviewUrl: string;
   initialPixiesetUrl: string;
-  couponCode: string;
 }) {
   const [photos, setPhotos] = useState<DrivePhoto[]>(initialPhotos);
   const [pixiesetUrl, setPixiesetUrl] = useState(initialPixiesetUrl);
@@ -90,7 +88,7 @@ export function Nye2027PhotoGateClient({
             <p className="mt-2 text-sm text-slate-600">
               {!isLoggedIn
                 ? "These official NYE 2027 party photos by DS Photography are private for our guests. Log in (or join free) on GoDesi.com and leave a quick Google Review to view & download all photos."
-                : "Please leave a quick Google Review about last night's Grand New Year's Eve Party 2027 — it helps our community grow and unlocks full-resolution viewing & downloads plus a $5 discount code for NYE 2028!"}
+                : "Please leave a quick Google Review about our Grand New Year's Eve Party 2027 — it helps our community grow and immediately unlocks full-resolution viewing & downloads of all photos!"}
             </p>
 
             {!isLoggedIn ? (
@@ -138,10 +136,6 @@ export function Nye2027PhotoGateClient({
                 {unlockError ? (
                   <p className="text-xs font-semibold text-rose-600">{unlockError}</p>
                 ) : null}
-                <p className="text-xs text-slate-500">
-                  Bonus: Use code <strong className="font-mono text-indigo-700">{couponCode}</strong> for{" "}
-                  <strong>$5 OFF</strong> Early-Bird NYE 2028 tickets!
-                </p>
               </div>
             )}
           </div>
@@ -158,10 +152,7 @@ export function Nye2027PhotoGateClient({
             ✅ Gallery Unlocked — Thank You for Your Google Review!
           </p>
           <p className="mt-0.5 text-xs text-emerald-800">
-            Tap any photo to zoom or download full-resolution JPGs. Your NYE 2028 $5 discount code:{" "}
-            <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-indigo-700">
-              {couponCode}
-            </strong>
+            Tap any photo to zoom or download full-resolution JPGs directly to your phone or computer.
           </p>
         </div>
         {pixiesetUrl ? (
