@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { getDriveFolderPhotos } from "@/lib/googleDrivePhotos";
 import {
   GODESI_GOOGLE_REVIEW_URL,
@@ -11,6 +13,11 @@ import {
   NYE_2027_REVIEW_COOKIE,
 } from "@/lib/nye2028";
 import { Nye2027PhotoGateClient } from "@/components/Nye2027PhotoGateClient";
+import {
+  Nye2027CommunityWallClient,
+  type NyeShoutoutItem,
+  type NyeYoutubeItem,
+} from "@/components/Nye2027CommunityWallClient";
 import { Card } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -22,13 +29,66 @@ export const metadata: Metadata = {
 };
 
 export default async function Nye2027PhotosPage() {
-  const [user, photos] = await Promise.all([
+  const [user, photos, reviewRows, youtubeRows] = await Promise.all([
     getCurrentUser(),
     getDriveFolderPhotos(NYE_2027_DRIVE_FOLDER_ID),
+    db.eventReview.findMany({
+      where: {
+        hidden: false,
+        event: { slug: "new-year-eves-party-2027-edison" },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 40,
+      select: {
+        id: true,
+        authorName: true,
+        comment: true,
+        rating: true,
+        source: true,
+        createdAt: true,
+      },
+    }),
+    db.eventPhotoUnlock.findMany({
+      where: {
+        method: "YOUTUBE",
+        event: { slug: "new-year-eves-party-2027-edison" },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 24,
+      select: {
+        id: true,
+        postUrl: true,
+        name: true,
+        comment: true,
+        createdAt: true,
+      },
+    }),
   ]);
   const hasUnlocked =
     Boolean(user) &&
     cookies().get(NYE_2027_REVIEW_COOKIE)?.value === user?.id;
+
+  const initialVideos: NyeYoutubeItem[] = [];
+  for (const row of youtubeRows) {
+    const m = (row.postUrl ?? "").match(/(?:v=|shorts\/|live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (m) {
+      initialVideos.push({
+        id: row.id,
+        videoId: m[1],
+        caption: row.comment || "NYE 2027 Party Clip",
+        authorName: row.name,
+        createdAt: row.createdAt.toISOString(),
+      });
+    }
+  }
+  const initialShoutouts: NyeShoutoutItem[] = reviewRows.map((row) => ({
+    id: row.id,
+    authorName: row.authorName,
+    comment: row.comment,
+    rating: row.rating,
+    removable: row.source === "SHOUTOUT",
+    createdAt: row.createdAt.toISOString(),
+  }));
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -71,6 +131,13 @@ export default async function Nye2027PhotosPage() {
         userName={user?.name ?? null}
         reviewUrl={GODESI_GOOGLE_REVIEW_URL}
         initialPixiesetUrl={hasUnlocked ? NYE_2027_PIXIESET_URL : ""}
+      />
+
+      <Nye2027CommunityWallClient
+        isLoggedIn={Boolean(user)}
+        isAdmin={Boolean(user && (user.role === "ADMIN" || can(user, "events")))}
+        initialShoutouts={initialShoutouts}
+        initialVideos={initialVideos}
       />
 
       <Card className="border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-amber-50 p-5">
