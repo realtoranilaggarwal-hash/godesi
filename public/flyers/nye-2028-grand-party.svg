@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1120" width="800" height="1120">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#09071a"/>
+      <stop offset="50%" stop-color="#1b1042"/>
+      <stop offset="100%" stop-color="#2c0c3c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fef08a"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.04"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="1120" fill="url(#bg)"/>
+  <rect x="24" y="24" width="752" height="1072" rx="28" fill="none" stroke="url(#gold)" stroke-width="3" stroke-opacity="0.8"/>
+  <rect x="38" y="38" width="724" height="1044" rx="22" fill="none" stroke="#f59e0b" stroke-width="1" stroke-opacity="0.35"/>
+
+  <!-- Subtle festive sparkles -->
+  <circle cx="95" cy="95" r="4" fill="#fde68a" opacity="0.7"/>
+  <circle cx="705" cy="110" r="5" fill="#f472b6" opacity="0.65"/>
+  <circle cx="145" cy="180" r="3" fill="#38bdf8" opacity="0.6"/>
+  <circle cx="660" cy="175" r="3.5" fill="#fde68a" opacity="0.8"/>
+
+  <!-- Top pill -->
+  <rect x="190" y="68" width="420" height="38" rx="19" fill="#f59e0b" fill-opacity="0.2" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="400" y="93" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="800" fill="#fde68a" letter-spacing="2.5">GODESi.COM &amp; NEWYEAREVESPARTY.COM</text>
+
+  <!-- Main Headline -->
+  <text x="400" y="168" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="38" font-weight="900" fill="#ffffff" letter-spacing="2">ALL-INCLUSIVE GRAND</text>
+  <text x="400" y="238" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="64" font-weight="900" fill="url(#gold)" letter-spacing="1">NEW YEAR&apos;S EVE</text>
+  <text x="400" y="314" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="76" font-weight="900" fill="#f472b6" letter-spacing="3">PARTY 2028</text>
+
+  <!-- Venue & Date -->
+  <rect x="80" y="346" width="640" height="92" rx="18" fill="url(#card)" stroke="#fbbf24" stroke-opacity="0.45"/>
+  <text x="400" y="382" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="800" fill="#fde68a">ROYAL ALBERT&apos;S PALACE — BIG BALL ROOM</text>
+  <text x="400" y="416" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="600" fill="#e2e8f0">Friday, Dec 31, 2027 · 8:00 PM – 1:00 AM · 1050 King Georges Post Rd, Fords, NJ</text>
+
+  <!-- Early-Bird Banquet Cost Banner -->
+  <text x="400" y="484" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="21" font-weight="900" fill="#34d399" letter-spacing="1.5">STARTING LAUNCH PRICES (JAN 1, 2027)</text>
+  <text x="400" y="512" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="600" fill="#cbd5e1">Prices start at banquet cost &amp; increase weekly through Dec 31, 2027 — check site for today&apos;s rate!</text>
+
+  <!-- 3 Price Cards -->
+  <rect x="76" y="538" width="204" height="168" rx="20" fill="url(#card)" stroke="#fbbf24" stroke-width="2"/>
+  <text x="178" y="576" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="19" font-weight="800" fill="#e2e8f0">ADULT (18+)</text>
+  <text x="178" y="638" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="50" font-weight="900" fill="url(#gold)">from $80</text>
+  <text x="178" y="674" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#34d399">$5 OFF w/ Review Code</text>
+
+  <rect x="298" y="538" width="204" height="168" rx="20" fill="url(#card)" stroke="#f472b6" stroke-width="2"/>
+  <text x="400" y="576" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="19" font-weight="800" fill="#e2e8f0">COUPLE (2)</text>
+  <text x="400" y="638" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="48" font-weight="900" fill="url(#gold)">from $150</text>
+  <text x="400" y="674" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#34d399">$5 OFF w/ Review Code</text>
+
+  <rect x="520" y="538" width="204" height="168" rx="20" fill="url(#card)" stroke="#38bdf8" stroke-width="2"/>
+  <text x="622" y="576" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="19" font-weight="800" fill="#e2e8f0">KIDS (0–12)</text>
+  <text x="622" y="638" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="50" font-weight="900" fill="url(#gold)">from $50</text>
+  <text x="622" y="674" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#34d399">$5 OFF w/ Review Code</text>
+
+  <!-- Coupon Box -->
+  <rect x="96" y="732" width="608" height="84" rx="18" fill="#f59e0b" fill-opacity="0.18" stroke="#fbbf24" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="400" y="766" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="900" fill="#fde68a">⭐ LEAVE A GOOGLE REVIEW &amp; GET $5 OFF!</text>
+  <text x="400" y="798" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="800" fill="#ffffff">USE PROMO CODE:  REALTORANIL</text>
+
+  <!-- Highlights -->
+  <text x="400" y="862" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="700" fill="#f1f5f9">35 Food Items · Live Food Stations · Premium Open Bar Till Midnight</text>
+  <text x="400" y="892" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="700" fill="#f1f5f9">Live DJ &amp; Dance Floor · Midnight Champagne Toast · Free Valet Parking</text>
+
+  <!-- Footer / Anil Services -->
+  <rect x="64" y="924" width="672" height="136" rx="18" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.18"/>
+  <text x="400" y="958" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="900" fill="#fde68a">BOOK EARLY: GODESI.COM  ·  NEWYEAREVESPARTY.COM</text>
+  <text x="400" y="990" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#ffffff">Hosted by Anil Aggarwal — Broker Manager, Realtor® &amp; Notary Public</text>
+  <text x="400" y="1016" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">Real Estate · Life Insurance · Mortgages · Business &amp; Real Estate Marketing · Notary</text>
+  <text x="400" y="1044" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="800" fill="#34d399">Call / Text: 732-983-7958  ·  godesibiz@gmail.com</text>
+</svg>

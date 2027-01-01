@@ -2075,6 +2075,48 @@ export default async function EventPage({
           </Card>
         ) : null}
 
+        {isNye2027(event.slug) ? (
+          <Card className="border-amber-300 bg-gradient-to-r from-amber-50 via-rose-50 to-indigo-50">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-black uppercase tracking-wider text-amber-800">
+                  Live Shared Photo Album
+                </p>
+                <h2 className="mt-0.5 text-lg font-black text-slate-900">
+                  📸 NYE 2027 Party Photos &amp; Live Show on Facebook.com
+                </h2>
+                <p className="mt-1 text-sm text-slate-700">
+                  See pictures from tonight&apos;s Grand New Year&apos;s Eve Party, upload your own photos &amp; videos to our shared Google Photos album, and catch the <strong>Live Show on Facebook.com</strong>!
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/photos/nye-2027"
+                  className="shrink-0 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-indigo-700"
+                >
+                  📸 Unlock Official 379 Photos →
+                </Link>
+                <a
+                  href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-700 shadow-sm hover:bg-indigo-50"
+                >
+                  📱 Upload Phone Shots ↗
+                </a>
+                <a
+                  href="https://www.facebook.com/godesicom/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-700 shadow-sm hover:bg-indigo-50"
+                >
+                  📺 Live Show on Facebook ↗
+                </a>
+              </div>
+            </div>
+          </Card>
+        ) : null}
+
         {isNye2027(event.slug) ? <NyeRaffleAndGifts /> : null}
 
         {isNye2027(event.slug) ? (

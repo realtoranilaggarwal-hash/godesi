@@ -207,11 +207,20 @@ export async function signupAction(
     // Promo coins wait for a verified email, so fake addresses earn nothing.
     if (!emailEnabled()) await payPendingPromoCode(user.id);
 
+    const nextPath = safeNext(formData.get("next"));
     if (emailEnabled()) {
       await issueEmailOtp(email);
+      if (nextPath) {
+        cookies().set("godesi_after_verify", nextPath, {
+          path: "/",
+          maxAge: 1800,
+          httpOnly: true,
+          sameSite: "lax",
+        });
+      }
       target = "/verify-email";
     } else {
-      target = safeNext(formData.get("next")) ?? "/start";
+      target = nextPath ?? "/start";
     }
   } catch (error) {
     return fieldError(error);
