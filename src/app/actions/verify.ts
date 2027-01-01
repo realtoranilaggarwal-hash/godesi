@@ -63,10 +63,22 @@ export async function verifyEmailOtpAction(
   if (afterVerify) {
     cookies().delete("godesi_after_verify");
   }
-  const safeRedirect =
-    afterVerify && afterVerify.startsWith("/") && !afterVerify.startsWith("//")
-      ? afterVerify
-      : "/start?verified=1";
+  let safeRedirect = "/start?verified=1";
+  if (
+    afterVerify &&
+    afterVerify.startsWith("/") &&
+    !afterVerify.startsWith("//") &&
+    !afterVerify.includes("\\")
+  ) {
+    try {
+      const parsed = new URL(afterVerify, "https://godesi.com");
+      if (parsed.origin === "https://godesi.com") {
+        safeRedirect = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+      }
+    } catch {
+      // Fall back to default onboarding redirect on malformed URL.
+    }
+  }
   // New members land on their requested destination (e.g. photo gallery) or the onboarding guide.
   redirect(safeRedirect);
 }
