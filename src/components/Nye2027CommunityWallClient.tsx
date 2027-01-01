@@ -8,6 +8,7 @@ export interface NyeShoutoutItem {
   authorName: string;
   comment: string;
   rating: number;
+  removable?: boolean;
   createdAt: string;
 }
 
@@ -58,7 +59,7 @@ export function Nye2027CommunityWallClient({
         setShoutoutError(data.error || "Could not post your message.");
         return;
       }
-      setShoutouts((prev) => [data.shoutout!, ...prev]);
+      setShoutouts((prev) => [{ ...data.shoutout!, removable: true }, ...prev]);
       setMessage("");
     } catch {
       setShoutoutError("Network error — please try again.");
@@ -179,17 +180,19 @@ export function Nye2027CommunityWallClient({
                     className="h-full w-full"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs">
-                  <span className="font-semibold text-slate-800">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs">
+                  <span className="min-w-0 flex-1 break-words font-semibold text-slate-800">
                     {v.caption || "NYE 2027 Party Clip"}
                   </span>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-slate-500">— {v.authorName}</span>
+                  <div className="flex min-w-0 max-w-full shrink-0 items-center gap-2">
+                    <span className="max-w-[140px] truncate text-slate-500">
+                      — {v.authorName}
+                    </span>
                     {isAdmin ? (
                       <button
                         type="button"
                         onClick={() => handleRemove("youtube", v.id)}
-                        className="font-bold text-rose-600 hover:underline"
+                        className="shrink-0 font-bold text-rose-600 hover:underline"
                       >
                         Remove
                       </button>
@@ -284,7 +287,7 @@ export function Nye2027CommunityWallClient({
                     <span className="text-xs text-amber-500">
                       {"★".repeat(Math.max(1, Math.min(5, item.rating)))}
                     </span>
-                    {isAdmin ? (
+                    {isAdmin && item.removable ? (
                       <button
                         type="button"
                         onClick={() => handleRemove("shoutout", item.id)}

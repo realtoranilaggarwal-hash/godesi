@@ -44,6 +44,7 @@ export default async function Nye2027PhotosPage() {
         authorName: true,
         comment: true,
         rating: true,
+        source: true,
         createdAt: true,
       },
     }),
@@ -85,6 +86,7 @@ export default async function Nye2027PhotosPage() {
     authorName: row.authorName,
     comment: row.comment,
     rating: row.rating,
+    removable: row.source === "SHOUTOUT",
     createdAt: row.createdAt.toISOString(),
   }));
 

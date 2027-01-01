@@ -150,6 +150,7 @@ export async function DELETE(req: Request) {
   await db.eventReview.updateMany({
     where: {
       id,
+      source: "SHOUTOUT",
       event: { slug: NYE_2027_EVENT_SLUG },
     },
     data: { hidden: true },
