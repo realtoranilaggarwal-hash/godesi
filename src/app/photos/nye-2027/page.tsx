@@ -8,6 +8,7 @@ import {
   getDriveFolderPhotos,
   getDrivePhotoToken,
 } from "@/lib/googleDrivePhotos";
+import { getNye2027PhotoStats } from "@/lib/nye2027PhotoState";
 import {
   GODESI_GOOGLE_REVIEW_URL,
   NYE_2027_DRIVE_FOLDER_ID,
@@ -34,9 +35,10 @@ export const metadata: Metadata = {
 };
 
 export default async function Nye2027PhotosPage() {
-  const [user, photos, reviewRows, youtubeRows] = await Promise.all([
-    getCurrentUser(),
+  const user = await getCurrentUser();
+  const [photos, photoStats, reviewRows, youtubeRows] = await Promise.all([
     getDriveFolderPhotos(NYE_2027_DRIVE_FOLDER_ID),
+    getNye2027PhotoStats(user?.id ?? null),
     db.eventReview.findMany({
       where: {
         hidden: false,
@@ -95,6 +97,24 @@ export default async function Nye2027PhotosPage() {
     createdAt: row.createdAt.toISOString(),
   }));
 
+  const visiblePhotos = photos
+    .map((p) => {
+      const token = getDrivePhotoToken(p.id);
+      return {
+        key: token,
+        name: p.name,
+        thumbUrl: hasUnlocked
+          ? p.thumbUrl
+          : `/api/photos/nye-2027/image?t=${token}&w=500`,
+        previewUrl: `/api/photos/nye-2027/image?t=${token}`,
+        fullUrl: hasUnlocked ? p.fullUrl : "",
+        downloadUrl: hasUnlocked ? p.downloadUrl : "",
+        voteCount: photoStats.voteCounts.get(token) ?? 0,
+        hasVoted: photoStats.votedKeys.has(token),
+      };
+    })
+    .filter((p) => !photoStats.hiddenKeys.has(p.key));
+
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <section className="rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950 p-6 text-white shadow-lg sm:p-8">
@@ -139,23 +159,12 @@ export default async function Nye2027PhotosPage() {
       </section>
 
       <Nye2027PhotoGateClient
-        totalPhotoCount={photos.length}
-        initialPhotos={photos.map((p) => {
-          const token = getDrivePhotoToken(p.id);
-          return {
-            key: token,
-            name: p.name,
-            thumbUrl: hasUnlocked
-              ? p.thumbUrl
-              : `/api/photos/nye-2027/image?t=${token}&w=500`,
-            previewUrl: `/api/photos/nye-2027/image?t=${token}`,
-            fullUrl: hasUnlocked ? p.fullUrl : "",
-            downloadUrl: hasUnlocked ? p.downloadUrl : "",
-          };
-        })}
+        totalPhotoCount={visiblePhotos.length}
+        initialPhotos={visiblePhotos}
         initialUnlocked={hasUnlocked}
         isLoggedIn={Boolean(user)}
         userName={user?.name ?? null}
+        userEmail={user?.email ?? null}
         reviewUrl={GODESI_GOOGLE_REVIEW_URL}
         initialPixiesetUrl={hasUnlocked ? NYE_2027_PIXIESET_URL : ""}
       />
