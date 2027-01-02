@@ -10,6 +10,7 @@ import {
 } from "@/lib/googleDrivePhotos";
 import { getNye2027PhotoStats } from "@/lib/nye2027PhotoState";
 import {
+  GODESI_FACEBOOK_GROUP_URL,
   GODESI_GOOGLE_REVIEW_URL,
   NYE_2027_DRIVE_FOLDER_ID,
   NYE_2027_GUEST_ALBUM_URL,
@@ -168,6 +169,14 @@ export default async function Nye2027PhotosPage() {
           >
             📺 Watch Live Show on Facebook ↗
           </a>
+          <a
+            href={GODESI_FACEBOOK_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl border border-sky-300/40 bg-sky-500/20 px-4 py-2 text-xs font-bold text-sky-100 hover:bg-sky-500/30"
+          >
+            👥 Join Our Facebook Group (Updates) ↗
+          </a>
           <Link
             href="/blog/thank-you-nye-2027-ds-photography-md-events-sponsors"
             className="rounded-xl border border-amber-300/50 bg-amber-400/15 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/25"
@@ -215,6 +224,14 @@ export default async function Nye2027PhotosPage() {
               className="rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-50"
             >
               💬 Write Event Feedback ↓
+            </a>
+            <a
+              href={GODESI_FACEBOOK_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-100"
+            >
+              👥 Join Facebook Group ↗
             </a>
           </div>
         </div>

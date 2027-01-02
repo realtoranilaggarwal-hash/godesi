@@ -12,6 +12,8 @@ export const GODESI_MARKETING_YOUTUBE_PLAYLIST_URL =
   "https://youtube.com/playlist?list=PLLLlLYMtgk8Y&si=u6J30Qbi8cRko54t";
 export const GODESI_GOOGLE_REVIEW_URL =
   "https://g.page/r/CfMWuHqC-2KdEAE/review";
+export const GODESI_FACEBOOK_GROUP_URL =
+  "https://www.facebook.com/share/g/1BJ6UunmQt/?mibextid=wwXIfr";
 
 export const NYE_2028_COUPON_CODE = "REALTORANIL";
 export const NYE_2028_REVIEW_DISCOUNT_DOLLARS = 5;

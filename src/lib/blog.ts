@@ -105,6 +105,7 @@ Relive the Night — Photos, Live Replay & Community Videos:
 - Watch the full YouTube Live Show replay: https://www.youtube.com/live/dtyIfXkWEZ8?is=ZwHik82jejhfooKp
 - Add your own YouTube clips & Shorts to our collaborative playlist: https://www.youtube.com/playlist?list=PLEkVYwxbudfA&jct=Jjj8NavxypEBIDWnhmRr-w
 - Upload your phone pictures (attendees only) to our shared Google Photos album: https://photos.app.goo.gl/VZHHn6JxF3TncsZe9
+- Join our Facebook Group for ongoing party updates, photos & community events: https://www.facebook.com/share/g/1BJ6UunmQt/?mibextid=wwXIfr
 
 How You Can Support Us:
 

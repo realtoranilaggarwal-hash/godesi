@@ -262,6 +262,14 @@ export default async function HomePage() {
                 >
                   📺 Live Show on Facebook ↗
                 </a>
+                <a
+                  href="https://www.facebook.com/share/g/1BJ6UunmQt/?mibextid=wwXIfr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap rounded-lg border border-sky-300/40 bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-100 transition hover:bg-sky-500/30"
+                >
+                  👥 Join Facebook Group ↗
+                </a>
               </div>
             </div>
 
