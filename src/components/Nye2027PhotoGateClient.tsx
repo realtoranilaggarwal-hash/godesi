@@ -3,6 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { DrivePhoto } from "@/lib/googleDrivePhotos";
+import {
+  GODESI_MARKETING_YOUTUBE_PLAYLIST_ID,
+  GODESI_MARKETING_YOUTUBE_PLAYLIST_URL,
+} from "@/lib/nye2028";
 
 export interface GalleryPhotoItem {
   key: string;
@@ -601,6 +605,42 @@ export function Nye2027PhotoGateClient({
             ) : null}
           </div>
         </form>
+
+        <div className="mt-5 rounded-2xl border border-indigo-200/80 bg-white/90 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-black uppercase tracking-wider text-rose-600">
+                🎬 GoDesi.com Event Marketing Videos · NYE 2028 &amp; Partner Showcase
+              </p>
+              <h3 className="mt-0.5 text-base font-black text-slate-950">
+                See How GoDesi.com Markets Events Organically — AI Videos + Human Touch &amp; High Tech
+              </h3>
+              <p className="mt-1 text-xs text-slate-600">
+                In business or hosting an upcoming event? Watch how GoDesi.com drives 900+ organic paid attendees with AI-powered promo videos, local community reach, and real human touch — partner or sponsor with us for NYE 2028 and upcoming events!
+              </p>
+            </div>
+            <a
+              href={GODESI_MARKETING_YOUTUBE_PLAYLIST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-black text-white shadow hover:bg-rose-700"
+            >
+              🎬 Watch Marketing Playlist on YouTube ↗
+            </a>
+          </div>
+          <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-black">
+            <div className="aspect-video w-full">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/videoseries?list=${GODESI_MARKETING_YOUTUBE_PLAYLIST_ID}`}
+                title="GoDesi.com Event Marketing Videos — AI Videos, Human Touch & High Tech"
+                className="h-full w-full"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        </div>
       </section>
 
       {activePhoto && lightboxIndex !== null ? (

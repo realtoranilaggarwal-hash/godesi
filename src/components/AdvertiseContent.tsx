@@ -211,6 +211,12 @@ export async function AdvertiseContent({
         heading="Advertising on GoDesi — videos"
       />
 
+      <PlaylistGallery
+        url={GODESI_PLAYLISTS.eventMarketing}
+        owner="GoDesi"
+        heading="See How GoDesi Markets Events Organically (AI Videos + Human Touch & High Tech)"
+      />
+
       <section
         id="book"
         className="grid scroll-mt-24 gap-4 sm:grid-cols-2 lg:grid-cols-3"
