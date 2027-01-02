@@ -148,7 +148,7 @@ export default async function Nye2027PhotosPage() {
             📱 Upload Your Own Phone Shots (Guest Album) ↗
           </a>
           <a
-            href="https://www.facebook.com/godesicom/"
+            href="https://fb.me/29M06ISYtrvTK9w"
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20"
