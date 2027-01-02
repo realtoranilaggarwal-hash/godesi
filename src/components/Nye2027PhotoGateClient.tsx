@@ -40,8 +40,8 @@ async function downloadWatermarkedJpg(previewUrl: string, fileName: string) {
 
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-    // Repeating diagonal GoDesi.com watermark across the full photo so it cannot be cropped out.
-    const diagFontSize = Math.max(26, Math.round(canvas.width * 0.055));
+    // Single clean diagonal GoDesi.com watermark across the center of the photo.
+    const diagFontSize = Math.max(42, Math.round(canvas.width * 0.11));
     const label = "GoDesi.com";
     ctx.save();
     ctx.translate(canvas.width / 2, canvas.height / 2);
@@ -49,18 +49,11 @@ async function downloadWatermarkedJpg(previewUrl: string, fileName: string) {
     ctx.font = `900 ${diagFontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const stepX = Math.round(diagFontSize * 7.2);
-    const stepY = Math.round(diagFontSize * 3.4);
-    const span = Math.max(canvas.width, canvas.height) * 1.4;
-    for (let y = -span; y <= span; y += stepY) {
-      for (let x = -span; x <= span; x += stepX) {
-        ctx.lineWidth = Math.max(2, Math.round(diagFontSize * 0.07));
-        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
-        ctx.strokeText(label, x, y);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
-        ctx.fillText(label, x, y);
-      }
-    }
+    ctx.lineWidth = Math.max(3, Math.round(diagFontSize * 0.06));
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
+    ctx.strokeText(label, 0, 0);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.fillText(label, 0, 0);
     ctx.restore();
 
     // Bold center-bottom banner reinforcing review-to-unlock clean high-res.
@@ -447,14 +440,9 @@ export function Nye2027PhotoGateClient({
               />
               {!unlocked ? (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-                  <div className="flex -rotate-[28deg] flex-col items-center gap-4 opacity-55 select-none">
-                    <span className="whitespace-nowrap text-lg font-black tracking-wider text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-                      GoDesi.com · GoDesi.com
-                    </span>
-                    <span className="whitespace-nowrap text-lg font-black tracking-wider text-amber-200 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-                      GoDesi.com · GoDesi.com
-                    </span>
-                  </div>
+                  <span className="-rotate-[28deg] whitespace-nowrap text-xl font-black tracking-wider text-white/60 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] select-none sm:text-2xl">
+                    GoDesi.com
+                  </span>
                 </div>
               ) : null}
             </button>
@@ -730,17 +718,9 @@ export function Nye2027PhotoGateClient({
               />
               {!unlocked ? (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-                  <div className="flex -rotate-[28deg] flex-col items-center gap-8 opacity-55 select-none">
-                    <span className="whitespace-nowrap text-3xl font-black tracking-wider text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-4xl">
-                      GoDesi.com · GoDesi.com · GoDesi.com
-                    </span>
-                    <span className="whitespace-nowrap text-3xl font-black tracking-wider text-amber-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-4xl">
-                      GoDesi.com · Review for High-Res · GoDesi.com
-                    </span>
-                    <span className="whitespace-nowrap text-3xl font-black tracking-wider text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-4xl">
-                      GoDesi.com · GoDesi.com · GoDesi.com
-                    </span>
-                  </div>
+                  <span className="-rotate-[28deg] whitespace-nowrap text-4xl font-black tracking-wider text-white/55 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] select-none sm:text-6xl">
+                    GoDesi.com
+                  </span>
                 </div>
               ) : null}
             </div>
