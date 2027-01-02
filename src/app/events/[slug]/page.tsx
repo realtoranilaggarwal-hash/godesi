@@ -2105,7 +2105,7 @@ export default async function EventPage({
                   🎬 Add &amp; Watch YouTube Videos ↗
                 </a>
                 <a
-                  href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
+                  href="https://photos.app.goo.gl/VZHHn6JxF3TncsZe9"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-700 shadow-sm hover:bg-indigo-50"

@@ -247,7 +247,7 @@ export default async function HomePage() {
                   🎬 Add &amp; Watch YouTube Videos ↗
                 </a>
                 <a
-                  href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
+                  href="https://photos.app.goo.gl/VZHHn6JxF3TncsZe9"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-3 py-1 text-xs font-bold text-white transition hover:bg-white/20"
@@ -261,6 +261,14 @@ export default async function HomePage() {
                   className="whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-3 py-1 text-xs font-bold text-white transition hover:bg-white/20"
                 >
                   📺 Live Show on Facebook ↗
+                </a>
+                <a
+                  href="https://www.facebook.com/share/g/1BJ6UunmQt/?mibextid=wwXIfr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap rounded-lg border border-sky-300/40 bg-sky-500/20 px-3 py-1 text-xs font-bold text-sky-100 transition hover:bg-sky-500/30"
+                >
+                  👥 Join Facebook Group ↗
                 </a>
               </div>
             </div>

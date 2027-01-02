@@ -64,6 +64,58 @@ export type StaticBlogPost = {
 
 export const STATIC_BLOG_POSTS: StaticBlogPost[] = [
   {
+    id: "static-thank-you-nye-2027-ds-photography-md-events-sponsors",
+    slug: "thank-you-nye-2027-ds-photography-md-events-sponsors",
+    kind: "POST",
+    title:
+      "Thank You to Our NYE 2027 Partners, Sponsors & 900+ Guests — DS Photography, M&D Events, Ahuja Perfumes, Suhag Jewelers & Meridian Oil & Gas",
+    excerpt:
+      "A heartfelt thank you to DS Photography & Videography (Shreya & Dip), M&D Events, Meridian Oil & Gas (Seshu Ganta), Suhag Jewelers, Ahuja Perfumes, Royal Albert's Palace, and 900+ guests who made our Grand New Year's Eve Party 2027 unforgettable.",
+    coverUrl: "/banners/realtor-anil-wall-1000x200.webp",
+    tags: [
+      "nye-2027",
+      "thank-you",
+      "ds-photography",
+      "md-events",
+      "meridian-oil-and-gas",
+      "suhag-jewelers",
+      "ahuja-perfumes",
+      "godesi-events",
+    ],
+    publishedAt: new Date("2027-01-02T06:00:00Z"),
+    author: {
+      name: "Anil Aggarwal & the GoDesi.com Team",
+    },
+    body: `![video:Watch the Full NYE 2027 Live Show Replay by DS Photography & Videography](https://www.youtube.com/live/dtyIfXkWEZ8?is=ZwHik82jejhfooKp)
+
+What an unforgettable way to welcome 2027! Over 900+ organic, paid community guests packed the Royal Albert's Palace Big Ball Room in New Jersey for our Grand New Year's Eve Party 2027 — filled with music, dancing, family warmth, and real human connection.
+
+An event of this scale only happens when extraordinary partners, sponsors, and community leaders come together. From the bottom of our hearts, thank you to everyone who made the night shine:
+
+- DS Photography & Videography (Shreya, Dip & Team): Thank you for capturing every smile, dance floor moment, and the full YouTube Live broadcast so families can relive the night forever! Connect with them on GoDesi at https://godesi.com/business/ds-photography-videography-clifton or https://www.dsphotovideo.com/
+- M&D Events: A huge thank you to the M&D Events team for bringing unstoppable production energy and helping keep the ballroom electric all night long! More highlight videos from M&D Events are coming right here soon. Connect with M&D Events on GoDesi at https://godesi.com/business/md-events
+- Meridian Oil & Gas (Official Platinum Sponsor — Founder & CEO Seshu Ganta): Thank you, Seshu Ganta, for joining us in person and championing our community as our Official Platinum Sponsor! Learn more at https://godesi.com/business/meridian-oil-and-gas-mckinney and https://meridianoilandgas.com
+- Suhag Jewelers (Official Gold Sponsor): Thank you to the Suhag Jewelers family on Oak Tree Road, Iselin NJ for coming out and supporting our Grand NYE 2027 celebration! (Next time you can't miss the belly dance — we're saving you front-row seats!) Visit https://godesi.com/business/suhag-jewelers-iselin and https://suhagjewelers.com/
+- Ahuja Perfumes / Ahuja Brands (Official Gold Sponsor — Harman Ahuja): Thank you for bringing luxury fragrances, gift hampers, and tremendous support to our community gala! Explore Ahuja Brands at https://godesi.com/business/ahuja-brands-edison and https://ahujabrands.com
+- Royal Albert's Palace (Albert Jasani & Team): Thank you for hosting 900+ guests with incredible hospitality in the Big Ball Room! Visit https://godesi.com/business/royal-albert-palace-fords
+
+Relive the Night — Photos, Live Replay & Community Videos:
+
+- Browse & download all official NYE 2027 photos: https://godesi.com/photos/nye-2027
+- Watch the full YouTube Live Show replay: https://www.youtube.com/live/dtyIfXkWEZ8?is=ZwHik82jejhfooKp
+- Add your own YouTube clips & Shorts to our collaborative playlist: https://www.youtube.com/playlist?list=PLEkVYwxbudfA&jct=Jjj8NavxypEBIDWnhmRr-w
+- Upload your phone pictures (attendees only) to our shared Google Photos album: https://photos.app.goo.gl/VZHHn6JxF3TncsZe9
+- Join our Facebook Group for ongoing party updates, photos & community events: https://www.facebook.com/share/g/1BJ6UunmQt/?mibextid=wwXIfr
+
+How You Can Support Us:
+
+If you loved celebrating with us, the best way to support our community is to leave a quick Google Review (https://g.page/r/CfMWuHqC-2KdEAE/review) and share https://godesi.com with your friends, family, and local business owners!
+
+Thank you once again for being part of the GoDesi.com family — whenever we launch our next celebration, you will always be our Special VIP Guest!
+
+— Anil & Rachna Aggarwal · GoDesi.com (732-983-7958)`,
+  },
+  {
     id: "static-realtor-anil-aggarwal-community-over-billboards-nye-2027",
     slug: "realtor-anil-aggarwal-community-over-billboards-nye-2027",
     kind: "POST",

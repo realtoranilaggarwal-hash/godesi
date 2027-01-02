@@ -10,6 +10,7 @@ import {
 } from "@/lib/googleDrivePhotos";
 import { getNye2027PhotoStats } from "@/lib/nye2027PhotoState";
 import {
+  GODESI_FACEBOOK_GROUP_URL,
   GODESI_GOOGLE_REVIEW_URL,
   NYE_2027_DRIVE_FOLDER_ID,
   NYE_2027_GUEST_ALBUM_URL,
@@ -25,6 +26,11 @@ import {
   type NyeYoutubeItem,
 } from "@/components/Nye2027CommunityWallClient";
 import { Card } from "@/components/ui";
+import { ShareButtons } from "@/components/ShareButtons";
+
+const NYE_2027_YOUTUBE_LIVE_URL =
+  "https://www.youtube.com/live/dtyIfXkWEZ8?is=ZwHik82jejhfooKp";
+const NYE_2027_YOUTUBE_LIVE_ID = "dtyIfXkWEZ8";
 
 export const dynamic = "force-dynamic";
 
@@ -132,6 +138,14 @@ export default async function Nye2027PhotosPage() {
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a
+            href={NYE_2027_YOUTUBE_LIVE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 shadow hover:bg-amber-300"
+          >
+            🔴 Watch Full Live Show on YouTube ↗
+          </a>
+          <a
             href={NYE_2027_YOUTUBE_PLAYLIST_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -145,7 +159,7 @@ export default async function Nye2027PhotosPage() {
             rel="noopener noreferrer"
             className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20"
           >
-            📱 Upload Your Own Phone Shots (Guest Album) ↗
+            📱 Upload Your Own Phone Shots (Attendees Only) ↗
           </a>
           <a
             href="https://fb.me/29M06ISYtrvTK9w"
@@ -155,6 +169,20 @@ export default async function Nye2027PhotosPage() {
           >
             📺 Watch Live Show on Facebook ↗
           </a>
+          <a
+            href={GODESI_FACEBOOK_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-xl border border-sky-300/40 bg-sky-500/20 px-4 py-2 text-xs font-bold text-sky-100 hover:bg-sky-500/30"
+          >
+            👥 Join Our Facebook Group (Updates) ↗
+          </a>
+          <Link
+            href="/blog/thank-you-nye-2027-ds-photography-md-events-sponsors"
+            className="rounded-xl border border-amber-300/50 bg-amber-400/15 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/25"
+          >
+            🙏 NYE 2027 Thank You Page →
+          </Link>
         </div>
       </section>
 
@@ -168,6 +196,88 @@ export default async function Nye2027PhotosPage() {
         reviewUrl={GODESI_GOOGLE_REVIEW_URL}
         initialPixiesetUrl={hasUnlocked ? NYE_2027_PIXIESET_URL : ""}
       />
+
+      <Card className="border-amber-200 bg-gradient-to-br from-amber-50/90 via-white to-indigo-50/70 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="text-xs font-black uppercase tracking-wider text-amber-700">
+              💛 Support Our Community · Feedback, Reviews &amp; Share GoDesi.com
+            </p>
+            <h2 className="mt-1 text-xl font-black text-slate-950">
+              Loved the Party? Leave a Quick Review &amp; Share GoDesi.com!
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-700">
+              Your review and word-of-mouth help us keep hosting organic, high-energy community events and spotlighting local Desi businesses. Share the <strong>GoDesi.com</strong> search &amp; community link with friends and family below!
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={GODESI_GOOGLE_REVIEW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-black text-slate-950 shadow hover:bg-amber-400"
+            >
+              ⭐ Leave a Google Review ↗
+            </a>
+            <a
+              href="#guest-feedback-wall"
+              className="rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-xs font-bold text-indigo-700 hover:bg-indigo-50"
+            >
+              💬 Write Event Feedback ↓
+            </a>
+            <a
+              href={GODESI_FACEBOOK_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800 hover:bg-sky-100"
+            >
+              👥 Join Facebook Group ↗
+            </a>
+          </div>
+        </div>
+        <div className="mt-4 border-t border-amber-200/70 pt-4">
+          <ShareButtons
+            url="https://godesi.com"
+            title="GoDesi.com — Discover Desi Events, Local Businesses & Community in the USA"
+          />
+        </div>
+      </Card>
+
+      <Card className="border-amber-300 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 p-5 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-black uppercase tracking-wider text-amber-300">
+              🔴 Official Full Live Show Replay · DS Photography &amp; Videography
+            </p>
+            <h2 className="mt-1 text-xl font-black text-white">
+              Watch the Full NYE 2027 YouTube Live Broadcast
+            </h2>
+            <p className="mt-1 text-xs text-slate-300">
+              Relive the Grand New Year&apos;s Eve Party 2027 live show from Royal Albert&apos;s Palace Big Ball Room right here.
+            </p>
+          </div>
+          <a
+            href={NYE_2027_YOUTUBE_LIVE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-black text-slate-950 shadow hover:bg-amber-300"
+          >
+            ▶ Open Live Replay on YouTube ↗
+          </a>
+        </div>
+        <div className="mt-4 overflow-hidden rounded-2xl border border-white/15 bg-black shadow-sm">
+          <div className="aspect-video w-full">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${NYE_2027_YOUTUBE_LIVE_ID}`}
+              title="Grand New Year's Eve Party 2027 — Official YouTube Live Show Replay"
+              className="h-full w-full"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      </Card>
 
       <Card className="border-rose-200 bg-gradient-to-br from-rose-50/80 via-white to-amber-50/60 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">

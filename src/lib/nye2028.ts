@@ -3,7 +3,7 @@ export const NYE_2027_REVIEW_COOKIE = "godesi_nye2027_review_ok";
 export const NYE_2027_PIXIESET_URL =
   "https://dsphotography709.pixieset.com/grandnewyearsparty2027/";
 export const NYE_2027_GUEST_ALBUM_URL =
-  "https://photos.app.goo.gl/N8J68h9TrekKjgNs7";
+  "https://photos.app.goo.gl/VZHHn6JxF3TncsZe9";
 export const NYE_2027_YOUTUBE_PLAYLIST_ID = "PLEkVYwxbudfA";
 export const NYE_2027_YOUTUBE_PLAYLIST_URL =
   "https://www.youtube.com/playlist?list=PLEkVYwxbudfA&jct=Jjj8NavxypEBIDWnhmRr-w";
@@ -12,6 +12,8 @@ export const GODESI_MARKETING_YOUTUBE_PLAYLIST_URL =
   "https://youtube.com/playlist?list=PLLLlLYMtgk8Y&si=u6J30Qbi8cRko54t";
 export const GODESI_GOOGLE_REVIEW_URL =
   "https://g.page/r/CfMWuHqC-2KdEAE/review";
+export const GODESI_FACEBOOK_GROUP_URL =
+  "https://www.facebook.com/share/g/1BJ6UunmQt/?mibextid=wwXIfr";
 
 export const NYE_2028_COUPON_CODE = "REALTORANIL";
 export const NYE_2028_REVIEW_DISCOUNT_DOLLARS = 5;

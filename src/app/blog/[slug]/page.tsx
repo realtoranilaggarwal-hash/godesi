@@ -13,6 +13,29 @@ import { LinkifiedText } from "@/components/LinkifiedText";
 import { siteUrl } from "@/lib/format";
 import { metaDescription, pageTitle } from "@/lib/seo";
 
+function extractYoutubeEmbed(src: string): { id: string; isShort: boolean } | null {
+  try {
+    const u = new URL(src);
+    const host = u.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") {
+      const id = u.pathname.split("/").filter(Boolean)[0];
+      return id ? { id, isShort: false } : null;
+    }
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      const parts = u.pathname.split("/").filter(Boolean);
+      if (parts[0] === "shorts" && parts[1]) return { id: parts[1], isShort: true };
+      if ((parts[0] === "live" || parts[0] === "embed") && parts[1]) {
+        return { id: parts[1], isShort: false };
+      }
+      const v = u.searchParams.get("v");
+      if (v) return { id: v, isShort: false };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export const dynamic = "force-dynamic";
 
 async function loadPost(slug: string) {
@@ -92,25 +115,47 @@ export default async function BlogPostPage({
 
           <div className="mt-5 space-y-4 text-[15px] leading-7 text-slate-700">
             {blocks.map((block, index) =>
-              block.type === "video" ? (
-                <figure key={index} className="my-4 flex flex-col items-center space-y-1.5">
-                  <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-md">
-                    <video
-                      src={block.src}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      aria-label={block.caption || post.title}
-                      className="max-h-[640px] w-full object-contain"
-                    />
-                  </div>
-                  {block.caption ? (
-                    <figcaption className="text-center text-xs text-slate-500">
-                      {block.caption}
-                    </figcaption>
-                  ) : null}
-                </figure>
-              ) : block.type === "image" ? (
+              block.type === "video" ? (() => {
+                const yt = extractYoutubeEmbed(block.src);
+                return (
+                  <figure key={index} className="my-4 flex flex-col items-center space-y-1.5">
+                    {yt ? (
+                      <div
+                        className={
+                          yt.isShort
+                            ? "aspect-[9/16] w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-md"
+                            : "aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-md"
+                        }
+                      >
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${yt.id}`}
+                          title={block.caption || post.title}
+                          className="h-full w-full"
+                          loading="lazy"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-md">
+                        <video
+                          src={block.src}
+                          controls
+                          playsInline
+                          preload="metadata"
+                          aria-label={block.caption || post.title}
+                          className="max-h-[640px] w-full object-contain"
+                        />
+                      </div>
+                    )}
+                    {block.caption ? (
+                      <figcaption className="text-center text-xs text-slate-500">
+                        {block.caption}
+                      </figcaption>
+                    ) : null}
+                  </figure>
+                );
+              })() : block.type === "image" ? (
                 <figure key={index} className="space-y-1">
                   <Image
                     src={block.src}
