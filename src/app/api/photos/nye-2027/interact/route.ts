@@ -9,7 +9,10 @@ import {
 } from "@/lib/googleDrivePhotos";
 import { awardPoints } from "@/lib/rewardsQueries";
 import { sendEmail } from "@/lib/email";
-import { NYE_2027_DRIVE_FOLDER_ID } from "@/lib/nye2028";
+import {
+  GODESI_MARKETING_YOUTUBE_PLAYLIST_URL,
+  NYE_2027_DRIVE_FOLDER_ID,
+} from "@/lib/nye2028";
 
 const NYE_EVENT_SLUG = "new-year-eves-party-2027-edison";
 const AUTO_REMOVE_THRESHOLD = 2;
@@ -106,8 +109,10 @@ export async function POST(req: Request) {
             <ul>
               <li><strong>Automatic at-cost ticket discounts</strong> for every upcoming GoDesi.com party &amp; event</li>
               <li><strong>Early VIP access</strong> before public ticket pricing goes up</li>
-              <li><strong>Direct partner / sponsor opportunities</strong> with Anil Aggarwal &amp; the GoDesi.com team</li>
+              <li><strong>Direct partner / sponsor opportunities</strong> with Anil Aggarwal &amp; the GoDesi.com team (including NYE 2028 &amp; upcoming community galas)</li>
             </ul>
+            <p><strong>See how GoDesi.com markets events organically using AI videos + human touch &amp; high tech:</strong><br/>
+            <a href="${GODESI_MARKETING_YOUTUBE_PLAYLIST_URL}" style="color:#4f46e5;font-weight:700;">🎬 Watch GoDesi.com Event Marketing Videos on YouTube →</a></p>
             <p>Questions or want to discuss partnering/sponsoring our next event? Reply to this email or call/text <strong>Anil Aggarwal at 732-983-7958</strong>.</p>
             <p style="font-weight:700;">— Anil Aggarwal &amp; the GoDesi.com Team</p>
           </div>`,

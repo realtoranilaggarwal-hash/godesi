@@ -79,6 +79,12 @@ export default function MarketingPage() {
         heading="Watch: free marketing on Godesi"
       />
 
+      <PlaylistGallery
+        url={GODESI_PLAYLISTS.eventMarketing}
+        owner="GoDesi"
+        heading="Partner With GoDesi: How We Market Events Organically (AI Videos + Human Touch & High Tech)"
+      />
+
       <MarketingShopCard />
 
       <section className="space-y-3">

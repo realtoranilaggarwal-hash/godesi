@@ -7,6 +7,9 @@ export const NYE_2027_GUEST_ALBUM_URL =
 export const NYE_2027_YOUTUBE_PLAYLIST_ID = "PLEkVYwxbudfA";
 export const NYE_2027_YOUTUBE_PLAYLIST_URL =
   "https://www.youtube.com/playlist?list=PLEkVYwxbudfA&jct=Jjj8NavxypEBIDWnhmRr-w";
+export const GODESI_MARKETING_YOUTUBE_PLAYLIST_ID = "PLLLlLYMtgk8Y";
+export const GODESI_MARKETING_YOUTUBE_PLAYLIST_URL =
+  "https://youtube.com/playlist?list=PLLLlLYMtgk8Y&si=u6J30Qbi8cRko54t";
 export const GODESI_GOOGLE_REVIEW_URL =
   "https://g.page/r/CfMWuHqC-2KdEAE/review";
 
