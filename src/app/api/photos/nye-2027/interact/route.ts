@@ -191,17 +191,23 @@ export async function POST(req: Request) {
   if (action === "remove") {
     const user = await getCurrentUser();
     const isAdmin = Boolean(user && (user.role === "ADMIN" || can(user, "events")));
-    const actorHash = user
-      ? hashActor(`user:${user.id}`)
-      : hashActor(`ip:${getClientIp(req)}`);
+    const ipActorHash = hashActor(`ip:${getClientIp(req)}`);
+    const userEmail = user?.email?.toLowerCase() ?? null;
     const reason = String(body.reason ?? "").trim().slice(0, 200) || "Guest requested removal";
+
+    const orFilters: Array<{ ipHash?: string; email?: string }> = [
+      { ipHash: ipActorHash },
+    ];
+    if (userEmail) {
+      orFilters.push({ email: userEmail });
+    }
 
     const existing = await db.eventPhotoUnlock.findFirst({
       where: {
         eventId: event.id,
         method: "PHOTO_REMOVE",
         postUrl: photoKey,
-        ipHash: actorHash,
+        OR: orFilters,
       },
       select: { id: true },
     });
@@ -212,9 +218,9 @@ export async function POST(req: Request) {
           eventId: event.id,
           method: "PHOTO_REMOVE",
           name: user?.name || "Guest",
-          email: user?.email || null,
+          email: userEmail,
           postUrl: photoKey,
-          ipHash: actorHash,
+          ipHash: ipActorHash,
           comment: isAdmin ? `ADMIN_REMOVE: ${reason}` : reason,
           rating: isAdmin ? AUTO_REMOVE_THRESHOLD : 1,
         },
