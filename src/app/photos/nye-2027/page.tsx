@@ -100,8 +100,10 @@ export default async function Nye2027PhotosPage() {
           📸 Grand New Year&apos;s Eve Party 2027 — Official Photos
         </h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-200">
-          Thank you so much for the incredible love, energy, and support at our Grand New Year&apos;s Eve Party 2027! Log in to GoDesi.com and leave a quick Google Review to unlock all{" "}
-          <strong>{photos.length} official high-resolution photos</strong> for free viewing and download.
+          Thank you so much for the incredible love, energy, and support at our Grand New Year&apos;s Eve Party 2027! Browse all{" "}
+          <strong>{photos.length} official photos</strong> and download free web copies with a{" "}
+          <strong>GoDesi.com</strong> watermark right away — or log in &amp; leave a quick Google Review to unlock{" "}
+          <strong>full high-resolution originals with no watermark</strong>.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a
@@ -125,7 +127,14 @@ export default async function Nye2027PhotosPage() {
 
       <Nye2027PhotoGateClient
         totalPhotoCount={photos.length}
-        initialPhotos={hasUnlocked ? photos : []}
+        initialPhotos={photos.map((p) => ({
+          id: p.id,
+          name: p.name,
+          thumbUrl: p.thumbUrl,
+          previewUrl: `/api/photos/nye-2027/image?id=${encodeURIComponent(p.id)}`,
+          fullUrl: hasUnlocked ? p.fullUrl : "",
+          downloadUrl: hasUnlocked ? p.downloadUrl : "",
+        }))}
         initialUnlocked={hasUnlocked}
         isLoggedIn={Boolean(user)}
         userName={user?.name ?? null}
