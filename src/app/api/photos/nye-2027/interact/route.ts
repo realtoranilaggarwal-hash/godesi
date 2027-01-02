@@ -208,15 +208,25 @@ export async function POST(req: Request) {
       orFilters.push({ email: userEmail });
     }
 
-    const existing = await db.eventPhotoUnlock.findFirst({
-      where: {
-        eventId: event.id,
-        method: "PHOTO_REMOVE",
-        postUrl: photoKey,
-        OR: orFilters,
-      },
-      select: { id: true },
-    });
+    const existing = isAdmin
+      ? await db.eventPhotoUnlock.findFirst({
+          where: {
+            eventId: event.id,
+            method: "PHOTO_REMOVE",
+            postUrl: photoKey,
+            rating: { gte: AUTO_REMOVE_THRESHOLD },
+          },
+          select: { id: true },
+        })
+      : await db.eventPhotoUnlock.findFirst({
+          where: {
+            eventId: event.id,
+            method: "PHOTO_REMOVE",
+            postUrl: photoKey,
+            OR: orFilters,
+          },
+          select: { id: true },
+        });
 
     if (!existing) {
       await db.eventPhotoUnlock.create({
