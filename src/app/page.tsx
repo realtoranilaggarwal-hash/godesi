@@ -239,6 +239,14 @@ export default async function HomePage() {
                   📸 Official 379 Photos →
                 </Link>
                 <a
+                  href="https://www.youtube.com/playlist?list=PLEkVYwxbudfA&jct=Jjj8NavxypEBIDWnhmRr-w"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whitespace-nowrap rounded-lg bg-rose-600 px-3 py-1 text-xs font-bold text-white transition hover:bg-rose-500"
+                >
+                  🎬 Add &amp; Watch YouTube Videos ↗
+                </a>
+                <a
                   href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
                   target="_blank"
                   rel="noopener noreferrer"
