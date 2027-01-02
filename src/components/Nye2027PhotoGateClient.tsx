@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { DrivePhoto } from "@/lib/googleDrivePhotos";
 
 export interface GalleryPhotoItem {
-  id: string;
+  key: string;
   name: string;
   thumbUrl: string;
   previewUrl: string;
@@ -109,10 +109,30 @@ export function Nye2027PhotoGateClient({
   const [unlocking, setUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [clickedReview, setClickedReview] = useState(false);
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(48);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const unlockDialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!showUnlockModal || unlocked) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    unlockDialogRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowUnlockModal(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [showUnlockModal, unlocked]);
 
   const handleConfirmReview = async () => {
     setUnlocking(true);
@@ -128,12 +148,17 @@ export function Nye2027PhotoGateClient({
         pixiesetUrl?: string;
       };
       if (Array.isArray(data.photos)) {
-        const byId = new Map(data.photos.map((p) => [p.id, p]));
+        const fullList = data.photos;
         setPhotos((prev) =>
-          prev.map((item) => {
-            const full = byId.get(item.id);
+          prev.map((item, idx) => {
+            const full = fullList[idx];
             return full
-              ? { ...item, fullUrl: full.fullUrl, downloadUrl: full.downloadUrl }
+              ? {
+                  ...item,
+                  thumbUrl: full.thumbUrl,
+                  fullUrl: full.fullUrl,
+                  downloadUrl: full.downloadUrl,
+                }
               : item;
           }),
         );
@@ -149,14 +174,14 @@ export function Nye2027PhotoGateClient({
   };
 
   const handleWatermarkedDownload = async (photo: GalleryPhotoItem) => {
-    setDownloadingId(photo.id);
+    setDownloadingKey(photo.key);
     setDownloadError(null);
     try {
       await downloadWatermarkedJpg(photo.previewUrl, photo.name);
     } catch {
       setDownloadError("Could not prepare watermarked download — please try again.");
     } finally {
-      setDownloadingId(null);
+      setDownloadingKey(null);
     }
   };
 
@@ -215,7 +240,7 @@ export function Nye2027PhotoGateClient({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
         {visiblePhotos.map((photo, index) => (
           <div
-            key={photo.id}
+            key={photo.key}
             className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
           >
             <button
@@ -250,11 +275,11 @@ export function Nye2027PhotoGateClient({
                 <>
                   <button
                     type="button"
-                    disabled={downloadingId === photo.id}
+                    disabled={downloadingKey === photo.key}
                     onClick={() => handleWatermarkedDownload(photo)}
                     className="font-bold text-indigo-600 hover:underline disabled:opacity-50"
                   >
-                    {downloadingId === photo.id ? "Preparing..." : "Free Download ↓"}
+                    {downloadingKey === photo.key ? "Preparing..." : "Free Download ↓"}
                   </button>
                   <button
                     type="button"
@@ -309,11 +334,11 @@ export function Nye2027PhotoGateClient({
                   <>
                     <button
                       type="button"
-                      disabled={downloadingId === activePhoto.id}
+                      disabled={downloadingKey === activePhoto.key}
                       onClick={() => handleWatermarkedDownload(activePhoto)}
                       className="rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-black text-slate-950 hover:bg-amber-300 disabled:opacity-50"
                     >
-                      {downloadingId === activePhoto.id
+                      {downloadingKey === activePhoto.key
                         ? "Preparing..."
                         : "Free Download (GoDesi.com) ↓"}
                     </button>
@@ -383,7 +408,11 @@ export function Nye2027PhotoGateClient({
           onClick={() => setShowUnlockModal(false)}
         >
           <div
-            className="w-full max-w-lg rounded-3xl border border-amber-300/70 bg-white p-6 text-center shadow-2xl sm:p-8"
+            ref={unlockDialogRef}
+            role="dialog"
+            aria-modal="true"
+            tabIndex={-1}
+            className="w-full max-w-lg rounded-3xl border border-amber-300/70 bg-white p-6 text-center shadow-2xl outline-none sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-900">

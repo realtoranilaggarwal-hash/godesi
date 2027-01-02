@@ -127,11 +127,13 @@ export default async function Nye2027PhotosPage() {
 
       <Nye2027PhotoGateClient
         totalPhotoCount={photos.length}
-        initialPhotos={photos.map((p) => ({
-          id: p.id,
+        initialPhotos={photos.map((p, index) => ({
+          key: String(index),
           name: p.name,
-          thumbUrl: p.thumbUrl,
-          previewUrl: `/api/photos/nye-2027/image?id=${encodeURIComponent(p.id)}`,
+          thumbUrl: hasUnlocked
+            ? p.thumbUrl
+            : `/api/photos/nye-2027/image?i=${index}&w=500`,
+          previewUrl: `/api/photos/nye-2027/image?i=${index}`,
           fullUrl: hasUnlocked ? p.fullUrl : "",
           downloadUrl: hasUnlocked ? p.downloadUrl : "",
         }))}
