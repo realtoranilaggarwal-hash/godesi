@@ -121,10 +121,7 @@ export async function POST(req: Request) {
       ]);
     }
 
-    return NextResponse.json({
-      ok: true,
-      alreadyRegistered: Boolean(existing),
-    });
+    return NextResponse.json({ ok: true });
   }
 
   const photoKey = String(body.photoKey ?? "").trim();

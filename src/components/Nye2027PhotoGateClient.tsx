@@ -345,7 +345,6 @@ export function Nye2027PhotoGateClient({
       });
       const data = (await res.json()) as {
         ok?: boolean;
-        alreadyRegistered?: boolean;
         error?: string;
       };
       if (!res.ok || !data.ok) {
@@ -357,9 +356,7 @@ export function Nye2027PhotoGateClient({
       }
       setVipMsg({
         tone: "ok",
-        text: data.alreadyRegistered
-          ? "✅ You're already on the GoDesi Pass VIP & Partner list! You'll automatically receive at-cost ticket discounts for all upcoming events."
-          : "✅ Welcome to GoDesi Pass! Check your inbox — you're now enrolled for automatic at-cost ticket discounts & early partner/sponsor invites on every future event.",
+        text: "✅ Welcome to GoDesi Pass! Check your inbox — you're enrolled for automatic at-cost ticket discounts & early partner/sponsor invites on every future event.",
       });
     } catch {
       setVipMsg({ tone: "err", text: "Network error — please try again." });
