@@ -3,6 +3,7 @@ import {
   getDriveFolderPhotos,
   getDrivePhotoToken,
 } from "@/lib/googleDrivePhotos";
+import { getNye2027PhotoStats } from "@/lib/nye2027PhotoState";
 import { NYE_2027_DRIVE_FOLDER_ID } from "@/lib/nye2028";
 
 export async function GET(req: Request) {
@@ -12,7 +13,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Invalid photo token." }, { status: 400 });
   }
 
-  const photos = await getDriveFolderPhotos(NYE_2027_DRIVE_FOLDER_ID);
+  const [photos, { hiddenKeys }] = await Promise.all([
+    getDriveFolderPhotos(NYE_2027_DRIVE_FOLDER_ID),
+    getNye2027PhotoStats(),
+  ]);
+  if (hiddenKeys.has(token)) {
+    return NextResponse.json({ error: "Photo removed." }, { status: 404 });
+  }
   const photo = photos.find((p) => getDrivePhotoToken(p.id) === token);
   if (!photo) {
     return NextResponse.json({ error: "Photo not found." }, { status: 404 });
@@ -37,7 +44,7 @@ export async function GET(req: Request) {
     status: 200,
     headers: {
       "Content-Type": upstream.headers.get("content-type") || "image/jpeg",
-      "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      "Cache-Control": "no-store",
     },
   });
 }

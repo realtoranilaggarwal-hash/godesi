@@ -11,6 +11,8 @@ export interface GalleryPhotoItem {
   previewUrl: string;
   fullUrl: string;
   downloadUrl: string;
+  voteCount: number;
+  hasVoted: boolean;
 }
 
 async function downloadWatermarkedJpg(previewUrl: string, fileName: string) {
@@ -34,37 +36,45 @@ async function downloadWatermarkedJpg(previewUrl: string, fileName: string) {
 
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-    const fontSize = Math.max(18, Math.round(canvas.width * 0.032));
-    const padX = Math.round(fontSize * 0.7);
-    const padY = Math.round(fontSize * 0.35);
-    const margin = Math.max(14, Math.round(canvas.width * 0.025));
+    // Repeating diagonal GoDesi.com watermark across the full photo so it cannot be cropped out.
+    const diagFontSize = Math.max(26, Math.round(canvas.width * 0.055));
     const label = "GoDesi.com";
-
-    ctx.font = `800 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
-    const textWidth = ctx.measureText(label).width;
-    const boxW = textWidth + padX * 2;
-    const boxH = fontSize + padY * 2;
-    const x = canvas.width - boxW - margin;
-    const y = canvas.height - boxH - margin;
-
-    ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
-    if (typeof ctx.roundRect === "function") {
-      ctx.beginPath();
-      ctx.roundRect(x, y, boxW, boxH, Math.round(boxH * 0.28));
-      ctx.fill();
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
-      ctx.lineWidth = Math.max(1.5, Math.round(fontSize * 0.07));
-      ctx.stroke();
-    } else {
-      ctx.fillRect(x, y, boxW, boxH);
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.85)";
-      ctx.lineWidth = Math.max(1.5, Math.round(fontSize * 0.07));
-      ctx.strokeRect(x, y, boxW, boxH);
-    }
-
-    ctx.fillStyle = "#fde68a";
+    ctx.save();
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(-Math.PI / 6);
+    ctx.font = `900 ${diagFontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, x + padX, y + boxH / 2 + 1);
+    const stepX = Math.round(diagFontSize * 7.2);
+    const stepY = Math.round(diagFontSize * 3.4);
+    const span = Math.max(canvas.width, canvas.height) * 1.4;
+    for (let y = -span; y <= span; y += stepY) {
+      for (let x = -span; x <= span; x += stepX) {
+        ctx.lineWidth = Math.max(2, Math.round(diagFontSize * 0.07));
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+        ctx.strokeText(label, x, y);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+        ctx.fillText(label, x, y);
+      }
+    }
+    ctx.restore();
+
+    // Bold center-bottom banner reinforcing review-to-unlock clean high-res.
+    const bannerFontSize = Math.max(16, Math.round(canvas.width * 0.026));
+    const bannerText = "GoDesi.com · Review on Google to Unlock Clean High-Res";
+    ctx.font = `800 ${bannerFontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    const bPadX = Math.round(bannerFontSize * 0.8);
+    const bPadY = Math.round(bannerFontSize * 0.4);
+    const bW = Math.min(canvas.width - 20, ctx.measureText(bannerText).width + bPadX * 2);
+    const bH = bannerFontSize + bPadY * 2;
+    const bx = (canvas.width - bW) / 2;
+    const by = canvas.height - bH - Math.max(12, Math.round(canvas.height * 0.025));
+    ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+    ctx.fillRect(bx, by, bW, bH);
+    ctx.fillStyle = "#fde68a";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(bannerText, canvas.width / 2, by + bH / 2 + 1, bW - bPadX);
 
     const outBlob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", 0.9),
@@ -91,6 +101,7 @@ export function Nye2027PhotoGateClient({
   initialUnlocked,
   isLoggedIn,
   userName,
+  userEmail,
   reviewUrl,
   initialPixiesetUrl,
 }: {
@@ -99,6 +110,7 @@ export function Nye2027PhotoGateClient({
   initialUnlocked: boolean;
   isLoggedIn: boolean;
   userName: string | null;
+  userEmail: string | null;
   reviewUrl: string;
   initialPixiesetUrl: string;
 }) {
@@ -110,11 +122,27 @@ export function Nye2027PhotoGateClient({
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [clickedReview, setClickedReview] = useState(false);
   const [downloadingKey, setDownloadingKey] = useState<string | null>(null);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [votingKey, setVotingKey] = useState<string | null>(null);
+  const [removingKey, setRemovingKey] = useState<string | null>(null);
+  const [statusBanner, setStatusBanner] = useState<{
+    tone: "ok" | "err";
+    text: string;
+  } | null>(null);
   const [visibleCount, setVisibleCount] = useState(48);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const unlockDialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const [vipEmail, setVipEmail] = useState(userEmail ?? "");
+  const [vipName, setVipName] = useState(userName ?? "");
+  const [vipPhone, setVipPhone] = useState("");
+  const [vipInterest, setVipInterest] = useState<
+    "VIP_GUEST" | "PARTNER" | "SPONSOR" | "ASSOCIATE"
+  >("VIP_GUEST");
+  const [vipBusy, setVipBusy] = useState(false);
+  const [vipMsg, setVipMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!showUnlockModal || unlocked) return;
@@ -150,17 +178,19 @@ export function Nye2027PhotoGateClient({
       if (Array.isArray(data.photos)) {
         const byKey = new Map(data.photos.map((p) => [p.key, p]));
         setPhotos((prev) =>
-          prev.map((item) => {
-            const full = byKey.get(item.key);
-            return full
-              ? {
-                  ...item,
-                  thumbUrl: full.thumbUrl,
-                  fullUrl: full.fullUrl,
-                  downloadUrl: full.downloadUrl,
-                }
-              : item;
-          }),
+          prev
+            .filter((item) => byKey.has(item.key))
+            .map((item) => {
+              const full = byKey.get(item.key);
+              return full
+                ? {
+                    ...item,
+                    thumbUrl: full.thumbUrl,
+                    fullUrl: full.fullUrl,
+                    downloadUrl: full.downloadUrl,
+                  }
+                : item;
+            }),
         );
       }
       if (data.pixiesetUrl) setPixiesetUrl(data.pixiesetUrl);
@@ -175,13 +205,163 @@ export function Nye2027PhotoGateClient({
 
   const handleWatermarkedDownload = async (photo: GalleryPhotoItem) => {
     setDownloadingKey(photo.key);
-    setDownloadError(null);
+    setStatusBanner(null);
     try {
       await downloadWatermarkedJpg(photo.previewUrl, photo.name);
     } catch {
-      setDownloadError("Could not prepare watermarked download — please try again.");
+      setStatusBanner({
+        tone: "err",
+        text: "Could not prepare watermarked download — please try again.",
+      });
     } finally {
       setDownloadingKey(null);
+    }
+  };
+
+  const handleVote = async (photo: GalleryPhotoItem) => {
+    if (!isLoggedIn) {
+      setShowUnlockModal(true);
+      setStatusBanner({
+        tone: "err",
+        text: "Log in (or join free) on GoDesi.com to vote on photos and earn +10 GoDesi Coins per vote!",
+      });
+      return;
+    }
+    if (photo.hasVoted) return;
+    setVotingKey(photo.key);
+    setStatusBanner(null);
+    try {
+      const res = await fetch("/api/photos/nye-2027/interact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "vote", photoKey: photo.key }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        voteCount?: number;
+        coinsAwarded?: number;
+        alreadyVoted?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setStatusBanner({
+          tone: "err",
+          text: data.error || "Could not record vote.",
+        });
+        return;
+      }
+      setPhotos((prev) =>
+        prev.map((item) =>
+          item.key === photo.key
+            ? {
+                ...item,
+                voteCount: data.voteCount ?? item.voteCount + 1,
+                hasVoted: true,
+              }
+            : item,
+        ),
+      );
+      setStatusBanner({
+        tone: "ok",
+        text:
+          data.coinsAwarded && data.coinsAwarded > 0
+            ? `❤️ Vote recorded! You earned +${data.coinsAwarded} GoDesi Coins.`
+            : "❤️ You already voted on this photo.",
+      });
+    } catch {
+      setStatusBanner({ tone: "err", text: "Network error recording vote." });
+    } finally {
+      setVotingKey(null);
+    }
+  };
+
+  const handleRequestRemove = async (photo: GalleryPhotoItem) => {
+    const ok = window.confirm(
+      "Request removal of this photo?\n\nIf you are unhappy with a photo, submit a removal request. Any photo with 2 removal requests is removed automatically.",
+    );
+    if (!ok) return;
+    setRemovingKey(photo.key);
+    setStatusBanner(null);
+    try {
+      const res = await fetch("/api/photos/nye-2027/interact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "remove", photoKey: photo.key }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        removalCount?: number;
+        autoRemoved?: boolean;
+        alreadyRequested?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setStatusBanner({
+          tone: "err",
+          text: data.error || "Could not submit removal request.",
+        });
+        return;
+      }
+      if (data.autoRemoved) {
+        setPhotos((prev) => prev.filter((item) => item.key !== photo.key));
+        setLightboxIndex(null);
+        setStatusBanner({
+          tone: "ok",
+          text: "Photo removed automatically after reaching 2 removal requests.",
+        });
+      } else {
+        setStatusBanner({
+          tone: "ok",
+          text: data.alreadyRequested
+            ? "Your removal request is already recorded (auto-removes at 2 requests)."
+            : "Removal request recorded (1 of 2 — photo auto-removes automatically at 2 requests).",
+        });
+      }
+    } catch {
+      setStatusBanner({
+        tone: "err",
+        text: "Network error submitting removal request.",
+      });
+    } finally {
+      setRemovingKey(null);
+    }
+  };
+
+  const handleVipSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVipBusy(true);
+    setVipMsg(null);
+    try {
+      const res = await fetch("/api/photos/nye-2027/interact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "partner_vip",
+          email: vipEmail,
+          name: vipName,
+          phone: vipPhone,
+          interest: vipInterest,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setVipMsg({
+          tone: "err",
+          text: data.error || "Could not save your signup.",
+        });
+        return;
+      }
+      setVipMsg({
+        tone: "ok",
+        text: "✅ Welcome to GoDesi Pass! Check your inbox — you're enrolled for automatic at-cost ticket discounts & early partner/sponsor invites on every future event.",
+      });
+    } catch {
+      setVipMsg({ tone: "err", text: "Network error — please try again." });
+    } finally {
+      setVipBusy(false);
     }
   };
 
@@ -197,7 +377,7 @@ export function Nye2027PhotoGateClient({
               ✅ High-Res Originals Unlocked (No Watermark) — Thank You for Your Google Review!
             </p>
             <p className="mt-0.5 text-xs text-emerald-800">
-              Tap any photo to zoom or download clean full-resolution JPGs directly to your phone or computer.
+              Vote on your favorite photos to earn <strong>+10 GoDesi Coins per vote</strong>, or tap any photo to download clean full-resolution JPGs.
             </p>
           </div>
           {pixiesetUrl ? (
@@ -215,10 +395,10 @@ export function Nye2027PhotoGateClient({
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 shadow-sm">
           <div>
             <p className="text-sm font-black text-slate-950">
-              📸 Free Downloads Ready ({totalPhotoCount} Photos) — With GoDesi.com Watermark
+              📸 Free Downloads ({photos.length} Photos) + Earn 10 GoDesi Coins Per Photo Vote!
             </p>
             <p className="mt-0.5 text-xs text-slate-600">
-              Download any photo free right now with a <strong>GoDesi.com</strong> watermark (no review needed) — or unlock <strong>full High-Res Originals (No Watermark)</strong> in 30 seconds!
+              Download any photo free with a <strong>GoDesi.com</strong> watermark (no review needed), vote to earn <strong>+10 GoDesi Coins</strong>, or unlock <strong>full High-Res Originals (No Watermark)</strong>!
             </p>
           </div>
           <button
@@ -231,9 +411,15 @@ export function Nye2027PhotoGateClient({
         </div>
       )}
 
-      {downloadError ? (
-        <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
-          {downloadError}
+      {statusBanner ? (
+        <p
+          className={`rounded-xl border px-4 py-2.5 text-xs font-semibold ${
+            statusBanner.tone === "ok"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-rose-200 bg-rose-50 text-rose-700"
+          }`}
+        >
+          {statusBanner.text}
         </p>
       ) : null}
 
@@ -256,40 +442,75 @@ export function Nye2027PhotoGateClient({
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
               />
               {!unlocked ? (
-                <span className="pointer-events-none absolute bottom-1.5 right-1.5 rounded-md border border-amber-300/70 bg-slate-950/75 px-1.5 py-0.5 text-[10px] font-black tracking-wide text-amber-200">
-                  GoDesi.com
-                </span>
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+                  <div className="flex -rotate-[28deg] flex-col items-center gap-4 opacity-55 select-none">
+                    <span className="whitespace-nowrap text-lg font-black tracking-wider text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+                      GoDesi.com · GoDesi.com
+                    </span>
+                    <span className="whitespace-nowrap text-lg font-black tracking-wider text-amber-200 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+                      GoDesi.com · GoDesi.com
+                    </span>
+                  </div>
+                </div>
               ) : null}
             </button>
-            <div className="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-2 text-xs">
-              {unlocked && photo.downloadUrl ? (
-                <a
-                  href={photo.downloadUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-emerald-700 hover:underline"
+            <div className="space-y-1.5 px-2.5 py-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                {unlocked && photo.downloadUrl ? (
+                  <a
+                    href={photo.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-emerald-700 hover:underline"
+                  >
+                    High-Res Original ↓
+                  </a>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={downloadingKey === photo.key}
+                      onClick={() => handleWatermarkedDownload(photo)}
+                      className="font-bold text-indigo-600 hover:underline disabled:opacity-50"
+                    >
+                      {downloadingKey === photo.key ? "Preparing..." : "Free Download ↓"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowUnlockModal(true)}
+                      className="text-[11px] font-bold text-amber-700 hover:underline"
+                    >
+                      No Watermark ✨
+                    </button>
+                  </>
+                )}
+              </div>
+              <div className="flex items-center justify-between gap-1 border-t border-slate-100 pt-1.5">
+                <button
+                  type="button"
+                  disabled={votingKey === photo.key || photo.hasVoted}
+                  onClick={() => handleVote(photo)}
+                  title="Vote for this photo to earn +10 GoDesi Coins"
+                  className={`rounded-lg px-2 py-0.5 text-[11px] font-bold transition ${
+                    photo.hasVoted
+                      ? "bg-rose-100 text-rose-700"
+                      : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700"
+                  }`}
                 >
-                  High-Res Original ↓
-                </a>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    disabled={downloadingKey === photo.key}
-                    onClick={() => handleWatermarkedDownload(photo)}
-                    className="font-bold text-indigo-600 hover:underline disabled:opacity-50"
-                  >
-                    {downloadingKey === photo.key ? "Preparing..." : "Free Download ↓"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowUnlockModal(true)}
-                    className="text-[11px] font-bold text-amber-700 hover:underline"
-                  >
-                    No Watermark ✨
-                  </button>
-                </>
-              )}
+                  {photo.hasVoted
+                    ? `❤️ Voted (${photo.voteCount})`
+                    : `🤍 Vote (${photo.voteCount}) · +10🪙`}
+                </button>
+                <button
+                  type="button"
+                  disabled={removingKey === photo.key}
+                  onClick={() => handleRequestRemove(photo)}
+                  title="Unhappy with this photo? 2 removal requests automatically remove it."
+                  className="text-[10px] font-semibold text-slate-400 hover:text-rose-600 hover:underline disabled:opacity-50"
+                >
+                  {removingKey === photo.key ? "..." : "Remove"}
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -307,6 +528,81 @@ export function Nye2027PhotoGateClient({
         </div>
       ) : null}
 
+      <section className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-amber-50 p-5 shadow-sm sm:p-6">
+        <div className="max-w-3xl">
+          <p className="text-xs font-black uppercase tracking-wider text-indigo-600">
+            🎟️ GoDesi Pass · Partner, Sponsor &amp; Associate VIP List
+          </p>
+          <h2 className="mt-1 text-xl font-black text-slate-950">
+            Looking to Partner, Sponsor, Associate, or Join Our Next Party at Cost?
+          </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            Drop your email below to automatically join <strong>GoDesi Pass</strong> — you&apos;ll always get an automatic email with <strong>at-cost ticket discounts</strong> for every future GoDesi.com event, plus priority partner &amp; sponsor invites!
+          </p>
+        </div>
+        <form
+          onSubmit={handleVipSubmit}
+          className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <input
+            type="email"
+            required
+            value={vipEmail}
+            onChange={(e) => setVipEmail(e.target.value)}
+            placeholder="Your email address *"
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+          />
+          <input
+            type="text"
+            value={vipName}
+            onChange={(e) => setVipName(e.target.value)}
+            placeholder="Your name or business"
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+          />
+          <input
+            type="tel"
+            value={vipPhone}
+            onChange={(e) => setVipPhone(e.target.value)}
+            placeholder="Phone / WhatsApp (optional)"
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+          />
+          <select
+            value={vipInterest}
+            onChange={(e) =>
+              setVipInterest(
+                e.target.value as "VIP_GUEST" | "PARTNER" | "SPONSOR" | "ASSOCIATE",
+              )
+            }
+            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none"
+          >
+            <option value="VIP_GUEST">🎟️ GoDesi Pass VIP (At-Cost Tickets)</option>
+            <option value="SPONSOR">🏆 Sponsor Next Event</option>
+            <option value="PARTNER">🤝 Partner With GoDesi</option>
+            <option value="ASSOCIATE">🌟 Associate / Volunteer</option>
+          </select>
+          <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={vipBusy}
+              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-black text-white shadow hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {vipBusy
+                ? "Joining GoDesi Pass..."
+                : "✨ Join GoDesi Pass & Get At-Cost Event Discounts →"}
+            </button>
+            {vipMsg ? (
+              <p
+                className={`text-xs font-semibold ${
+                  vipMsg.tone === "ok" ? "text-emerald-700" : "text-rose-600"
+                }`}
+              >
+                {vipMsg.text}
+              </p>
+            ) : null}
+          </div>
+        </form>
+      </section>
+
       {activePhoto && lightboxIndex !== null ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/90 p-3 sm:p-4"
@@ -321,6 +617,20 @@ export function Nye2027PhotoGateClient({
                 Photo {lightboxIndex + 1} of {photos.length} · {activePhoto.name}
               </span>
               <div className="flex flex-wrap shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  disabled={votingKey === activePhoto.key || activePhoto.hasVoted}
+                  onClick={() => handleVote(activePhoto)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                    activePhoto.hasVoted
+                      ? "bg-rose-500 text-white"
+                      : "bg-white/15 text-white hover:bg-rose-500"
+                  }`}
+                >
+                  {activePhoto.hasVoted
+                    ? `❤️ Voted (${activePhoto.voteCount})`
+                    : `🤍 Vote (${activePhoto.voteCount}) · +10 Coins`}
+                </button>
                 {unlocked && activePhoto.downloadUrl ? (
                   <a
                     href={activePhoto.downloadUrl}
@@ -356,6 +666,14 @@ export function Nye2027PhotoGateClient({
                 )}
                 <button
                   type="button"
+                  disabled={removingKey === activePhoto.key}
+                  onClick={() => handleRequestRemove(activePhoto)}
+                  className="rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-600 hover:text-white"
+                >
+                  Request Removal
+                </button>
+                <button
+                  type="button"
                   onClick={() => setLightboxIndex(null)}
                   className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/25"
                 >
@@ -371,9 +689,19 @@ export function Nye2027PhotoGateClient({
                 className="max-h-full max-w-full rounded-2xl object-contain"
               />
               {!unlocked ? (
-                <span className="pointer-events-none absolute bottom-3 right-3 rounded-lg border border-amber-300/80 bg-slate-950/75 px-3 py-1 text-xs font-black tracking-wide text-amber-200">
-                  GoDesi.com
-                </span>
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+                  <div className="flex -rotate-[28deg] flex-col items-center gap-8 opacity-55 select-none">
+                    <span className="whitespace-nowrap text-3xl font-black tracking-wider text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-4xl">
+                      GoDesi.com · GoDesi.com · GoDesi.com
+                    </span>
+                    <span className="whitespace-nowrap text-3xl font-black tracking-wider text-amber-200 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-4xl">
+                      GoDesi.com · Review for High-Res · GoDesi.com
+                    </span>
+                    <span className="whitespace-nowrap text-3xl font-black tracking-wider text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:text-4xl">
+                      GoDesi.com · GoDesi.com · GoDesi.com
+                    </span>
+                  </div>
+                </div>
               ) : null}
             </div>
             <div className="flex shrink-0 justify-between">
@@ -420,12 +748,12 @@ export function Nye2027PhotoGateClient({
             </p>
             <h2 className="mt-3 text-2xl font-black text-slate-950">
               {!isLoggedIn
-                ? "Sign in to Unlock Clean High-Res Originals"
+                ? "Sign in to Unlock Clean High-Res Originals & Earn Coins"
                 : `Hi ${userName || "Guest"}! One Quick Step for Clean High-Res Photos`}
             </h2>
             <p className="mt-2 text-sm text-slate-600">
               {!isLoggedIn
-                ? "You can download watermarked photos free anytime — or log in (join free) on GoDesi.com and leave a quick Google Review to unlock all 379 clean full-resolution originals with zero watermark!"
+                ? "Log in (or join free) on GoDesi.com to earn +10 GoDesi Coins per photo vote and unlock all clean full-resolution originals with zero watermark!"
                 : "Leave a quick Google Review about our Grand New Year's Eve Party 2027 to unlock full high-resolution downloads with NO GoDesi.com watermark!"}
             </p>
 
