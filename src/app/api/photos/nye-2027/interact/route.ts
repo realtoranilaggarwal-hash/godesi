@@ -157,6 +157,14 @@ export async function POST(req: Request) {
 
     let coinsAwarded = 0;
     if (!existing) {
+      const awarded = await awardPoints({
+        userId: user.id,
+        reason: "ADJUSTMENT",
+        points: COINS_PER_VOTE,
+        key: `nye2027-photo-vote:${photoKey}`,
+        note: `Voted on NYE 2027 party photo (+${COINS_PER_VOTE} GoDesi Coins)`,
+        skipReferralBonus: true,
+      });
       await db.eventPhotoUnlock.create({
         data: {
           eventId: event.id,
@@ -167,15 +175,7 @@ export async function POST(req: Request) {
           ipHash: actorHash,
         },
       });
-      await awardPoints({
-        userId: user.id,
-        reason: "ADJUSTMENT",
-        points: COINS_PER_VOTE,
-        key: `nye2027-photo-vote:${photoKey}`,
-        note: `Voted on NYE 2027 party photo (+${COINS_PER_VOTE} GoDesi Coins)`,
-        skipReferralBonus: true,
-      });
-      coinsAwarded = COINS_PER_VOTE;
+      coinsAwarded = awarded ? COINS_PER_VOTE : 0;
     }
 
     const voteCount = await db.eventPhotoUnlock.count({
