@@ -2097,6 +2097,14 @@ export default async function EventPage({
                   📸 Unlock Official 379 Photos →
                 </Link>
                 <a
+                  href="https://www.youtube.com/playlist?list=PLEkVYwxbudfA&jct=Jjj8NavxypEBIDWnhmRr-w"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-rose-700"
+                >
+                  🎬 Add &amp; Watch YouTube Videos ↗
+                </a>
+                <a
                   href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
                   target="_blank"
                   rel="noopener noreferrer"

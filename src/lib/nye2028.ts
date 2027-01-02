@@ -4,6 +4,9 @@ export const NYE_2027_PIXIESET_URL =
   "https://dsphotography709.pixieset.com/grandnewyearsparty2027/";
 export const NYE_2027_GUEST_ALBUM_URL =
   "https://photos.app.goo.gl/N8J68h9TrekKjgNs7";
+export const NYE_2027_YOUTUBE_PLAYLIST_ID = "PLEkVYwxbudfA";
+export const NYE_2027_YOUTUBE_PLAYLIST_URL =
+  "https://www.youtube.com/playlist?list=PLEkVYwxbudfA&jct=Jjj8NavxypEBIDWnhmRr-w";
 export const GODESI_GOOGLE_REVIEW_URL =
   "https://g.page/r/CfMWuHqC-2KdEAE/review";
 
