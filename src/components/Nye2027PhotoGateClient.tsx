@@ -40,19 +40,20 @@ async function downloadWatermarkedJpg(previewUrl: string, fileName: string) {
 
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-    // Single clean diagonal GoDesi.com watermark across the center of the photo.
-    const diagFontSize = Math.max(42, Math.round(canvas.width * 0.11));
+    // Single clean GoDesi.com watermark positioned in the lower portion (~20% up from bottom)
+    // so it avoids faces/main subject while still preventing clean cropping or printing.
+    const diagFontSize = Math.max(34, Math.round(canvas.width * 0.085));
     const label = "GoDesi.com";
     ctx.save();
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-    ctx.rotate(-Math.PI / 6);
+    ctx.translate(canvas.width / 2, canvas.height * 0.8);
+    ctx.rotate(-Math.PI / 16);
     ctx.font = `900 ${diagFontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.lineWidth = Math.max(3, Math.round(diagFontSize * 0.06));
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.45)";
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.5)";
     ctx.strokeText(label, 0, 0);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
     ctx.fillText(label, 0, 0);
     ctx.restore();
 
@@ -439,8 +440,8 @@ export function Nye2027PhotoGateClient({
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
               />
               {!unlocked ? (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-                  <span className="-rotate-[28deg] whitespace-nowrap text-xl font-black tracking-wider text-white/60 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] select-none sm:text-2xl">
+                <div className="pointer-events-none absolute inset-x-0 bottom-[16%] flex items-center justify-center overflow-hidden">
+                  <span className="-rotate-[10deg] whitespace-nowrap text-base font-black tracking-wider text-white/75 drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] select-none sm:text-lg">
                     GoDesi.com
                   </span>
                 </div>
@@ -717,8 +718,8 @@ export function Nye2027PhotoGateClient({
                 className="max-h-full max-w-full rounded-2xl object-contain"
               />
               {!unlocked ? (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-                  <span className="-rotate-[28deg] whitespace-nowrap text-4xl font-black tracking-wider text-white/55 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] select-none sm:text-6xl">
+                <div className="pointer-events-none absolute inset-x-0 bottom-[16%] flex items-center justify-center overflow-hidden">
+                  <span className="-rotate-[10deg] whitespace-nowrap text-3xl font-black tracking-wider text-white/70 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] select-none sm:text-5xl">
                     GoDesi.com
                   </span>
                 </div>
