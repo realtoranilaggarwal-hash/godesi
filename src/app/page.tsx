@@ -247,7 +247,7 @@ export default async function HomePage() {
                   🎬 Add &amp; Watch YouTube Videos ↗
                 </a>
                 <a
-                  href="https://photos.app.goo.gl/N8J68h9TrekKjgNs7"
+                  href="https://photos.app.goo.gl/VZHHn6JxF3TncsZe9"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-3 py-1 text-xs font-bold text-white transition hover:bg-white/20"

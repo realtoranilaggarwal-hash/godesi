@@ -158,7 +158,7 @@ export default async function Nye2027PhotosPage() {
             rel="noopener noreferrer"
             className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold text-white hover:bg-white/20"
           >
-            📱 Upload Your Own Phone Shots (Guest Album) ↗
+            📱 Upload Your Own Phone Shots (Attendees Only) ↗
           </a>
           <a
             href="https://fb.me/29M06ISYtrvTK9w"

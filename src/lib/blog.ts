@@ -104,7 +104,7 @@ Relive the Night — Photos, Live Replay & Community Videos:
 - Browse & download all official NYE 2027 photos: https://godesi.com/photos/nye-2027
 - Watch the full YouTube Live Show replay: https://www.youtube.com/live/dtyIfXkWEZ8?is=ZwHik82jejhfooKp
 - Add your own YouTube clips & Shorts to our collaborative playlist: https://www.youtube.com/playlist?list=PLEkVYwxbudfA&jct=Jjj8NavxypEBIDWnhmRr-w
-- Upload your phone pictures to our shared Google Photos album: https://photos.app.goo.gl/N8J68h9TrekKjgNs7
+- Upload your phone pictures (attendees only) to our shared Google Photos album: https://photos.app.goo.gl/VZHHn6JxF3TncsZe9
 
 How You Can Support Us:
 
