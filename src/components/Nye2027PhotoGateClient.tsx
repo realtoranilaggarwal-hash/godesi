@@ -144,14 +144,14 @@ export function Nye2027PhotoGateClient({
         return;
       }
       const data = (await res.json()) as {
-        photos?: DrivePhoto[];
+        photos?: (DrivePhoto & { key: string })[];
         pixiesetUrl?: string;
       };
       if (Array.isArray(data.photos)) {
-        const fullList = data.photos;
+        const byKey = new Map(data.photos.map((p) => [p.key, p]));
         setPhotos((prev) =>
-          prev.map((item, idx) => {
-            const full = fullList[idx];
+          prev.map((item) => {
+            const full = byKey.get(item.key);
             return full
               ? {
                   ...item,

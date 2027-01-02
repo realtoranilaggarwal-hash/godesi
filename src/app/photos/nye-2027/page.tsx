@@ -4,7 +4,10 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { getDriveFolderPhotos } from "@/lib/googleDrivePhotos";
+import {
+  getDriveFolderPhotos,
+  getDrivePhotoToken,
+} from "@/lib/googleDrivePhotos";
 import {
   GODESI_GOOGLE_REVIEW_URL,
   NYE_2027_DRIVE_FOLDER_ID,
@@ -127,16 +130,19 @@ export default async function Nye2027PhotosPage() {
 
       <Nye2027PhotoGateClient
         totalPhotoCount={photos.length}
-        initialPhotos={photos.map((p, index) => ({
-          key: String(index),
-          name: p.name,
-          thumbUrl: hasUnlocked
-            ? p.thumbUrl
-            : `/api/photos/nye-2027/image?i=${index}&w=500`,
-          previewUrl: `/api/photos/nye-2027/image?i=${index}`,
-          fullUrl: hasUnlocked ? p.fullUrl : "",
-          downloadUrl: hasUnlocked ? p.downloadUrl : "",
-        }))}
+        initialPhotos={photos.map((p) => {
+          const token = getDrivePhotoToken(p.id);
+          return {
+            key: token,
+            name: p.name,
+            thumbUrl: hasUnlocked
+              ? p.thumbUrl
+              : `/api/photos/nye-2027/image?t=${token}&w=500`,
+            previewUrl: `/api/photos/nye-2027/image?t=${token}`,
+            fullUrl: hasUnlocked ? p.fullUrl : "",
+            downloadUrl: hasUnlocked ? p.downloadUrl : "",
+          };
+        })}
         initialUnlocked={hasUnlocked}
         isLoggedIn={Boolean(user)}
         userName={user?.name ?? null}

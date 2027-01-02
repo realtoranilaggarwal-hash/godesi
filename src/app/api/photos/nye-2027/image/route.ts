@@ -1,17 +1,19 @@
 import { NextResponse } from "next/server";
-import { getDriveFolderPhotos } from "@/lib/googleDrivePhotos";
+import {
+  getDriveFolderPhotos,
+  getDrivePhotoToken,
+} from "@/lib/googleDrivePhotos";
 import { NYE_2027_DRIVE_FOLDER_ID } from "@/lib/nye2028";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const rawIndex = (url.searchParams.get("i") ?? "").trim();
-  if (!/^\d{1,4}$/.test(rawIndex)) {
-    return NextResponse.json({ error: "Invalid photo index." }, { status: 400 });
+  const token = (url.searchParams.get("t") ?? "").trim();
+  if (!/^[a-f0-9]{16}$/.test(token)) {
+    return NextResponse.json({ error: "Invalid photo token." }, { status: 400 });
   }
-  const index = Number.parseInt(rawIndex, 10);
 
   const photos = await getDriveFolderPhotos(NYE_2027_DRIVE_FOLDER_ID);
-  const photo = photos[index];
+  const photo = photos.find((p) => getDrivePhotoToken(p.id) === token);
   if (!photo) {
     return NextResponse.json({ error: "Photo not found." }, { status: 404 });
   }

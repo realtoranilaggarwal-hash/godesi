@@ -1,4 +1,9 @@
+import { createHash } from "crypto";
 import { unstable_cache } from "next/cache";
+
+export function getDrivePhotoToken(id: string): string {
+  return createHash("sha256").update(`godesi-photo:${id}`).digest("hex").slice(0, 16);
+}
 
 export interface DrivePhoto {
   id: string;
