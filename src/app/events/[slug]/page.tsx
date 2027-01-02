@@ -2113,7 +2113,7 @@ export default async function EventPage({
                   📱 Upload Phone Shots ↗
                 </a>
                 <a
-                  href="https://www.facebook.com/godesicom/"
+                  href="https://fb.me/29M06ISYtrvTK9w"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="shrink-0 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-700 shadow-sm hover:bg-indigo-50"

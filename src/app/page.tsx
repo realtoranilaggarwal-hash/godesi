@@ -255,7 +255,7 @@ export default async function HomePage() {
                   Upload Phone Shots ↗
                 </a>
                 <a
-                  href="https://www.facebook.com/godesicom/"
+                  href="https://fb.me/29M06ISYtrvTK9w"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="whitespace-nowrap rounded-lg border border-white/30 bg-white/10 px-3 py-1 text-xs font-bold text-white transition hover:bg-white/20"
