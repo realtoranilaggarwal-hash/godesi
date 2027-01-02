@@ -15,6 +15,15 @@ const NYE_EVENT_SLUG = "new-year-eves-party-2027-edison";
 const AUTO_REMOVE_THRESHOLD = 2;
 const COINS_PER_VOTE = 10;
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function hashActor(raw: string): string {
   return createHash("sha256").update(`nye2027-actor:${raw}`).digest("hex").slice(0, 32);
 }
@@ -92,7 +101,7 @@ export async function POST(req: Request) {
           subject: "Welcome to GoDesi Pass VIP — Automatic At-Cost Ticket Discounts!",
           html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;line-height:1.6;">
             <h2 style="color:#4f46e5;">Welcome to the GoDesi Pass VIP &amp; Partner List!</h2>
-            <p>Hi ${name.replace(/[&<>"]/g, "")},</p>
+            <p>Hi ${escapeHtml(name)},</p>
             <p>Thank you for joining as a <strong>${roleLabel[interest]}</strong>! You are now automatically part of our <strong>GoDesi Pass</strong> list and will receive:</p>
             <ul>
               <li><strong>Automatic at-cost ticket discounts</strong> for every upcoming GoDesi.com party &amp; event</li>
@@ -107,7 +116,7 @@ export async function POST(req: Request) {
           to: "godesibiz@gmail.com",
           replyTo: rawEmail,
           subject: `New GoDesi Pass / ${roleLabel[interest]} signup: ${name}`,
-          html: `<p><strong>New signup from /photos/nye-2027:</strong></p><p>Role: ${roleLabel[interest]}<br/>Name: ${name.replace(/[&<>"]/g, "")}<br/>Email: ${rawEmail}<br/>Phone: ${phone || "—"}</p>`,
+          html: `<p><strong>New signup from /photos/nye-2027:</strong></p><p>Role: ${escapeHtml(roleLabel[interest])}<br/>Name: ${escapeHtml(name)}<br/>Email: ${escapeHtml(rawEmail)}<br/>Phone: ${escapeHtml(phone || "—")}</p>`,
         }),
       ]);
     }
@@ -242,7 +251,7 @@ export async function POST(req: Request) {
       await sendEmail({
         to: "godesibiz@gmail.com",
         subject: `NYE 2027 photo auto-removed (${matched.name})`,
-        html: `<p>Photo <strong>${matched.name}</strong> (token <code>${photoKey}</code>) reached ${removalCount} removal request(s) and has been automatically hidden from <code>/photos/nye-2027</code>.</p>`,
+        html: `<p>Photo <strong>${escapeHtml(matched.name)}</strong> (token <code>${escapeHtml(photoKey)}</code>) reached ${removalCount} removal request(s) and has been automatically hidden from <code>/photos/nye-2027</code>.</p>`,
       }).catch(() => {});
     }
 
