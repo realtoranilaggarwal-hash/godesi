@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
-import { getDriveFolderPhotos } from "@/lib/googleDrivePhotos";
+import {
+  getDriveFolderPhotos,
+  getDrivePhotoToken,
+} from "@/lib/googleDrivePhotos";
 import {
   NYE_2027_DRIVE_FOLDER_ID,
   NYE_2027_PIXIESET_URL,
@@ -24,7 +27,10 @@ export async function POST() {
   });
 
   return NextResponse.json({
-    photos,
+    photos: photos.map((p) => ({
+      ...p,
+      key: getDrivePhotoToken(p.id),
+    })),
     pixiesetUrl: NYE_2027_PIXIESET_URL,
   });
 }

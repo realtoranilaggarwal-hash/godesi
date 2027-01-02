@@ -4,7 +4,10 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { getDriveFolderPhotos } from "@/lib/googleDrivePhotos";
+import {
+  getDriveFolderPhotos,
+  getDrivePhotoToken,
+} from "@/lib/googleDrivePhotos";
 import {
   GODESI_GOOGLE_REVIEW_URL,
   NYE_2027_DRIVE_FOLDER_ID,
@@ -100,8 +103,10 @@ export default async function Nye2027PhotosPage() {
           📸 Grand New Year&apos;s Eve Party 2027 — Official Photos
         </h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-200">
-          Thank you so much for the incredible love, energy, and support at our Grand New Year&apos;s Eve Party 2027! Log in to GoDesi.com and leave a quick Google Review to unlock all{" "}
-          <strong>{photos.length} official high-resolution photos</strong> for free viewing and download.
+          Thank you so much for the incredible love, energy, and support at our Grand New Year&apos;s Eve Party 2027! Browse all{" "}
+          <strong>{photos.length} official photos</strong> and download free web copies with a{" "}
+          <strong>GoDesi.com</strong> watermark right away — or log in &amp; leave a quick Google Review to unlock{" "}
+          <strong>full high-resolution originals with no watermark</strong>.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <a
@@ -125,7 +130,19 @@ export default async function Nye2027PhotosPage() {
 
       <Nye2027PhotoGateClient
         totalPhotoCount={photos.length}
-        initialPhotos={hasUnlocked ? photos : []}
+        initialPhotos={photos.map((p) => {
+          const token = getDrivePhotoToken(p.id);
+          return {
+            key: token,
+            name: p.name,
+            thumbUrl: hasUnlocked
+              ? p.thumbUrl
+              : `/api/photos/nye-2027/image?t=${token}&w=500`,
+            previewUrl: `/api/photos/nye-2027/image?t=${token}`,
+            fullUrl: hasUnlocked ? p.fullUrl : "",
+            downloadUrl: hasUnlocked ? p.downloadUrl : "",
+          };
+        })}
         initialUnlocked={hasUnlocked}
         isLoggedIn={Boolean(user)}
         userName={user?.name ?? null}
