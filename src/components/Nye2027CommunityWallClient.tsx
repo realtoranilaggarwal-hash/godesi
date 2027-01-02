@@ -206,7 +206,10 @@ export function Nye2027CommunityWallClient({
       </section>
 
       {/* Live Guest Shoutout & Memory Wall */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section
+        id="guest-feedback-wall"
+        className="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      >
         <p className="text-xs font-black uppercase tracking-wider text-indigo-600">
           💬 Live Guest Shoutouts &amp; Memories
         </p>

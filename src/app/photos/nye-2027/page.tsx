@@ -298,14 +298,12 @@ export default async function Nye2027PhotosPage() {
         </div>
       </Card>
 
-      <div id="guest-feedback-wall">
-        <Nye2027CommunityWallClient
-          isLoggedIn={Boolean(user)}
-          isAdmin={Boolean(user && (user.role === "ADMIN" || can(user, "events")))}
-          initialShoutouts={initialShoutouts}
-          initialVideos={initialVideos}
-        />
-      </div>
+      <Nye2027CommunityWallClient
+        isLoggedIn={Boolean(user)}
+        isAdmin={Boolean(user && (user.role === "ADMIN" || can(user, "events")))}
+        initialShoutouts={initialShoutouts}
+        initialVideos={initialVideos}
+      />
 
       <Card className="border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-amber-50 p-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
