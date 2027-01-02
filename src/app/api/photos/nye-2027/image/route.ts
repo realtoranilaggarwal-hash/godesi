@@ -44,7 +44,7 @@ export async function GET(req: Request) {
     status: 200,
     headers: {
       "Content-Type": upstream.headers.get("content-type") || "image/jpeg",
-      "Cache-Control": "public, max-age=86400, s-maxage=86400",
+      "Cache-Control": "no-store",
     },
   });
 }
